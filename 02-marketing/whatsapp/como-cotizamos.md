@@ -34,6 +34,7 @@ Siempre tres cosas, en este orden:
 - **Zócalo de 5 cm:** incluido, sin cargo. **Más alto que 5 cm se cobra** como m² (metros lineales × alto) al precio del material.
 - **Sinterizado: siempre con regrueso de 4 cm.** Se le suman 4 cm al largo y 4 cm al ancho de cada pieza antes de calcular, y se dice en el mensaje. Excepción hablada con el dueño: donde el peso importa, sin regrueso.
 - **Flete y colocación:** CABA $ 200.000, GBA $ 300.000. Si la zona no tiene valor conocido, va **`$ ____`** en el mensaje y el aviso abajo; el número lo pone el dueño.
+- **Pago en efectivo: 15 % de descuento sobre la mesada. No aplica al flete y la colocación (dueño, 1/12/2026).** El número se pasa sin el descuento. Si el cliente pregunta, se le dice cuánto queda: "decirle que el 15 % no aplica al flete y colocación; que si decide avanzar en efectivo sería el 15 % de descuento" del valor cotizado. Sale de las condiciones que el dueño manda con el presupuesto, que además dicen: hasta 3 cuotas sin interés más IVA; seña del 50 % si hay muebles y del 70 % si se espera por los muebles; el importado se cotiza en USD, al dólar oficial del día; flete y colocación aparte, según la zona; subida por escalera, $ 30.000 por pieza y por piso en granitos. Ese texto se vio pegado en un chat y cortado después de la escalera: lo que sigue no se conoce.
 - **Moneda:** importados en USD, nacionales en pesos, como salen de la calculadora. En USD se puede sumar una línea "Al dólar oficial de hoy son $ …" (el oficial de DolarHoy, el mismo de la calculadora).
 - **Redondeo:** en el mensaje, sin centavos. La cuenta exacta va en "Para revisar".
 
@@ -76,7 +77,7 @@ Cuando el dueño pide explicarlo en una cotización, va el bloque "Cómo seguimo
 
 **Cuando el cliente pregunta varias cosas juntas** (garantía, bacha, seña), la respuesta va punto por punto y corta: "no debe ser un testamento de mensaje".
 
-Lo que el dueño todavía no dijo, y por eso no va en el mensaje: cómo se hace la unión de una L, si la seña se calcula con el flete adentro y si con tarjeta hay recargo. Si el cliente lo pregunta, lo contesta el dueño.
+Lo que el dueño todavía no dijo, y por eso no va en el mensaje: cómo se hace la unión de una L y si la seña se calcula con el flete adentro. Si el cliente lo pregunta, lo contesta el dueño. Del pago con tarjeta se sabe lo que dicen sus condiciones (hasta 3 cuotas sin interés más IVA; ver "La cuenta").
 
 ## Antes de mandar, mirar
 
