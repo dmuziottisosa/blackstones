@@ -42,7 +42,7 @@ De cada foto original salen cinco archivos, en `site/public_html/trabajos/f/`. L
 
 - **El nombre** es el material y un número de orden: `negro-boreal-1`, `negro-boreal-2`. Una foto que reemplaza a otra lleva el número siguiente, no el mismo: el navegador guarda las fotos 7 días y con el mismo nombre se seguiría viendo la vieja. En minúsculas, con guiones, sin tildes. **Nunca el N° de presupuesto: el archivo es público.**
 - **La franja de la vista previa** toma todo el ancho y un poco más de la mitad del alto, centrada algo por debajo del medio: más o menos del 29% al 81% de la altura.
-- **Cada pantalla baja una sola copia**, la que le corresponde. Las fotos de más abajo se bajan recién cuando se llega a ellas. La galería con tres fotos pesó 341 KB en un celular, sin contar las letras; con cuatro, 449 KB.
+- **Cada pantalla baja una sola copia**, la que le corresponde. Las fotos de más abajo se bajan recién cuando se llega a ellas. La galería con tres fotos pesó 341 KB en un celular, sin contar las letras; con cuatro, 449 KB; con cinco, 490 KB.
 
 ---
 
@@ -55,9 +55,9 @@ Un material tiene página recién cuando llega su primera foto. Se anota en `dat
 | `slug` | La dirección de su página. Minúsculas, guiones, sin tildes | `negro-boreal` → `/trabajos/negro-boreal/` |
 | `nombre` | Como se le dice al cliente | Negro Boreal |
 | `tipo` | Uno de los de `tipos` | `granito` |
-| `textura` | La miniatura del catálogo de la landing: `/granitos/t/<color>.webp`, `/purastone/t/<color>.webp`. No las `-muestra`, que son fotos de mesadas. Si el material no está en el catálogo, la imagen de la piedra que pasa el dueño, cuadrada, de 360 px, en la misma carpeta | `/granitos/t/negro-boreal.webp` |
+| `textura` | La miniatura del catálogo de la landing: `/granitos/t/<color>.webp`, `/purastone/t/<color>.webp`, `/suprastone/t/<color>.webp`. No las `-muestra`, que son fotos de mesadas. Si el material no está en el catálogo, la imagen de la piedra que pasa el dueño, cuadrada, de 360 px, en la misma carpeta | `/granitos/t/negro-boreal.webp` |
 | `descripcion` | **Hasta 30 palabras.** Qué es y cómo se ve. Sale de lo que pasa el dueño, acortado | "Granito natural argentino. Fondo negro profundo con nubes grises y destellos que brillan con la luz." |
-| `dato` | Un dato corto que acompaña al espesor: `Origen` en la piedra natural, `Marca` en la que tiene | Origen: Argentina · Marca: Purastone |
+| `dato` | Un dato corto que acompaña al espesor: `Origen` en la piedra natural, `Marca` en la que tiene | Origen: Argentina · Marca: Purastone · Marca: Suprastone |
 
 ## 4. El tipo de material
 
@@ -65,13 +65,14 @@ Lo que vale para todos los materiales de un tipo. En `datos.json`, en `tipos`.
 
 | Dato | Regla | Hoy |
 |---|---|---|
-| `espesor_mm` | El de la calculadora (`MM_DEFAULTS_POR_MARCA`) | Granito 20 · Cuarzo 20 · (Sinterizado, cuando llegue, 12) |
+| `espesor_mm` | El de la calculadora (`MM_DEFAULTS_POR_MARCA`) | Granito 20 · Cuarzo 20 · Sinterizado 12 |
 | `caracteristicas` | **Hasta 5.** Cada una, una clave de **hasta 3 palabras** y una línea de **hasta 9**. Solo ventajas, y comprobadas | Abajo |
 
 Las que hay:
 
 - **Granito:** Extrema dureza (No se raya con el uso diario.) · Resiste el calor (Aguanta ollas y sartenes directo.) · Larga durabilidad (Hecha para el uso de todos los días.) · Pieza única (Cada plancha sale distinta de la cantera.)
 - **Cuarzo:** Cuarzo natural (90%, prensado con resinas.) · Baja porosidad (Resiste las manchas.) · Aguanta los ácidos (El limón y el vinagre no lo marcan.) · Color parejo (Igual en toda la mesada.)
+- **Sinterizado** (2/12/2026, con Calacatta Gold; a confirmar por el dueño): Resiste el calor (Aguanta ollas y sartenes directo.) · No se mancha (Ni con vino, café, aceite o cítricos.) · Extrema dureza (No se raya con el uso diario.) · Apto para exterior (El sol no le cambia el color.)
 
 Lo que no va en estas páginas: avisos. Que el granito no lleva garantía, que el claro se mancha o que el cuarzo pide posafuente se dice en la cotización.
 
@@ -106,7 +107,7 @@ De arriba hacia abajo en el celular. En computadora (desde 900 px), la foto qued
 5. **La descripción.**
 6. **Dos datos en un renglón:** Espesor y el dato del material.
 7. **"Cómo es el granito"** (o el tipo que sea): las características. La clave va en una píldora y el resto del texto, normal. En el celular, la píldora arriba y el texto abajo, con una raya entre una y otra; desde 640 px, las píldoras en una columna y los textos al lado, alineados.
-8. **El botón verde:** "Cotizar en Negro Boreal". Abre WhatsApp con el mensaje escrito: "Hola, vi en la página los trabajos en granito Negro Boreal y me gustaría cotizar una mesada". Si el material tiene marca, va: "…en cuarzo Purastone Blanco Cana…".
+8. **El botón verde:** "Cotizar en Negro Boreal". Abre WhatsApp con el mensaje escrito: "Hola, vi en la página los trabajos en granito Negro Boreal y me gustaría cotizar una mesada". Si el material tiene marca, va: "…en cuarzo Purastone Blanco Cana…", "…en sinterizado Suprastone Calacatta Gold…".
 9. **"← Todos los trabajos".**
 10. **"Otros materiales":** una pastilla por cada otro material que tenga fotos.
 
@@ -160,7 +161,7 @@ Si algo de esto no se cumple, la herramienta no arma nada y dice qué pasó.
 
 Lo que no comprueba ningún programa, y hay que mirar: que no se vea de quién es la casa ni aparezca nadie, que la esquina de abajo a la izquierda no tape nada, que el logo esté abajo a la derecha, que la franja de la vista previa muestre la mesada y que las características sean ventajas.
 
-Antes de entregar un cambio se corren las pruebas en computadora, tablet y celular (237 comprobaciones el 24/11/2026 y 301 el 26/11/2026, con el cuarto material; no están en el repo) y se entrega el bloque de deploy armado con `04-operations/tools/bloque-deploy.py`.
+Antes de entregar un cambio se corren las pruebas en computadora, tablet y celular (237 comprobaciones el 24/11/2026, 301 el 26/11/2026, con el cuarto material, y 359 el 2/12/2026, con el quinto; no están en el repo) y se entrega el bloque de deploy armado con `04-operations/tools/bloque-deploy.py`.
 
 ## 11. Lo que todavía no es estándar
 

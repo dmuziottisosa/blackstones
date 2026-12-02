@@ -95,6 +95,11 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://blackstones.com.ar/trabajos/calacatta-gold/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
   <!-- /trabajos -->
 
 </urlset>
