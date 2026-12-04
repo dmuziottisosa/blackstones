@@ -28,6 +28,7 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 | Factura | Sí / No / Cons. final (o sin marcar) |
 | Muebles colocados | Sí / No (o sin marcar) |
 | Pileta | Nuestra / Del cliente / No lleva, igual que en el tablero, así se copia tal cual |
+| Se retira | Sí / No (o sin marcar). El cliente pasa a buscar la mesada. Con "Sí", su ficha del tablero tiene otros tildes en Por medir y en Por instalar (4/12/2026; ver "Se retira", más abajo) |
 | Medición coordinada | Opcional; es la fecha que se copia al tablero |
 | Notas | Caja grande, arriba de la ficha: es donde van los detalles del contrato. Hasta 4000 caracteres, conserva los renglones. El primer renglón se ve en la lista |
 
@@ -201,6 +202,7 @@ La idea del dueño: una vez enlazados, que se aproveche al máximo lo que cada l
   - **Cómo está hecho.** La lista llega con cada contrato (`adjuntos`, en `contratos.php`: `bs_contrato_adjuntos()` lee el renglón de la ficha en `tablero/obras.json`). El archivo lo entrega el tablero (`tablero-adjunto.php`), con su permiso: por eso la lista sale solo para quien puede ver el tablero, que hoy son todos los que entran a Relación-Contrato. No se copia ningún archivo ni se guarda nada en el contrato. En la página: `fotosHtml()` y el visor (`abrirVisor()`).
 - **Del contrato se va a su ficha con un toque.** En el renglón de la lista, tocando la etapa; dentro del contrato, tocando "Enlazado". Abre el tablero con esa ficha. Es el camino inverso de "Con contrato" en la ficha, que lleva al contrato.
 - El N° también se comparte: ver "El N° del contrato en la ficha del tablero", arriba.
+- **"Se retira" lo manda el contrato (4/12/2026).** Es el único dato operativo que, enlazados, se sigue cambiando acá y no en el tablero: ver "Se retira", más abajo.
 
 ## Cómo se lee la planilla (rehecha el 20/11/2026)
 
@@ -363,3 +365,23 @@ Para eliminarla: borrar `presupuestos/relacion-contrato.php`, los cuatro archivo
 - Cambiar el N° en el contrato lo cambia en la ficha (al abrir Relación-Contrato), y cambiarlo en "Editar obra" del tablero lo cambia en el contrato. El enlace no depende del N° y no se rompe.
 - Si el N° del contrato ya está en el tablero, no se carga otra obra: se usa "Enlazar con el tablero". Si ese N° es el presupuesto de otra persona, tampoco se carga.
 - La confirmación avisa si el presupuesto de ese N° figura a nombre de otro.
+
+## Se retira (4/12/2026)
+
+El dueño: "Poner cuando una mesada se retira. Para no saturar la ficha en el tablero, que haya un selector en Relación de Contrato mejor; obviamente la ficha debe estar enlazada como se pensó siempre, y sincronizada." El detalle de qué cambia en la ficha está en `tablero-obras.md`, "Se retira"; el porqué, en `01-strategy/decision-log/2026-12-04-se-retira.md`.
+
+- **Dónde está:** en el formulario del contrato, en "Obra", debajo de la pileta: **Se retira · el cliente pasa a buscar la mesada**, con Sí y No. Tocar de nuevo el que está marcado lo deja sin marcar, como "Muebles colocados". La ficha se retira solo con "Sí".
+- **Se puede cambiar con el contrato enlazado.** Es la excepción a "enlazado, lo operativo se edita en el tablero": este dato vive acá. La pileta, en cambio, sigue apagada cuando hay ficha.
+- **Cuándo llega a la ficha:**
+  - al **guardar** el contrato (si el tablero no contesta, el cartel lo dice);
+  - al **cargar en Por medir**: la ficha nace con los tildes de una que se retira, y la ventana de confirmación lo avisa;
+  - al **enlazar** con una ficha que ya existe y, por si algo de lo anterior no llegó, **cada vez que alguien que puede editar contratos abre esta página** (`pasarRetira()`, igual que el N°).
+- **Un contrato desenlazado no le cambia nada a la ficha:** queda como estaba. Si la ficha se enlaza con otro contrato, sigue a ese.
+- **"Crear contrato" desde una ficha que ya se retiraba** deja el contrato en "Sí": así el contrato nuevo no le saca el dato.
+- **Un guardado que no trae el dato no lo borra.** Una pestaña que quedó abierta desde antes, o el guardado que hace "Desenlazar" (copia lo operativo y nada más), no mandan "se retira": el servidor lo deja como estaba (`bs_contrato_campos()` solo lo toca si el pedido lo trae).
+- **En la planilla:** "Retira", en gris, debajo del material, solo en los contratos que se retiran. No hay columna nueva. En tablet y celular va en el mismo lugar de la tarjeta.
+- **Debajo de la etapa**, lo de siempre con sus palabras: "Retiro lun 07/12" en lugar de "Instalación ...", "Sin día de retiro" en lugar de "Sin turno de instalación". El filtro "Sin turno" no le reclama la hora: con el día alcanza.
+- **Dentro del contrato:** el renglón "Se retira" con los demás datos de la obra; y en lo del tablero, "Retiro" en lugar de "Instalación", y "Sin medición" si el cliente trajo las medidas.
+- **Exportar** suma la columna "Se retira" (SI / NO), al lado de "Muebles". El `contratos.csv` del cierre del mes, también.
+- **Quién lo cambia:** quien puede editar contratos (Administrador y Operador). El aviso al tablero pide además operar el tablero, que esos dos roles tienen.
+- **Dónde vive:** el campo `retira` del contrato (`contratos.php`: `bs_contrato_campos()` y `bs_contrato_salida()`). En la ficha, `retira` en `tablero/obras.json`, que escribe la acción `retira` de `tablero.php` y, al nacer la ficha, `tablero-cargar.php`.

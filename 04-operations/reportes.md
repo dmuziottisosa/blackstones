@@ -72,6 +72,7 @@ El dueño, después de verlos todos en uso: "Por los momentos vamos a dejar solo
 
 - **Se muestran solo los dos de "Confirmar los turnos"** (medición e instalación).
 - **Abajo de cada uno dice qué fichas faltan confirmar** (dueño: "abajito debe aparecer qué ficha es"): nombre y N°, en orden de hora, cada una con link a su ficha en el tablero. Nombra hasta seis; si hay más, dice "y N más". El N° es el que muestra el tablero; el código interno no se ve.
+- **Una mesada que se retira (4/12/2026).** En "Confirmar los turnos de instalación" entra el día en que el cliente pasa a buscarla, y el detalle lo dice ("2 turnos · 0 de 2 confirmados · 1 es un retiro"); si ese día son todos retiros, el título es "Confirmar el retiro del ...". El retiro sin hora no cuenta como "sin hora". En "Confirmar los turnos de medición" no entra: en Por medir esa ficha no tiene turno que confirmar, y no deja el recordatorio abierto. No es un recordatorio nuevo: son los dos de siempre. → `tablero-obras.md`, "Se retira"
 - **Los demás quedaron apagados, no borrados.** Siguen escritos en `control.php` con sus pruebas. La lista de los prendidos es `$BS_CONTROL_PRENDIDOS`, arriba de ese archivo: para volver a prender uno se suma su tipo ahí, con el OK del dueño.
 - **No se armaron** (quedaron aprobados antes del apagón, por si vuelven): el aviso de seña distinta entre tablero y contrato, solo para contratos nuevos; y un tilde "Plano y monto rectificados" en Por medir, que no frenaría el pase a Por cortar.
 - Con un solo grupo en pantalla, el rótulo del grupo no se muestra.

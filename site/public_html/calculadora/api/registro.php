@@ -39,6 +39,9 @@ if (is_array($db) && empty($db['roto'])) foreach ((array)($db['usuarios'] ?? [])
 // Cómo se dice cada cosa.
 $tildes = []; $etapas = [];
 foreach ($BS_ETAPAS as $eid => $e) { $etapas[$eid] = $e['titulo']; foreach ((array)($e['checks'] ?? []) as $cid => $label) $tildes[$cid] = $label; }
+// Los tildes de una ficha que se retira tienen su propio texto ("Retirado y conforme"): el renglón trae "retira=si".
+$tildes_retira = $tildes;
+foreach ((isset($BS_ETAPAS_RETIRA) ? $BS_ETAPAS_RETIRA : []) as $e) { foreach ((array)($e['checks'] ?? []) as $cid => $label) $tildes_retira[$cid] = $label; }
 $ADJ = ['plano' => 'un plano', 'bacha' => 'una foto de bacha', 'entrega' => 'una foto de entrega'];
 function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
     $a = $d['accion'] ?? '';
@@ -52,6 +55,7 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
             if ($a === 'bacha') return 'Anotó la bacha';
             if ($a === 'borrar') return 'Borró la ficha';
             if ($a === 'nro_contrato') return 'Pasó el N° del contrato a la ficha';
+            if ($a === 'retira') return ($d['valor'] ?? '') === 'no' ? 'La ficha dejó de ser "se retira" (lo dice su contrato)' : 'Marcó la ficha como "se retira" (lo dice su contrato)';
             return 'Cambió la ficha';
         case 'tablero-cargar.php': return 'Cargó una obra en Por medir';
         case 'tablero-editar.php': return !empty($d['auto']) ? 'Se completaron datos de la ficha desde su contrato (automático)' : 'Editó los datos de la obra';
@@ -125,7 +129,7 @@ for ($i = count($lineas) - 1; $i >= 0; $i--) {
     foreach (preg_split('/\s+/', trim($p[4] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $par) { $x = explode('=', $par, 2); if (count($x) === 2) $d[$x[0]] = $x[1]; }
     $usuarios_mes[$p[1]] = true;
     if ($f_usuario !== '' && $p[1] !== $f_usuario) continue;
-    $fila = ['at' => $p[0], 'usuario' => $p[1], 'nombre' => ($nombres[$p[1]] ?? '') ?: $p[1], 'que' => bs_registro_que($p[2], $d, $tildes, $etapas, $ADJ),
+    $fila = ['at' => $p[0], 'usuario' => $p[1], 'nombre' => ($nombres[$p[1]] ?? '') ?: $p[1], 'que' => bs_registro_que($p[2], $d, ($d['retira'] ?? '') === 'si' ? $tildes_retira : $tildes, $etapas, $ADJ),
         'obra' => isset($d['cliente_nro']) ? $nombre_obra($d['cliente_nro'], $d['sub'] ?? 1) : ''];
     if ($q !== '' && mb_strpos(mb_strtolower($fila['at'] . ' ' . $fila['nombre'] . ' ' . $fila['que'] . ' ' . $fila['obra'], 'UTF-8'), $q) === false) continue;
     $filas[] = $fila;

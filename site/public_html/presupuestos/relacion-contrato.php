@@ -624,6 +624,7 @@ const YO=<?= auth_permisos_js() ?>,PLATA=!!YO.puede.contratos_plata,EDITA=!!YO.p
 const RESUMEN=!!YO.puede.contratos_resumen; // sin esto no se arma el resumen de plata del mes ni las sumas del pie
 const API='/calculadora/api/contratos.php',API_T='/calculadora/api/tablero.php',API_CARGAR='/calculadora/api/tablero-cargar.php',API_EDITAR='/calculadora/api/tablero-editar.php',API_DEL='/calculadora/api/delete.php',API_COLORES='/calculadora/api/colors-db.php',API_ADJ='/calculadora/api/contratos-adjunto.php',API_PAP_T='/calculadora/api/tablero-papelera.php';
 let CONTRATOS=[],CARDS={},ETAPAS={},HOY='',TABLERO_OK=false,q='';
+let SIN_MED='Sin medición'; // la opción del medidor en una ficha que se retira (viene del tablero)
 let VENDEDORES=[],PROCEDENCIAS=[];
 let EN_PAPELERA=0; // contratos borrados que todavía se pueden recuperar (30 días) // listas cerradas: las manda el servidor (se editan en contratos.php)
 let mes=''; // mes a la vista, 'YYYY-MM' (por la fecha del contrato)
@@ -762,11 +763,12 @@ function tableroHtml(k,c){
   const quien=l=>(l||[]).length?' · '+l.join(', '):'';
   const turno=()=>k.fecha?fch(k.fecha)+(k.hora?' · '+k.hora+' hs':''):'';
   const venc=!!k.limite&&k.limite<HOY;
-  const med=k.medido_at?'Medida el '+fch(k.medido_at)+quien(k.medidor):(k.etapa==='medir'?(turno()?'Coordinada para el '+turno():'Sin fecha de medición')+quien(k.medidor):'');
-  const inst=k.etapa==='instalar'?(turno()||'Sin turno de instalación')+quien(k.equipo):'';
+  const med=sinMed(k)?'Sin medición':(k.medido_at?'Medida el '+fch(k.medido_at)+quien(k.medidor):(k.etapa==='medir'?(turno()?'Coordinada para el '+turno():'Sin fecha de medición')+quien(k.medidor):''));
+  // Si la mesada se retira, en Por instalar el turno es el día en que pasa a buscarla (no hay instaladores).
+  const inst=k.etapa==='instalar'?(k.retira?(turno()||'Sin día de retiro'):(turno()||'Sin turno de instalación')+quien(k.equipo)):'';
   let h='<ul class="lista-c">'+li('Etapa',ETAPAS[k.etapa]||k.etapa)+li('Medición',med)
     +li('Entrega',k.limite&&k.etapa!=='archivar'?(venc?'Plazo vencido el '+fch(k.limite):'Vence el '+fch(k.limite)):'')
-    +li('Instalación',inst)+li('Nota del tablero',k.nota)+'</ul>'+fotosHtml(c);
+    +li(k.retira?'Retiro':'Instalación',inst)+li('Nota del tablero',k.nota)+'</ul>'+fotosHtml(c);
   if((k.historia||[]).length){
     h+='<details class="t-hist"><summary>Historial del tablero</summary>'+k.historia.map(et=>'<div class="e"><b>'+esc(et.etapa)+'</b>'+(et.salio?' · salió el '+esc(fch(et.salio)):'')+(et.dias!=null?' · estuvo '+(et.dias===0?'menos de un día':(et.dias===1?'1 día':et.dias+' días')):'')+'</div>'
       +(et.items.length?et.items.map(x=>'<div class="i"><span>'+esc(x.txt)+'</span><span>'+(x.fecha?esc(fch(x.fecha)):'—')+'</span></div>').join(''):'<div class="i"><span>Sin tildes cargados</span><span></span></div>')).join('')+'</details>';
@@ -892,10 +894,12 @@ function sinFichaHtml(c){
 }
 // Lo que se dice de la obra debajo de su etapa: el turno (si la etapa lleva) y el plazo. "t" es todo junto;
 // "turno" y "plazo" van por separado para que en la planilla solo "Plazo vencido" quede en rojo.
+// ¿El medidor de la ficha es "Sin medición"? (una mesada que se retira y de la que el cliente trae las medidas)
+const sinMed=k=>(k.medidor||[]).length===1&&k.medidor[0]===SIN_MED;
 function etapaDet(k){
   let turno='';
-  if(k.etapa==='medir')turno=k.medido_at?'Medida el '+fch(k.medido_at):(k.fecha?'Medición '+fch(k.fecha):'Sin fecha de medición');
-  else if(k.etapa==='instalar')turno=k.fecha?'Instalación '+fch(k.fecha)+(k.hora?' · '+k.hora:''):'Sin turno de instalación';
+  if(k.etapa==='medir')turno=sinMed(k)?'Sin medición':(k.medido_at?'Medida el '+fch(k.medido_at):(k.fecha?'Medición '+fch(k.fecha):'Sin fecha de medición'));
+  else if(k.etapa==='instalar')turno=k.fecha?(k.retira?'Retiro ':'Instalación ')+fch(k.fecha)+(k.hora?' · '+k.hora:''):(k.retira?'Sin día de retiro':'Sin turno de instalación');
   const venc=!!k.limite&&k.limite<HOY&&k.etapa!=='archivar';
   const plazo=k.limite&&k.etapa!=='archivar'?(venc?'Plazo vencido':'Vence '+fch(k.limite)):'';
   return {t:[turno,plazo].filter(Boolean).join(' · '),rojo:venc,turno:turno,plazo:plazo};
@@ -910,10 +914,11 @@ async function cargar(){
     $('papB').hidden=!EN_PAPELERA;$('papB').textContent='Papelera · '+EN_PAPELERA;
     if(!mes)mes=HOY.slice(0,7);
     TABLERO_OK=!!t;CARDS={};ETAPAS={};
-    if(t){t.cards.forEach(k=>{CARDS[k.key]=k;});t.etapas.forEach(e=>{ETAPAS[e.id]=e.titulo;});}
+    if(t){t.cards.forEach(k=>{CARDS[k.key]=k;});t.etapas.forEach(e=>{ETAPAS[e.id]=e.titulo;});SIN_MED=t.sin_medicion||SIN_MED;}
     $('err').hidden=true;
     dibujar();
     pasarNros();
+    pasarRetira();
     pasarNombres();
     traerDeFichas();
   }catch(e){$('err').textContent=e.message;$('err').hidden=false;$('lista').innerHTML='<div class="vacio">No se pudo cargar la lista.</div>';}
@@ -937,6 +942,24 @@ async function pasarNros(){
     try{await pedir(API_T,{cliente_nro:x[0].cliente_nro,sub:x[0].sub,accion:'nro_contrato',nro:x[1]});x[0].nro_contrato=x[1];}catch(e){}
   }
   pasandoNros=false;
+}
+// "Se retira" (dueño, 4/12/2026): el dato es del contrato y la ficha enlazada lo sigue. Se le pasa al guardar el
+// contrato, al cargarlo en Por medir, al enlazar y, por si algo de eso no llegó, al abrir esta página. La ficha de
+// un contrato desenlazado no se toca: queda como estaba hasta que se enlace con otro.
+// Solo lo hace quien puede editar contratos; si el tablero no contesta, no pasa nada.
+let pasandoRetira=false;
+async function pasarRetira(){
+  if(!EDITA||!TABLERO_OK||pasandoRetira)return;
+  const cambios=[];
+  CONTRATOS.forEach(c=>{const k=cardDe(c);if(k&&!!k.retira!==(c.retira==='si'))cambios.push([k,c.retira==='si']);});
+  if(!cambios.length)return;
+  pasandoRetira=true;
+  let hubo=false;
+  for(const x of cambios){
+    try{await pedir(API_T,{cliente_nro:x[0].cliente_nro,sub:x[0].sub,accion:'retira',valor:x[1]});x[0].retira=x[1];hubo=true;}catch(e){}
+  }
+  pasandoRetira=false;
+  if(hubo)dibujar();
 }
 // El contrato completa lo que le falta a su ficha: nombre, teléfono y dirección (dueño, 17 y 18/11/2026).
 // Un presupuesto hecho sin saber el nombre trae el teléfono en su lugar y casi nunca trae la dirección:
@@ -1043,7 +1066,8 @@ const pagado=c=>{const n=cuentas(c);return (n.tot.USD>0||n.tot.ARS>0)&&!debe(c);
 function sinTurno(c){
   const k=cardDe(c);if(!k)return false;
   if(k.etapa==='medir')return !k.fecha&&!k.medido_at&&!(k.checks&&k.checks.medido);
-  if(k.etapa==='instalar')return (!k.fecha||!k.hora)&&!(k.checks&&k.checks.instalado);
+  // la que se retira no lleva hora: le alcanza con el día en que pasa a buscarla
+  if(k.etapa==='instalar')return (!k.fecha||(!k.hora&&!k.retira))&&!(k.checks&&k.checks.instalado);
   return false;
 }
 // Exportar a CSV (dueño, 18/11/2026): baja lo que está en pantalla, con el mes, la búsqueda y los filtros puestos.
@@ -1066,7 +1090,7 @@ function exportarCSV(){
     ['Saldo USD',c=>nro(N(c).sal.USD)],['Saldo $',c=>nro(N(c).sal.ARS)],['Seña',c=>c.sena?plata(c.sena.monto,c.sena.moneda):''],
     ['Estado del cobro',c=>saldoTxt(N(c)).l.join(' + ')]
   ]).concat([
-    ['Factura',c=>sn(c.factura)],['Muebles',c=>sn(c.muebles)],['Pileta',c=>V(c).bacha?BACHA[V(c).bacha]:''],['Modelo de bacha',c=>V(c).bacha==='nuestra'?V(c).bacha_modelo:''],
+    ['Factura',c=>sn(c.factura)],['Muebles',c=>sn(c.muebles)],['Se retira',c=>sn(c.retira)],['Pileta',c=>V(c).bacha?BACHA[V(c).bacha]:''],['Modelo de bacha',c=>V(c).bacha==='nuestra'?V(c).bacha_modelo:''],
     ['Presupuesto adjunto',c=>c.archivo?'SI':'NO'],['Enlazado con el tablero',c=>kd(c)?'SI':(c.enlace?'La ficha ya no está en el tablero':'NO')],['Completo',c=>completo(c)?'SI':'NO'],
     ['Etapa',c=>kd(c)?(ETAPAS[kd(c).etapa]||kd(c).etapa):''],
     ['Medición',c=>{const k=kd(c);return k?(k.medido_at?'Medida el '+dia(k.medido_at):(k.etapa==='medir'&&k.fecha?dia(k.fecha)+(k.hora?' '+k.hora:''):'')):dia(c.medicion);}],
@@ -1198,7 +1222,7 @@ function dibujar(){
     else if(k){const d=etapaDet(k);
       let bajo='';
       if(d.rojo)bajo='<small class="rojo">Plazo vencido</small>';
-      else if(sinTurno(c))bajo='<small class="rojo">'+(k.etapa==='medir'?'Sin fecha de medición':(k.fecha?'Falta la hora · '+esc(fch(k.fecha)):'Sin turno de instalación'))+'</small>';
+      else if(sinTurno(c))bajo='<small class="rojo">'+(k.etapa==='medir'?'Sin fecha de medición':(k.fecha?'Falta la hora · '+esc(fch(k.fecha)):(k.retira?'Sin día de retiro':'Sin turno de instalación')))+'</small>';
       else if(sd)bajo='<small class="sena-d">Seña distinta en el tablero</small>';
       else if(d.turno&&(k.etapa==='instalar'||!k.medido_at))bajo='<small>'+esc(d.turno)+'</small>';
       else if(d.plazo)bajo='<small>'+esc(d.plazo)+'</small>';
@@ -1212,7 +1236,7 @@ function dibujar(){
       +'<div class="c-fec">'+(mismoDia?'':esc(fecha)+(dt?'<small>'+DIAS[dt.getDay()]+'</small>':''))+'</div>'
       +'<div class="c-nro">'+(c.nro?esc(c.nro)+(c.presup&&!c.presup.existe?'<span class="duda" title="Ese N° no está en Presupuestos: o está mal escrito, o ya se borró (los presupuestos duran 180 días).'+(c.archivo?' El contrato conserva el presupuesto adjunto.':'')+'">?</span>':''):'<span class="falta">Sin N°</span>')+(c.contrato_paralelo?'<small>ctto '+esc(c.contrato_paralelo)+'</small>':'')+'</div>'
       +'<div class="c-cli"><div class="f-nom">'+esc(v.cliente)+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
-      +'<div class="c-mat"><div class="f-mat">'+(esc(v.material)||'<span style="color:var(--text3)">Sin material</span>')+'</div></div>'
+      +'<div class="c-mat"><div class="f-mat">'+(esc(v.material)||'<span style="color:var(--text3)">Sin material</span>')+'</div>'+(c.retira==='si'?'<div class="f-sub">Retira</div>':'')+'</div>'
       +'<div class="c-tab"><div class="tab">'+tab+'</div></div>'
       // la plata: sin total se dice una vez, en su columna; lo que no hay queda en blanco (antes, una raya en cada celda)
       +'<div class="der"><span class="rot">Total</span><div class="plata'+(sinTotal?' nada':'')+'">'+(sinTotal?'Sin total':tot.map(x=>'<span>'+x+'</span>').join(''))+'</div></div>'
@@ -1278,6 +1302,7 @@ function verFicha(c){
     +fila('Pileta',v.bacha?esc(bachaTxt(v)):'')
     +fila('Factura',c.factura?(c.factura==='si'?'Sí':(c.factura==='cf'?'Consumidor final':'No')):'')
     +fila('Muebles',c.muebles?(c.muebles==='si'?'Colocados':'Sin colocar'):'')
+    +fila('Se retira',c.retira?(c.retira==='si'?'Sí':'No'):'')
     +fila('Ctto paralelo',esc(c.contrato_paralelo))
     +fila('Vendedor',esc(c.vendedor))
     +fila('Procedencia',esc(c.procedencia))
@@ -1296,7 +1321,7 @@ function abrirFicha(id){
   // Enlazado y con la ficha a la vista: lo operativo se edita en el tablero (un solo lugar por dato).
   const fijo=!!k,ro=fijo?' readonly':'';
   const dif=c?senaDif(c):null;
-  F={id:c?c.id:'',factura:c?c.factura:'',muebles:c?c.muebles:'',bacha:c?v.bacha:'',pagos:c?(c.pagos||[]).slice():[],fijo:fijo,
+  F={id:c?c.id:'',factura:c?c.factura:'',muebles:c?c.muebles:'',retira:c?(c.retira||''):'',bacha:c?v.bacha:'',pagos:c?(c.pagos||[]).slice():[],fijo:fijo,
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
   const val=x=>esc(x==null?'':x);
@@ -1345,6 +1370,10 @@ function abrirFicha(id){
     +'<div class="campo">Muebles colocados'+opcHtml('muebles',[['si','Sí'],['no','No']],F.muebles)+'</div></div>'
     +'<div class="campo">Pileta'+opcHtml('bacha',[['nuestra','Nuestra'],['cliente','Del cliente'],['no','No lleva']],F.bacha,fijo)+'</div>'
     +'<label class="campo" id="cModelo"'+(F.bacha==='nuestra'?'':' hidden')+'>Modelo de pileta<input id="fModelo" value="'+val(v.bacha_modelo)+'" autocomplete="off"'+ro+'></label>'
+    // "Se retira" (dueño, 4/12/2026): el selector vive acá, en el contrato, para no cargar la ficha. Enlazado, se
+    // puede cambiar igual: al guardar viaja a la ficha, que en Por medir y en Por instalar pasa a tener los tildes
+    // de una mesada que se retira.
+    +'<div class="campo">Se retira <i>· el cliente pasa a buscar la mesada</i>'+opcHtml('retira',[['si','Sí'],['no','No']],F.retira)+'</div>'
     +(c&&c.enlace?'':'<label class="campo">Medición coordinada <i>· si ya tiene día</i><input id="fMedicion" type="date" value="'+val(c&&c.medicion)+'"></label>');
   h+='<div class="m-err" id="mErr" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div>';
   abrirModal(h,false,true);
@@ -1358,7 +1387,7 @@ function datosForm(){
   return {nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
     contrato:F.contrato||'',contrato_paralelo:g('fCttoP'),material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
     sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),
-    sena_aplica:destino(g('fSenM')||'ARS',{USD:num(g('fTotU')),ARS:num(g('fTotA'))},{USD:num(g('fTotU')),ARS:num(g('fTotA'))}),sena_cotizacion:num(g('fSenC'))||'',factura:F.factura,muebles:F.muebles,bacha:F.bacha,
+    sena_aplica:destino(g('fSenM')||'ARS',{USD:num(g('fTotU')),ARS:num(g('fTotA'))},{USD:num(g('fTotU')),ARS:num(g('fTotA'))}),sena_cotizacion:num(g('fSenC'))||'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:F.bacha==='nuestra'?g('fModelo'):'',medicion:g('fMedicion'),nota:g('fNota')};
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
@@ -1472,6 +1501,12 @@ async function guardar(){
     try{await pedir(API_T,{cliente_nro:p[0],sub:+p[1],accion:'check',clave:'sena',valor:true,monto:d.sena_monto,moneda:d.sena_moneda,solo_si_vacia:true});}
     catch(e){aviso=' La seña no se pudo tildar en el tablero: '+e.message;}
   }
+  // "Se retira" viaja a la ficha enlazada (si por algo no llega, se vuelve a mandar al abrir esta página: pasarRetira).
+  if(key&&CARDS[key]&&!!CARDS[key].retira!==(d.retira==='si')){
+    const p=key.split('-');
+    try{await pedir(API_T,{cliente_nro:p[0],sub:+p[1],accion:'retira',valor:d.retira==='si'});}
+    catch(e){aviso+=' No se pudo avisar al tablero que '+(d.retira==='si'?'se retira':'ya no se retira')+': '+e.message;}
+  }
   cerrarModal();
   if(/^\d{4}-\d{2}/.test(d.fecha||'')&&!llano(q).trim())mes=d.fecha.slice(0,7);
   toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+aviso);
@@ -1487,7 +1522,7 @@ function pedirEnviar(id){
   let h='<h3>Cargar en Por medir</h3>';
   // (dueño, 18/11/2026) La ficha nace siempre con un código interno, tenga o no N° el contrato. El N° es un
   // dato que comparten: no se aprueba ningún presupuesto ni se toca nada de la pestaña Presupuestos.
-  h+='<div class="bajada">Se crea la ficha en Por medir del tablero con estos datos, enlazada con este contrato. El total, los pagos y lo demás del contrato quedan acá.'+(c.nro&&c.presup&&c.presup.cliente&&String(c.presup.cliente).trim().toLowerCase()!==String(c.cliente||'').trim().toLowerCase()?'<br><b>Ojo:</b> el presupuesto N° '+esc(c.nro)+' figura a nombre de '+esc(c.presup.cliente)+'. Si el N° está mal, corregilo en el contrato.':'')+'</div><ul class="lista-c">'+li('N° de presupuesto',c.nro)+li('Cliente',c.cliente)+li('Teléfono',telLindo(c.telefono))+li('Dirección',c.direccion)+li('Material',c.material)+li('Pileta',bachaTxt(c))+li('Medición',fch(c.medicion))+li('Seña',c.sena?plata(c.sena.monto,c.sena.moneda):'')+'</ul>';
+  h+='<div class="bajada">Se crea la ficha en Por medir del tablero con estos datos, enlazada con este contrato. El total, los pagos y lo demás del contrato quedan acá.'+(c.nro&&c.presup&&c.presup.cliente&&String(c.presup.cliente).trim().toLowerCase()!==String(c.cliente||'').trim().toLowerCase()?'<br><b>Ojo:</b> el presupuesto N° '+esc(c.nro)+' figura a nombre de '+esc(c.presup.cliente)+'. Si el N° está mal, corregilo en el contrato.':'')+'</div><ul class="lista-c">'+li('N° de presupuesto',c.nro)+li('Cliente',c.cliente)+li('Teléfono',telLindo(c.telefono))+li('Dirección',c.direccion)+li('Material',c.material)+li('Pileta',bachaTxt(c))+li('Se retira',c.retira==='si'?'Sí: la ficha nace con los tildes de una mesada que se retira':'')+li('Medición',fch(c.medicion))+li('Seña',c.sena?plata(c.sena.monto,c.sena.moneda):'')+'</ul>';
   h+='<div class="m-err" id="mErr" hidden></div><div class="btns"><button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-foco data-confirmar-enviar="'+esc(c.id)+'">Cargar en Por medir</button></div>';
   abrirModal(h,true,false);
 }
@@ -1635,6 +1670,7 @@ function pedirSinContrato(){
 function crearDeFicha(k){
   return pedir(API,{accion:'crear',cliente:k.nombre||'Sin nombre',telefono:telLindo(k.celular),direccion:k.direccion,material:k.material,
     nro:k.manual?'':k.cliente_nro+(k.sub>1?'-'+k.sub:''),fecha:HOY,bacha:k.bacha,bacha_modelo:k.bacha==='nuestra'?k.bacha_modelo:'',
+    retira:k.retira?'si':'', // la ficha ya se retiraba: su contrato nuevo lo dice, así no se lo saca
     sena_monto:k.sena?k.sena.monto:0,sena_moneda:k.sena?k.sena.moneda:'ARS',enlace:{cliente_nro:k.cliente_nro,sub:k.sub}});
 }
 async function crearUno(key){

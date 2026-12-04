@@ -221,13 +221,17 @@ try {
     bs_lock_release($fp);
     bs_cargar_ciclo_nuevo($target_nro . '-1');
 
-    // El N° compartido queda en la ficha desde el primer momento.
-    if ($bs_nro !== '') {
+    // El N° compartido queda en la ficha desde el primer momento. Y si el contrato dice que la mesada se
+    // retira (dueño, 4/12/2026), la ficha nace sabiéndolo: sus tildes ya son los de una que se retira.
+    $bs_ini = [];
+    if ($bs_nro !== '') $bs_ini['nro_contrato'] = $bs_nro;
+    if (($bs_con['retira'] ?? '') === 'si') $bs_ini['retira'] = true;
+    if ($bs_ini) {
         if (!is_dir(BS_TABLERO_DIR)) @mkdir(BS_TABLERO_DIR, 0755, true);
         $bs_ft = bs_lock_acquire(BS_TABLERO_LOCK);
         if ($bs_ft) {
             $bs_t = bs_tablero_leer();
-            $bs_t['obras'][$target_nro . '-1'] = array_merge((array)($bs_t['obras'][$target_nro . '-1'] ?? []), ['nro_contrato' => $bs_nro]);
+            $bs_t['obras'][$target_nro . '-1'] = array_merge((array)($bs_t['obras'][$target_nro . '-1'] ?? []), $bs_ini);
             bs_write_json_atomic(BS_TABLERO_FILE, $bs_t);
             bs_lock_release($bs_ft);
         }

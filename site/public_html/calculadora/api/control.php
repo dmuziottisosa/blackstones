@@ -83,9 +83,10 @@ foreach (@scandir(BS_CLIENTES_DIR) ?: [] as $f) {
     foreach ((array)($cli['cotizaciones'] ?? []) as $cot) {
         if (($cot['estado'] ?? '') !== 'aprobado') continue;
         $key = $nro . '-' . intval($cot['sub'] ?? 0);
-        $obra = array_merge(bs_tablero_obra_vacia(), (array)($tablero['obras'][$key] ?? []));
+        $obra = bs_tablero_normalizar(array_merge(bs_tablero_obra_vacia(), (array)($tablero['obras'][$key] ?? [])));
         $et = isset($BS_ETAPAS[$obra['etapa']]) ? $obra['etapa'] : 'medir';
-        $def = $BS_ETAPAS[$et];
+        // La etapa de ESTA ficha: una que se retira (dueño, 4/12/2026) tiene otros tildes en Por medir y en Por instalar.
+        $def = bs_tablero_etapa($et, $obra);
         $checks = is_array($obra['checks']) ? $obra['checks'] : [];
         $faltan = [];
         foreach ($def['checks'] as $cid => $label) { if (empty($checks[$cid]) && !bs_tablero_tilde_liberado($et, $cid, $obra)) $faltan[] = $label; }
@@ -98,6 +99,8 @@ foreach (@scandir(BS_CLIENTES_DIR) ?: [] as $f) {
             'fecha' => $fecha_ok ? (string)$obra['fecha'] : '', 'hora' => ($fecha_ok && bs_tablero_hora_valida($obra['hora'])) ? (string)$obra['hora'] : '',
             'hecha' => ($def['cierra'] ?? '') !== '' && !empty($checks[$def['cierra']]),            // ya se midió / ya se instaló
             'conf' => !empty($checks[(string)($def['confirma'] ?? '')]),
+            // pide_conf: ¿esa ficha tiene un turno para confirmar? La que se retira no lo tiene en Por medir.
+            'pide_conf' => (string)($def['confirma'] ?? '') !== '', 'retira' => bs_tablero_retira($obra),
             'medido' => $medido, 'instalado' => bs_tablero_fecha_valida($inst) ? $inst : '',
             // el mismo plazo de entrega que muestra el tablero: el puesto a mano, o medición + 20 días corridos
             'limite' => bs_tablero_fecha_valida((string)$obra['plazo']) ? (string)$obra['plazo'] : ($medido !== '' ? date('Y-m-d', strtotime($medido . ' +' . BS_PLAZO_DIAS . ' days')) : ''),
@@ -175,21 +178,29 @@ foreach (['medir' => ['medición', 'med', 'Medido'], 'instalar' => ['instalació
     foreach ($por_dia as $fecha => $lista) {
         $link = '/presupuestos/calendario.php?crono=' . $T[1] . '&dia=' . $fecha;
         // 1a. Confirmar los turnos: dos días hábiles antes, y hasta el mismo día.
-        if (bs_control_desde($fecha, BS_CONTROL_DIAS_ANTES) <= $HOY) {
+        // Una ficha que se retira no tiene turno que confirmar en Por medir: no entra en esta cuenta. En Por
+        // instalar sí (se confirma el día en que pasa a retirar), y se dice cuántos de los turnos son retiros.
+        $lc = array_values(array_filter($lista, function ($x) { return $x['pide_conf']; }));
+        if ($lc && bs_control_desde($fecha, BS_CONTROL_DIAS_ANTES) <= $HOY) {
+            $todas = $lista; $lista = $lc;
             $n = count($lista);
             $ok = count(array_filter($lista, function ($x) { return $x['conf']; }));
-            $sin_hora = count(array_filter($lista, function ($x) { return $x['hora'] === ''; }));
+            $ret = count(array_filter($lista, function ($x) { return $x['retira']; }));
+            // el retiro no lleva hora obligatoria: no se cuenta como "sin hora"
+            $sin_hora = count(array_filter($lista, function ($x) { return $x['hora'] === '' && !$x['retira']; }));
             $pend = array_values(array_filter($lista, function ($x) { return !$x['conf']; }));
             usort($pend, function ($a, $b) { return strcmp($a['hora'] === '' ? '99' : $a['hora'], $b['hora'] === '' ? '99' : $b['hora']); });
             $sin_conf = array_column($pend, 'key');
             $det = [$s($n, '1 turno', '# turnos'), $ok === $n ? $s($n, 'confirmado', 'todos confirmados') : ($ok . ' de ' . $n . ($ok === 1 ? ' confirmado' : ' confirmados'))];
             if ($sin_hora) $det[] = $s($sin_hora, '1 sin hora', '# sin hora');
+            if ($ret && $ret < $n) $det[] = $s($ret, '1 es un retiro', '# son retiros');
             $armar(1, 'turnos-' . $et . '-' . $fecha, array_column($lista, 'key'), [
-                'para' => $fecha, 'titulo' => 'Confirmar los turnos de ' . $T[0] . ' del ' . $dia_txt($fecha),
+                'para' => $fecha, 'titulo' => ($ret === $n ? $s($n, 'Confirmar el retiro', 'Confirmar los retiros') : 'Confirmar los turnos de ' . $T[0]) . ' del ' . $dia_txt($fecha),
                 'detalle' => implode(' · ', $det), 'cuando' => $cuando($fecha), 'falta' => $dias_a($fecha),
                 'confirmados' => $ok, 'completo' => $ok === $n, 'link' => $link, 'link_txt' => 'Ver la ruta →',
                 'fichas_txt' => 'Falta confirmar', 'fichas_keys' => $sin_conf,
             ]);
+            $lista = $todas;
         }
         // 1b. El día hábil anterior: lo que falta para poder ir. Solo aparece si falta algo.
         if (bs_control_desde($fecha, 1) <= $HOY) {
@@ -198,7 +209,8 @@ foreach (['medir' => ['medición', 'med', 'Medido'], 'instalar' => ['instalació
                 $det = array_filter([$a ? $s(count($a), '1 sin dirección', '# sin dirección') : '', $b ? $s(count($b), '1 sin teléfono', '# sin teléfono') : '']);
                 $tit = 'Completar los datos de la medición del ' . $dia_txt($fecha);
             } else {
-                $a = array_filter($lista, function ($x) { return empty($x['checks']['equipo']); }); $b = array_filter($lista, function ($x) { return empty($x['checks']['dir_ok']); });
+                // la que se retira no lleva instaladores ni dirección confirmada: no hay nada que prepararle
+                $a = array_filter($lista, function ($x) { return !$x['retira'] && empty($x['checks']['equipo']); }); $b = array_filter($lista, function ($x) { return !$x['retira'] && empty($x['checks']['dir_ok']); });
                 $det = array_filter([$a ? $s(count($a), '1 sin instaladores', '# sin instaladores') : '', $b ? $s(count($b), '1 sin dirección confirmada', '# sin dirección confirmada') : '']);
                 $tit = 'Preparar la instalación del ' . $dia_txt($fecha);
             }
@@ -224,7 +236,7 @@ foreach (['medir' => ['medición', 'med', 'Medido'], 'instalar' => ['instalació
 // 2. TALLER Y PLAZO
 // ============================================================
 // 2a. Dar turno de instalación: en Por instalar, sin día u hora, con el plazo a 7 días o menos.
-$l = $filtrar(function ($o) use ($mas) { return $o['et'] === 'instalar' && !$o['hecha'] && ($o['fecha'] === '' || $o['hora'] === '') && $o['limite'] !== '' && $o['limite'] <= $mas(7); });
+$l = $filtrar(function ($o) use ($mas) { return $o['et'] === 'instalar' && !$o['hecha'] && ($o['fecha'] === '' || ($o['hora'] === '' && !$o['retira'])) && $o['limite'] !== '' && $o['limite'] <= $mas(7); }); // el retiro no pide hora
 if ($l) {
     $n = count($l); $primero = $mas_vieja($l, 'limite');
     $venc = count(array_filter($l, function ($x) use ($HOY) { return $x['limite'] < $HOY; }));

@@ -57,6 +57,11 @@ function bs_require_permiso($permiso) {
         register_shutdown_function(function () use ($permiso, $d) {
             $c = http_response_code();
             if (!empty($GLOBALS['bs_no_registrar'])) return; // el endpoint avisó que no cambió nada
+            // Lo que el endpoint quiera sumar al renglón (hoy, el tablero: "retira=si" cuando la ficha se
+            // retira, para nombrar el tilde con su texto). Solo datos sueltos, y nunca uno que se llame "clave".
+            if (is_array($GLOBALS['bs_registro_mas'] ?? null)) {
+                foreach ($GLOBALS['bs_registro_mas'] as $k => $v) { if (is_string($k) && $k !== 'clave' && is_scalar($v)) $d[$k] = $v; }
+            }
             if ($c === false || $c < 400) auth_registrar($permiso, $d);
         });
     }

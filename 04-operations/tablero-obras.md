@@ -105,6 +105,8 @@ Los colores se cambian en un solo lugar: las clases `.et-*` al principio del CSS
 | **Por archivar** | — | Saldo cobrado |
 | **Retiro en local** (cuadro aparte, abajo) | Retiro | Seña cobrada · Pieza terminada · Se avisó al cliente · Retirada · Saldo cobrado |
 
+Una mesada que **se retira** (lo dice su contrato) hace el mismo camino, con otros tildes en Por medir y en Por instalar. → "Se retira", al final de este doc.
+
 ### Las aprobaciones (17/11/2026)
 
 Cada etapa de trabajo cierra con una aprobación: **Medición aprobada**, **Corte aprobado**, **Fabricación aprobada** e **Instalación aprobada**. Las dos de las puntas se sumaron el 17/11/2026, cuando el sistema pasó a tener usuarios.
@@ -237,6 +239,8 @@ Columnas: N°, cliente, teléfono, dirección, zona, material, trabajo, etapa, t
 Sirve para corroborar contra la planilla o para pasarle el estado del tablero a alguien que no entra al sistema. **El archivo tiene nombres, teléfonos y direcciones de clientes: no se sube al repo** (es público) ni se manda por canales abiertos. No incluye las obras archivadas: esas están en Presupuestos · Entregados.
 
 ## Retiro en local
+
+> **No confundir con "Se retira" (4/12/2026).** Esto es el cuadro aparte de la primera versión, que sigue desactivado. Desde el 4/12/2026 una mesada que el cliente pasa a buscar se marca en su contrato y sigue en las columnas, con sus propios tildes. → "Se retira", al final de este doc.
 
 > **Desactivado por ahora (15/11/2026, decisión del dueño).** No aparece el cuadro de abajo, ni el botón "Retira en el local", ni los retiros en el calendario, y el servidor rechaza mover una obra ahí. Si alguna obra ya estaba en Retiro, el cuadro se sigue mostrando solo para esa obra hasta que se la devuelva a las columnas. Para volver a activarlo: borrar la línea `'oculta' => true` de la etapa `retiro` en `site/public_html/calculadora/api/_tablero.php` y subir ese archivo. Lo que sigue describe cómo funciona cuando está activo.
 
@@ -425,3 +429,22 @@ Criterio del dueño: "un sistema serio, simple y claro; efectivo y elegante". El
 - **En el Cronograma** cada obra tiene su casillero "Turno confirmado" y cada día dice cuántas van ("3 de 5 confirmadas"). Es el mismo tilde de la ficha.
 - **Qué etapa lo tiene** lo define `confirma` en `$BS_ETAPAS` (`_tablero.php`); la regla de "ya no se pide" está en `bs_tablero_tilde_liberado()`.
 - No hay avisos automáticos (se evaluó Telegram y el dueño lo descartó) ni un botón que abra WhatsApp (abre otra ventana, no la que ya está en uso).
+
+## Se retira (4/12/2026)
+
+El cliente pasa a buscar la mesada: no se la llevamos ni se la colocamos. **No es una columna ni un cuadro aparte** (dueño: "¿merece un cuadro o columna aparte? No"): la ficha hace el mismo camino que las demás y le cambian algunos tildes. El porqué y lo que todavía falta que confirme el dueño: `01-strategy/decision-log/2026-12-04-se-retira.md`.
+
+- **El dato se pone en el contrato**, no en la ficha: selector "Se retira: Sí / No" en Relación-Contrato (dueño: "para no saturar la ficha"). La ficha enlazada lo recibe al guardar el contrato, al cargarlo en Por medir, al enlazarlo y al abrir Relación-Contrato. → `relacion-contrato.md`
+- **En la ficha lo dice "· Retira"**, en gris, al lado del nombre: el lugar donde iría la zona del flete. Sin etiqueta ni color nuevos. El buscador las encuentra escribiendo "retira".
+- **Por medir:** "Plazo de entrega" · Medidor · Medido · Medidas y planos listos · Trajo la seña · Tenemos la bacha · Tenemos la placa · Medición aprobada. No van "Turno confirmado" ni "Piso y ascensor".
+- **Por instalar:** "Día de retiro confirmado" y "Retirado y conforme", que es el botón de la etapa ("Marcar retirado"). No van "Dirección confirmada", "Instaladores", "Entregado y conforme" ni "Instalación aprobada". La fecha es el **día de retiro**; **la hora es opcional** (dueño, 4/12/2026: "la hora que pasa a retirar puede ser opcional de poner"). Sin día, la ficha cerrada dice "Sin día de retiro"; no dice "Sin turno" ni "Falta la hora".
+- **Por cortar, Por fabricar y Por archivar** no cambian.
+- **"Plazo de entrega" es el plazo del calendario.** No es un dato nuevo (dueño: "el mismo elemento que ya tiene calendario y que no deben ser diferentes"): es el plazo puesto a mano de la ficha. El tilde no se guarda: está puesto cuando la ficha tiene ese plazo. Tocarlo abre una ventana con el día; la primera vez propone 12 días corridos (desde la medición, o desde hoy), que es lo que se promete para retirar, y se puede cambiar. Lo que se pone ahí se ve en el calendario como "Vence"; lo que se pone en el calendario prende el tilde. Dejando el día vacío se apaga. **Frena el pase a Por cortar.**
+- **"Sin medición"** es una opción más del medidor, solo en estas fichas, para cuando el cliente trae las medidas. Va sola (no junto con un nombre). Deja la obra como ya medida: "Medido" queda puesto solo, la ficha baja a "Ya medidas", no muestra "Marcar medido" y cerrada dice "Sin medición". Si después se le pone un medidor, ese "Medido" se va, y "Medición aprobada" con él.
+- **"Retirado y conforme" es el mismo tilde que "Instalado"** (`instalado`): la obra no vence más y queda marcada en el calendario en su día, igual que una instalada.
+- **Cambiar el selector no borra nada.** Los tildes que la ficha tenía y esa forma no usa quedan guardados y vuelven a verse si el contrato vuelve a decir que no se retira.
+- **Calendario:** el día de retiro dice "· Retira" y se llama "Retiro". En el Cronograma de instalación figura en su día ("2 instalaciones y 1 retiro"), con "Pasa a retirar", sin instaladores ni dirección, y no entra en la ruta del mapa. En el de medición, si tiene día de medición, figura sin casillero de confirmación. Un plazo que se le pone desde el calendario queda siempre como definido, aunque coincida con el normal.
+- **Control:** el retiro entra en "Confirmar los turnos de instalación" de su día y el detalle lo dice ("1 es un retiro"); en el de medición no entra. → `reportes.md`
+- **Exportar tablero** suma la columna "Se retira". El registro nombra sus tildes con su texto ("Retirado y conforme").
+- **Dónde está:** `$BS_ETAPAS_RETIRA` en `calculadora/api/_tablero.php` dice solo lo que cambia en cada etapa; `bs_tablero_etapa($id, $obra)` devuelve la etapa para esa ficha y es por donde pasa todo lo que mira sus tildes. En las páginas, `defDe(c)`. Para cambiar un tilde o un texto de las que se retiran se toca ese array y nada más.
+- **Para subirlo:** `_tablero.php` primero (los demás archivos usan sus funciones); las páginas, al final.

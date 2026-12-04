@@ -367,6 +367,7 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .fantasma .c-prox{display:none}
 .c-id b{font-weight:700;font-variant-numeric:tabular-nums}
 .c-id .zona{color:var(--text3);font-weight:500}
+.c-id .zona.nb{white-space:nowrap} /* "· Retira": si no entra al lado del nombre, baja entero */
 .c-id b.sin-nro{color:var(--text3);font-weight:700}
 .c-mat{color:var(--text2);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
 .c-contrato{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:3px 0;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);text-decoration:none;white-space:nowrap}
@@ -850,6 +851,12 @@ function linkValido(t){
 }
 
 let ETAPAS=[];      // definición de etapas (viene del server)
+// "Se retira" (dueño, 4/12/2026): el cliente pasa a buscar la mesada. El dato es del contrato y viaja a la ficha
+// (c.retira). No es otra columna: la ficha hace el mismo camino, con otros tildes en Por medir y en Por instalar.
+// ETAPAS_RET trae esas etapas ya completas; defDe(c) elige la que le toca a cada ficha.
+let ETAPAS_RET={};  // id de etapa → su definición para una ficha que se retira (viene del server)
+let SIN_MED='Sin medición'; // la opción que se suma a los medidores en una ficha que se retira (viene del server)
+let PLAZO_RET=12;   // días corridos que se proponen como plazo de una que se retira (viene del server)
 let INSTALADORES=[];// quiénes instalan (viene del server)
 let FABRICADORES=[];// quiénes fabrican (viene del server)
 let CORTADORES=[];  // quiénes cortan (viene del server)
@@ -1093,6 +1100,7 @@ async function cargar(){
     const j=await pedir(API);
     if(drag)return; // no redibujar con una tarjeta en el aire
     ETAPAS=j.etapas;CARDS=j.cards;HOY=j.hoy;
+    ETAPAS_RET={};(j.etapas_retira||[]).forEach(e=>{ETAPAS_RET[e.id]=e;});SIN_MED=j.sin_medicion||SIN_MED;PLAZO_RET=j.plazo_retira||PLAZO_RET;
     cargarEnlaces(); // aparte y sin esperar: el tablero no depende de esto
     $('papB').hidden=!j.papelera;$('papB').textContent='Papelera · '+(j.papelera||0);
     $('archB').hidden=!j.archivadas;$('archB').textContent='Archivadas · '+(j.archivadas||0);ajustarTopeMenu();INSTALADORES=j.instaladores||[];FABRICADORES=j.fabricadores||[];CORTADORES=j.cortadores||[];APROB=j.aprobaciones||[];PUEDE_APROBAR=!!j.puede_aprobar;MEDIDORES=j.medidores||[];
@@ -1104,24 +1112,32 @@ async function cargar(){
 }
 
 const etapaDe=id=>ETAPAS.find(e=>e.id===id);
+// La etapa PARA ESA FICHA: la común o, si la mesada se retira, la suya (mismo id, otros tildes y otros textos).
+// Todo lo que mira los tildes, la fecha o el botón de una ficha pasa por acá. Lo que es de la columna (título,
+// filtros, avisos) sigue saliendo de etapaDe().
+const defEn=(c,id)=>(c&&c.retira&&ETAPAS_RET[id])||etapaDe(id);
+const defDe=c=>defEn(c,c.etapa);
+// ¿El medidor de la ficha es "Sin medición"? (el cliente trae las medidas: la obra queda como ya medida)
+const sinMed=c=>c.medidor.length===1&&c.medidor[0]===SIN_MED;
 const cardDe=key=>CARDS.find(c=>c.key===key);
 const columnas=()=>ETAPAS.filter(e=>!e.aparte); // las columnas, en orden
 // Qué le falta a la tarjeta para salir de su etapa: los tildes del trabajo. Mismas reglas que el servidor.
 // No frenan el pase (dueño, 18/11/2026): el día y la hora del turno, ni "Turno confirmado".
 const liberado=(c,e,k)=>!!e.confirma&&k.id===e.confirma;
 function faltanDe(c,e){
+  e=defEn(c,e.id); // aunque llegue la etapa de la columna, se miran los tildes de ESA ficha
   return e.checks.filter(k=>!c.checks[k.id]&&!liberado(c,e,k)).map(k=>k.label);
 }
 // A la obra le falta el turno que su etapa exige para salir (Por instalar: día y hora).
 function sinTurno(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   if(e.exige_fecha)return !hecho(c)&&(!c.fecha||!!(e.pide_hora&&!c.hora)); // Por instalar: falta el día o la hora (ya instalada, no aplica)
   if(e.avisa_fecha)return !c.fecha&&!hecho(c);                // Por medir: sin fecha acordada (si ya se midió, no aplica)
   return false;
 }
 // La obra ya cumplió el paso principal de su etapa (en Por medir: ya se midió).
 function hecho(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   return !!(e.boton&&c.checks[e.boton]);
 }
 // "Por avanzar": la ficha necesita que alguien haga algo YA para no quedarse parada.
@@ -1129,7 +1145,7 @@ function hecho(c){
 //   - tenía fecha y se le pasó sin hacerse
 //   - le falta un paso que la etapa marca como urgente (Por cortar: entregarla al cortador)
 function urgente(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   if(!e.boton)return false;
   return hecho(c)||atrasada(c)||(e.urge||[]).some(k=>!c.checks[k]);
 }
@@ -1149,7 +1165,7 @@ function motivosAvanzar(e,cards,html){
 // Son días corridos desde la medición: vence el día exacto (c.limite), no al terminar la semana.
 // Una obra ya instalada no vence más (dueño, 19/11/2026): el plazo es para entregar, y ya se entregó.
 function plazo(c){
-  if(!c.limite||c.etapa==='archivar'||(etapaDe(c.etapa).boton==='instalado'&&c.checks.instalado))return '';
+  if(!c.limite||c.etapa==='archivar'||(defDe(c).boton==='instalado'&&c.checks.instalado))return '';
   return c.limite<HOY?'vencida':(c.limite<=masDias(HOY,6)?'cerca':'');
 }
 function masDias(iso,n){const d=partes(iso);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -1160,7 +1176,7 @@ let CHOQUES={}; // key → ["David también instala 10:00 hs · 0041 Carolina P.
 function minutos(h){const m=/^(\d\d):(\d\d)$/.exec(h||'');return m?m[1]*60+(+m[2]):null;}
 function calcularChoques(){
   CHOQUES={};
-  const l=CARDS.filter(c=>etapaDe(c.etapa).exige_fecha&&c.fecha&&c.fecha>=HOY&&c.hora&&c.equipo.length);
+  const l=CARDS.filter(c=>defDe(c).exige_fecha&&c.fecha&&c.fecha>=HOY&&c.hora&&c.equipo.length); // la que se retira no lleva instaladores
   const anotar=(a,b,quien)=>{(CHOQUES[a.key]=CHOQUES[a.key]||[]).push(quien.join(', ')+(quien.length>1?' también instalan ':' también instala ')+b.hora+' hs · '+(b.manual?(b.nro_contrato?b.nro_contrato+' ':''):b.cliente_nro+' ')+(nombreCorto(b.nombre)||''));};
   for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){
     const a=l[i],b=l[j];
@@ -1171,7 +1187,7 @@ function calcularChoques(){
 }
 const sePisa=c=>!!CHOQUES[c.key];
 function atrasada(c){ // la fecha pasó y no se cumplió (o la tarjeta sigue en la columna)
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   return !!(e.fecha&&c.fecha&&c.fecha<HOY&&!(e.cierra&&c.checks[e.cierra]));
 }
 // Qué falta para llevar la tarjeta a esa etapa (misma regla que el server):
@@ -1243,7 +1259,7 @@ function coincide(c){
   // Lo escrito entero es un teléfono: se busca como teléfono, en cualquiera de sus formas (antes "+54 9 11 …" se
   // partía en palabras y no encontraba nada). Si no coincide, sigue la búsqueda de siempre.
   if(buscadoTel&&telCoincide(buscadoTel,c.celular))return true;
-  if(!c._txt)c._txt=plano([c.cliente_nro+'-'+c.sub,c.nro_contrato||'',c.nombre,c.material,c.concepto,c.zona,c.direccion,c.celular,String(c.celular||'').replace(/\D/g,''),c.nota,NOTAS_C[c.key]||'',c.bacha_modelo,c.equipo.join(' '),c.fabrica.join(' '),c.medidor.join(' '),c.cortador.join(' ')].join(' '));
+  if(!c._txt)c._txt=plano([c.cliente_nro+'-'+c.sub,c.nro_contrato||'',c.nombre,c.material,c.concepto,c.zona,c.direccion,c.celular,String(c.celular||'').replace(/\D/g,''),c.nota,NOTAS_C[c.key]||'',c.bacha_modelo,c.equipo.join(' '),c.fabrica.join(' '),c.medidor.join(' '),c.cortador.join(' '),c.retira?'retira se retira':''].join(' '));
   return buscado.every(w=>c._txt.indexOf(w)>=0);
 }
 
@@ -1488,13 +1504,16 @@ function desplegada(c){
 // título que ya dice "vencida" (las ya hechas van arriba, fuera de las semanas).
 const conSemanas=e=>!e.fecha&&!e.aparte&&columnas().indexOf(e)<columnas().length-1;
 const bajoSemanaVencida=(c,e)=>!SOLO&&conSemanas(e)&&!hecho(c)&&!!c.semana&&masDias(c.semana,6)<HOY;
+// Al lado del nombre, en gris: la zona del flete. Si la mesada se retira, lo dice ahí (no hay flete ni zona):
+// es la única marca de "se retira" en la ficha, sin etiqueta ni color nuevos.
+const zonaHtml=c=>c.retira?' <span class="zona nb">· Retira</span>':(c.zona?' <span class="zona">· '+esc(c.zona)+'</span>':'');
 // La ficha plegada: N°, cliente, material y una fila de etiquetas con lo que hay que saber de un vistazo.
 function htmlPlegada(c,e,cls,estilo,pos){
   let h='<article class="'+cls+(conNotita(c)?' con-nt':'')+' plegada"'+estilo+' data-key="'+esc(c.key)+'" data-act="abrir">';
   h+=botonMenu(c);
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
   h+='<div class="c-id">'+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
-  if(c.zona)h+=' <span class="zona">· '+esc(c.zona)+'</span>';
+  h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
   // Segundo renglón: qué es (material y trabajo). El contador de tildes ("3 de 8") ya no va en la ficha cerrada: era un
@@ -1504,9 +1523,10 @@ function htmlPlegada(c,e,cls,estilo,pos){
   const lista=!faltanDe(c,e).length;
   const r=[],et=(txt,tipo)=>r.push('<span class="r'+(tipo?' '+tipo:'')+'">'+esc(txt)+'</span>');
   if(hecho(c)){
-    et(e.boton_listo+(c.boton_at?' · '+fechaCorta(c.boton_at):''),'ok');
+    // "Sin medición": no hubo medición que anotar; se dice eso y no "Ya medido".
+    et(e.boton==='medido'&&sinMed(c)?SIN_MED:e.boton_listo+(c.boton_at?' · '+fechaCorta(c.boton_at):''),'ok');
   }else if(e.fecha){
-    if(!c.fecha){if(e.exige_fecha||e.avisa_fecha)et(e.exige_fecha?'Sin turno':'Sin fecha','rojo');}
+    if(!c.fecha){if(e.exige_fecha||e.avisa_fecha)et(e.sin_fecha||(e.exige_fecha?'Sin turno':'Sin fecha'),'rojo');} // la que se retira: "Sin día de retiro"
     else{
       et((c.fecha===HOY?'Hoy':fechaCorta(c.fecha))+(c.hora?' · '+c.hora:'')+(atrasada(c)?' · atrasada':''),atrasada(c)?'rojo':(c.fecha===HOY?'hoy':''));
       if(e.exige_fecha&&e.pide_hora&&!c.hora&&!atrasada(c))et('Falta la hora','rojo');
@@ -1533,9 +1553,9 @@ function htmlPlegada(c,e,cls,estilo,pos){
   return h+'</article>';
 }
 function htmlCard(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c); // la etapa de ESTA ficha (si se retira, con sus tildes y sus textos)
   const cols=columnas();
-  const idx=cols.indexOf(e);
+  const idx=cols.findIndex(x=>x.id===c.etapa);
   const sig=idx>=0?cols[idx+1]:null;
   const pos=POS[c.key]||0;
   let cls='card'+(atrasada(c)?' alerta':(sinTurno(c)?' sin-turno':(sePisa(c)?' choque':'')))+(pos===1?' primera':''),estilo='';
@@ -1550,7 +1570,7 @@ function htmlCard(c){
 
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
   h+='<div class="c-id">'+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
-  if(c.zona)h+=' <span class="zona">· '+esc(c.zona)+'</span>';
+  h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
   if(mat)h+='<div class="c-mat">'+esc(mat)+'</div>';
@@ -1558,7 +1578,8 @@ function htmlCard(c){
 
   // El botón de la etapa (Medido / Cortado) es lo que más se ve en la tarjeta:
   // dice de un vistazo si ese trabajo ya se hizo o no. Tocarlo otra vez lo deshace.
-  if(e.boton){
+  // Con "Sin medición" no hay nada que marcar: "Medido" quedó puesto solo, y se cambia desde el medidor.
+  if(e.boton&&!(e.boton==='medido'&&sinMed(c)&&hecho(c))){
     h+=hecho(c)
       ?'<button type="button" class="c-hecho listo" data-act="check" data-clave="'+esc(e.boton)+'">'+esc(e.boton_listo)+(c.boton_at?' · '+esc(fechaCorta(c.boton_at)):'')+'</button>'
       :'<button type="button" class="c-hecho" data-act="check" data-clave="'+esc(e.boton)+'">'+esc(e.boton_txt)+'</button>';
@@ -1580,15 +1601,18 @@ function htmlCard(c){
   if(c.semana&&c.etapa!=='archivar'){
     // Lejos del plazo alcanza con la semana; cerca o vencido, se dice el día.
     const pl=plazo(c);
-    const txt=pl==='vencida'?'Plazo vencido el '+fechaCorta(c.limite):(pl==='cerca'?'Vence '+(c.limite===HOY?'hoy':'el '+fechaCorta(c.limite)):'Entrega estimada: semana del '+ddmm(c.semana))+(c.plazo_manual?' · plazo modificado':'');
-    h+='<div class="c-promesa entrega'+(pl?' '+pl:'')+'">'+esc(txt)+'</div>';
+    // En una que se retira el plazo siempre es un día puesto a mano: se dice el día, sin "plazo modificado".
+    // Y en Por medir, lejos del plazo, ya lo dice su tilde "Plazo de entrega": no se repite.
+    const ret=c.retira&&c.plazo_manual;
+    const txt=pl==='vencida'?'Plazo vencido el '+fechaCorta(c.limite):(pl==='cerca'?'Vence '+(c.limite===HOY?'hoy':'el '+fechaCorta(c.limite)):(ret?'Plazo de entrega: '+fechaCorta(c.limite):'Entrega estimada: semana del '+ddmm(c.semana)))+(c.plazo_manual&&!ret?' · plazo modificado':'');
+    if(!(ret&&!pl&&e.checks.some(k=>k.id==='plazo')))h+='<div class="c-promesa entrega'+(pl?' '+pl:'')+'">'+esc(txt)+'</div>';
   }
   // Datos que se cargan al medir y quedan a la vista para el taller y el que instala.
   if(c.etapa!=='medir'&&c.etapa!=='archivar'){
     const datos=[];
     if(c.bacha)datos.push(c.bacha==='no'?'Sin bacha':'Bacha '+BACHA[c.bacha]+(c.bacha_modelo?' ('+c.bacha_modelo+')':''));
     if(c.acceso)datos.push('Sube '+textoAcceso(c.acceso));
-    if(c.medidor.length)datos.push('Midió: '+c.medidor.join(', '));
+    if(c.medidor.length)datos.push(sinMed(c)?SIN_MED:'Midió: '+c.medidor.join(', '));
     if(c.cortador.length&&!e.checks.some(k=>k.id==='cortador'))datos.push('Cortó: '+c.cortador.join(', '));
     if(c.fabrica.length&&!e.checks.some(k=>k.id==='fabrica'))datos.push('Fabricó: '+c.fabrica.join(', '));
     if(c.equipo.length&&!e.checks.some(k=>k.id==='equipo'))datos.push('Instalan: '+c.equipo.join(', '));
@@ -1616,7 +1640,8 @@ function htmlCard(c){
     // de quién es se ve aunque falte el tilde (se anota al cargar la obra)
     // sin tilde dice solo de quién es ("Bacha del cliente"); con tilde, "Tenemos la bacha · …"
     if(k.id==='bacha'&&c.bacha&&(on||c.bacha!=='no'))label=c.bacha==='no'?'No lleva bacha':(on?'Tenemos la bacha · ':'Bacha ')+BACHA[c.bacha]+(c.bacha_modelo?' · '+c.bacha_modelo:(c.bacha==='nuestra'?' · falta el modelo':''));
-    if(PERSONAS[k.id]&&on&&c[PERSONAS[k.id].campo].length)label=PERSONAS[k.id].rotulo+c[PERSONAS[k.id].campo].join(', ');
+    if(PERSONAS[k.id]&&on&&c[PERSONAS[k.id].campo].length)label=k.id==='medidor'&&sinMed(c)?SIN_MED:PERSONAS[k.id].rotulo+c[PERSONAS[k.id].campo].join(', ');
+    if(k.id==='plazo'&&on&&c.limite)label+=' · '+fechaCorta(c.limite); // el día que se definió
     if(on&&c.por&&c.por[k.id])label+=' · '+c.por[k.id]; // las aprobaciones dicen quién las dio
     h+='<button type="button" class="chk'+(on?' on':'')+'" data-act="check" data-clave="'+esc(k.id)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
   });
@@ -1945,6 +1970,7 @@ wrap.addEventListener('click',ev=>{
     if(clave==='sena'&&valor){pedirSena(c);return;}
     if(clave==='acceso'&&valor){pedirAcceso(c);return;}
     if(clave==='bacha'){pedirBacha(c);return;} // tildada o no: abre la ventana para cargar o corregir
+    if(clave==='plazo'){pedirPlazo(c);return;} // "Plazo de entrega" (si se retira): puesto o no, abre la ventana con su día
     if(PERSONAS[clave]){pedirPersonas(c,clave);return;} // tildado o no, abre la lista para elegir o cambiar
     if(APROB.indexOf(clave)>=0&&!PUEDE_APROBAR){toast('Tu usuario no puede dar aprobaciones.');return;}
     guardar(c,{accion:'check',clave:clave,valor:valor},()=>{
@@ -1965,7 +1991,7 @@ wrap.addEventListener('click',ev=>{
     else guardar(c,{accion:'mover',hacia:'atras'},()=>{}); // desde Retiro: el server sabe de dónde vino
   }else if(act==='retiro'){
     mover(c,'retiro');
-  }else if(act==='fecha'&&etapaDe(c.etapa).pide_hora){
+  }else if(act==='fecha'&&defDe(c).pide_hora){
     pedirTurno(c);
   }else if(act==='fecha'){
     const dp=$('dp');
@@ -1984,7 +2010,7 @@ wrap.addEventListener('click',ev=>{
   }else if(act==='ver'){
     verAdjunto(c,b.dataset.id);
   }else if(act==='archivar'){
-    const f=faltanDe(c,etapaDe(c.etapa));
+    const f=faltanDe(c,defDe(c));
     if(f.length){toast('Falta: '+f.join(', '));return;}
     pedirArchivar(c);
   }
@@ -2304,7 +2330,7 @@ function pedirAcceso(c){
 
 // Turno con día y hora (Por instalar).
 function pedirTurno(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   abrirModal(e.fecha+' · '+nroTxt(c),
     '<p>'+(e.exige_fecha?'¿Qué día y a qué hora?':'¿Qué día? La hora es opcional.')+'</p><div class="sena"><input type="date" id="tuDia" value="'+esc(c.fecha)+'"><input type="time" id="tuHora" step="900" value="'+esc(c.hora)+'"></div>',
     'Guardar',
@@ -2316,6 +2342,27 @@ function pedirTurno(c){
       guardar(c,{accion:'fecha',fecha:dia,hora:hora},()=>{c.fecha=dia;c.hora=hora;});
     });
   (c.fecha?$('tuHora'):$('tuDia')).focus();
+}
+
+// "Plazo de entrega" de una ficha que se retira (dueño, 4/12/2026): es el mismo plazo que se pone desde el
+// calendario, no un dato nuevo; acá se define sin salir de la ficha. Para retirar se prometen 12 días corridos:
+// es el día que se propone la primera vez, y se puede cambiar. Vacío, la ficha queda sin plazo definido.
+function pedirPlazo(c){
+  const desde=c.medido_at||HOY,sug=masDias(desde,PLAZO_RET),tiene=c.plazo_manual&&c.limite;
+  abrirModal('Plazo de entrega · '+nroTxt(c),
+    '<p>¿Hasta qué día tiene que estar lista para retirar?</p><div class="sena"><input type="date" id="plDia" value="'+esc(tiene?c.limite:sug)+'"></div>'
+    +'<p>'+(tiene?'Es el mismo plazo que se ve en el calendario. Para sacarlo, dejá el día vacío.':'Propuesto: '+PLAZO_RET+' días corridos desde '+(c.medido_at?'la medición':'hoy')+'. Se puede cambiar; es el mismo plazo que se ve en el calendario.')+'</p>',
+    'Guardar',
+    ()=>{
+      const dia=$('plDia').value;
+      cerrarModal();
+      if(dia===(tiene?c.limite:''))return;
+      guardar(c,{accion:'plazo',fecha:dia},()=>{
+        c.plazo_manual=!!dia;c.limite=dia||c.limite_auto;
+        if(dia)c.checks.plazo=true;else delete c.checks.plazo;
+      });
+    });
+  $('plDia').focus();
 }
 
 // Editar una obra ya cargada: corregir sus datos o cambiarle el N° de presupuesto, en cualquier etapa.
@@ -2663,24 +2710,35 @@ function verAdjunto(c,id){
 
 // Instaladores y fabricadores: uno o varios. Se puede volver a abrir para cambiarlos.
 function pedirPersonas(c,clave){
-  const P=PERSONAS[clave],lista=P.lista();
+  // En una ficha que se retira, a los medidores se suma "Sin medición" (dueño, 4/12/2026). Va sola: o va alguien
+  // a medir, o no hay medición. Con ella, la obra queda como ya medida ("Medido" se pone solo en el servidor).
+  const P=PERSONAS[clave],conSin=clave==='medidor'&&c.retira,lista=P.lista().concat(conSin?[SIN_MED]:[]);
   const elegidos=new Set(c[P.campo]);
   abrirModal(P.titulo+' · '+nroTxt(c),
-    '<p>'+P.pregunta+' Podés marcar más de uno.</p><div class="sena">'+lista.map(n=>'<button type="button" data-op="'+esc(n)+'" class="'+(elegidos.has(n)?'on':'')+'">'+esc(n)+'</button>').join('')+'</div>',
+    '<p>'+P.pregunta+' Podés marcar más de uno.'+(conSin?' Si el cliente trae las medidas, "'+esc(SIN_MED)+'".':'')+'</p><div class="sena">'+lista.map(n=>'<button type="button" data-op="'+esc(n)+'" class="'+(elegidos.has(n)?'on':'')+'">'+esc(n)+'</button>').join('')+'</div>',
     'Guardar',
     ()=>{
       const personas=lista.filter(n=>elegidos.has(n));
       cerrarModal();
       if(!personas.length&&!c.checks[clave])return;
       guardar(c,{accion:'check',clave:clave,valor:personas.length>0,personas:personas},()=>{
+        const era=clave==='medidor'&&sinMed(c);
         if(personas.length)c.checks[clave]=true;else delete c.checks[clave];
         c[P.campo]=personas;
+        // "Sin medición" deja la obra como medida; si deja de serlo, ese "Medido" se va (lo confirma el servidor al recargar)
+        if(clave==='medidor'&&sinMed(c)&&!c.checks.medido){c.checks.medido=true;c.medido_at=c.boton_at=HOY;}
+        else if(era&&!sinMed(c)){delete c.checks.medido;delete c.checks.qc_medicion;c.medido_at=c.boton_at='';}
       });
     });
   $('mCuerpo').querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>{
     const n=b.dataset.op;
-    if(elegidos.has(n))elegidos.delete(n);else elegidos.add(n);
-    b.classList.toggle('on',elegidos.has(n));
+    if(elegidos.has(n))elegidos.delete(n);
+    else{
+      // "Sin medición" va sola: elegirla saca los nombres, y elegir un nombre la saca
+      if(conSin){if(n===SIN_MED)elegidos.clear();else elegidos.delete(SIN_MED);}
+      elegidos.add(n);
+    }
+    $('mCuerpo').querySelectorAll('[data-op]').forEach(x=>x.classList.toggle('on',elegidos.has(x.dataset.op)));
   }));
 }
 
@@ -2842,7 +2900,8 @@ function exportarCSV(){
     ['Color reconocido',c=>{const k=colorDe(c.material);return k?k.c.n+' ('+(k.marca?k.c.marca_label:'marca sin definir')+')':'';}],
     ['Trabajo',c=>c.concepto],
     ['Etapa',c=>etapaDe(c.etapa).titulo],
-    ['Turno (qué)',c=>etapaDe(c.etapa).fecha||''],
+    ['Se retira',c=>c.retira?'SI':''],
+    ['Turno (qué)',c=>defDe(c).fecha||''],
     ['Turno (día)',c=>dia(c.fecha)],
     ['Turno (hora)',c=>c.hora],
     ['Atrasada',c=>atrasada(c)?'SI':''],
@@ -2858,7 +2917,7 @@ function exportarCSV(){
     ['Corta',c=>c.cortador.join(', ')],
     ['Fabrica',c=>c.fabrica.join(', ')],
     ['Instala',c=>c.equipo.join(', ')],
-    ['Falta en esta etapa',c=>faltanDe(c,etapaDe(c.etapa)).join(', ')],
+    ['Falta en esta etapa',c=>faltanDe(c,defDe(c)).join(', ')],
     ['Fotos de bacha',c=>c.adjuntos.filter(a=>a.tipo==='bacha').length||''],
     ['Planos',c=>c.adjuntos.filter(a=>a.tipo==='plano').length||''],
     ['Fotos de entrega',c=>c.adjuntos.filter(a=>a.tipo==='entrega').length||''],

@@ -526,6 +526,9 @@ function toggleTheme(){
 const API='/calculadora/api/tablero.php';
 
 let ETAPAS=[];   // definición de etapas (viene del server)
+// "Se retira" (dueño, 4/12/2026): una mesada que el cliente pasa a buscar hace el mismo camino, con otros tildes en
+// Por medir y en Por instalar (ahí la fecha es el día de retiro). ETAPAS_RET trae esas etapas; defDe(c) elige la de cada ficha.
+let ETAPAS_RET={},SIN_MED='Sin medición';
 let CARDS=[];    // las obras del tablero
 let HOY='';      // YYYY-MM-DD según el server
 let mes='';      // mes a la vista, 'YYYY-MM'
@@ -571,6 +574,10 @@ async function pedir(url,body){
 }
 
 const etapaDe=id=>ETAPAS.find(e=>e.id===id);
+// La etapa PARA ESA FICHA: la común o, si la mesada se retira, la suya (igual que en el tablero).
+const defDe=c=>(c.retira&&ETAPAS_RET[c.etapa])||etapaDe(c.etapa);
+// ¿El medidor es "Sin medición"? (se retira y el cliente trae las medidas: quedó como medida sin que nadie fuera)
+const sinMed=c=>(c.medidor||[]).length===1&&c.medidor[0]===SIN_MED;
 const cardDe=key=>CARDS.find(c=>c.key===key);
 // La ficha cargada a mano no tiene N° de presupuesto: se nombra sola.
 // El número que se muestra: el del presupuesto; en una ficha a mano, el de su contrato si tiene.
@@ -578,7 +585,7 @@ const nroDe=c=>c.manual?(c.nro_contrato||''):c.cliente_nro;
 const quien=c=>(nroDe(c)?nroDe(c)+' ':'')+(nombreCorto(c.nombre)||'Sin nombre');
 
 // Mismas reglas que el tablero.
-function cumplida(c){const e=etapaDe(c.etapa);return !!(e&&e.cierra&&c.checks[e.cierra]);} // ya se midió / ya se retiró
+function cumplida(c){const e=defDe(c);return !!(e&&e.cierra&&c.checks[e.cierra]);} // ya se midió / ya se instaló o se retiró
 // ¿Ya está instalada? null, o {fecha, etapa} (el día, si se sabe).
 //  · En Por instalar: cuando tiene el tilde "Instalado".
 //  · Pasada esa etapa (Por archivar): siempre, tenga o no el tilde. Las fichas de la carga inicial entraron
@@ -588,7 +595,7 @@ function instalada(c){
   const i=ETAPAS.findIndex(e=>e.boton==='instalado'),a=ETAPAS.findIndex(e=>e.id===c.etapa);
   if(i<0||a<i||ETAPAS[a].aparte)return null;
   if(a===i&&!c.checks.instalado)return null;
-  const h=(c.hitos||[]).find(x=>x.txt==='Instalado');
+  const h=(c.hitos||[]).find(x=>x.id==='instalado'||x.txt==='Instalado'); // por su id: en una que se retira dice "Retirado y conforme"
   const fecha=(a===i&&c.boton_at)||(h&&h.fecha)||'',iso=x=>/^\d{4}-\d{2}-\d{2}/.test(String(x||''))?String(x).slice(0,10):'';
   // "dia": el día en que se instaló es el de su turno (dueño, 19/11/2026). En Por instalar el turno sigue en la
   // ficha; después, queda guardado en el pase de etapa. Sin turno cargado, vale el día en que se marcó "Instalado".
@@ -598,7 +605,7 @@ function instalada(c){
 // Ya entregada: instalada (aunque siga en Por instalar esperando la aprobación) o en Por archivar.
 // Una obra entregada no vence más: sale de los "Vence", de la franja de entrega y de "Plazo vencido" (dueño, 19/11/2026).
 const entregada=c=>c.etapa==='archivar'||!!instalada(c);
-function atrasada(c){const e=etapaDe(c.etapa);return !!(e&&e.fecha&&c.fecha&&c.fecha<HOY&&!cumplida(c));}
+function atrasada(c){const e=defDe(c);return !!(e&&e.fecha&&c.fecha&&c.fecha<HOY&&!cumplida(c));}
 function estadoPlazo(c){ // '' | 'cerca' (vence hoy o en los próximos 6 días) | 'vencida'
   if(!c.limite||entregada(c))return '';
   return c.limite<HOY?'vencida':(c.limite<=masDias(HOY,6)?'cerca':'');
@@ -607,7 +614,7 @@ function estadoPlazo(c){ // '' | 'cerca' (vence hoy o en los próximos 6 días) 
 // vencería ese día + 20 corridos. No es un compromiso todavía (por eso va "fantasma"): se
 // vuelve vencimiento real cuando se marca Medido. Si ya tiene plazo (real o puesto a mano), no aplica.
 function previsto(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   return (!c.limite&&e&&e.boton==='medido'&&c.fecha&&!cumplida(c))?masDias(c.fecha,c.plazo_dias):'';
 }
 // Instalaciones que se pisan: mismo día, un instalador en común y menos de 2 horas entre una y otra.
@@ -616,7 +623,7 @@ let CHOQUES={};
 function minutos(h){const m=/^(\d\d):(\d\d)$/.exec(h||'');return m?m[1]*60+(+m[2]):null;}
 function calcularChoques(){
   CHOQUES={};
-  const l=CARDS.filter(c=>etapaDe(c.etapa).exige_fecha&&c.fecha&&c.fecha>=HOY&&c.hora&&c.equipo.length);
+  const l=CARDS.filter(c=>defDe(c).exige_fecha&&c.fecha&&c.fecha>=HOY&&c.hora&&c.equipo.length); // la que se retira no lleva instaladores
   const anotar=(a,b,q)=>{(CHOQUES[a.key]=CHOQUES[a.key]||[]).push(q.join(', ')+(q.length>1?' también instalan ':' también instala ')+b.hora+' hs · '+quien(b));};
   for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){
     const a=l[i],b=l[j];
@@ -626,12 +633,14 @@ function calcularChoques(){
   }
 }
 // Lo que hay que mirar en un turno: está atrasado, le falta la hora, quedó después del plazo, o se pisa con otro.
+// ¿La fecha de esa ficha es una entrega? El turno de instalación, o el día de retiro de una que se retira.
+const esEntrega=(c,e)=>!!(e&&(e.exige_fecha||(c.retira&&e.boton==='instalado')));
 function avisosDe(c){
-  const e=etapaDe(c.etapa),out=[];
+  const e=defDe(c),out=[];
   if(!e.fecha||!c.fecha||cumplida(c))return out;
   if(atrasada(c))out.push('Atrasada: era el '+fechaCorta(c.fecha));
   if(e.exige_fecha&&e.pide_hora&&!c.hora)out.push('Falta la hora');
-  if(e.exige_fecha&&c.limite&&c.fecha>c.limite)out.push('Queda después del plazo (vence el '+fechaCorta(c.limite)+')');
+  if(esEntrega(c,e)&&c.limite&&c.fecha>c.limite)out.push('Queda después del plazo (vence el '+fechaCorta(c.limite)+')');
   (CHOQUES[c.key]||[]).forEach(t=>out.push(t));
   return out;
 }
@@ -641,6 +650,7 @@ async function cargar(){
     const j=await pedir(API);
     if(arrastre)return;
     ETAPAS=j.etapas;CARDS=j.cards;HOY=j.hoy;
+    ETAPAS_RET={};(j.etapas_retira||[]).forEach(e=>{ETAPAS_RET[e.id]=e;});SIN_MED=j.sin_medicion||SIN_MED;
     if(j.ventana)VENTANA=+j.ventana;
     MEDIR=(ETAPAS.find(e=>e.boton==='medido')||{}).id||'';
     if(!mes)mes=HOY.slice(0,7);
@@ -821,17 +831,27 @@ function crDibujar(){
     +(porDia['']?'<button type="button" data-crdia="" class="'+(dia===''?'on':'')+'">'+T.sin+' · '+porDia[''].length+'</button>':'')+'</div>';
   const l=porDia[dia].slice().sort(crOrden),n=l.length;
   // "Turno confirmado" (dueño, 18/11/2026): el tilde de la ficha, a mano en la ruta para ir marcando a medida que confirman.
-  const eDef=ETAPAS.find(e=>e.id===et)||{},conf=eDef.confirma||'',nOk=conf?l.filter(c=>c.checks[conf]).length:0;
-  const ruta=l.map(c=>String(c.direccion||'').trim()).filter(Boolean);
-  h+='<div class="cr-cab"><b>'+(dia?esc(fechaLarga(dia))+(dia<HOY?' · atrasadas':''):T.sinTit)+' · '+n+' '+(n===1?T.una:T.varias)+(conf&&dia?' · <span class="cr-nok'+(nOk===n?' todo':'')+'">'+nOk+' de '+n+' confirmad'+(n===1?'a':'as')+'</span>':'')+'</b>'
+  // Cada ficha tiene su propio tilde de confirmación: la que se retira no lo tiene en Por medir, así que no entra
+  // en la cuenta; en Por instalar se confirma el día en que pasa a retirar.
+  const lc=l.filter(c=>defDe(c).confirma),nc=lc.length,nOk=lc.filter(c=>c.checks[defDe(c).confirma]).length;
+  // La ruta del mapa: a la que retira no se va.
+  const ruta=l.filter(c=>!(crTipo==='inst'&&c.retira)).map(c=>String(c.direccion||'').trim()).filter(Boolean);
+  // En la pestaña de instalación, los retiros se cuentan aparte: "2 instalaciones y 1 retiro".
+  const nr=crTipo==='inst'?l.filter(c=>c.retira).length:0,ni=n-nr;
+  const cuantas=[ni||!nr?ni+' '+(ni===1?T.una:T.varias):'',nr?nr+' '+(nr===1?'retiro':'retiros'):''].filter(Boolean).join(' y ');
+  h+='<div class="cr-cab"><b>'+(dia?esc(fechaLarga(dia))+(dia<HOY?' · atrasadas':''):T.sinTit)+' · '+cuantas+(nc&&dia?' · <span class="cr-nok'+(nOk===nc?' todo':'')+'">'+nOk+' de '+nc+' confirmad'+(nc===1?'a':'as')+'</span>':'')+'</b>'
     +(dia&&ruta.length?'<a href="https://www.google.com/maps/dir/'+ruta.map(encodeURIComponent).join('/')+'" target="_blank" rel="noopener">Ver la ruta en el mapa →</a>':'')+'</div>';
   l.forEach((c,i)=>{
     const wa=waLink(c.celular),dir=String(c.direccion||'').trim(),id=esc(c.key);
     // Instalación: quién va, cuándo vence y lo que hay que mirar (falta la hora, queda después del plazo, se pisa con otra).
     let extra='';
+    const ec=defDe(c),cf=ec.confirma||'',rotConf=((ec.checks||[]).find(k=>k.id===cf)||{}).label||'Turno confirmado',puedeConf=dia&&(c.hora||!ec.exige_fecha);
+    const retiro=crTipo==='inst'&&c.retira; // no es una parada de la ruta: el cliente pasa a buscarla
     if(crTipo==='inst'){
       const venc=c.limite&&c.limite<HOY;
-      extra='<br>'+(c.equipo.length?'Instalan: '+esc(c.equipo.join(', ')):'Sin instaladores asignados')+(c.limite&&!entregada(c)?' · <span'+(venc?' class="falta"':'')+'>'+(venc?'Plazo vencido el ':'Vence el ')+esc(fechaCorta(c.limite))+'</span>':'');
+      // la que se retira no lleva instaladores: de ese renglón le queda solo el plazo
+      extra='<br>'+[retiro?'':(c.equipo.length?'Instalan: '+esc(c.equipo.join(', ')):'Sin instaladores asignados'),c.limite&&!entregada(c)?'<span'+(venc?' class="falta"':'')+'>'+(venc?'Plazo vencido el ':'Vence el ')+esc(fechaCorta(c.limite))+'</span>':''].filter(Boolean).join(' · ');
+      if(extra==='<br>')extra='';
       const av=dia?avisosDe(c).filter(x=>x.indexOf('Atrasada')!==0):[];
       if(av.length)extra+='<br><span class="falta">'+av.map(esc).join(' · ')+'</span>';
     }
@@ -839,13 +859,13 @@ function crDibujar(){
       +'<div class="cr-n'+(c.hora||!dia?'':' sin')+'">'+(dia?i+1:'·')+'</div>'
       +'<label>Hora<input type="time" step="900" data-crhora="'+id+'" value="'+esc(c.hora)+'"'+(dia?'':' disabled title="Primero ponele el día"')+'></label>'
       +'<div class="cr-d"><b>'+esc(c.nombre||'Sin nombre')+(nroDe(c)?' <small>· '+esc(nroDe(c))+'</small>':'')+'</b>'
-        +(dir?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dir)+'" target="_blank" rel="noopener">'+esc(dir)+'</a>':'<span class="falta">Falta la dirección</span>')+(c.zona?' · '+esc(c.zona):'')+'<br>'
+        +(retiro?'Pasa a retirar':(dir?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dir)+'" target="_blank" rel="noopener">'+esc(dir)+'</a>':'<span class="falta">Falta la dirección</span>')+(c.zona?' · '+esc(c.zona):''))+'<br>'
         +(c.celular?(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(c.celular)+'</a>':esc(c.celular)):'<span class="falta">Falta el teléfono</span>')
         +' · '+(c.material?esc(c.material):'Sin color')+extra
-        +(conf?'<br><label class="cr-ok'+(c.checks[conf]?' si':'')+'"><input type="checkbox" data-crok="'+id+'"'+(c.checks[conf]?' checked':'')+(dia&&(c.hora||!eDef.exige_fecha)?'':' disabled')+'> Turno confirmado'+(dia&&(c.hora||!eDef.exige_fecha)?'':' <small>(primero '+(dia?'la hora':'el día')+')</small>')+'</label>':'')+'</div>'
+        +(cf?'<br><label class="cr-ok'+(c.checks[cf]?' si':'')+'"><input type="checkbox" data-crok="'+id+'"'+(c.checks[cf]?' checked':'')+(puedeConf?'':' disabled')+'> '+esc(rotConf)+(puedeConf?'':' <small>(primero '+(dia?'la hora':'el día')+')</small>')+'</label>':'')+'</div>'
       +'<label>Día<input type="date" data-crfecha="'+id+'" value="'+esc(c.fecha)+'"></label></div>';
   });
-  const hechas=dia&&crTipo==='med'?CARDS.filter(c=>c.medido_at===dia):[];
+  const hechas=dia&&crTipo==='med'?CARDS.filter(c=>c.medido_at===dia&&!sinMed(c)):[]; // a la "Sin medición" no fue nadie
   if(hechas.length)h+='<p class="cr-hechas">Ya medidas ese día: '+hechas.map(c=>esc(nombreCorto(c.nombre)||'Sin nombre')).join(', ')+'.</p>';
   $('mCuerpo').innerHTML=h;
 }
@@ -866,10 +886,12 @@ async function crGuardar(key,esHora,valor){
       await pedir(API,{cliente_nro:c.cliente_nro,sub:c.sub,accion:'fecha',fecha:dia,hora:dia?hora:'',en_etapa:crEtapa(t)});
       c.fecha=dia;c.hora=dia?hora:'';
       // el turno cambió: el servidor le sacó "Turno confirmado" (lo confirmado era el turno anterior)
-      const eC=ETAPAS.find(x=>x.id===crEtapa(t))||{},estaba=!!(eC.confirma&&c.checks[eC.confirma]);
+      const eC=defDe(c),estaba=!!(eC.confirma&&c.checks[eC.confirma]);
       if(estaba)delete c.checks[eC.confirma];
       if(vacia)crDia[t]=dia; // el día quedó sin obras: se sigue a la que se movió
-      toast(quien(c)+': '+(dia?CR[t].aviso+' el '+fechaCorta(dia)+(c.hora?' · '+c.hora+' hs':(t==='inst'?', falta la hora':', sin hora')):CR[t].sinTit.toLowerCase())+(estaba?'. Hay que volver a confirmar el turno':''),!!(dia&&(c.hora||t==='med'))&&!estaba);
+      // la hora solo es obligatoria en el turno de instalación; el retiro y la medición van con el día
+      const pideHora=!!eC.exige_fecha,ret=t==='inst'&&c.retira;
+      toast(quien(c)+': '+(dia?(ret?'retiro':CR[t].aviso)+' el '+fechaCorta(dia)+(c.hora?' · '+c.hora+' hs':(pideHora?', falta la hora':', sin hora')):(ret?'sin día de retiro':CR[t].sinTit.toLowerCase()))+(estaba?'. Hay que volver a confirmar '+(ret?'el día':'el turno'):''),!!(dia&&(c.hora||!pideHora))&&!estaba);
     }
   }catch(e){toast(e.message);}
   crOcupado=false;
@@ -881,10 +903,10 @@ async function crConfirmar(key,valor){
   crOcupado=true;
   const t=crTipo;
   try{
-    const c=cardDe(key),e=ETAPAS.find(x=>x.id===crEtapa(t))||{};
+    const c=cardDe(key),e=c?defDe(c):{};
     if(!c||!e.confirma)throw new Error('Esa obra ya no está en esta ruta.');
     await pedir(API,{cliente_nro:c.cliente_nro,sub:c.sub,accion:'check',clave:e.confirma,valor:valor});
-    toast(quien(c)+': '+(valor?'turno confirmado':'turno sin confirmar'),valor);
+    toast(quien(c)+': '+(t==='inst'&&c.retira?(valor?'día de retiro confirmado':'día de retiro sin confirmar'):(valor?'turno confirmado':'turno sin confirmar')),valor);
     await cargar();
   }catch(e){toast(e.message);await cargar();}
   crOcupado=false;
@@ -952,7 +974,7 @@ function armar(){
 // igual que "Falta confirmar" en la ficha del tablero. Solo la excepción: el confirmado no lleva nada. No se pide
 // con el turno ya pasado, ni cuando en Por instalar falta la hora (ahí ya avisa el "!").
 function faltaConfirmar(c){
-  const e=etapaDe(c.etapa);
+  const e=defDe(c); // la que se retira no tiene turno que confirmar en Por medir; en Por instalar, su día de retiro
   if(!e||!e.confirma||!c.fecha||cumplida(c)||atrasada(c)||c.checks[e.confirma])return false;
   return !(e.exige_fecha&&e.pide_hora&&!c.hora);
 }
@@ -973,24 +995,27 @@ function chip(ev,largo){
   if(ev.tipo==='medida'){
     // Dos tildes en el mismo renglón (dueño, 18/11/2026): adelante, el de la medición; después del nombre, el de la
     // instalación, en el color que tiene Por instalar en el tablero. Así los N° y los nombres quedan alineados.
-    const inst=instalada(c),ti=inst?'Instalada'+(inst.dia||inst.fecha?' el '+fechaCorta(inst.dia||inst.fecha):''):'';
-    const t='Medición hecha el '+fechaCorta(c.medido_at)+(inst?' · '+ti:'')+' · ahora en '+etapaDe(c.etapa).titulo;
-    return '<button type="button" class="ev hecha et-'+esc(MEDIR)+'" data-key="'+esc(c.key)+'" data-tipo="medida" aria-label="'+esc(t)+'"><em class="ok">✓</em>'+(largo?'Medición hecha · '+(inst?esc(ti)+' · ':''):'')+nom+(inst?'<em class="ok inst et-'+esc(inst.etapa)+'">✓</em>':'')+(largo?' <span>· '+esc(etapaDe(c.etapa).titulo)+'</span>':'')+'</button>';
+    const inst=instalada(c),ti=inst?(c.retira?'Retirada':'Instalada')+(inst.dia||inst.fecha?' el '+fechaCorta(inst.dia||inst.fecha):''):'';
+    // "Sin medición": nadie fue a medir; ese día quedó como medida y desde ahí corre su plazo normal.
+    const mh=sinMed(c)?'Sin medición':'Medición hecha';
+    const t=(sinMed(c)?'Sin medición: quedó como medida el ':'Medición hecha el ')+fechaCorta(c.medido_at)+(inst?' · '+ti:'')+' · ahora en '+etapaDe(c.etapa).titulo;
+    return '<button type="button" class="ev hecha et-'+esc(MEDIR)+'" data-key="'+esc(c.key)+'" data-tipo="medida" aria-label="'+esc(t)+'"><em class="ok">✓</em>'+(largo?mh+' · '+(inst?esc(ti)+' · ':''):'')+nom+(inst?'<em class="ok inst et-'+esc(inst.etapa)+'">✓</em>':'')+(largo?' <span>· '+esc(etapaDe(c.etapa).titulo)+'</span>':'')+'</button>';
   }
   if(ev.tipo==='instalada'){
     const inst=instalada(c)||{};
-    const t='Instalada el '+fechaCorta(inst.dia)+(inst.hora?' · turno de las '+inst.hora+' hs':'')+' · ahora en '+etapaDe(c.etapa).titulo;
-    return '<button type="button" class="ev hecha et-'+esc(inst.etapa)+'" data-key="'+esc(c.key)+'" data-tipo="instalada" aria-label="'+esc(t)+'"><em class="ok inst pri">✓</em>'+(largo?'Instalada · ':'')+nom+(largo?' <span>· '+esc(etapaDe(c.etapa).titulo)+'</span>':'')+'</button>';
+    const ih=c.retira?'Retirada':'Instalada';
+    const t=ih+' el '+fechaCorta(inst.dia)+(inst.hora?' · turno de las '+inst.hora+' hs':'')+' · ahora en '+etapaDe(c.etapa).titulo;
+    return '<button type="button" class="ev hecha et-'+esc(inst.etapa)+'" data-key="'+esc(c.key)+'" data-tipo="instalada" aria-label="'+esc(t)+'"><em class="ok inst pri">✓</em>'+(largo?ih+' · ':'')+nom+(largo?' <span>· '+esc(etapaDe(c.etapa).titulo)+'</span>':'')+'</button>';
   }
   if(ev.tipo==='vence'){
     const p=estadoPlazo(c);
-    const t='Plazo de entrega: '+fechaCorta(c.limite)+(c.plazo_manual?' (modificado)':'')+' · '+etapaDe(c.etapa).titulo;
+    const t='Plazo de entrega: '+fechaCorta(c.limite)+(c.plazo_manual&&!c.retira?' (modificado)':'')+' · '+etapaDe(c.etapa).titulo; // en la que se retira el plazo siempre se pone a mano
     return '<button type="button" class="ev vence'+(p?' '+p:'')+'" draggable="true" data-key="'+esc(c.key)+'" data-tipo="vence" aria-label="'+esc(t)+'">'+(p==='vencida'?'Venció':'Vence')+' · '+nom+(largo?' <span>· '+esc(etapaDe(c.etapa).titulo)+'</span>':'')+'</button>';
   }
-  const e=etapaDe(c.etapa),av=avisosDe(c),fc=faltaConfirmar(c);
-  const t=e.fecha+(c.fecha?' '+fechaCorta(c.fecha):'')+(c.hora?' '+c.hora+' hs':'')+(av.length?' · '+av.join(' · '):'')+(fc?' · Falta confirmar el turno con el cliente':'');
+  const e=defDe(c),av=avisosDe(c),fc=faltaConfirmar(c);
+  const t=e.fecha+(c.fecha?' '+fechaCorta(c.fecha):'')+(c.hora?' '+c.hora+' hs':'')+(av.length?' · '+av.join(' · '):'')+(fc?' · Falta confirmar '+(e.fecha==='Retiro'?'el día de retiro':'el turno')+' con el cliente':'');
   return '<button type="button" class="ev et-'+esc(c.etapa)+(atrasada(c)?' atras':'')+(fc?' sin-conf':'')+'" draggable="true" data-key="'+esc(c.key)+'" data-tipo="'+esc(c.etapa)+'" aria-label="'+esc(t)+'">'
-    +(av.length?'<em>!</em>':'')+(fc?'<em class="conf">?</em>':'')+(largo?esc(e.fecha)+' · ':'')+(c.hora?'<i>'+esc(c.hora)+'</i> ':'')+nom+(c.zona?' <span>· '+esc(c.zona)+'</span>':'')
+    +(av.length?'<em>!</em>':'')+(fc?'<em class="conf">?</em>':'')+(largo?esc(e.fecha)+' · ':'')+(c.hora?'<i>'+esc(c.hora)+'</i> ':'')+nom+(c.retira?' <span>· Retira</span>':(c.zona?' <span>· '+esc(c.zona)+'</span>':''))
     +(largo&&(av.length||fc)?'<br><span>'+esc(av.concat(fc?['Falta confirmar']:[]).join(' · '))+'</span>':'')+'</button>';
 }
 
@@ -1181,7 +1206,9 @@ async function guardar(c,cambios,aviso){
 const cambioFecha=(c,dia,hora)=>[{accion:'fecha',fecha:dia,hora:hora},()=>{c.fecha=dia;c.hora=dia?hora:'';}];
 // El plazo "a mano" solo se guarda si es distinto del calculado; si coincide (o se borra), vuelve al normal.
 function cambioPlazo(c,dia){
-  const manual=dia&&dia!==c.limite_auto?dia:'';
+  // En una ficha que se retira el plazo es siempre un día definido (su tilde "Plazo de entrega"): se guarda
+  // aunque coincida con el calculado.
+  const manual=dia&&(c.retira||dia!==c.limite_auto)?dia:'';
   return [{accion:'plazo',fecha:manual},()=>{c.plazo_manual=!!manual;c.limite=manual||c.limite_auto;}];
 }
 
@@ -1232,7 +1259,7 @@ function cerrarModal(recargar){
   if(recargar!==false)guardadas.then(()=>cargar());
 }
 function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en un día)
-  const e=etapaDe(c.etapa);
+  const e=defDe(c); // si se retira, en Por instalar la fecha es su día de retiro (la hora es opcional)
   const conTurno=!!e.fecha&&!cumplida(c);
   let h='<p class="sub estado">'+esc(e.titulo)+'</p>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1242,7 +1269,8 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
     h+='<label class="campo" for="fDia">'+esc(e.fecha)+'</label><div class="fila"><input type="date" id="fDia" value="'+esc(dia||c.fecha)+'">'+(e.pide_hora?'<input type="time" id="fHora" step="900" value="'+esc(c.hora)+'" aria-label="Hora">':'')+'</div>'
       +'<p class="nota">'+(e.exige_fecha?'Día y hora.':(e.pide_hora?'La hora es opcional.':''))+' Para sacarle la fecha, dejá el día vacío.</p><p class="nota rojo" id="fAviso"></p>';
   }else if(e.fecha&&c.fecha){
-    h+='<p class="nota">'+esc(e.fecha)+' hecha: '+esc(fechaCorta(c.medido_at||c.fecha))+'.</p>';
+    // el día que se muestra es el de ESA fecha: el de la medición en Por medir, el del turno en Por instalar
+    h+='<p class="nota">'+esc(e.fecha==='Retiro'?'Retiro hecho':e.fecha+' hecha')+': '+esc(fechaCorta((e.boton==='medido'&&c.medido_at)||c.fecha))+'.</p>';
   }
   h+='<label class="campo" for="fPlazo">Plazo de entrega</label><div class="fila"><input type="date" id="fPlazo" value="'+esc(c.limite)+'"></div>'
     +'<p class="nota">'+(c.limite_auto?'Plazo normal: '+esc(fechaCorta(c.limite_auto))+' ('+c.plazo_dias+' días corridos desde la medición).':'Todavía no se midió: el plazo normal se calcula al medir ('+c.plazo_dias+' días corridos).'+(previsto(c)?' Si se mide el '+esc(fechaCorta(c.fecha))+', vence el '+esc(fechaCorta(previsto(c)))+'.':''))
@@ -1296,7 +1324,7 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
   const revisar=()=>{
     if(!$('fAviso'))return;
     const dd=$('fDia').value,pz=$('fPlazo').value,out=[];
-    if(e.exige_fecha&&dd&&pz&&dd>pz)out.push('Queda después del plazo de entrega.');
+    if(esEntrega(c,e)&&dd&&pz&&dd>pz)out.push('Queda después del plazo de entrega.');
     if(dd===c.fecha)(CHOQUES[c.key]||[]).forEach(t=>out.push(t));
     $('fAviso').textContent=out.join(' ');
   };
@@ -1448,7 +1476,7 @@ $('cal').addEventListener('drop',ev=>{
     if(dia!==c.limite)guardar(c,[cambioPlazo(c,dia)],'Plazo de '+quien(c)+' → '+fechaCorta(dia));
     return;
   }
-  const e=etapaDe(c.etapa);
+  const e=defDe(c);
   if(dia===c.fecha)return;
   // La instalación necesita hora: si todavía no la tiene, se pide ahí mismo con el día ya puesto.
   if(e.exige_fecha&&e.pide_hora&&!c.hora){abrir(c,dia);return;}

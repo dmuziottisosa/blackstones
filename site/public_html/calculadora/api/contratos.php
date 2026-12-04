@@ -116,6 +116,11 @@ function bs_contrato_campos($body) {
     $c['factura'] = in_array($v, ['si', 'no', 'cf'], true) ? $v : ''; // cf = consumidor final
     $v = (string)($body['muebles'] ?? '');
     $c['muebles'] = in_array($v, ['si', 'no'], true) ? $v : '';
+    // "Se retira" (dueño, 4/12/2026): el cliente pasa a buscar la mesada. El selector vive acá, en el contrato,
+    // y de acá viaja a la ficha enlazada (lo manda la página, con la accion "retira" del tablero).
+    // Solo se toca si el pedido lo trae: una pestaña vieja, o un guardado que no sabe de este dato
+    // (desenlazar copia lo operativo y nada más), no se lo saca a un contrato que ya lo tiene.
+    if (array_key_exists('retira', $body)) $c['retira'] = in_array((string)$body['retira'], ['si', 'no'], true) ? (string)$body['retira'] : '';
     // Fecha del contrato: si no viene, hoy.
     $f = trim((string)($body['fecha'] ?? ''));
     if ($f === '') $f = date('Y-m-d');
@@ -196,6 +201,7 @@ function bs_contrato_salida($c) {
         'medidas'      => (string)($c['medidas'] ?? ''),
         'factura'      => (string)($c['factura'] ?? ''),
         'muebles'      => (string)($c['muebles'] ?? ''),
+        'retira'       => in_array((string)($c['retira'] ?? ''), ['si', 'no'], true) ? (string)$c['retira'] : '',   // la mesada se retira: si / no / sin marcar
         'cliente'      => (string)($c['cliente'] ?? ''),
         'telefono'     => (string)($c['telefono'] ?? ''),
         'direccion'    => (string)($c['direccion'] ?? ''),

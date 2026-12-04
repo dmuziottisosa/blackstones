@@ -167,10 +167,10 @@ foreach ($contratos as $id => $c) {
     foreach (array_merge(is_array($c['sena'] ?? null) ? [['s' => 1] + $c['sena']] : [], (array)($c['pagos'] ?? [])) as $p) { $mo = ($p['moneda'] ?? '') === 'USD' ? 'USD' : 'ARS'; $pg[$mo] += floatval($p['monto'] ?? 0); $det[] = (isset($p['s']) ? 'Seña ' : 'Pago ') . $dia($p['fecha'] ?? '') . ' ' . $plata(floatval($p['monto'] ?? 0), $mo) . (!empty($p['cotizacion']) ? ' (cotiz. ' . $p['cotizacion'] . ')' : ''); }
     $e = is_array($c['enlace'] ?? null) ? $c['enlace']['cliente_nro'] . '-' . intval($c['enlace']['sub'] ?? 0) : '';
     $c_filas[] = [$dia($c['fecha'] ?? ''), (string)($c['nro'] ?? ''), (string)($c['contrato_paralelo'] ?? ''), (string)($c['cliente'] ?? ''), (string)($c['telefono'] ?? ''), (string)($c['direccion'] ?? ''), (string)($c['vendedor'] ?? ''), (string)($c['procedencia'] ?? ''), (string)($c['material'] ?? ''), (string)($c['medidas'] ?? ''),
-        $num(floatval($c['total_usd'] ?? 0)), $num(floatval($c['total_ars'] ?? 0)), $num($pg['USD']), $num($pg['ARS']), implode(' | ', $det), (string)($c['factura'] ?? ''), (string)($c['muebles'] ?? ''), bs_contrato_archivo($c) ? 'SI' : 'NO', $e, (string)($c['nota'] ?? '')];
+        $num(floatval($c['total_usd'] ?? 0)), $num(floatval($c['total_ars'] ?? 0)), $num($pg['USD']), $num($pg['ARS']), implode(' | ', $det), (string)($c['factura'] ?? ''), (string)($c['muebles'] ?? ''), (($c['retira'] ?? '') === 'si') ? 'SI' : '', bs_contrato_archivo($c) ? 'SI' : 'NO', $e, (string)($c['nota'] ?? '')];
 }
 usort($c_filas, function ($a, $b) { return strcmp(implode('', array_reverse(explode('/', $b[0]))), implode('', array_reverse(explode('/', $a[0])))); });
-$c_csv = $csv(['Fecha', 'N° de contrato', 'Ctto paralelo', 'Nombre y apellido', 'Teléfono', 'Dirección', 'Vendedor', 'Procedencia', 'Material', 'Medidas', 'Total USD', 'Total $', 'Cobrado USD', 'Cobrado $', 'Seña y pagos', 'Factura', 'Muebles', 'Presupuesto adjunto', 'Ficha enlazada (número interno)', 'Notas'], $c_filas);
+$c_csv = $csv(['Fecha', 'N° de contrato', 'Ctto paralelo', 'Nombre y apellido', 'Teléfono', 'Dirección', 'Vendedor', 'Procedencia', 'Material', 'Medidas', 'Total USD', 'Total $', 'Cobrado USD', 'Cobrado $', 'Seña y pagos', 'Factura', 'Muebles', 'Se retira', 'Presupuesto adjunto', 'Ficha enlazada (número interno)', 'Notas'], $c_filas);
 
 // La hoja para imprimir: una página por obra.
 $h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };

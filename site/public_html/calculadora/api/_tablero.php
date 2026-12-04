@@ -278,6 +278,95 @@ $BS_ETAPAS = [
         ],
     ],
 ];
+// ------------------------------------------------------------
+// "SE RETIRA" (dueño, 4/12/2026): el cliente pasa a buscar la mesada; no se la llevamos ni se la colocamos.
+// No es una columna ni un cuadro aparte ("¿merece un cuadro o columna aparte? No"): la ficha hace el mismo
+// camino que las demás y lo que cambia son algunos tildes de Por medir y de Por instalar.
+// El dato lo pone el contrato (selector "Se retira", en Relación-Contrato) y viaja a su ficha enlazada, que
+// lo guarda en 'retira'. En la ficha no hay selector, para no cargarla.
+// Acá va SOLO lo que cambia en cada etapa; todo lo demás sale de $BS_ETAPAS (ver bs_tablero_etapa()).
+//   Por medir     sale "Turno confirmado" y en su lugar va "Plazo de entrega", que es el mismo plazo que ya
+//                 se pone desde el calendario (el campo 'plazo' de la ficha): no hay un dato nuevo. Está
+//                 puesto cuando la ficha tiene ese plazo definido, y hace falta para pasar a Por cortar.
+//                 Sale "Piso y ascensor". El medidor puede ser "Sin medición" (BS_SIN_MEDICION).
+//   Por instalar  la fecha es el día en que pasa a retirar (la hora es opcional). "Turno confirmado" es
+//                 "Día de retiro confirmado" y el cierre es "Retirado y conforme": es el mismo tilde que
+//                 "Instalado", así todo lo que el sistema sabe de una obra instalada (no vence más, queda
+//                 marcada en el calendario) vale igual para una retirada. No lleva dirección confirmada,
+//                 instaladores ni aprobación de la instalación.
+// Por cortar, Por fabricar y Por archivar no cambian.
+// ------------------------------------------------------------
+$BS_ETAPAS_RETIRA = [
+    'medir' => [
+        'confirma' => '',   // no hay turno que confirmar con el cliente
+        'checks' => [
+            'plazo'   => 'Plazo de entrega',
+            'medidor' => 'Medidor',
+            'medido'  => 'Medido',
+            'medida'  => 'Medidas y planos listos',
+            'sena'    => 'Trajo la seña',
+            'bacha'   => 'Tenemos la bacha',
+            'placa'   => 'Tenemos la placa',
+            'qc_medicion' => 'Medición aprobada',
+        ],
+    ],
+    'instalar' => [
+        'fecha'       => 'Retiro',
+        // El día de retiro se avisa mientras falte ("Sin fecha"), como la medición; la hora es opcional.
+        'exige_fecha' => false,
+        'avisa_fecha' => true,
+        // sin_fecha: cómo dice la ficha cerrada que le falta esa fecha (si no, "Sin turno" o "Sin fecha")
+        'sin_fecha'   => 'Sin día de retiro',
+        'boton_txt'   => 'Marcar retirado',
+        'boton_listo' => 'Retirado y conforme',
+        'checks' => [
+            'avisado'   => 'Día de retiro confirmado',
+            'instalado' => 'Retirado y conforme',
+        ],
+        'hitos' => [],
+    ],
+];
+// Para retirar se prometen 12 días corridos (dueño, 24/11/2026). Es la fecha que el tablero propone al poner
+// el plazo de una ficha que se retira; se puede cambiar. El plazo automático (medición + 20) no se toca.
+define('BS_PLAZO_RETIRA_DIAS', 12);
+// "Sin medición": la opción que se suma a los nombres del medidor en una ficha que se retira (el cliente
+// trae las medidas). Va sola, no junto con un nombre.
+define('BS_SIN_MEDICION', 'Sin medición');
+
+/** ¿La mesada de esta ficha se retira? */
+function bs_tablero_retira($obra) {
+    return is_array($obra) && !empty($obra['retira']);
+}
+
+/**
+ * La definición de una etapa PARA ESA FICHA: la de $BS_ETAPAS y, si la mesada se retira, con lo que cambia.
+ * Todo lo que mira los tildes de una ficha (qué se puede tildar, qué falta para pasar, el historial, los
+ * recordatorios) pasa por acá. Sin ficha, devuelve la definición común.
+ */
+function bs_tablero_etapa($id, $obra = null) {
+    global $BS_ETAPAS, $BS_ETAPAS_RETIRA;
+    $def = $BS_ETAPAS[$id] ?? [];
+    if (bs_tablero_retira($obra) && isset($BS_ETAPAS_RETIRA[$id])) $def = array_merge($def, $BS_ETAPAS_RETIRA[$id]);
+    return $def;
+}
+
+/** ¿El medidor de esta ficha es "Sin medición"? */
+function bs_tablero_sin_medicion($obra) {
+    return array_values((array)($obra['medidor'] ?? [])) === [BS_SIN_MEDICION];
+}
+
+/**
+ * Los nombres que valen para un tilde de personas. Con $obra, los que se le pueden PONER a esa ficha
+ * ("Sin medición" solo si se retira). Sin $obra, todos los que se pueden MOSTRAR: una ficha que dejó de
+ * retirarse conserva su "Sin medición" hasta que alguien le ponga un medidor.
+ */
+function bs_tablero_personas_lista($clave, $obra = null) {
+    global $BS_TILDES_PERSONAS;
+    $l = $BS_TILDES_PERSONAS[$clave][0] ?? [];
+    if ($clave === 'medidor' && ($obra === null || bs_tablero_retira($obra))) $l[] = BS_SIN_MEDICION;
+    return $l;
+}
+
 // Quiénes instalan. Se eligen uno o varios por obra (tilde "Instaladores").
 $BS_INSTALADORES = ['Negro', 'Espinola', 'Cesar', 'David', 'Jostin'];
 // Quiénes fabrican. Uno o varios por obra (tilde "Fabricadores", en Por fabricar).
@@ -312,8 +401,7 @@ $BS_TILDES_APROBACION = [
  * agenda, no del trabajo. $obra queda en la firma por si otra regla vuelve a depender de la ficha.
  */
 function bs_tablero_tilde_liberado($etapa_id, $cid, $obra) {
-    global $BS_ETAPAS;
-    $def = $BS_ETAPAS[$etapa_id] ?? [];
+    $def = bs_tablero_etapa($etapa_id, $obra); // la de esa ficha: si se retira, en Por medir no hay turno que confirmar
     return ($def['confirma'] ?? '') !== '' && $def['confirma'] === $cid;
 }
 
@@ -345,9 +433,16 @@ function bs_tablero_fecha_valida($f) {
     return checkdate(intval($m[2]), intval($m[3]), intval($m[1]));
 }
 
-/** Deja la obra con la forma esperada (tildes como array). No infiere ningún tilde a partir de otro. */
+/**
+ * Deja la obra con la forma esperada (tildes como array). No infiere ningún tilde a partir de otro.
+ * La única excepción no es un tilde que se guarde: "Plazo de entrega" (lo piden las fichas que se retiran)
+ * está puesto cuando la ficha tiene su plazo definido, el mismo que se pone desde el calendario. Se calcula
+ * acá, cada vez que se lee la ficha, así nunca puede quedar distinto del plazo.
+ */
 function bs_tablero_normalizar($obra) {
-    if (!is_array($obra['checks'])) $obra['checks'] = [];
+    if (!is_array($obra['checks'] ?? null)) $obra['checks'] = [];
+    if (bs_tablero_fecha_valida((string)($obra['plazo'] ?? ''))) $obra['checks']['plazo'] = true;
+    else unset($obra['checks']['plazo']);
     return $obra;
 }
 
@@ -557,6 +652,7 @@ function bs_tablero_sena($obra) {
 function bs_tablero_historia($obra, $inicio = '') {
     global $BS_ETAPAS, $BS_ETAPA_IDS, $BS_TILDES_PERSONAS, $BS_TILDES_APROBACION;
     $historia = []; $hitos = [];
+    $obra = bs_tablero_normalizar($obra); // con "Plazo de entrega" calculado
     $actual = array_search($obra['etapa'], $BS_ETAPA_IDS, true);
     if ($actual === false) return [$historia, $hitos];
     $tildes_at = is_array($obra['tildes_at'] ?? null) ? $obra['tildes_at'] : [];
@@ -564,11 +660,13 @@ function bs_tablero_historia($obra, $inicio = '') {
 
     for ($i = 0; $i < $actual; $i++) {
         $eid = $BS_ETAPA_IDS[$i];
-        $def = $BS_ETAPAS[$eid];
+        $def = bs_tablero_etapa($eid, $obra); // la de esa ficha: una que se retira tiene otros tildes
         $boton = (string)($def['boton'] ?? '');
         $items = [];
         foreach ($def['checks'] as $cid => $label) {
             if (empty($obra['checks'][$cid])) continue;
+            // "Sin medición": no hubo medición que anotar; ya lo dice el renglón del medidor.
+            if ($cid === 'medido' && bs_tablero_sin_medicion($obra)) continue;
             // El botón de etapa tiene su propia fecha (la medición puede ser anterior al día en que se tildó).
             $fecha = (string)($tildes_at[$cid] ?? '');
             if ($cid === $boton && bs_tablero_fecha_valida((string)($obra[$cid . '_at'] ?? ''))) $fecha = $obra[$cid . '_at'];
@@ -576,8 +674,10 @@ function bs_tablero_historia($obra, $inicio = '') {
 
             $txt = $label;
             if (isset($BS_TILDES_PERSONAS[$cid])) {
-                $quienes = array_values(array_intersect($BS_TILDES_PERSONAS[$cid][0], (array)($obra[$BS_TILDES_PERSONAS[$cid][1]] ?? [])));
+                $quienes = array_values(array_intersect(bs_tablero_personas_lista($cid), (array)($obra[$BS_TILDES_PERSONAS[$cid][1]] ?? [])));
                 if ($quienes) $txt .= ': ' . implode(', ', $quienes);
+            } elseif ($cid === 'plazo') { // el día que se definió como plazo
+                $txt .= ': ' . date('d/m/Y', strtotime((string)$obra['plazo'] . ' 12:00:00'));
             } elseif ($cid === 'sena' && auth_puede('tablero_plata') && ($s = bs_tablero_sena($obra))) { // el monto, solo a quien puede verlo
                 $txt .= ': ' . ($s['moneda'] === 'USD' ? 'USD ' : '$ ') . number_format($s['monto'], 0, ',', '.');
             } elseif ($cid === 'bacha' && in_array($obra['bacha'] ?? '', ['nuestra', 'cliente', 'no'], true)) {
@@ -590,7 +690,8 @@ function bs_tablero_historia($obra, $inicio = '') {
             $por = isset($BS_TILDES_APROBACION[$cid]) ? bs_tablero_tilde_por($obra, $cid) : '';
             if ($por !== '') $txt .= ' · ' . $por;
             $items[] = ['txt' => $txt, 'fecha' => $fecha, 'por' => $por];
-            if ($cid === $boton || in_array($cid, (array)($def['hitos'] ?? []), true)) $hitos[] = ['txt' => $label, 'fecha' => $fecha, 'por' => $por];
+            // 'id': qué tilde es. El calendario busca así el día en que se instaló (o se retiró), diga lo que diga el texto.
+            if ($cid === $boton || in_array($cid, (array)($def['hitos'] ?? []), true)) $hitos[] = ['id' => $cid, 'txt' => $label, 'fecha' => $fecha, 'por' => $por];
         }
         // Día en que salió de esa etapa (el último, si pasó más de una vez).
         // 'turno': el día y la hora que tenía agendados cuando salió (el pase los guarda y después se borran de
