@@ -20,6 +20,18 @@ define('BS_TABLERO_FILE',     BS_TABLERO_DIR . '/obras.json');
 define('BS_TABLERO_LOCK',     BS_TABLERO_DIR . '/.write.lock');
 define('BS_TABLERO_ADJ_DIR',  BS_TABLERO_DIR . '/adjuntos');
 define('BS_TABLERO_NOTA_MAX', 300);
+
+/**
+ * La nota de una ficha, limpia. Puede llevar saltos de línea (dueño, 3/12/2026: en "Ver notas", con
+ * Shift + Enter): cada renglón se limpia por separado y no queda más de un renglón vacío seguido.
+ * El tablero hace la misma limpieza antes de mandarla (notaLimpia, en tablero.php). Al contrato pasa
+ * en un solo renglón: bs_contrato_traer() le junta los saltos.
+ */
+function bs_tablero_nota($txt) {
+    $lineas = explode("\n", str_replace(["\r\n", "\r"], "\n", (string)$txt));
+    foreach ($lineas as $i => $l) $lineas[$i] = trim((string)preg_replace('/\s+/u', ' ', $l));
+    return trim((string)preg_replace('/\n{3,}/', "\n\n", implode("\n", $lineas)));
+}
 // Papelera: una ficha borrada se puede recuperar durante estos días (decisión del dueño, 16/11/2026).
 define('BS_PAPELERA_DIAS', 30);
 

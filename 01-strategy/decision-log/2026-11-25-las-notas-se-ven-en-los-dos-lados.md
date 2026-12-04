@@ -80,3 +80,27 @@ Qué se pierde y se sabe: ya no se lee de un vistazo qué dice la nota de cada f
 
 - Una nota escrita en la ventana y no guardada: "Cancelar" y Escape la descartan, como en las demás ventanas del tablero; tocar afuera no cierra si hay algo escrito. El campo de "Más" se guarda solo; la ventana no.
 - El pedido de enlaces viaja una vez por minuto por cada tablero abierto y ahora lleva las notas de todos los contratos enlazados, también los de obras ya archivadas. Con cientos de contratos puede pesar; si pasa, se filtra a las fichas vivas.
+
+## 3/12/2026: la nota de la ficha puede llevar saltos de línea
+
+El dueño: "En el tablero, cuando entro a notas desde el iconito del papel, tengo que poder hacer un salto de línea con Shift + Enter sin que se cierre el cuadro."
+
+Qué pasaba: en cualquier ventana del tablero, Enter aprieta el botón principal. También con Shift, así que Shift + Enter guardaba y cerraba. Y aunque no cerrara, el salto no se habría guardado: la pantalla y el servidor juntaban la nota en un renglón.
+
+Qué se hizo:
+
+- **Shift + Enter en un cuadro de texto de una ventana baja de renglón** y la ventana sigue abierta. Enter solo sigue guardando.
+- **La nota se guarda con sus saltos.** Cada renglón se limpia por separado y no queda más de un renglón vacío seguido. El tope sigue en 300 caracteres. La misma limpieza en la pantalla (`notaLimpia`) y en el servidor (`bs_tablero_nota()`, en `_tablero.php`).
+- **Al contrato sigue pasando en un solo renglón** ("Tablero: ..."), con un espacio donde había un salto. No hubo que tocar `bs_contrato_traer()`: ya juntaba los espacios. Por eso las reglas de arriba (reemplazar el renglón, sacarlo si la nota se borra, no devolverle al tablero lo que salió de él) siguen valiendo tal cual.
+- **Los campos de una línea no rompen la nota.** "Más" y "Editar obra" la muestran en un renglón y, si no se escribe en ellos, no la tocan. Antes de este cambio habrían guardado la versión de un renglón con solo pasar por ahí.
+
+Knowns:
+
+- 35 comprobaciones nuevas en pantalla (`notasalto.js`): computadora, tablet y celular; la ventana, "Más", "Editar obra", el contrato y la ficha que abre el calendario.
+- La regresión completa del sistema se corrió con el reloj de pruebas puesto en el 27/11/2026, porque varias pruebas dan por hecho que el mes en curso es noviembre (Relación-Contrato abre el mes de hoy). De 66 renglones, 62 dieron bien. Los otros 4 (medidas en tablet y celular, y un aviso de certificado: con la fecha cambiada no cargan las tipografías) dan exactamente lo mismo con el código de antes de este cambio. Las pruebas no están en el repo.
+
+Known unknowns:
+
+- **El celular.** No hay Shift + Enter en un teclado de celular, y ahí Enter guarda. Si el dueño quiere bajar de renglón también en el celular, habría que cambiar qué hace Enter en esa ventana (bajar de renglón, y guardar con el botón).
+- Si escribir en el campo de "Más" tiene que conservar los saltos. Hoy, si se escribe ahí, la nota queda en un renglón.
+

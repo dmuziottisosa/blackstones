@@ -447,7 +447,7 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
    .c-notac es la nota del contrato de esa ficha: la misma cita, debajo de la de la ficha, empezada con
    "Contrato:" y con sus renglones. Desde el 25/11/2026 las dos se ven así solo en la ventana de la ficha que
    abre el calendario; en el tablero se leen con "Ver notas" (ver .nt-x, más abajo). */
-.c-notac{white-space:pre-line}
+.c-nota,.c-notac{white-space:pre-line}
 .c-nota+.c-notac{margin-top:6px}
 .c-nota,.c-notac{margin-top:10px;padding-left:9px;border-left:2px solid color-mix(in srgb,var(--text3) 38%,transparent);color:var(--text2);font-size:12px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
 
@@ -1642,7 +1642,7 @@ function htmlCard(c){
       if(c.etapa_dias!=null)h+='<div class="e"><b>'+esc(e.titulo)+'</b> <span>· '+haceTxt(c.etapa_dias)+'</span></div>';
       h+='</div>';
     }
-    h+='<input type="text" maxlength="300" data-nota placeholder="Nota (ej: falta la bacha)" value="'+esc(c.nota)+'">';
+    h+='<input type="text" maxlength="300" data-nota placeholder="Nota (ej: falta la bacha)" value="'+esc(notaPlana(c.nota))+'">';
     h+='<div class="acciones">';
     if(c.tiene_detalle)h+='<a href="/calculadora/api/render-pdf.php?nro='+encodeURIComponent(c.cliente_nro)+'&sub='+c.sub+'" target="_blank" rel="noopener">Ver presupuesto</a>';
     if(e.aparte)h+='<button type="button" class="lnk" data-act="atras">Volver a las columnas</button>';
@@ -2004,13 +2004,19 @@ $('dp').addEventListener('change',()=>{
 // del campo, y la ficha se volvía a dibujar (o la ventana se cerraba) antes de guardar.
 // Ahora la nota se guarda sola mientras se escribe, y siempre antes de cualquier otra cosa que se toque.
 let notaT=null,notaPend=Promise.resolve();
+// La nota puede llevar saltos de línea (dueño, 3/12/2026: en "Ver notas", con Shift + Enter). Cada renglón se limpia
+// por separado y no queda más de un renglón vacío seguido: es la misma limpieza que hace el servidor (bs_tablero_nota).
+function notaLimpia(s){return String(s==null?'':s).replace(/\r\n?/g,'\n').split('\n').map(l=>l.replace(/\s+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();}
+// La misma nota en un solo renglón: así se ve y se escribe en los campos de una línea ("Más" y "Editar obra"). Los
+// saltos se escriben en "Ver notas"; en esos campos, mientras no se toque el texto, la nota queda como está.
+function notaPlana(s){return String(s==null?'':s).replace(/\s+/g,' ').trim();}
 // Guarda ya lo que dice ese campo, sin volver a dibujar la ficha (el campo queda donde está, con el cursor).
 // Devuelve true si había algo para guardar.
 function notaGuardar(inp){
   const art=inp&&inp.closest('.card'),c=art&&cardDe(art.dataset.key);
   if(!c||!OPERA)return false;
-  const nota=inp.value.replace(/\s+/g,' ').trim();
-  if(nota===String(c.nota||'').trim())return false;
+  const nota=notaPlana(inp.value);
+  if(nota===notaPlana(c.nota))return false; // no se tocó: los saltos de línea que tenga la nota no se pierden
   notaPoner(c,nota);
   return true;
 }
@@ -2031,7 +2037,7 @@ function verNotas(c){
   if(nc)h+='<div class="nt-t">Nota del contrato</div><div class="nt-x" id="ntCto">'+esc(nc)+'</div>'
     +(cto&&OPERA?'<a class="nt-ir" href="/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(cto)+'" target="_top">Se cambia en Relación-Contrato →</a>':'');
   if(!h)h='<p class="nt-v">Esta ficha no tiene notas.</p>';
-  const leida=()=>$('ntFicha')?$('ntFicha').value.replace(/\s+/g,' ').trim():nota.trim();
+  const leida=()=>$('ntFicha')?notaLimpia($('ntFicha').value):nota.trim();
   abrirModal('Notas de '+nroTxt(c)+' · '+(nombreCorto(c.nombre)||'Sin nombre'),h,OPERA?'Guardar':'Cerrar',()=>{
     const nueva=leida();
     cerrarModal();
@@ -2054,8 +2060,8 @@ function notaSinGuardar(){
   document.querySelectorAll('input[data-nota]').forEach(inp=>{
     const art=inp.closest('.card'),c=art&&cardDe(art.dataset.key);
     if(!c||!OPERA)return;
-    const nota=inp.value.replace(/\s+/g,' ').trim();
-    if(nota!==String(c.nota||'').trim()){c.nota=nota;c._txt='';out.push({cliente_nro:c.cliente_nro,sub:c.sub,nota:nota});}
+    const nota=notaPlana(inp.value);
+    if(nota!==notaPlana(c.nota)){c.nota=nota;c._txt='';out.push({cliente_nro:c.cliente_nro,sub:c.sub,nota:nota});}
   });
   return out;
 }
@@ -2229,6 +2235,9 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'){if(drag)dragSoltar(true);cerrarModal();}
   else if(ev.key==='Enter'&&modalOk&&$('modalBg').classList.contains('show')&&!$('mOk').classList.contains('peligro')){
     if(ev.target&&ev.target.closest&&ev.target.closest('button,a'))return; // el foco está en otro botón (USD, Cancelar): Enter aprieta ESE botón
+    // Shift + Enter en un cuadro de texto (la nota) baja de renglón y la ventana sigue abierta (dueño, 3/12/2026:
+    // "tengo que poder hacer un salto de línea con Shift + Enter sin que se cierre el cuadro"). Enter solo, guarda.
+    if(ev.shiftKey&&ev.target&&ev.target.matches&&ev.target.matches('textarea'))return;
     ev.preventDefault();$('mOk').click();} // (borrar nunca se confirma con Enter)
 });
 $('mOk').addEventListener('click',()=>{if(modalOk)modalOk();});
@@ -2326,7 +2335,7 @@ function pedirEditar(c){
     // El modelo de la bacha se puede cargar o corregir en cualquier etapa (el tilde solo vive en Por medir).
     (conBacha?campo('edBacha','Modelo de la bacha ('+BACHA[c.bacha]+')',c.bacha_modelo||'','maxlength="80" placeholder="Ej: Johnson E37, 37 × 34"'):'')+
     // La nota de la ficha (lo que la frena, lo que hay que saber) va última.
-    campo('edNota','Nota',c.nota,'maxlength="300" placeholder="Ej: falta la bacha, llamar antes de ir"')+
+    campo('edNota','Nota',notaPlana(c.nota),'maxlength="300" placeholder="Ej: falta la bacha, llamar antes de ir"')+
     '<p class="m-error" id="edError" hidden></p>',
     'Guardar',
     async()=>{
@@ -2350,7 +2359,7 @@ function pedirEditar(c){
       const modelo=conBacha?v('edBacha').replace(/\s+/g,' '):'';
       const cambiaBacha=conBacha&&modelo!==(c.bacha_modelo||'');
       const cambiaDatos=cambiaNro||Object.keys(body).length>2;
-      const nota=v('edNota').replace(/\s+/g,' '),cambiaNota=nota!==String(c.nota||'').trim();
+      const nota=notaPlana(v('edNota')),cambiaNota=nota!==notaPlana(c.nota); // si no se tocó, la nota queda con sus saltos de línea
       if(!cambiaDatos&&!cambiaBacha&&!cambiaNota&&!cambiaDato){cerrarModal();return;} // no cambió nada
       if(cambiaBacha&&!modelo&&c.bacha==='nuestra'&&c.checks.bacha){$('edBacha').focus();toast('Poné el modelo de la bacha.');return;}
       if(ocupado)return;
@@ -2367,7 +2376,7 @@ function pedirEditar(c){
           await pedir(API,{cliente_nro:c.cliente_nro,sub:c.sub,accion:'bacha',origen:c.bacha,modelo:modelo});
           c.bacha_modelo=modelo;c._txt='';
         }
-        if(cambiaNota&&nota!==String(c.nota||'').trim()){
+        if(cambiaNota&&nota!==notaPlana(c.nota)){
           await pedir(API,{cliente_nro:c.cliente_nro,sub:c.sub,accion:'nota',nota:nota});
           c.nota=nota;c._txt='';
         }

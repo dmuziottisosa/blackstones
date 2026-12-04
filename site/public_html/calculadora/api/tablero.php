@@ -25,7 +25,7 @@
 //                      { "clave": "medidor", "valor": true, "personas": ["Cesar"] }
 //     accion "fecha" → { "fecha": "2026-11-24" }   ("" la borra)
 //                      En Por instalar el turno lleva hora: { "fecha": "2026-11-24", "hora": "09:30" }
-//     accion "nota"  → { "nota": "Falta la bacha" } ("" la borra)
+//     accion "nota"  → { "nota": "Falta la bacha" } ("" la borra; puede llevar saltos de línea)
 //     accion "bacha" → { "origen": "nuestra" | "cliente" | "no", "modelo": "Johnson E37" }
 //                      Anota de quién es la bacha SIN tildar "Tenemos la bacha"
 //                      (lo usa "Cargar obra"). Con "no" sí queda tildado.
@@ -478,7 +478,7 @@ try {
         $obra['plazo'] = $fecha;
 
     } elseif ($accion === 'nota') {
-        $nota = trim(preg_replace('/\s+/u', ' ', (string)($body['nota'] ?? '')));
+        $nota = bs_tablero_nota($body['nota'] ?? ''); // con sus saltos de línea
         if (mb_strlen($nota) > BS_TABLERO_NOTA_MAX) {
             bs_lock_release($fp);
             bs_error('La nota es muy larga (máximo ' . BS_TABLERO_NOTA_MAX . ' caracteres)');
