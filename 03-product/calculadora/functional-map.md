@@ -3,6 +3,11 @@
 > **Estado:** layer-3 active belief. Extraído del código fuente al 2026-05-02. Línea base: `baseline-v1.0.md`.
 >
 > Lectura obligatoria antes de modificar cualquier archivo de `site/public_html/calculadora/`.
+>
+> **Lo que cambió después y este mapa todavía dice a la vieja (revisado contra el código el 3/12/2026):**
+> - **La calculadora tiene dos secciones: Mesada y Baño** (desde el 13/07/2026, commit `6cd4070`). Una alzada, una L o una isla se cargan como filas de Mesada, con su etiqueta. El código de Alzada, L e Isla sigue en `calc.html` (`calcM2`), pero no tiene sección en pantalla: donde este mapa habla de cinco secciones, hoy son dos.
+> - **Cada sección lleva hasta 40 filas** (dueño, 3/12/2026: "a las filas de la calculadora hacerle un tope hasta 40 filas"; antes, 15). El número está en un solo lugar, `MAX_FILAS`: lo usan el selector de Cantidad, "+ agregar fila" y duplicar. Un presupuesto guardado antes se abre igual y se le pueden sumar filas. Probado de punta a punta con 40 filas: se guarda, sale entero en el PDF del servidor y se vuelve a abrir. Los zócalos de más de 5 cm siguen con su tope de 10.
+> - Al reabrir un presupuesto guardado, el selector de Cantidad queda en 1 aunque haya más filas (las filas están todas). Ya pasaba antes del 3/12/2026 y no se tocó.
 
 ---
 
@@ -14,7 +19,7 @@ App interna de **cotización de mesadas en 24 hs**. La usa el equipo de BlackSto
 
 1. Login con password compartido (`roma__blue` al 2026-05-02).
 2. Carga datos del cliente: nombre, dirección, DNI, celular, fecha.
-3. Carga ítems en 5 secciones colapsables: **Mesada**, **Alzada**, **Mesada en L**, **Isla**, **Mesada de baño**.
+3. Carga ítems en 5 secciones colapsables: **Mesada**, **Alzada**, **Mesada en L**, **Isla**, **Mesada de baño**. *(Desde el 13/07/2026 son dos: Mesada y Baño, con hasta 40 filas cada una; ver arriba.)*
 4. Por cada ítem: material → color (autocomplete) → dimensiones → precio/m² → opcionales (regrueso, agujeros para bachas/anafes).
 5. Suma adicionales: flete (zona-based), escalera/ángulos, zócalos >5 cm, extras custom, bachas/accesorios (catálogo en ARS).
 6. Aplica IVA 21% si es con factura. Convierte USD→ARS al cambio del día (DolarHoy) si lo pide.

@@ -893,7 +893,7 @@ table select{cursor:pointer}
       </div>
       <div class="sh-summary" id="sum-m"><span class="sh-empty">vacía</span></div>
     </button>
-    <div class="sh-ct"><label>Cantidad</label><select id="qty-m" onchange="setQ('m',this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
+    <div class="sh-ct"><label>Cantidad</label><select id="qty-m" onchange="setQ('m',this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option></select></div>
   </div>
   <div class="sec-body" id="body-m">
     <div class="sec-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Elegí un material para comenzar a cotizar</div>
@@ -913,7 +913,7 @@ table select{cursor:pointer}
       </div>
       <div class="sh-summary" id="sum-b"><span class="sh-empty">vacía</span></div>
     </button>
-    <div class="sh-ct"><label>Cantidad</label><select id="qty-b" onchange="setQ('b',this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
+    <div class="sh-ct"><label>Cantidad</label><select id="qty-b" onchange="setQ('b',this.value)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option></select></div>
   </div>
   <div class="sec-body" id="body-b">
     <div class="sec-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Elegí un material para comenzar a cotizar</div>
@@ -2335,6 +2335,9 @@ function searchColors(query){
 function isSint(m){return SINT.includes(m)}
 const REGS=['Sin','L','A','L+A'];
 const AGS=['Sin','Bacha','Anafe','Ambos'];
+// Tope de filas de cada sección (dueño, 3/12/2026: "a las filas de la calculadora hacerle un tope hasta 40 filas"; antes, 15).
+// Es el único lugar donde está el número: lo usan el selector de Cantidad, "+ agregar fila" y duplicar.
+const MAX_FILAS=40;
 const D={m:{qty:1,items:[]},b:{qty:1,items:[]}};
 // Zócalos > 5 cm — viven dentro de Adicionales pero con su propia estructura (color + dimensiones + precio)
 const ZOCALOS={qty:1,items:[]};
@@ -2356,7 +2359,7 @@ const MAX_VARS=5;
 const NAMES={m:'Mesada',b:'Mesada de baño'};
 
 function mk(mat=''){return{mat,color:'',d1:0,d2:0,d3:0,d4:0,price:0,mon:'USD',reg:'Sin',rv:0,ag:'Sin',agPrice:0,nLat:1,caraInt:'No',altoLat:0.90,tipo:'Bacha armada',tag:'',cant:1,nBachas:1}}
-function init(){Object.keys(D).forEach(s=>{D[s].items=[];for(let i=0;i<15;i++)D[s].items.push(mk())});D.m.items[0].mat='Guidoni';initZocalos()}
+function init(){Object.keys(D).forEach(s=>{D[s].items=[];for(let i=0;i<MAX_FILAS;i++)D[s].items.push(mk())});D.m.items[0].mat='Guidoni';initZocalos()}
 
 // === ACCORDEÓN DE SECCIONES ===
 const SEC_KEYS=['m','b'];
@@ -3092,7 +3095,7 @@ function calc(){
 function upd(s,i,f,v){if(['d1','d2','d3','d4','price','rv','altoLat'].includes(f))v=parseFloat(v)||0;if(f==='cant')v=Math.max(1,parseInt(v)||1);if(f==='nBachas')v=Math.max(0,parseInt(v)||0);D[s].items[i][f]=v;if(f==='reg'){if(s==='i'){if(v==='Sí'&&!D[s].items[i].rv)D[s].items[i].rv=4}else{if(v!=='Sin'&&D[s].items[i].rv===0)D[s].items[i].rv=4}renderSec(s)}if(f==='tipo')renderSec(s);if(f==='ag'&&s==='a'){if(!v||v==='Sin')D[s].items[i].agPrice=0;renderSec(s)}calc()}
 function updMat(s,i,v){D[s].items[i].mat=v;if(isSint(v)){if(s==='i'){D[s].items[i].reg='Sí';if(!D[s].items[i].rv)D[s].items[i].rv=4}else if(s==='b'){if(D[s].items[i].reg==='Sin')D[s].items[i].reg='Frente + 2 lat';if(!D[s].items[i].rv)D[s].items[i].rv=4}else{D[s].items[i].reg='L+A';D[s].items[i].rv=4}}else{if(s==='i'){D[s].items[i].reg='No'}else if(s!=='b'){D[s].items[i].reg='Sin';D[s].items[i].rv=0}}if(v)ensureSecOpen(s);renderSec(s);calc()}
 function setQ(s,v){
-  D[s].qty=parseInt(v)||1;
+  D[s].qty=Math.max(1,Math.min(MAX_FILAS,parseInt(v)||1));
   // Defensive: si qty pasa el array, llenar con mks vacíos
   while(D[s].items.length<D[s].qty)D[s].items.push(mk());
   renderSec(s);calc();
@@ -3107,7 +3110,7 @@ function moveRow(s,i,dir){
 }
 // Agrega una fila inline (botón "+ agregar fila" debajo de cada tabla)
 function addRow(s){
-  if(D[s].qty>=15){
+  if(D[s].qty>=MAX_FILAS){
     const btn=document.querySelector(`#sec-${s} .add-row-btn`);
     if(btn){btn.classList.add('shake');setTimeout(()=>btn.classList.remove('shake'),420)}
     return;
@@ -3956,13 +3959,13 @@ function delRow(s,i){
 
 // Duplicar fila — copia los valores a la siguiente, ampliando qty si es necesario
 function dupRow(s,i){
-  if(D[s].qty>=15){alert('Máximo 15 filas por sección');return}
+  if(D[s].qty>=MAX_FILAS){alert('Máximo '+MAX_FILAS+' filas por sección');return}
   // Insertar copia en posición i+1 desplazando el resto
   const copy=JSON.parse(JSON.stringify(D[s].items[i]));
   D[s].items.splice(i+1,0,copy);
-  D[s].items=D[s].items.slice(0,15);
-  // Asegurar que tengamos siempre 15 items (el array)
-  while(D[s].items.length<15)D[s].items.push(mk());
+  D[s].items=D[s].items.slice(0,MAX_FILAS);
+  // Asegurar que el array quede con MAX_FILAS items
+  while(D[s].items.length<MAX_FILAS)D[s].items.push(mk());
   D[s].qty=D[s].qty+1;
   // Actualizar el dropdown de cantidad en la UI
   const sel=document.getElementById('qty-'+s);
