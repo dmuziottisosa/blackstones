@@ -382,14 +382,15 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .campo[hidden]{display:none}
 /* "Se retira" al lado de la dirección (dueño, 4/12/2026: contiguo, pero cuidando el microdetalle). Dos cosas:
    - sus botones miden lo mismo que el campo de al lado. En la computadora un campo de texto es 3 px más alto que un
-     botón de opción; lado a lado, se notaba. No va un número fijo: el selector ocupa el alto que le deja su celda,
-     que es el de la celda de al lado.
+     botón de opción; lado a lado, se notaba. No va un número fijo, que dependería de la letra: los dos controles
+     (el selector y el campo de al lado) se estiran al alto del renglón, así que miden igual gane cual gane. Con la
+     tipografía sin cargar el botón es el más alto, y también quedan parejos (medido).
    - con "Sí" la dirección se esconde sin que el renglón cambie de alto: guarda su lugar (no se ve ni se puede
      tocar). En el celular van uno debajo del otro: ahí sí se saca, para no dejar un hueco. */
-.campo.junto{display:flex;flex-direction:column}
-.campo.junto .opc{flex:1}
+.campo.junto,.campo.junto+.campo{display:flex;flex-direction:column}
+.campo.junto .opc,.campo.junto+.campo input{flex:1 0 auto}
 .campo.oculto{visibility:hidden}
-@media(max-width:639px){.campo.oculto{display:none}}
+@media(max-width:639px){.campo.oculto,.campo.junto+.campo.oculto{display:none}} /* el segundo: le gana al display:flex de arriba */
 .campo.cot input{max-width:220px}
 .pista{margin-top:8px;font-size:12.5px;color:var(--text3)}
 .pista.baja{color:var(--amb);font-weight:600}
