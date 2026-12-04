@@ -96,11 +96,28 @@ Qué se hizo:
 
 Knowns:
 
-- 35 comprobaciones nuevas en pantalla (`notasalto.js`): computadora, tablet y celular; la ventana, "Más", "Editar obra", el contrato y la ficha que abre el calendario.
+- 35 comprobaciones nuevas en pantalla (`notasalto.js`): computadora, tablet y celular; la ventana, "Más", "Editar obra", el contrato y la ficha que abre el calendario. Con lo del 4/12/2026 son 48.
 - La regresión completa del sistema se corrió con el reloj de pruebas puesto en el 27/11/2026, porque varias pruebas dan por hecho que el mes en curso es noviembre (Relación-Contrato abre el mes de hoy). De 66 renglones, 62 dieron bien. Los otros 4 (medidas en tablet y celular, y un aviso de certificado: con la fecha cambiada no cargan las tipografías) dan exactamente lo mismo con el código de antes de este cambio. Las pruebas no están en el repo.
 
 Known unknowns:
 
-- **El celular.** No hay Shift + Enter en un teclado de celular, y ahí Enter guarda. Si el dueño quiere bajar de renglón también en el celular, habría que cambiar qué hace Enter en esa ventana (bajar de renglón, y guardar con el botón).
+- **El celular.** Resuelto el 4/12/2026, abajo. El 3/12 quedó así: no hay Shift + Enter en un teclado de celular, y ahí Enter guardaba.
 - Si escribir en el campo de "Más" tiene que conservar los saltos. Hoy, si se escribe ahí, la nota queda en un renglón.
+
+## 4/12/2026: en el celular y en la tablet, Enter baja de renglón
+
+Con lo del 3/12 ya publicado, el dueño: "¿pero celular y tablet, el teclado no tiene ese ícono de newline, algo así como return?".
+
+Lo tiene: en un cuadro de texto, la tecla Enter de un teclado de celular o de tablet es la de bajar de renglón. La ventana del tablero la tomaba como "Guardar", igual que en la computadora, y por eso ahí no había forma de escribir dos renglones.
+
+- **En celular y tablet, Enter en el cuadro de la nota baja de renglón y la ventana sigue abierta.** Se guarda con el botón. Tocar afuera con algo escrito sigue sin cerrar.
+- **Cómo se reconocen:** por el puntero grueso (`pointer: coarse`), el mismo criterio que ya usan los estilos del tablero. No se mira el ancho de la pantalla.
+- **En la computadora no cambia nada:** Enter guarda, Shift + Enter baja de renglón.
+- **Los campos de una línea no cambian:** en "Editar obra" y en "Más", Enter sigue guardando también con el dedo.
+
+Knowns: `notasalto.js` pasó de 35 a 48 comprobaciones (tablet y celular: Enter, Shift + Enter, guardar con el botón, el contrato y "Editar obra"). Se corrieron además las otras pruebas de las ventanas y de las notas del tablero (`notacto`, `nota`, `nota3`, `sincto`, `senanota`, `tabcopiar`, `pase`): todas bien.
+
+Known unknowns:
+
+- Una tablet con teclado de verdad conectado: también ahí Enter baja de renglón, porque el puntero sigue siendo el dedo. Si molesta, se decide con el dueño.
 

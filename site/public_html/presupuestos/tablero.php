@@ -2032,7 +2032,7 @@ function notaPoner(c,nota){
 function verNotas(c){
   const nc=notaCto(c),cto=ENLACES[c.key],nota=String(c.nota||'');
   let h='';
-  if(OPERA)h+='<label class="campo">Nota de la ficha<textarea id="ntFicha" rows="3" maxlength="300" placeholder="Nota (ej: falta la bacha)">'+esc(nota)+'</textarea></label>';
+  if(OPERA)h+='<label class="campo">Nota de la ficha<textarea id="ntFicha" rows="3" maxlength="300" enterkeyhint="enter" placeholder="Nota (ej: falta la bacha)">'+esc(nota)+'</textarea></label>';
   else if(nota)h+='<div class="nt-t">Nota de la ficha</div><div class="nt-x">'+esc(nota)+'</div>';
   if(nc)h+='<div class="nt-t">Nota del contrato</div><div class="nt-x" id="ntCto">'+esc(nc)+'</div>'
     +(cto&&OPERA?'<a class="nt-ir" href="/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(cto)+'" target="_top">Se cambia en Relación-Contrato →</a>':'');
@@ -2219,6 +2219,8 @@ document.addEventListener('contextmenu',ev=>{if(drag)ev.preventDefault();});
 // ============================================================
 let modalOk=null;
 let modalProtegido=null; // si devuelve true, tocar afuera no cierra la ventana (hay datos sin guardar)
+// ¿Se usa con el dedo? Celular y tablet. Es la misma pregunta que hacen los estilos con (pointer: coarse).
+function pantallaTactil(){return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);}
 function abrirModal(titulo,cuerpo,boton,alAceptar){
   $('mCancelar').style.display='';
   $('mOk').classList.remove('peligro');
@@ -2237,7 +2239,11 @@ document.addEventListener('keydown',ev=>{
     if(ev.target&&ev.target.closest&&ev.target.closest('button,a'))return; // el foco está en otro botón (USD, Cancelar): Enter aprieta ESE botón
     // Shift + Enter en un cuadro de texto (la nota) baja de renglón y la ventana sigue abierta (dueño, 3/12/2026:
     // "tengo que poder hacer un salto de línea con Shift + Enter sin que se cierre el cuadro"). Enter solo, guarda.
-    if(ev.shiftKey&&ev.target&&ev.target.matches&&ev.target.matches('textarea'))return;
+    // En el celular y en la tablet la tecla Enter del teclado ES la de bajar de renglón (dueño, 4/12/2026: "¿el
+    // teclado no tiene ese ícono de newline, algo así como return?"): ahí Enter baja de renglón en el cuadro de
+    // texto, como en cualquier otro lado, y se guarda con el botón. Se reconocen igual que en los estilos: por el
+    // puntero grueso, (pointer: coarse).
+    if(ev.target&&ev.target.matches&&ev.target.matches('textarea')&&(ev.shiftKey||pantallaTactil()))return;
     ev.preventDefault();$('mOk').click();} // (borrar nunca se confirma con Enter)
 });
 $('mOk').addEventListener('click',()=>{if(modalOk)modalOk();});
