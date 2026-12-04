@@ -1519,10 +1519,14 @@ const zonaHtml=c=>c.retira?' <span class="zona nb">· Retira</span>':(c.zona?' <
 // tablet y el celular, que siempre son así, y en computadora con "Por etapa". Ahí la ficha es ancha y el dato entra al
 // final del renglón del material, en gris: "5 días". En la vista de columnas no va: la ficha es angosta y a las de
 // material largo les sumaba un renglón. El dato ya lo mandaba el servidor (etapa_dias) y sigue estando con palabras en el
-// historial de "Más" ("está hace 5 días"). El día en que la ficha entra a la etapa no dice nada: aparece al cumplir el
-// primero. En la ventana de la ficha que abre el calendario tampoco va: ahí el historial está siempre a la vista.
+// historial de "Más" ("está hace 5 días"). El día en que la ficha entra a la etapa dice "Entró hoy" (dueño, mismo día:
+// "los que entraron hoy, debe decir entró hoy"; la primera versión no decía nada): así ninguna ficha queda sin el dato.
+// Solo no dice nada la ficha de la que no se sabe desde cuándo está (etapa_dias viene vacío). En la ventana de la ficha
+// que abre el calendario tampoco va: ahí el historial está siempre a la vista. El espacio después del número es para
+// quien lo lee de corrido (un lector de pantalla, o copiar y pegar): al principio del renglón no ocupa lugar.
 const unaEtapa=()=>!SOLO&&(vistaTab==='etapa'||!ESCRITORIO.matches);
-const diasHtml=c=>unaEtapa()&&c.etapa_dias>0?'<span class="c-dias">'+c.etapa_dias+(c.etapa_dias===1?' día':' días')+'</span>':'';
+const diasTxt=n=>n>0?n+(n===1?' día':' días'):'Entró hoy';
+const diasHtml=c=>unaEtapa()&&c.etapa_dias!=null?'<span class="c-dias">'+diasTxt(c.etapa_dias)+'</span> ':'';
 // La ficha plegada: N°, cliente, material y una fila de etiquetas con lo que hay que saber de un vistazo.
 function htmlPlegada(c,e,cls,estilo,pos){
   let h='<article class="'+cls+(conNotita(c)?' con-nt':'')+' plegada"'+estilo+' data-key="'+esc(c.key)+'" data-act="abrir">';
