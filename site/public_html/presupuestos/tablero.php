@@ -369,7 +369,13 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .c-id .zona{color:var(--text3);font-weight:500}
 .c-id .zona.nb{white-space:nowrap} /* "· Retira": si no entra al lado del nombre, baja entero */
 .c-id b.sin-nro{color:var(--text3);font-weight:700}
-.c-mat{color:var(--text2);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.c-mat{color:var(--text2);font-size:13px;margin-top:3px;overflow-wrap:anywhere;display:flow-root}
+/* Cuántos días lleva la ficha en su etapa (dueño, 4/12/2026). Se ve solo donde se mira una etapa a la vez (lo decide
+   diasHtml, en el script). Va al final del renglón del material, en gris y del mismo tamaño que el material: apoya en su
+   misma línea y no suma renglón, color ni etiqueta. Flota a la derecha, así solo le saca lugar al primer renglón de un
+   material largo y no a todos. */
+.c-dias{float:right;margin-left:12px;color:var(--text3);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fantasma .c-dias{display:none}
 .c-contrato{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:3px 0;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);text-decoration:none;white-space:nowrap}
 @media(hover:hover){.c-contrato:hover{color:var(--text)}}
 .c-contrato svg{width:12px;height:12px;flex-shrink:0}
@@ -1507,6 +1513,16 @@ const bajoSemanaVencida=(c,e)=>!SOLO&&conSemanas(e)&&!hecho(c)&&!!c.semana&&masD
 // Al lado del nombre, en gris: la zona del flete. Si la mesada se retira, lo dice ahí (no hay flete ni zona):
 // es la única marca de "se retira" en la ficha, sin etiqueta ni color nuevos.
 const zonaHtml=c=>c.retira?' <span class="zona nb">· Retira</span>':(c.zona?' <span class="zona">· '+esc(c.zona)+'</span>':'');
+// Cuántos días lleva la ficha en su etapa (dueño, 4/12/2026: "el tiempo que ha estado una ficha en una etapa, medido por
+// días"; "lo que me preocupa es saturar la ficha"). Se ve solo donde se mira una etapa a la vez ("mejor que se vea en la
+// vista por etapas, no en la vista de columnas del tablero"; "ahí sí se puede agregar magistralmente sin saturar"): en la
+// tablet y el celular, que siempre son así, y en computadora con "Por etapa". Ahí la ficha es ancha y el dato entra al
+// final del renglón del material, en gris: "5 días". En la vista de columnas no va: la ficha es angosta y a las de
+// material largo les sumaba un renglón. El dato ya lo mandaba el servidor (etapa_dias) y sigue estando con palabras en el
+// historial de "Más" ("está hace 5 días"). El día en que la ficha entra a la etapa no dice nada: aparece al cumplir el
+// primero. En la ventana de la ficha que abre el calendario tampoco va: ahí el historial está siempre a la vista.
+const unaEtapa=()=>!SOLO&&(vistaTab==='etapa'||!ESCRITORIO.matches);
+const diasHtml=c=>unaEtapa()&&c.etapa_dias>0?'<span class="c-dias">'+c.etapa_dias+(c.etapa_dias===1?' día':' días')+'</span>':'';
 // La ficha plegada: N°, cliente, material y una fila de etiquetas con lo que hay que saber de un vistazo.
 function htmlPlegada(c,e,cls,estilo,pos){
   let h='<article class="'+cls+(conNotita(c)?' con-nt':'')+' plegada"'+estilo+' data-key="'+esc(c.key)+'" data-act="abrir">';
@@ -1519,7 +1535,7 @@ function htmlPlegada(c,e,cls,estilo,pos){
   // Segundo renglón: qué es (material y trabajo). El contador de tildes ("3 de 8") ya no va en la ficha cerrada: era un
   // número más en cada ficha y no cambiaba ninguna decisión; los tildes se ven al abrirla, y cuando están todos lo dice
   // "Lista para pasar".
-  h+='<div class="c-mat'+(mat?'':' falta')+'">'+(esc(mat)||'Sin material')+'</div>';
+  h+='<div class="c-mat'+(mat?'':' falta')+'">'+diasHtml(c)+(esc(mat)||'Sin material')+'</div>';
   const lista=!faltanDe(c,e).length;
   const r=[],et=(txt,tipo)=>r.push('<span class="r'+(tipo?' '+tipo:'')+'">'+esc(txt)+'</span>');
   if(hecho(c)){
@@ -1573,7 +1589,10 @@ function htmlCard(c){
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
-  if(mat)h+='<div class="c-mat">'+esc(mat)+'</div>';
+  // Los días en la etapa van en el mismo lugar que en la ficha cerrada. Si no hay material, el renglón dice lo mismo que
+  // dice cerrada ("Sin material"): un número solo en un renglón quedaba suelto.
+  const dh=diasHtml(c);
+  if(mat||dh)h+='<div class="c-mat'+(mat?'':' falta')+'">'+dh+(esc(mat)||'Sin material')+'</div>';
   if(ENLACES[c.key])h+='<a class="c-contrato" href="/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(ENLACES[c.key])+'" target="_top">'+ICO_ENL+'Con contrato</a>';
 
   // El botón de la etapa (Medido / Cortado) es lo que más se ve en la tarjeta:
@@ -2900,6 +2919,7 @@ function exportarCSV(){
     ['Color reconocido',c=>{const k=colorDe(c.material);return k?k.c.n+' ('+(k.marca?k.c.marca_label:'marca sin definir')+')':'';}],
     ['Trabajo',c=>c.concepto],
     ['Etapa',c=>etapaDe(c.etapa).titulo],
+    ['Días en la etapa',c=>c.etapa_dias==null?'':c.etapa_dias],
     ['Se retira',c=>c.retira?'SI':''],
     ['Turno (qué)',c=>defDe(c).fecha||''],
     ['Turno (día)',c=>dia(c.fecha)],
