@@ -9,6 +9,10 @@ Escribe en site/public_html/:
   trabajos/<material>/index.html    una página por material, con toda su colección de fotos
   sitemap.xml                       el bloque de /trabajos/, solo si la página está publicada
 
+En trabajos/ hay dos carpetas que no son materiales: f/ (las fotos, las deja foto.php) y t/ (el
+cuadrito de un material que no está en el catálogo de la landing, hecho con la imagen de la piedra
+que pasa el dueño). Por eso ningún material se puede llamar "f" ni "t".
+
 "publicada" (en datos.json) dice si la página ya está en el sitio. Mientras sea false no va
 en el sitemap y la landing no la puede linkear: si la linkea, esto no arma nada. Dueño,
 24/11/2026: "antes de subirlo prefiero tenerlo local, hasta tener suficientes imágenes".
@@ -108,7 +112,7 @@ TRABAJOS = D['trabajos']
 SLUG = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 
 for s, mat in MATERIALES.items():
-    if not SLUG.match(s) or s == 'f':
+    if not SLUG.match(s) or s in ('f', 't'):
         fallar('nombre de material no válido: ' + s)
     if mat['tipo'] not in TIPOS:
         fallar(s + ': no existe el tipo ' + mat['tipo'])
@@ -543,5 +547,5 @@ else:
 
 # páginas de materiales que quedaron de antes y ya no tienen trabajos: se avisa, no se borra nada
 for d in sorted(os.listdir(os.path.join(WEB, 'trabajos'))):
-    if d != 'f' and os.path.isdir(os.path.join(WEB, 'trabajos', d)) and ('/trabajos/%s/' % d) not in rutas:
+    if d not in ('f', 't') and os.path.isdir(os.path.join(WEB, 'trabajos', d)) and ('/trabajos/%s/' % d) not in rutas:
         print('  OJO: trabajos/%s/ ya no tiene trabajos en datos.json. La carpeta sigue ahí.' % d)

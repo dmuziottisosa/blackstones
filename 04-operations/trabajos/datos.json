@@ -76,10 +76,19 @@
       "textura": "/suprastone/t/calacatta-gold.webp",
       "descripcion": "Piedra sinterizada Suprastone. Diseño inspirado en el clásico mármol italiano: fondo blanco, vetas marcadas y detalles dorados.",
       "dato": ["Marca", "Suprastone"]
+    },
+    {
+      "slug": "blanco-suggar",
+      "nombre": "Blanco Suggar",
+      "tipo": "cuarzo",
+      "textura": "/trabajos/t/blanco-suggar.webp",
+      "descripcion": "Cuarzo Guidoni. Blanco luminoso con un microgranulado delicado: a simple vista, una superficie uniforme y serena; de cerca, pequeños destellos minerales.",
+      "dato": ["Marca", "Guidoni"]
     }
   ],
 
   "trabajos": [
+    { "foto": "blanco-suggar-1", "material": "blanco-suggar", "alt": "Mesada con bacha y península con caída lateral de cuarzo Blanco Suggar" },
     { "foto": "calacatta-gold-1", "material": "calacatta-gold", "alt": "Mesada y alzada de sinterizado Calacatta Gold con bacha de acero y anafe" },
     { "foto": "blanco-alpinus-2", "material": "blanco-alpinus", "alt": "Mesada de granito Blanco Alpinus con bacha negra y anafe" },
     { "foto": "negro-boreal-1", "material": "negro-boreal", "alt": "Mesada en L de granito Negro Boreal con bacha negra" },

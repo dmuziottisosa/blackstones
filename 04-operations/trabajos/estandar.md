@@ -42,7 +42,7 @@ De cada foto original salen cinco archivos, en `site/public_html/trabajos/f/`. L
 
 - **El nombre** es el material y un número de orden: `negro-boreal-1`, `negro-boreal-2`. Una foto que reemplaza a otra lleva el número siguiente, no el mismo: el navegador guarda las fotos 7 días y con el mismo nombre se seguiría viendo la vieja. En minúsculas, con guiones, sin tildes. **Nunca el N° de presupuesto: el archivo es público.**
 - **La franja de la vista previa** toma todo el ancho y un poco más de la mitad del alto, centrada algo por debajo del medio: más o menos del 29% al 81% de la altura.
-- **Cada pantalla baja una sola copia**, la que le corresponde. Las fotos de más abajo se bajan recién cuando se llega a ellas. La galería con tres fotos pesó 341 KB en un celular, sin contar las letras; con cuatro, 449 KB; con cinco, 490 KB.
+- **Cada pantalla baja una sola copia**, la que le corresponde. Las fotos de más abajo se bajan recién cuando se llega a ellas. La galería con tres fotos pesó 341 KB en un celular, sin contar las letras; con cuatro, 449 KB; con cinco, 490 KB; con seis, 539 KB.
 
 ---
 
@@ -55,9 +55,9 @@ Un material tiene página recién cuando llega su primera foto. Se anota en `dat
 | `slug` | La dirección de su página. Minúsculas, guiones, sin tildes | `negro-boreal` → `/trabajos/negro-boreal/` |
 | `nombre` | Como se le dice al cliente | Negro Boreal |
 | `tipo` | Uno de los de `tipos` | `granito` |
-| `textura` | La miniatura del catálogo de la landing: `/granitos/t/<color>.webp`, `/purastone/t/<color>.webp`, `/suprastone/t/<color>.webp`. No las `-muestra`, que son fotos de mesadas. Si el material no está en el catálogo, la imagen de la piedra que pasa el dueño, cuadrada, de 360 px, en la misma carpeta | `/granitos/t/negro-boreal.webp` |
+| `textura` | La miniatura del catálogo de la landing: `/granitos/t/<color>.webp`, `/purastone/t/<color>.webp`, `/suprastone/t/<color>.webp`. No las `-muestra`, que son fotos de mesadas. Si el material no está en el catálogo, la imagen de la piedra que pasa el dueño, cuadrada, de 360 px, en `/trabajos/t/<color>.webp` | `/granitos/t/negro-boreal.webp` |
 | `descripcion` | **Hasta 30 palabras.** Qué es y cómo se ve. Sale de lo que pasa el dueño, acortado | "Granito natural argentino. Fondo negro profundo con nubes grises y destellos que brillan con la luz." |
-| `dato` | Un dato corto que acompaña al espesor: `Origen` en la piedra natural, `Marca` en la que tiene | Origen: Argentina · Marca: Purastone · Marca: Suprastone |
+| `dato` | Un dato corto que acompaña al espesor: `Origen` en la piedra natural, `Marca` en la que tiene | Origen: Argentina · Marca: Purastone · Marca: Suprastone · Marca: Guidoni |
 
 ## 4. El tipo de material
 
@@ -155,13 +155,14 @@ Si algo de esto no se cumple, la herramienta no arma nada y dice qué pasó.
 | Cada copia mide lo que dice su nombre, y es cuadrada | `armar.py` |
 | Están las cinco copias de cada foto y la textura de cada material | `armar.py` |
 | El nombre de la foto no empieza con un número (el N° de presupuesto) | `armar.py` |
+| Ningún material se llama `f` ni `t`: son las carpetas de las fotos y de los cuadritos | `armar.py` |
 | La descripción no pasa de 30 palabras | `armar.py` |
 | Las características son hasta 5, con clave de hasta 3 palabras y línea de hasta 9 | `armar.py` |
 | Si la página no está publicada, la landing no la linkea y no va en el sitemap | `armar.py` |
 
 Lo que no comprueba ningún programa, y hay que mirar: que no se vea de quién es la casa ni aparezca nadie, que la esquina de abajo a la izquierda no tape nada, que el logo esté abajo a la derecha, que la franja de la vista previa muestre la mesada y que las características sean ventajas.
 
-Antes de entregar un cambio se corren las pruebas en computadora, tablet y celular (237 comprobaciones el 24/11/2026, 301 el 26/11/2026, con el cuarto material, y 359 el 2/12/2026, con el quinto; no están en el repo) y se entrega el bloque de deploy armado con `04-operations/tools/bloque-deploy.py`.
+Antes de entregar un cambio se corren las pruebas en computadora, tablet y celular (237 comprobaciones el 24/11/2026, 301 el 26/11/2026, con el cuarto material, 359 el 2/12/2026, con el quinto, y 418 el 3/12/2026, con el sexto; no están en el repo) y se entrega el bloque de deploy armado con `04-operations/tools/bloque-deploy.py`.
 
 ## 11. Lo que todavía no es estándar
 
