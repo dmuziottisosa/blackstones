@@ -28,7 +28,7 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 | Factura | Sí / No / Cons. final (o sin marcar) |
 | Muebles colocados | Sí / No (o sin marcar) |
 | Pileta | Nuestra / Del cliente / No lleva, igual que en el tablero, así se copia tal cual |
-| Se retira | Sí / No (o sin marcar). El cliente pasa a buscar la mesada. Con "Sí", su ficha del tablero tiene otros tildes en Por medir y en Por instalar (4/12/2026; ver "Se retira", más abajo) |
+| Se retira | Sí / No (o sin marcar). El cliente pasa a buscar la mesada. Va al lado de la dirección; con "Sí" la dirección no se pide y su ficha del tablero tiene otros tildes en Por medir y en Por instalar (4/12/2026; ver "Se retira", más abajo) |
 | Medición coordinada | Opcional; es la fecha que se copia al tablero |
 | Notas | Caja grande, arriba de la ficha: es donde van los detalles del contrato. Hasta 4000 caracteres, conserva los renglones. El primer renglón se ve en la lista |
 
@@ -370,7 +370,9 @@ Para eliminarla: borrar `presupuestos/relacion-contrato.php`, los cuatro archivo
 
 El dueño: "Poner cuando una mesada se retira. Para no saturar la ficha en el tablero, que haya un selector en Relación de Contrato mejor; obviamente la ficha debe estar enlazada como se pensó siempre, y sincronizada." El detalle de qué cambia en la ficha está en `tablero-obras.md`, "Se retira"; el porqué, en `01-strategy/decision-log/2026-12-04-se-retira.md`.
 
-- **Dónde está:** en el formulario del contrato, en "Obra", debajo de la pileta: **Se retira · el cliente pasa a buscar la mesada**, con Sí y No. Tocar de nuevo el que está marcado lo deja sin marcar, como "Muebles colocados". La ficha se retira solo con "Sí".
+- **Dónde está:** en el formulario del contrato, en el bloque "Cliente", **en el mismo renglón que la dirección y a su izquierda** (dueño, 4/12/2026: "¿no debería ir contiguo a dirección? Si se retira, no nos interesa su dirección"; la primera versión lo tenía en "Obra"): **Se retira · el cliente pasa a buscar la mesada**, con Sí y No. Tocar de nuevo el que está marcado lo deja sin marcar, como "Muebles colocados". La ficha se retira solo con "Sí". El bloque "Cliente" queda en dos renglones: nombre y apellido con el teléfono; "Se retira" con la dirección.
+- **Con "Sí", el campo de la dirección se esconde.** No se borra lo escrito: vuelve a verse con "No". En la planilla y en la ventana de solo mirar, la dirección que el contrato tenga se sigue viendo.
+- **El renglón está medido** (dueño: "cuidado que ese contiguo signifique ultra pegado; deben cuidarse los microdetalles, coherencias visuales"): los botones Sí / No miden y apoyan igual que el campo de la dirección, el rótulo entra en un renglón y al elegir "Sí" nada cambia de alto ni se mueve. Lo hacen dos estilos, `.campo.junto` y `.campo.oculto`; si se suma otro selector al lado de un campo de texto, usar los mismos. → decision log, "Más tarde ese día"
 - **Se puede cambiar con el contrato enlazado.** Es la excepción a "enlazado, lo operativo se edita en el tablero": este dato vive acá. La pileta, en cambio, sigue apagada cuando hay ficha.
 - **Cuándo llega a la ficha:**
   - al **guardar** el contrato (si el tablero no contesta, el cartel lo dice);

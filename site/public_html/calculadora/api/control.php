@@ -205,7 +205,8 @@ foreach (['medir' => ['medición', 'med', 'Medido'], 'instalar' => ['instalació
         // 1b. El día hábil anterior: lo que falta para poder ir. Solo aparece si falta algo.
         if (bs_control_desde($fecha, 1) <= $HOY) {
             if ($et === 'medir') {
-                $a = array_filter($lista, function ($x) { return $x['dir'] === ''; }); $b = array_filter($lista, function ($x) { return $x['cel'] === ''; });
+                // a la que se retira no se le pide la dirección (dueño, 4/12/2026: "si se retira, no nos interesa su dirección")
+                $a = array_filter($lista, function ($x) { return !$x['retira'] && $x['dir'] === ''; }); $b = array_filter($lista, function ($x) { return $x['cel'] === ''; });
                 $det = array_filter([$a ? $s(count($a), '1 sin dirección', '# sin dirección') : '', $b ? $s(count($b), '1 sin teléfono', '# sin teléfono') : '']);
                 $tit = 'Completar los datos de la medición del ' . $dia_txt($fecha);
             } else {

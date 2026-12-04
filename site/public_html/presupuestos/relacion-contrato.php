@@ -380,6 +380,16 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--gd);box-shadow:0 0 0 3px var(--gd-soft)}
 .campo input[readonly]{background:var(--card-alt);color:var(--text2)}
 .campo[hidden]{display:none}
+/* "Se retira" al lado de la dirección (dueño, 4/12/2026: contiguo, pero cuidando el microdetalle). Dos cosas:
+   - sus botones miden lo mismo que el campo de al lado. En la computadora un campo de texto es 3 px más alto que un
+     botón de opción; lado a lado, se notaba. No va un número fijo: el selector ocupa el alto que le deja su celda,
+     que es el de la celda de al lado.
+   - con "Sí" la dirección se esconde sin que el renglón cambie de alto: guarda su lugar (no se ve ni se puede
+     tocar). En el celular van uno debajo del otro: ahí sí se saca, para no dejar un hueco. */
+.campo.junto{display:flex;flex-direction:column}
+.campo.junto .opc{flex:1}
+.campo.oculto{visibility:hidden}
+@media(max-width:639px){.campo.oculto{display:none}}
 .campo.cot input{max-width:220px}
 .pista{margin-top:8px;font-size:12.5px;color:var(--text3)}
 .pista.baja{color:var(--amb);font-weight:600}
@@ -1297,12 +1307,12 @@ function verFicha(c){
   h+='<div class="lec">'
     +fila('Teléfono',v.telefono?(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(telLindo(v.telefono))+'</a>':esc(telLindo(v.telefono))):'')
     +fila('Dirección',esc(v.direccion))
+    +fila('Se retira',c.retira?(c.retira==='si'?'Sí':'No'):'')
     +fila('Material',esc(v.material))
     +fila('Medidas',esc(c.medidas))
     +fila('Pileta',v.bacha?esc(bachaTxt(v)):'')
     +fila('Factura',c.factura?(c.factura==='si'?'Sí':(c.factura==='cf'?'Consumidor final':'No')):'')
     +fila('Muebles',c.muebles?(c.muebles==='si'?'Colocados':'Sin colocar'):'')
-    +fila('Se retira',c.retira?(c.retira==='si'?'Sí':'No'):'')
     +fila('Ctto paralelo',esc(c.contrato_paralelo))
     +fila('Vendedor',esc(c.vendedor))
     +fila('Procedencia',esc(c.procedencia))
@@ -1335,9 +1345,15 @@ function abrirFicha(id){
   }
   h+='<label class="campo notas">Notas<textarea id="fNota" rows="4" maxlength="4000" placeholder="Acá van los detalles: qué se acordó, aclaraciones de medidas, forma de pago, lo que haya que acordarse.">'+val(c&&c.nota)+'</textarea></label>';
   h+='<h4>Cliente</h4>'
-    +'<label class="campo">Nombre y apellido<input id="fCliente" value="'+val(v.cliente)+'" autocomplete="off"'+ro+(c?'':' data-foco')+'></label>'
-    +'<div class="dos"><label class="campo">Teléfono <i id="fWaI" hidden>· <a id="fWa" href="#" target="_blank" rel="noopener">abrir WhatsApp</a></i><input id="fTel" value="'+val(telLindo(v.telefono))+'" inputmode="tel" autocomplete="off" placeholder="11 5555-1234"'+ro+'></label>'
-    +'<label class="campo">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"'+ro+'></label></div>';
+    +'<div class="dos"><label class="campo">Nombre y apellido<input id="fCliente" value="'+val(v.cliente)+'" autocomplete="off"'+ro+(c?'':' data-foco')+'></label>'
+    +'<label class="campo">Teléfono <i id="fWaI" hidden>· <a id="fWa" href="#" target="_blank" rel="noopener">abrir WhatsApp</a></i><input id="fTel" value="'+val(telLindo(v.telefono))+'" inputmode="tel" autocomplete="off" placeholder="11 5555-1234"'+ro+'></label>'
+    +'</div>'
+    // "Se retira" va al lado de la dirección (dueño, 4/12/2026: "¿no debería ir contiguo a dirección? Si se retira, no nos
+    // interesa su dirección"). El selector vive acá, en el contrato, para no cargar la ficha; enlazado, se puede cambiar
+    // igual: al guardar viaja a la ficha, que en Por medir y en Por instalar pasa a tener los tildes de una mesada que se
+    // retira. Con "Sí" la dirección no se pide: el campo se esconde (lo que tuviera escrito no se borra). Ver ".campo.junto".
+    +'<div class="dos"><div class="campo junto"><span>Se retira <i>· el cliente pasa a buscar la mesada</i></span>'+opcHtml('retira',[['si','Sí'],['no','No']],F.retira)+'</div>'
+    +'<label class="campo'+(F.retira==='si'?' oculto':'')+'" id="cDir">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"'+ro+'></label></div>';
   h+='<h4>Contrato</h4>'
     +'<div class="dos"><label class="campo">Contrato <i>· N° de la calculadora</i><input id="fNro" value="'+val(c&&c.nro)+'" placeholder="0042" inputmode="numeric" autocomplete="off"></label>'
     +'<label class="campo">Ctto paralelo<input id="fCttoP" value="'+val(c&&c.contrato_paralelo)+'" placeholder="0815" autocomplete="off"></label></div>'
@@ -1370,10 +1386,6 @@ function abrirFicha(id){
     +'<div class="campo">Muebles colocados'+opcHtml('muebles',[['si','Sí'],['no','No']],F.muebles)+'</div></div>'
     +'<div class="campo">Pileta'+opcHtml('bacha',[['nuestra','Nuestra'],['cliente','Del cliente'],['no','No lleva']],F.bacha,fijo)+'</div>'
     +'<label class="campo" id="cModelo"'+(F.bacha==='nuestra'?'':' hidden')+'>Modelo de pileta<input id="fModelo" value="'+val(v.bacha_modelo)+'" autocomplete="off"'+ro+'></label>'
-    // "Se retira" (dueño, 4/12/2026): el selector vive acá, en el contrato, para no cargar la ficha. Enlazado, se
-    // puede cambiar igual: al guardar viaja a la ficha, que en Por medir y en Por instalar pasa a tener los tildes
-    // de una mesada que se retira.
-    +'<div class="campo">Se retira <i>· el cliente pasa a buscar la mesada</i>'+opcHtml('retira',[['si','Sí'],['no','No']],F.retira)+'</div>'
     +(c&&c.enlace?'':'<label class="campo">Medición coordinada <i>· si ya tiene día</i><input id="fMedicion" type="date" value="'+val(c&&c.medicion)+'"></label>');
   h+='<div class="m-err" id="mErr" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div>';
   abrirModal(h,false,true);
@@ -1522,7 +1534,7 @@ function pedirEnviar(id){
   let h='<h3>Cargar en Por medir</h3>';
   // (dueño, 18/11/2026) La ficha nace siempre con un código interno, tenga o no N° el contrato. El N° es un
   // dato que comparten: no se aprueba ningún presupuesto ni se toca nada de la pestaña Presupuestos.
-  h+='<div class="bajada">Se crea la ficha en Por medir del tablero con estos datos, enlazada con este contrato. El total, los pagos y lo demás del contrato quedan acá.'+(c.nro&&c.presup&&c.presup.cliente&&String(c.presup.cliente).trim().toLowerCase()!==String(c.cliente||'').trim().toLowerCase()?'<br><b>Ojo:</b> el presupuesto N° '+esc(c.nro)+' figura a nombre de '+esc(c.presup.cliente)+'. Si el N° está mal, corregilo en el contrato.':'')+'</div><ul class="lista-c">'+li('N° de presupuesto',c.nro)+li('Cliente',c.cliente)+li('Teléfono',telLindo(c.telefono))+li('Dirección',c.direccion)+li('Material',c.material)+li('Pileta',bachaTxt(c))+li('Se retira',c.retira==='si'?'Sí: la ficha nace con los tildes de una mesada que se retira':'')+li('Medición',fch(c.medicion))+li('Seña',c.sena?plata(c.sena.monto,c.sena.moneda):'')+'</ul>';
+  h+='<div class="bajada">Se crea la ficha en Por medir del tablero con estos datos, enlazada con este contrato. El total, los pagos y lo demás del contrato quedan acá.'+(c.nro&&c.presup&&c.presup.cliente&&String(c.presup.cliente).trim().toLowerCase()!==String(c.cliente||'').trim().toLowerCase()?'<br><b>Ojo:</b> el presupuesto N° '+esc(c.nro)+' figura a nombre de '+esc(c.presup.cliente)+'. Si el N° está mal, corregilo en el contrato.':'')+'</div><ul class="lista-c">'+li('N° de presupuesto',c.nro)+li('Cliente',c.cliente)+li('Teléfono',telLindo(c.telefono))+li('Dirección',c.direccion)+li('Se retira',c.retira==='si'?'Sí: la ficha nace con los tildes de una mesada que se retira':'')+li('Material',c.material)+li('Pileta',bachaTxt(c))+li('Medición',fch(c.medicion))+li('Seña',c.sena?plata(c.sena.monto,c.sena.moneda):'')+'</ul>';
   h+='<div class="m-err" id="mErr" hidden></div><div class="btns"><button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-foco data-confirmar-enviar="'+esc(c.id)+'">Cargar en Por medir</button></div>';
   abrirModal(h,true,false);
 }
@@ -1799,6 +1811,7 @@ document.addEventListener('click',ev=>{
     F[campo]=F[campo]===v?'':v; // tocar de nuevo lo deja sin marcar
     b.parentElement.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===F[campo];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
     if(campo==='bacha')$('cModelo').hidden=F.bacha!=='nuestra';
+    if(campo==='retira')$('cDir').classList.toggle('oculto',F.retira==='si'); // si se retira, la dirección no hace falta
     if(campo==='muebles')pintarPagos(); // el porcentaje habitual de seña depende de si hay muebles
     return;
   }

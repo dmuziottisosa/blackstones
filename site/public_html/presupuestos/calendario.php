@@ -859,7 +859,8 @@ function crDibujar(){
       +'<div class="cr-n'+(c.hora||!dia?'':' sin')+'">'+(dia?i+1:'·')+'</div>'
       +'<label>Hora<input type="time" step="900" data-crhora="'+id+'" value="'+esc(c.hora)+'"'+(dia?'':' disabled title="Primero ponele el día"')+'></label>'
       +'<div class="cr-d"><b>'+esc(c.nombre||'Sin nombre')+(nroDe(c)?' <small>· '+esc(nroDe(c))+'</small>':'')+'</b>'
-        +(retiro?'Pasa a retirar':(dir?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dir)+'" target="_blank" rel="noopener">'+esc(dir)+'</a>':'<span class="falta">Falta la dirección</span>')+(c.zona?' · '+esc(c.zona):''))+'<br>'
+        // Si se retira, la dirección no hace falta (dueño, 4/12/2026): si no la tiene, no figura como que falta.
+        +(retiro?'Pasa a retirar':(dir?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dir)+'" target="_blank" rel="noopener">'+esc(dir)+'</a>':(c.retira?'Se retira':'<span class="falta">Falta la dirección</span>'))+(c.zona?' · '+esc(c.zona):''))+'<br>'
         +(c.celular?(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(c.celular)+'</a>':esc(c.celular)):'<span class="falta">Falta el teléfono</span>')
         +' · '+(c.material?esc(c.material):'Sin color')+extra
         +(cf?'<br><label class="cr-ok'+(c.checks[cf]?' si':'')+'"><input type="checkbox" data-crok="'+id+'"'+(c.checks[cf]?' checked':'')+(puedeConf?'':' disabled')+'> '+esc(rotConf)+(puedeConf?'':' <small>(primero '+(dia?'la hora':'el día')+')</small>')+'</label>':'')+'</div>'
@@ -1219,7 +1220,9 @@ const ICO_LISTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function datosHtml(c){
   const fila=(k,v,extra,que)=>'<div class="dato"><span class="k">'+k+'</span><span class="v'+(v?'':' sin')+'">'+(v?esc(v)+(extra?' <small>· '+esc(extra)+'</small>':''):'Sin '+k.toLowerCase())+'</span>'
     +(v?'<button type="button" class="copiar" data-copiar="'+esc(v)+'" data-que="'+que+'" aria-label="Copiar '+que+'">'+ICO_COPIAR+'</button>':'')+'</div>';
-  return fila('Teléfono',String(c.celular||'').trim(),'','el teléfono')+fila('Dirección',String(c.direccion||'').trim(),c.zona,'la dirección');
+  // Si se retira y no tiene dirección, ese renglón no va: no hace falta (dueño, 4/12/2026). Si la tiene, se muestra.
+  const dir=String(c.direccion||'').trim();
+  return fila('Teléfono',String(c.celular||'').trim(),'','el teléfono')+(c.retira&&!dir?'':fila('Dirección',dir,c.zona,'la dirección'));
 }
 async function copiar(b){
   const txt=b.dataset.copiar;let ok=false;
