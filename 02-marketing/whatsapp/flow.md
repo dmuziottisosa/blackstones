@@ -189,7 +189,7 @@ De dónde sale cada rango (lo puso quien escribió el doc; lo confirma el dueño
 | No contesta, después de repetirle la pregunta | Igual que el que no lo tiene. |
 
 Dos casos aparte:
-- **Un arquitecto o una obra con plano** no se clasifican así: preguntan con meses de anticipación y son pedidos grandes. Ahí decide el dueño.
+- **Un arquitecto o una obra con plano** no se clasifican así: preguntan con meses de anticipación y son pedidos grandes. Ahí decide el dueño. Si el plano no dice material ni colores, se le pregunta y no se le manda el rango (dueño, 5/12/2026: "lo profesional es preguntar por material y colores si no aparece"); el formato está en `como-cotizamos.md`, "Reglas del dueño".
 - **Una cotización larga de armar** (varias piezas, plano, varias opciones) de alguien que no dijo si tiene el mueble: primero la pregunta. La cotización se arma con la respuesta.
 
 **Al que no tiene el mueble**
