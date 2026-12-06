@@ -39,7 +39,7 @@ header('Content-Type: text/html; charset=UTF-8');
   --dk:#1A1816;--dk2:#2A2522;--gd:#C4A77D;--gdd:#7A6649;
   --gr:#1A7A3C;--gr-soft:#E4F4E8;--cr:#FAF8F4;
   --red:#B03A3A;--red-soft:#FBEAEA;--amb:#8A5A0B;--amb-soft:#FBF1DC;
-  --gd-soft:rgba(196,167,125,.10);
+  --gd-soft:rgba(196,167,125,.10);--pub:rgba(196,167,125,.26);
   --shadow:0 2px 10px rgba(26,24,22,.06);
   --shadow-lg:0 12px 32px rgba(26,24,22,.14);
   --radius:10px;--radius-sm:6px;
@@ -51,7 +51,7 @@ header('Content-Type: text/html; charset=UTF-8');
   --raya:#4A4336;--franja:#2A251C;
   --gr:#34D670;--gr-soft:#0E2A18;
   --red:#E26666;--red-soft:#2A1414;--amb:#E8B95C;--amb-soft:#3A2A14;
-  --gd-soft:rgba(196,167,125,.12);
+  --gd-soft:rgba(196,167,125,.12);--pub:rgba(196,167,125,.18);
   --shadow:0 2px 10px rgba(0,0,0,.5);
   --shadow-lg:0 12px 32px rgba(0,0,0,.6);
 }
@@ -201,18 +201,17 @@ button{font-family:inherit;color:inherit}
 .c-nro .falta{font-size:11.5px;color:var(--amb)}
 .c-nro small{display:block;font-size:11px;font-weight:500;color:var(--text3)}
 .f-nom{font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* De Publicidad/Página: un rombo gris a la izquierda del nombre (dueño, 6/12/2026: "un distintivo a la izquierda de su
-   nombre, algo sutil"). Cuelga en el espacio entre columnas: el nombre no se corre, así que todos siguen empezando en la
-   misma línea y los rombos hacen su propia columna, que se recorre de un vistazo. Rombo y no punto: el punto ya dice la
-   etapa (en su pastilla) y que hay una nota. Gris, sin color nuevo. Alberdi no lleva nada: lo que no hay queda en blanco.
-   La caja mide un renglón con la misma letra que el nombre (por eso comparte su tamaño, acá y en la tarjeta): así el
-   rombo apoya en la línea de base del nombre. Sube 2 px ENTEROS desde ahí, que lo deja a la mitad de la mayúscula
-   (centro a 5 px; la mayúscula mide 10). Con decimales (se probó .37em) el navegador redondeaba por separado dónde
-   pinta las letras y dónde el rombo, y en uno de cada cinco renglones quedaba 1 px más alto que en los demás.
-   Es un signo, y lo explica su globo. Medido en computadora, tablet y celular, en claro y oscuro (5,3:1 o más). */
-.c-cli{position:relative}
-.pub{position:absolute;left:-16px;top:0;width:16px;font-size:14px;font-weight:700;text-align:center}
-.pub::after{content:'';display:inline-block;width:6px;height:6px;background:var(--text3);transform:rotate(45deg);vertical-align:2px}
+/* De Publicidad/Página: el nombre va resaltado, con un fondo suave detrás, como con un resaltador (dueño, 6/12/2026).
+   Pidió "un distintivo a la izquierda de su nombre, algo sutil"; el rombo gris de la primera entrega no lo convenció
+   ("sin saturar, ¿se te ocurre algo?") y eligió esta entre cinco propuestas. Alberdi no lleva nada.
+   El nombre no se corre: el fondo sobresale 6 px a los costados y 2 px arriba y abajo. Para que no quede recortado
+   (el nombre corta con puntos suspensivos, y eso recorta lo que sobresale), en esos renglones la caja del nombre
+   crece lo mismo hacia afuera, con margen negativo: el texto queda donde estaba y el renglón mide igual.
+   El color es --pub, en un solo lugar (arriba, con los demás): el dorado de la marca muy aguado, más fuerte que el
+   fondo del renglón bajo el mouse para que se siga viendo. Lo explica su globo.
+   Medido en computadora, tablet y celular, en claro y oscuro. */
+.f-nom.de-pub{margin:-2px 0 -2px -6px;padding:2px 0 2px 6px}
+.pub{margin-left:-6px;padding:2px 6px;border-radius:4px;background:var(--pub)}
 .f-sub{font-size:11.5px;color:var(--text3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .f-sub .tel{color:var(--text2);font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
 .f-mat{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text2);font-weight:500;line-height:1.35}
@@ -534,7 +533,7 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .solo-t{display:inline}
   .nota-i{display:none}
   .fila>.c-cli,.fila>.c-mat,.fila>.c-tab,.f-nota,.fila>.c-obra{grid-column:1/-1}
-  .f-nom,.pub{font-size:15.5px}
+  .f-nom{font-size:15.5px}
   .f-sub{font-size:12.5px;margin-top:3px}
   .f-mat{font-size:14px}
   .plata{font-size:14.5px}
@@ -1146,7 +1145,7 @@ const etapaOk=c=>{if(!fEtapa)return true;const k=cardDe(c);return fEtapa==='sin'
 // De dónde llegó el cliente (dueño, 20/11/2026: "filtrar por lo que es Publicidad/Página y lo que es Alberdi").
 // Se elige aparte, como la etapa, y se combina con los demás filtros. 'sin' = contratos sin procedencia puesta.
 let fProc='';
-const PROC_PUB='Publicidad/Página'; // la que lleva el rombo a la izquierda del nombre
+const PROC_PUB='Publicidad/Página'; // la que lleva el nombre resaltado
 const procOk=c=>!fProc||(fProc==='sin'?!c.procedencia:c.procedencia===fProc);
 // Dos grupos, con una raya fina en el medio: cómo están (plata y completos) y qué les falta (lo que hay que perseguir).
 const FILTROS_FALTA=['sueltos','sinver','sinnro','sinturno','sena'];
@@ -1274,7 +1273,7 @@ function dibujar(){
     return '<div class="fila'+(k?' enlazada':'')+(porDia&&!mismoDia?' dia':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Abrir el contrato de '+esc(v.cliente)+'">'
       +'<div class="c-fec">'+(mismoDia?'':esc(fecha)+(dt?'<small>'+DIAS[dt.getDay()]+'</small>':''))+'</div>'
       +'<div class="c-nro">'+(c.nro?esc(c.nro)+(c.presup&&!c.presup.existe?'<span class="duda" title="Ese N° no está en Presupuestos: o está mal escrito, o ya se borró (los presupuestos duran 180 días).'+(c.archivo?' El contrato conserva el presupuesto adjunto.':'')+'">?</span>':''):'<span class="falta">Sin N°</span>')+(c.contrato_paralelo?'<small>ctto '+esc(c.contrato_paralelo)+'</small>':'')+'</div>'
-      +'<div class="c-cli">'+(c.procedencia===PROC_PUB?'<span class="pub" title="Procedencia: '+esc(PROC_PUB)+'"></span>':'')+'<div class="f-nom">'+esc(v.cliente)+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
+      +'<div class="c-cli"><div class="f-nom'+(c.procedencia===PROC_PUB?' de-pub':'')+'">'+(c.procedencia===PROC_PUB?'<span class="pub" title="Procedencia: '+esc(PROC_PUB)+'">'+esc(v.cliente)+'</span>':esc(v.cliente))+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
       +'<div class="c-mat"><div class="f-mat">'+(esc(v.material)||'<span style="color:var(--text3)">Sin material</span>')+'</div>'+(c.retira==='si'?'<div class="f-sub">Retira</div>':'')+'</div>'
       +'<div class="c-tab"><div class="tab">'+tab+'</div></div>'
       // la plata: sin total se dice una vez, en su columna; lo que no hay queda en blanco (antes, una raya en cada celda)
