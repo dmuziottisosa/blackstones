@@ -215,6 +215,7 @@ El 19/11 se le había sacado el color y quedó, en palabras del dueño, "desabri
 - **Sin relleno.** Lo que no hay queda en blanco. "Sin total" se dice una vez, en la columna del total (en gris: en Por medir es lo normal).
 - **Debajo de la etapa, un solo renglón**, el que más importa, en este orden: "Plazo vencido" (rojo), sin turno (rojo, como en el tablero: "Sin fecha de medición", "Sin turno de instalación", "Falta la hora"), "Seña distinta en el tablero" (ámbar), el turno, o "Vence…". Lo demás está al abrir el contrato.
 - **Debajo del nombre:** el teléfono y quién vendió. La procedencia y las medidas se ven al abrir el contrato (y salen en "Exportar").
+- **A la izquierda del nombre, un rombo gris:** el cliente llegó por Publicidad/Página (6/12/2026). Alberdi no lleva nada. Ver "Procedencia", más abajo.
 - **La nota** ocupa hasta dos renglones. La que pone sola la importación ("Creado desde la ficha del tablero…") no se muestra en la planilla.
 - **El resumen del mes** lleva debajo de "Cobrado" una barra con el porcentaje de lo contratado que ya entró. En un contrato o un mes con dólares y pesos, la barra usa el dólar del día: es una aproximación para la vista; los números son los exactos.
 - **Un contrato sin enlazar** dice "No existe en el tablero" (texto del dueño, 18/11/2026) en una pastilla hueca, en la columna de las etapas, con el botón "Cargar en Por medir" debajo.
@@ -232,7 +233,7 @@ Mismo criterio que en el tablero (`01-strategy/decision-log/2026-11-19-barrido-d
 - **Notas:** texto gris en la planilla y un campo como los demás en la ventana (antes, ámbar).
 - **Todo el texto se lee (20/11/2026):** contraste medido, 4,5:1 o más en claro y oscuro, en computadora, tablet y celular. → `06-knowledge/layer-0-raw/2026-11-20-contraste-medido.md`
 - **En la ventana del contrato**, de las tres cosas que lo completan resalta la que falta (ámbar); las que ya están van en gris con su punto verde.
-- **Sin descripciones al pasar el mouse**, salvo las que explican un signo (el "?" del N°, el sello de verificado, "CF") o muestran una nota cortada.
+- **Sin descripciones al pasar el mouse**, salvo las que explican un signo (el "?" del N°, el sello de verificado, "CF" y, desde el 6/12/2026, el rombo de Publicidad) o muestran una nota cortada.
 
 ## La seña y la nota llegan del tablero (19/11/2026)
 
@@ -283,6 +284,13 @@ El dueño: "Procedencia: ponemos 2 opciones, Alberdi y Publicidad/Página", y "e
 - **Se combina con los demás filtros**, igual que la etapa: los números de los otros filtros cuentan dentro de la procedencia elegida.
 - **La suma de abajo es la de lo filtrado**, y el pie lo dice: "9 contratos · Alberdi". El resumen de arriba, hasta el 6/12/2026, seguía siendo el del mes entero; desde ese día sigue a la procedencia (el punto que viene).
 - **Los totales de arriba siguen a la procedencia (dueño, 6/12/2026).** "Cuando filtre por procedencia deben también filtrarse los totales y los debes, arriba y a lo último." Con una procedencia elegida, la franja de arriba es la de esa procedencia: los contratos y cuántos están completos, lo contratado, lo cobrado con su porcentaje, lo que falta cobrar en el mes y lo que falta cobrar en todos los meses. Un renglón arriba de las cajas lo dice ("Procedencia: Alberdi"), para que una suma filtrada no pase por la del mes entero; las cajas no cambian de ancho. Los otros filtros (Con saldo, la etapa…) no cambian la franja: arriba se lee el mes, y lo que queda en la lista lo suma el pie, que ya decía la procedencia. Si se pasa a un mes donde la opción elegida no existe ("Sin procedencia" en un mes donde todos la tienen), el filtro se suelta y arriba vuelve el mes entero.
+- **Los de Publicidad/Página llevan un rombo gris a la izquierda del nombre (dueño, 6/12/2026).** "A los clientes que son publicidad, ¿se les puede poner un distintivo a la izquierda de su nombre? Algo sutil."
+  - Lo llevan los contratos con procedencia Publicidad/Página, también los cargados con un nombre de antes ("Publicación"…). Alberdi y los que no tienen procedencia no llevan nada.
+  - **El nombre no se corre:** el rombo cuelga en el espacio entre la columna del N° y la del cliente, y los rombos hacen su propia columna. En tablet y celular va en el margen de la tarjeta, que además lo sigue diciendo con palabras.
+  - Al pasar el mouse dice "Procedencia: Publicidad/Página". No va en la ventana del contrato (ahí está el campo), ni en el tablero ni en el calendario.
+  - Es un rombo y no un punto porque el punto ya dice la etapa y que hay una nota; es gris porque el color ya dice otras cosas. Medido: 8,5 px, a 3,8 px del nombre, 5,3:1 de contraste o más.
+  - **La forma la eligió quien lo hizo.** Al dueño se le mostraron tres (rombo, letra "P" y megáfono): hasta que conteste, no darla por decidida. Se cambia en un solo lugar: `PROC_PUB` y `.pub` en la página.
+  - Un signo al lado de un texto sube en píxeles enteros desde la línea de base: con decimales, en uno de cada cinco renglones quedaba 1 px más alto. → `01-strategy/decision-log/2026-12-06-rombo-de-publicidad.md`
 - **El buscador** también encuentra por procedencia ("alberdi", "publicidad").
 - Un contrato que tenga un texto de otra época que no está en ninguna lista lo conserva y aparece como una opción más del selector.
 

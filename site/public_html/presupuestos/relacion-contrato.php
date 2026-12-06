@@ -201,6 +201,18 @@ button{font-family:inherit;color:inherit}
 .c-nro .falta{font-size:11.5px;color:var(--amb)}
 .c-nro small{display:block;font-size:11px;font-weight:500;color:var(--text3)}
 .f-nom{font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* De Publicidad/Página: un rombo gris a la izquierda del nombre (dueño, 6/12/2026: "un distintivo a la izquierda de su
+   nombre, algo sutil"). Cuelga en el espacio entre columnas: el nombre no se corre, así que todos siguen empezando en la
+   misma línea y los rombos hacen su propia columna, que se recorre de un vistazo. Rombo y no punto: el punto ya dice la
+   etapa (en su pastilla) y que hay una nota. Gris, sin color nuevo. Alberdi no lleva nada: lo que no hay queda en blanco.
+   La caja mide un renglón con la misma letra que el nombre (por eso comparte su tamaño, acá y en la tarjeta): así el
+   rombo apoya en la línea de base del nombre. Sube 2 px ENTEROS desde ahí, que lo deja a la mitad de la mayúscula
+   (centro a 5 px; la mayúscula mide 10). Con decimales (se probó .37em) el navegador redondeaba por separado dónde
+   pinta las letras y dónde el rombo, y en uno de cada cinco renglones quedaba 1 px más alto que en los demás.
+   Es un signo, y lo explica su globo. Medido en computadora, tablet y celular, en claro y oscuro (5,3:1 o más). */
+.c-cli{position:relative}
+.pub{position:absolute;left:-16px;top:0;width:16px;font-size:14px;font-weight:700;text-align:center}
+.pub::after{content:'';display:inline-block;width:6px;height:6px;background:var(--text3);transform:rotate(45deg);vertical-align:2px}
 .f-sub{font-size:11.5px;color:var(--text3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .f-sub .tel{color:var(--text2);font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
 .f-mat{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text2);font-weight:500;line-height:1.35}
@@ -522,7 +534,7 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .solo-t{display:inline}
   .nota-i{display:none}
   .fila>.c-cli,.fila>.c-mat,.fila>.c-tab,.f-nota,.fila>.c-obra{grid-column:1/-1}
-  .f-nom{font-size:15.5px}
+  .f-nom,.pub{font-size:15.5px}
   .f-sub{font-size:12.5px;margin-top:3px}
   .f-mat{font-size:14px}
   .plata{font-size:14.5px}
@@ -1134,6 +1146,7 @@ const etapaOk=c=>{if(!fEtapa)return true;const k=cardDe(c);return fEtapa==='sin'
 // De dónde llegó el cliente (dueño, 20/11/2026: "filtrar por lo que es Publicidad/Página y lo que es Alberdi").
 // Se elige aparte, como la etapa, y se combina con los demás filtros. 'sin' = contratos sin procedencia puesta.
 let fProc='';
+const PROC_PUB='Publicidad/Página'; // la que lleva el rombo a la izquierda del nombre
 const procOk=c=>!fProc||(fProc==='sin'?!c.procedencia:c.procedencia===fProc);
 // Dos grupos, con una raya fina en el medio: cómo están (plata y completos) y qué les falta (lo que hay que perseguir).
 const FILTROS_FALTA=['sueltos','sinver','sinnro','sinturno','sena'];
@@ -1261,7 +1274,7 @@ function dibujar(){
     return '<div class="fila'+(k?' enlazada':'')+(porDia&&!mismoDia?' dia':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Abrir el contrato de '+esc(v.cliente)+'">'
       +'<div class="c-fec">'+(mismoDia?'':esc(fecha)+(dt?'<small>'+DIAS[dt.getDay()]+'</small>':''))+'</div>'
       +'<div class="c-nro">'+(c.nro?esc(c.nro)+(c.presup&&!c.presup.existe?'<span class="duda" title="Ese N° no está en Presupuestos: o está mal escrito, o ya se borró (los presupuestos duran 180 días).'+(c.archivo?' El contrato conserva el presupuesto adjunto.':'')+'">?</span>':''):'<span class="falta">Sin N°</span>')+(c.contrato_paralelo?'<small>ctto '+esc(c.contrato_paralelo)+'</small>':'')+'</div>'
-      +'<div class="c-cli"><div class="f-nom">'+esc(v.cliente)+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
+      +'<div class="c-cli">'+(c.procedencia===PROC_PUB?'<span class="pub" title="Procedencia: '+esc(PROC_PUB)+'"></span>':'')+'<div class="f-nom">'+esc(v.cliente)+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
       +'<div class="c-mat"><div class="f-mat">'+(esc(v.material)||'<span style="color:var(--text3)">Sin material</span>')+'</div>'+(c.retira==='si'?'<div class="f-sub">Retira</div>':'')+'</div>'
       +'<div class="c-tab"><div class="tab">'+tab+'</div></div>'
       // la plata: sin total se dice una vez, en su columna; lo que no hay queda en blanco (antes, una raya en cada celda)
