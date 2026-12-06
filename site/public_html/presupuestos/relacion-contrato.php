@@ -120,6 +120,10 @@ button{font-family:inherit;color:inherit}
 .res .debe.cero .v{color:var(--gr)}
 .res .tod{flex:1.2 1 190px;background:var(--card-alt)}
 .res .tod .v{font-size:16px;color:var(--text2)}
+/* Con una procedencia elegida, los números de la franja son los de esa procedencia: lo dice este renglón, arriba de las
+   cajas y a todo el ancho. Mismo rótulo chico que los de las cajas, con el nombre en tinta. */
+.res-pr{order:-1;flex:1 1 100%;margin:0;padding:8px 18px 7px;border-bottom:1px solid var(--border-soft);font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+.res-pr b{font-weight:800;color:var(--text)}
 
 /* === FILTROS: qué mirar. Apagados, todos iguales; prendido, relleno. === */
 .filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -551,6 +555,7 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .buscar{flex-basis:100%}
   .res>div{padding:9px 14px 10px}
   .res .v{font-size:14.5px}
+  .res-pr{padding:7px 14px 6px}
   .dos,.tres{grid-template-columns:minmax(0,1fr)}
   .m-res b{font-size:15.5px}
   .m-res>div{padding:10px 10px 11px}
@@ -1162,9 +1167,23 @@ function dibujar(){
     if(qTel&&telCoincide(qTel,v.telefono))return true; // el teléfono, pegado como venga: con +54, con el 9, con el 15 o todo junto
     return llano([v.cliente,c.nro,keyDe(c),v.material,c.vendedor,c.procedencia,v.telefono,v.direccion,c.contrato,c.contrato_paralelo,c.nota].join(' ')).indexOf(t)>=0;
   });
+  // Procedencia: las dos de la lista van siempre (aunque en el mes haya cero), para poder dejar el filtro puesto
+  // y pasar de un mes a otro. Después, si quedó algún contrato con otro texto, ese texto; y los que no tienen.
+  // Se resuelve antes de sumar: si el filtro puesto ya no existe en este mes se suelta acá, y no con el resumen ya armado.
+  const porPr={};delMes.forEach(c=>{const p=c.procedencia||'sin';porPr[p]=(porPr[p]||0)+1;});
+  const opsPr=PROCEDENCIAS.map(p=>[p,p]).concat(Object.keys(porPr).filter(p=>p!=='sin'&&PROCEDENCIAS.indexOf(p)<0).sort().map(p=>[p,p])).concat(porPr.sin?[['sin','Sin procedencia']]:[]);
+  if(fProc&&!opsPr.some(o=>o[0]===fProc))fProc='';
   // Lo que se ve es lo que se suma: arriba, en los filtros y en el pie. Los de prueba cuentan
   // mientras existan (el cartel lo avisa), así ningún número contradice a otro.
-  const base=delMes,s=sumar(base),todo=sumar(CONTRATOS),hayDeuda=partes(s.deb).length>0;
+  // Con una procedencia elegida, el resumen de arriba es el de esa procedencia: los contratos, lo contratado, lo
+  // cobrado y lo que falta cobrar, del mes y de todos los meses (dueño, 6/12/2026: "cuando filtre por procedencia
+  // deben también filtrarse los totales y los debes, arriba y a lo último"). Los otros filtros (Con saldo, la
+  // etapa…) no lo cambian: arriba se lee el mes; lo que queda en la lista lo suma el pie.
+  // Que los números son de una procedencia lo dice un renglón propio, arriba de las cajas: vale para las cinco
+  // (también la de todos los meses) y no le cambia el ancho a ninguna. Va último en el HTML y primero a la vista
+  // (order), para no correr la cuenta de las cajas que usan los estilos (:first-child, :nth-child).
+  const base=delMes.filter(procOk),s=sumar(base),todo=sumar(CONTRATOS.filter(procOk)),hayDeuda=partes(s.deb).length>0;
+  const prCartel=!fProc?'':'<p class="res-pr">'+(fProc==='sin'?'<b>Sin procedencia</b>':'Procedencia: <b>'+esc(fProc)+'</b>')+'</p>';
   const linea=o=>partesR(o).join(' <i>+</i> ');
   const fMes=fraccion({tot:s.tot,sal:s.deb}); // de lo contratado en el mes, cuánto entró
   $('res').hidden=false;
@@ -1172,18 +1191,14 @@ function dibujar(){
     +(!RESUMEN?'':'<div><div class="t">Contratado</div><div class="v'+(linea(s.tot)?'':' nada')+'">'+(linea(s.tot)||'—')+'</div></div>'
     +'<div class="cobr"><div class="t">Cobrado</div><div class="v'+(linea(s.pag)?'':' nada')+'">'+(linea(s.pag)||'—')+'</div>'+(fMes!=null?'<div class="medidor">'+barraHtml(fMes,'Cobrado del mes')+'<span>'+Math.round(fMes*100)+' % de lo contratado</span></div>':'')+'</div>'
     +'<div class="debe'+(hayDeuda?'':' cero')+'"><div class="t">Por cobrar</div><div class="v'+(hayDeuda||base.length?'':' nada')+'">'+(linea(s.deb)||(base.length?'Nada':'—'))+'</div></div>'
-    +(buscando?'':'<div class="tod"><div class="t">Por cobrar, todos los meses</div><div class="v">'+(linea(todo.deb)||'Nada')+'</div></div>'));
+    +(buscando?'':'<div class="tod"><div class="t">Por cobrar, todos los meses</div><div class="v">'+(linea(todo.deb)||'Nada')+'</div></div>'))
+    +prCartel;
   if(!FILTROS.some(f=>f[0]===filtro))filtro='todos';
   $('filtros').hidden=!delMes.length;
   // La etapa se elige aparte y se combina con el filtro de al lado ("Por instalar" + "Sin turno", por ejemplo).
   const porEt={};delMes.forEach(c=>{const k=cardDe(c),e=k?k.etapa:(c.enlace?'':'sin');if(e)porEt[e]=(porEt[e]||0)+1;});
   if(fEtapa&&!porEt[fEtapa])fEtapa='';
   const opsEt=TABLERO_OK?Object.keys(ETAPAS).filter(e=>porEt[e]).map(e=>[e,ETAPAS[e]]).concat(porEt.sin?[['sin','Sin cargar al tablero']]:[]):[];
-  // Procedencia: las dos de la lista van siempre (aunque en el mes haya cero), para poder dejar el filtro puesto
-  // y pasar de un mes a otro. Después, si quedó algún contrato con otro texto, ese texto; y los que no tienen.
-  const porPr={};delMes.forEach(c=>{const p=c.procedencia||'sin';porPr[p]=(porPr[p]||0)+1;});
-  const opsPr=PROCEDENCIAS.map(p=>[p,p]).concat(Object.keys(porPr).filter(p=>p!=='sin'&&PROCEDENCIAS.indexOf(p)<0).sort().map(p=>[p,p])).concat(porPr.sin?[['sin','Sin procedencia']]:[]);
-  if(fProc&&!opsPr.some(o=>o[0]===fProc))fProc='';
   let raya=false;
   $('filtros').innerHTML=FILTROS.filter(f=>(!f[3]||delMes.some(f[2])||filtro===f[0])&&(f[0]!=='sinturno'||TABLERO_OK)).map(f=>{
     const n=delMes.filter(etapaOk).filter(procOk).filter(f[2]).length,sep=!raya&&FILTROS_FALTA.indexOf(f[0])>=0?'<span class="sep" aria-hidden="true"></span>':'';
