@@ -314,7 +314,7 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .card.con-nt.plegada .c-id{padding-right:58px}
 .card.con-nt:not(.plegada) .c-id{padding-right:92px}
 .fantasma .c-nt{display:none}
-.menu-c{position:fixed;z-index:60;min-width:230px;max-width:min(330px,calc(100vw - 16px));padding:6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-lg)}
+.menu-c{position:fixed;z-index:60;min-width:230px;max-width:min(330px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-lg)}
 .menu-c[hidden]{display:none}
 .menu-c .mt{padding:6px 10px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
 .menu-c button{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:1px 12px;width:100%;padding:9px 10px;border:none;border-radius:var(--radius-sm);background:none;font-family:inherit;text-align:left;color:var(--text);cursor:pointer}
@@ -323,12 +323,45 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .menu-c button svg{grid-column:2;grid-row:1/3;width:16px;height:16px;color:var(--text3)}
 @media(hover:hover){.menu-c button:hover{background:var(--card-alt)}.menu-c button:hover svg{color:var(--text)}}
 .menu-c a.ir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;color:var(--text);text-decoration:none}
-.menu-c button+a.ir{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0 0 var(--radius-sm) var(--radius-sm);padding-top:12px}
+.menu-c button:not(.ac)+a.ir{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0 0 var(--radius-sm) var(--radius-sm);padding-top:12px}
 .menu-c a.ir span{color:var(--text3)}
 /* "Ver notas": lo primero del menú */
 .menu-c button.nt{display:block;padding:10px;font-size:14px;font-weight:700}
 .menu-c button.nt+.mt,.menu-c button.nt+a.ir{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
 @media(hover:hover){.menu-c a.ir:hover{background:var(--card-alt)}}
+/* "Imprimir plano" (dueño, 7/12/2026: "en los 3 puntitos del tablero agregar: copiar material, imprimir plano"). El
+   material es un renglón más de "Copiar". Imprimir es una acción, como "Ir al calendario": las dos van juntas al
+   final, con una sola raya arriba que las separa de lo que se copia. */
+.menu-c button.ac{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;font-size:14px;font-weight:700;line-height:inherit} /* el alto de renglón de "Ir al calendario": un botón no lo hereda solo, y sin las tipografías del sitio quedaba 3 px más bajo */
+.menu-c button.ac svg{flex:none;margin-right:2px}
+.menu-c button+button.ac{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
+.menu-c button+button.ac:last-child{border-radius:0 0 var(--radius-sm) var(--radius-sm)}
+/* Las hojas que se mandan a imprimir (imprimirPlanos). En la pantalla no existen; al imprimir, son lo único que sale:
+   un plano por hoja, con un renglón arriba que dice de quién es. La hoja va acostada o parada según el plano (la
+   orientación la pone imprimirPlanos, con @page) y el plano la llena: se achica o se agranda hasta entrar, sin
+   deformarse (en papel, un plano chico agrandado se lee mejor que uno chico).
+   El alto del plano: con todas las hojas para el mismo lado (.una, lo común: un solo plano), lo que deja una hoja A4,
+   que es el papel de acá (190 mm útiles acostada y 277 parada, con 10 de margen, menos el renglón de arriba), y la
+   segunda cuenta lo baja sola si el papel es más chico (al imprimir, 100vh es el alto útil de la primera hoja). Con
+   hojas acostadas y paradas mezcladas esa cuenta no sirve, y va un alto fijo que entra también en papel carta. */
+#hojas{display:none}
+@media print{
+  html.imprime,html.imprime body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
+  html.imprime body>*:not(#hojas){display:none!important}
+  html.imprime #hojas{display:block}
+  #hojas .hoja{break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}
+  #hojas .hoja:last-child{break-after:auto;page-break-after:auto}
+  #hojas .hoja[data-hoja="ac"]{page:hoja-ac}
+  #hojas .hoja[data-hoja="pa"]{page:hoja-pa}
+  #hojas .dato{display:flex;justify-content:space-between;gap:8mm;margin:0 0 3mm;font:500 10pt/1.3 'Manrope',Arial,sans-serif;color:#000;white-space:nowrap}
+  #hojas .dato b{min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+  #hojas .dato span{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+  #hojas img{display:block;width:100%;object-fit:contain;object-position:center top}
+  #hojas .hoja[data-hoja="ac"] img{height:178mm}
+  #hojas .hoja[data-hoja="pa"] img{height:245mm}
+  #hojas.una .hoja[data-hoja="ac"] img{height:min(178mm,calc(100vh - 12mm))}
+  #hojas.una .hoja[data-hoja="pa"] img{height:min(262mm,calc(100vh - 12mm))}
+}
 @media(hover:hover){.card:hover{border-color:var(--gd);box-shadow:var(--shadow)}}
 /* UNA SOLA MARCA POR FICHA (barrido de diseño, 19/11/2026). El borde izquierdo ya no repite el color de la etapa
    (la ficha está adentro de su columna): queda libre para decir una sola cosa. Algo la frena (atrasada, sin turno,
@@ -590,6 +623,22 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .modal .adj-o{margin:14px 0;text-align:center;font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
 .adj.mas{border:1.5px dashed var(--et);background:var(--et-soft);color:var(--text);font-size:10.5px;font-weight:700;line-height:1.25;padding:3px}
 .visor img,.visor canvas{display:block;max-width:100%;max-height:60vh;margin:0 auto 12px;border-radius:6px;background:var(--card-alt)}
+/* La foto abierta se ve tan grande como entra en la pantalla (dueño, 7/12/2026: "cuando giro la imagen de un plano o
+   una bacha, horizontal queda muy chiquita"). La ventana medía 440 px para todo, así que una foto acostada no pasaba
+   de 390 px de ancho en ninguna pantalla: un plano A4 apaisado se veía de 390 × 276 hasta en un monitor grande.
+   Con una foto adentro (.m-foto), la ventana toma el ancho que la foto necesite, hasta el de la pantalla, y la foto
+   crece hasta donde entra sin que la ventana tenga que correrse. Para el título y los botones se dejan 270 px:
+   ocupan 204 en computadora y 212 en la tablet (medido), más los 32 del margen de la ventana y un resto por si el
+   título baja a dos renglones. Nunca más angosta que la ventana común, y nunca se agranda la foto por encima de su
+   tamaño real. El segundo tope (dvh) es el mismo, contado sobre el alto que se ve de verdad en el celular, donde la
+   barra del navegador le saca alto a la pantalla; el navegador que no lo conoce se queda con el primero. */
+.modal.m-foto{width:-webkit-fit-content;width:-moz-fit-content;width:fit-content;min-width:min(440px,100%);max-width:100%}
+.modal.m-foto .visor img,.modal.m-foto .visor canvas{max-height:max(60vh,calc(100vh - 270px));max-height:max(60dvh,calc(100dvh - 270px))}
+/* En el celular la pantalla es lo que limita: la foto llega de borde a borde de la ventana, para ganar lo que se pueda. */
+@media(max-width:639px){
+  .modal.m-foto .lienzo{margin:0 calc(-1*var(--mp))}
+  .modal.m-foto .visor img,.modal.m-foto .visor canvas{border-radius:0}
+}
 .visor .girar{border:1px solid var(--border);border-radius:999px;background:var(--card);padding:6px 14px;font-family:inherit;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer}
 .visor .girar::before{content:'↻';margin-right:6px;font-size:14px}
 .visor .acciones{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px}
@@ -620,6 +669,7 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
   .menu-c button{padding:12px 10px}
   .menu-c button.nt{padding:14px 10px}
   .menu-c a.ir{padding:14px 10px}
+  .menu-c button.ac{padding:14px 10px}
   .card:not(.plegada) .c-id{padding-right:34px}
   .card.con-nt.plegada .c-id{padding-right:76px}
   .card.con-nt:not(.plegada) .c-id{padding-right:116px}
@@ -815,6 +865,7 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 </div>
 <div class="menu-c" id="menuC" role="menu" hidden></div>
 <div class="toast" id="toast"></div>
+<div id="hojas" aria-hidden="true"></div>
 
 <script>
 // === THEME TOGGLE (mismo que calc y hub) ===
@@ -910,10 +961,14 @@ const hayNotas=c=>!!(String(c.nota||'').trim()||notaCto(c));
 // presupuesto, el teléfono y la dirección. Tocar uno lo copia tal cual figura. No ocupa lugar en la ficha.
 const ICO_COPIAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 // Lo que se puede copiar de esa ficha: [valor, rótulo, cómo se nombra en el aviso]. Lo que falta no aparece.
+// El material (dueño, 7/12/2026) es el de la ficha, "material y color", sin el ambiente que lo acompaña en el renglón.
 function queCopiar(c){
   const n=nroTxt(c);
-  return [[n==='Sin N°'?'':n,'N° de presupuesto','el N° de presupuesto'],[String(c.celular||'').trim(),'Teléfono','el teléfono'],[String(c.direccion||'').trim(),'Dirección','la dirección']].filter(x=>x[0]);
+  return [[n==='Sin N°'?'':n,'N° de presupuesto','el N° de presupuesto'],[String(c.celular||'').trim(),'Teléfono','el teléfono'],[String(c.direccion||'').trim(),'Dirección','la dirección'],[String(c.material||'').trim(),'Material','el material']].filter(x=>x[0]);
 }
+// Los planos de la ficha: fotos, PDF o links de Drive. Con alguno, el menú ofrece "Imprimir plano".
+const planosDe=c=>(c.adjuntos||[]).filter(a=>a.tipo==='plano');
+const ICO_IMPRIMIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>';
 // "Ir al calendario" (dueño, 18/11/2026) va en el mismo menú, para quien tiene acceso al calendario.
 const VE_CALENDARIO=!!YO.puede.calendario;
 // "Ver notas" (dueño, 25/11/2026) es lo primero del menú: las notas ya no se leen en la ficha, para no saturarla ni
@@ -925,9 +980,9 @@ const conNotita=c=>!SOLO&&hayNotas(c); // la ficha lleva la notita (le hace luga
 const botonMenu=c=>{
   if(SOLO)return '';
   const hay=hayNotas(c);
-  if(!hay&&!OPERA&&!queCopiar(c).length&&!VE_CALENDARIO)return '';
+  if(!hay&&!OPERA&&!queCopiar(c).length&&!planosDe(c).length&&!VE_CALENDARIO)return '';
   return (hay?'<button type="button" class="c-nt" data-act="notas" aria-label="Ver las notas de la ficha">'+ICO_NOTA+'</button>':'')
-    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono o dirección'+(VE_CALENDARIO?', e ir al calendario':'')+'"><i></i><i></i><i></i></button>';
+    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono, dirección o material'+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO?', e ir al calendario':'')+'"><i></i><i></i><i></i></button>';
 };
 let menuAbiertoAt=0; // cuándo se abrió: un desplazamiento que venía de antes no lo cierra
 function cerrarMenu(){const m=$('menuC');if(!m.hidden){m.hidden=true;m.innerHTML='';m.dataset.key='';}}
@@ -935,9 +990,10 @@ function abrirMenu(b,c){
   const m=$('menuC');
   if(!m.hidden&&m.dataset.key===c.key){cerrarMenu();return;} // tocar los puntitos otra vez lo cierra
   m.dataset.key=c.key;
-  const q=queCopiar(c),hay=hayNotas(c);
+  const q=queCopiar(c),hay=hayNotas(c),pl=planosDe(c),fotos=pl.filter(a=>!a.link&&!a.pdf).length; // se imprimen las fotos; un PDF o un link se abre
   m.innerHTML=(hay||OPERA?'<button type="button" class="nt" role="menuitem" data-notas>'+(hay?'Ver notas':'Agregar nota')+'</button>':'')
     +(q.length?'<div class="mt">Copiar</div>'+q.map(x=>'<button type="button" role="menuitem" data-copiar="'+esc(x[0])+'" data-que="'+x[2]+'"><span>'+x[1]+'</span><b>'+esc(x[0])+'</b>'+ICO_COPIAR+'</button>').join(''):'')
+    +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(fotos>1?'Imprimir los '+fotos+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
     // abre el calendario en el mes de esa obra, con su ficha abierta
     +(VE_CALENDARIO?'<a class="ir" role="menuitem" href="/presupuestos/calendario.php?ficha='+encodeURIComponent(c.key)+'">Ir al calendario <span>→</span></a>':'');
   m.hidden=false;menuAbiertoAt=Date.now();
@@ -957,13 +1013,64 @@ async function copiarTexto(txt,que){
 }
 document.getElementById('menuC').addEventListener('click',ev=>{ // ($ se define más abajo)
   if(ev.target.closest('[data-notas]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)verNotas(c);return;}
+  if(ev.target.closest('[data-imprimir]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)imprimirPlanos(c);return;}
   const b=ev.target.closest('[data-copiar]');if(!b)return;
   copiarTexto(b.dataset.copiar,b.dataset.que);cerrarMenu();
 });
 // Se cierra al tocar afuera, con Escape, o si la pantalla se mueve (el menú quedaría lejos de su ficha).
 document.addEventListener('click',ev=>{if(!ev.target.closest('#menuC,.c-menu'))cerrarMenu();});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cerrarMenu();});
-window.addEventListener('scroll',()=>{if(Date.now()-menuAbiertoAt>350)cerrarMenu();},true);window.addEventListener('resize',cerrarMenu);
+window.addEventListener('scroll',ev=>{if(ev.target&&ev.target.id==='menuC')return;if(Date.now()-menuAbiertoAt>350)cerrarMenu();},true);window.addEventListener('resize',cerrarMenu); // deslizar el menú mismo (en una pantalla baja no entra entero) no lo cierra
+// "Imprimir plano" (dueño, 7/12/2026): manda a la impresora los planos de la ficha que son fotos, uno por hoja, cada
+// uno tan grande como entra, con la hoja acostada o parada según el plano. Arriba de cada hoja, un renglón dice de
+// quién es: N°, nombre y material. No abre otra ventana: arma las hojas en esta misma página, donde no se ven, y al
+// imprimir sale solo eso (los estilos de #hojas). Un PDF o un link de Drive no se pueden poner en una hoja: se abren
+// en otra pestaña y se imprimen desde ahí.
+let imprimiendo=false,tituloDeAntes=null;
+function soltarHojas(){
+  document.documentElement.classList.remove('imprime');
+  document.getElementById('hojas').innerHTML='';
+  const s=document.getElementById('hojasPag');if(s)s.remove();
+  if(tituloDeAntes!==null){document.title=tituloDeAntes;tituloDeAntes=null;}
+}
+async function imprimirPlanos(c){
+  const pl=planosDe(c),fotos=pl.filter(a=>!a.link&&!a.pdf),otros=pl.length-fotos.length;
+  if(!pl.length||imprimiendo)return;
+  if(!fotos.length){
+    // el navegador deja abrir una sola pestaña por toque: se abre el primero
+    window.open(pl[0].link||urlAdj(c,pl[0]),'_blank','noopener,noreferrer');
+    toast(otros>1?'Los planos son PDF o están en Drive: se abrió el primero para imprimirlo desde ahí. Los demás se abren desde la ficha.':(pl[0].link?'El plano está en Drive: se abrió en otra pestaña para imprimirlo desde ahí.':'El plano es un PDF: se abrió en otra pestaña para imprimirlo desde ahí.'),true);
+    return;
+  }
+  imprimiendo=true;
+  toast(fotos.length>1?'Preparando los planos para imprimir…':'Preparando el plano para imprimir…',true);
+  try{
+    const imgs=(await Promise.all(fotos.map(a=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.alt='';i.src=urlAdj(c,a);})))).filter(Boolean);
+    if(!imgs.length){toast('No se pudo cargar el plano. Probá de nuevo.');return;}
+    soltarHojas();
+    const n=nroTxt(c),quien=[n==='Sin N°'?'':'N° '+n,String(c.nombre||'').trim()].filter(Boolean).join(' · '),mat=[c.material,c.concepto].filter(Boolean).join(' · ');
+    // La hoja de cada plano: acostada si el plano es más ancho que alto. Si el navegador no sabe darle a cada hoja
+    // su orientación, van todas como la mayoría, y el tope de alto de cada plano es el de la hoja en la que sale.
+    const lado=i=>i.naturalWidth>i.naturalHeight?'ac':'pa',base=imgs.filter(i=>lado(i)==='ac').length*2>=imgs.length?'ac':'pa';
+    const porHoja=!!(window.CSS&&CSS.supports&&CSS.supports('page','hoja-ac'));
+    const h=document.getElementById('hojas');
+    h.classList.toggle('una',!porHoja||imgs.every(i=>lado(i)===base)); // todas las hojas para el mismo lado
+    h.innerHTML=imgs.map((i,k)=>'<div class="hoja" data-hoja="'+(porHoja?lado(i):base)+'"><div class="dato"><b>'+esc(quien)+'</b><span>'+esc(mat)+(imgs.length>1?(mat?' · ':'')+'Plano '+(k+1)+' de '+imgs.length:'')+'</span></div></div>').join('');
+    [...h.children].forEach((d,k)=>d.appendChild(imgs[k]));
+    const st=document.createElement('style');st.id='hojasPag';
+    st.textContent='@page{size:'+(base==='ac'?'landscape':'portrait')+';margin:10mm}@page hoja-ac{size:landscape;margin:10mm}@page hoja-pa{size:portrait;margin:10mm}';
+    document.head.appendChild(st);
+    document.documentElement.classList.add('imprime');
+    // el título de la página es el nombre que el navegador le propone al archivo si se guarda como PDF
+    tituloDeAntes=document.title;document.title=(imgs.length>1?'Planos ':'Plano ')+[n==='Sin N°'?'':n,String(c.nombre||'').trim()].filter(Boolean).join(' - ');
+    window.print();
+    // Las hojas se sacan al primer toque o tecla de después, no apenas vuelve print(): en el celular print() vuelve
+    // antes de que la hoja esté armada, y sacarlas ahí la dejaría en blanco.
+    const soltar=()=>{document.removeEventListener('pointerdown',soltar,true);document.removeEventListener('keydown',soltar,true);soltarHojas();};
+    setTimeout(()=>{if(document.getElementById('hojasPag')===st){document.addEventListener('pointerdown',soltar,true);document.addEventListener('keydown',soltar,true);}},600);
+    if(otros)toast(otros>1?'Hay '+otros+' planos más, en PDF o en Drive: se imprimen abriéndolos desde la ficha.':'Hay un plano más, en PDF o en Drive: se imprime abriéndolo desde la ficha.',true);
+  }finally{imprimiendo=false;}
+}
 const ICO_ENL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>';
 async function cargarEnlaces(){
   if(!YO.puede.contratos)return; // sin acceso a Relación-Contrato no hay marca que mostrar
@@ -2271,6 +2378,7 @@ let modalProtegido=null; // si devuelve true, tocar afuera no cierra la ventana 
 // ¿Se usa con el dedo? Celular y tablet. Es la misma pregunta que hacen los estilos con (pointer: coarse).
 function pantallaTactil(){return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);}
 function abrirModal(titulo,cuerpo,boton,alAceptar){
+  $('modalBg').firstElementChild.classList.remove('m-foto'); // solo la foto abierta agranda la ventana (verAdjunto)
   $('mCancelar').style.display='';
   $('mOk').classList.remove('peligro');
   $('mTitulo').textContent=titulo;
@@ -2656,6 +2764,20 @@ function verAdjunto(c,id){
     (a.mio!==false?'<button type="button" class="borrar" id="adjBorrar">Borrar</button>':'')+'</div></div>',
     'Cerrar',cerrarModal);
   $('mCancelar').style.display='none';
+  $('modalBg').firstElementChild.classList.toggle('m-foto',foto); // la ventana crece con la foto (ver los estilos)
+  // La ventana se abre ya en su tamaño, en lugar de abrirse chica y crecer cuando llega la foto. La proporción
+  // sale de la miniatura de la ficha, que ya está cargada; el lugar que se reserva es el más grande que los
+  // estilos dejan. Cuando la foto llega manda su tamaño de verdad (una foto chica no se agranda).
+  const im=$('adjImg'),mi=foto?document.querySelector('.card[data-key="'+c.key+'"] .adj[data-id="'+id+'"] img'):null;
+  if(im&&!im.complete&&mi&&mi.naturalWidth&&mi.naturalHeight){
+    const soltar=()=>{im.style.width=im.style.height='';};
+    im.addEventListener('load',soltar,{once:true});
+    im.addEventListener('error',soltar,{once:true});
+    im.style.width='9999px'; // con el tope de los estilos, queda en el ancho más grande que puede tomar la ventana
+    const tope=parseFloat(getComputedStyle(im).maxHeight),ancho=Math.min(im.getBoundingClientRect().width,tope*mi.naturalWidth/mi.naturalHeight);
+    if(ancho>0){im.style.width=ancho+'px';im.style.height=(ancho*mi.naturalHeight/mi.naturalWidth)+'px';}
+    else soltar();
+  }
   // Girar: cada toque es un cuarto de vuelta, y se ve al instante. Recién al tocar "Guardar así" la
   // foto girada reemplaza a la original, para todos (también la miniatura de la ficha).
   let giro=0,fuente=null;
@@ -2676,7 +2798,7 @@ function verAdjunto(c,id){
       fuente=img;
     }
     giro=(giro+90)%360;
-    const cv=await dibujarGirada(1400,0);
+    const cv=await dibujarGirada(a.tipo==='plano'?2400:1600,0);
     cv.id='adjVista';
     const l=$('adjLienzo');
     [...l.children].forEach(x=>{if(x!==fuente)x.remove();});
