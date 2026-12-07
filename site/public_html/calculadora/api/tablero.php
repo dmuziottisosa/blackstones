@@ -38,6 +38,9 @@
 //                      (lo usa "Cargar obra"). Con "no" sí queda tildado.
 //                      Vale en cualquier etapa: "Editar obra" lo usa para
 //                      cargar o corregir el modelo después de Por medir.
+//                      Con "desde_contrato": true (lo manda Relación-Contrato, dueño 7/12/2026), si la
+//                      pileta de verdad cambia se agrega solo un renglón a la nota de la ficha
+//                      ("7/12 · Modelo de pileta: A → B") y la respuesta lo trae en "renglon".
 //     accion "borrar" → borra la ficha: tildes, datos y adjuntos de la obra
 //     accion "mover" → { "a": "fabricar" }  (arrastre: etapa de destino)
 //                      { "hacia": "adelante" | "atras" | "retiro" }  (botones)
@@ -597,6 +600,14 @@ try {
             bs_error('Poné el modelo de la bacha.');
         }
         $bs_bacha_antes = (string)($obra['bacha'] ?? '');
+        // Desde el contrato (dueño, 7/12/2026): si la pileta de verdad cambia, el cambio deja solo su renglón en la
+        // nota de la ficha ("7/12 · Modelo de pileta: A → B"), y de ahí pasa al contrato. Solo vale para quien
+        // puede editar contratos: quien nada más anota la bacha no escribe notas. Ver _tablero.php.
+        if (!empty($body['desde_contrato']) && auth_puede('contratos_editar') && function_exists('bs_tablero_renglon_bacha')) {
+            $bs_renglon = bs_tablero_renglon_bacha($bs_bacha_antes, (string)($obra['bacha_modelo'] ?? ''), $origen, $modelo);
+            if ($bs_renglon !== '') { $obra['nota'] = bs_tablero_nota_sumar((string)($obra['nota'] ?? ''), $bs_renglon); $bs_renglon_auto = $bs_renglon; }
+            $GLOBALS['bs_registro_mas'] = array_merge((array)($GLOBALS['bs_registro_mas'] ?? []), ['desde' => 'contrato']);
+        }
         $obra['bacha'] = $origen;
         $obra['bacha_modelo'] = $modelo;
         // "No lleva" tilda solo "Tenemos la bacha". Si después resulta que sí lleva, ese tilde automático
@@ -704,7 +715,7 @@ try {
     }
 
     bs_lock_release($fp);
-    bs_ok(['key' => $key, 'etapa' => $obra['etapa']]);
+    bs_ok(['key' => $key, 'etapa' => $obra['etapa']] + (isset($bs_renglon_auto) ? ['renglon' => $bs_renglon_auto] : []));
 
 } catch (Throwable $e) {
     bs_lock_release($fp);

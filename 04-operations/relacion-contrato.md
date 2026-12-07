@@ -27,7 +27,7 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 | Saldo pendiente | Se calcula solo: total menos seña menos pagos, ya convertidos. "Cobrado" muestra lo que entró de verdad, en cada moneda |
 | Factura | Sí / No / Cons. final (o sin marcar) |
 | Muebles colocados | Sí / No (o sin marcar) |
-| Pileta | Nuestra / Del cliente / No lleva, igual que en el tablero, así se copia tal cual |
+| Pileta | Nuestra / Del cliente / No lleva, igual que en el tablero, así se copia tal cual. Con "Nuestra" o "Del cliente" aparece **Modelo de pileta** (de la del cliente, si se sabe). Hasta el 7/12/2026 el modelo se anotaba solo con la nuestra |
 | Se retira | Sí / No (o sin marcar). El cliente pasa a buscar la mesada. Va al lado de la dirección; con "Sí" la dirección no se pide y su ficha del tablero tiene otros tildes en Por medir y en Por instalar (4/12/2026; ver "Se retira", más abajo) |
 | Medición coordinada | Opcional; es la fecha que se copia al tablero |
 | Notas | Caja grande, arriba de la ficha: es donde van los detalles del contrato. Hasta 4000 caracteres, conserva los renglones. El primer renglón se ve en la lista |
@@ -156,7 +156,7 @@ Menú con: copiar N° de presupuesto, copiar teléfono (como diez dígitos, list
 - Una ficha del tablero se enlaza con un solo contrato.
 - **Enlazados, la ficha se borra en los dos lados (16/11/2026):** borrar el contrato manda también su ficha del tablero a la papelera (con sus tildes y adjuntos), y borrar la ficha en el tablero manda también el contrato (con sus pagos y su presupuesto adjunto). Los dos avisan antes y se recuperan durante 30 días. Si el contrato no está enlazado, o su ficha ya no está en el tablero, se borra solo. **Archivar no es borrar:** el contrato queda y dice "Fuera del tablero".
 - **Borrar el presupuesto no toca nada de esto:** la ficha, el calendario y el contrato siguen (ver el decision log de la etapa).
-- **Enlazado, manda el tablero en lo operativo**: cliente, teléfono, dirección, material y pileta se ven como están en la ficha y se cambian desde el tablero. La plata se cambia acá.
+- **Enlazado, manda el tablero en lo operativo**: cliente, teléfono, dirección, material y pileta se ven como están en la ficha. Cliente, teléfono y dirección se cambian desde el tablero. **El material y la pileta se pueden cambiar también acá (7/12/2026):** siguen viviendo en la ficha, el contrato se los manda y el cambio queda anotado solo en la nota. Ver "Material y pileta: se cambian también desde el contrato", más abajo. La plata se cambia acá.
 - **Distintivo de enlace (cambió el 19/11/2026):** en la planilla, el renglón enlazado muestra la etapa de su ficha (una pastilla con su color), que es el link a la ficha; ya no lleva la raya verde ni la palabra "Enlazado" en cada renglón. Adentro del contrato sigue diciendo "Enlazado con el tablero y el calendario" (el calendario lee del tablero, así que queda enlazado solo).
 - **Del otro lado también se ve (17/11/2026):** en el tablero, la ficha abierta de una obra con contrato muestra la marca "Con contrato", que lleva directo a ese contrato (`relacion-contrato.php?contrato=<id>` lo abre en su mes). Solo en la ficha abierta, no en la plegada.
 - El renglón muestra **la etapa** de la obra (Por medir, Por cortar…), la fecha de medición o instalación y el vencimiento, y lleva a la ficha con un toque.
@@ -202,7 +202,7 @@ La idea del dueño: una vez enlazados, que se aproveche al máximo lo que cada l
   - **Cómo está hecho.** La lista llega con cada contrato (`adjuntos`, en `contratos.php`: `bs_contrato_adjuntos()` lee el renglón de la ficha en `tablero/obras.json`). El archivo lo entrega el tablero (`tablero-adjunto.php`), con su permiso: por eso la lista sale solo para quien puede ver el tablero, que hoy son todos los que entran a Relación-Contrato. No se copia ningún archivo ni se guarda nada en el contrato. En la página: `fotosHtml()` y el visor (`abrirVisor()`).
 - **Del contrato se va a su ficha con un toque.** En el renglón de la lista, tocando la etapa; dentro del contrato, tocando "Enlazado". Abre el tablero con esa ficha. Es el camino inverso de "Con contrato" en la ficha, que lleva al contrato.
 - El N° también se comparte: ver "El N° del contrato en la ficha del tablero", arriba.
-- **"Se retira" lo manda el contrato (4/12/2026).** Es el único dato operativo que, enlazados, se sigue cambiando acá y no en el tablero: ver "Se retira", más abajo.
+- **"Se retira" lo manda el contrato (4/12/2026).** Es el único dato operativo que, enlazados, se sigue cambiando acá y no en el tablero: ver "Se retira", más abajo. (El material y la pileta, desde el 7/12/2026, se cambian en los dos lados; viven en la ficha.)
 
 ## Cómo se lee la planilla (rehecha el 20/11/2026)
 
@@ -382,7 +382,7 @@ El dueño: "Poner cuando una mesada se retira. Para no saturar la ficha en el ta
 - **Dónde está:** en el formulario del contrato, en el bloque "Cliente", **en el mismo renglón que la dirección y a su izquierda** (dueño, 4/12/2026: "¿no debería ir contiguo a dirección? Si se retira, no nos interesa su dirección"; la primera versión lo tenía en "Obra"): **Se retira · el cliente pasa a buscar la mesada**, con Sí y No. Tocar de nuevo el que está marcado lo deja sin marcar, como "Muebles colocados". La ficha se retira solo con "Sí". El bloque "Cliente" queda en dos renglones: nombre y apellido con el teléfono; "Se retira" con la dirección.
 - **Con "Sí", el campo de la dirección se esconde.** No se borra lo escrito: vuelve a verse con "No". En la planilla y en la ventana de solo mirar, la dirección que el contrato tenga se sigue viendo.
 - **El renglón está medido** (dueño: "cuidado que ese contiguo signifique ultra pegado; deben cuidarse los microdetalles, coherencias visuales"): los botones Sí / No miden y apoyan igual que el campo de la dirección, el rótulo entra en un renglón y al elegir "Sí" nada cambia de alto ni se mueve. Lo hacen dos estilos, `.campo.junto` (el selector y el campo de al lado se estiran al mismo alto, con cualquier letra) y `.campo.oculto` (guarda su lugar en dos columnas; en el celular se saca); si se suma otro selector al lado de un campo de texto, usar los mismos. → decision log, "Más tarde ese día"
-- **Se puede cambiar con el contrato enlazado.** Es la excepción a "enlazado, lo operativo se edita en el tablero": este dato vive acá. La pileta, en cambio, sigue apagada cuando hay ficha.
+- **Se puede cambiar con el contrato enlazado.** Es la excepción a "enlazado, lo operativo se edita en el tablero": este dato vive acá. (La pileta siguió apagada cuando había ficha hasta el 7/12/2026; desde ese día se cambia también desde el contrato, por otro camino: ver la sección que sigue.)
 - **Cuándo llega a la ficha:**
   - al **guardar** el contrato (si el tablero no contesta, el cartel lo dice);
   - al **cargar en Por medir**: la ficha nace con los tildes de una que se retira, y la ventana de confirmación lo avisa;
@@ -396,3 +396,30 @@ El dueño: "Poner cuando una mesada se retira. Para no saturar la ficha en el ta
 - **Exportar** suma la columna "Se retira" (SI / NO), al lado de "Muebles". El `contratos.csv` del cierre del mes, también.
 - **Quién lo cambia:** quien puede editar contratos (Administrador y Operador). El aviso al tablero pide además operar el tablero, que esos dos roles tienen.
 - **Dónde vive:** el campo `retira` del contrato (`contratos.php`: `bs_contrato_campos()` y `bs_contrato_salida()`). En la ficha, `retira` en `tablero/obras.json`, que escribe la acción `retira` de `tablero.php` y, al nacer la ficha, `tablero-cargar.php`.
+
+## Material y pileta: se cambian también desde el contrato (7/12/2026)
+
+El dueño: "Necesito poder modificar el color y modelo de la pileta desde relación de contrato. Y que se sincronice en su ficha tablero. Que se agregue una nota append automática a su ficha tablero/relación-contrato." El porqué de cada detalle, y lo que eligió quien lo hizo, está en `01-strategy/decision-log/2026-12-07-color-y-pileta-desde-el-contrato.md`.
+
+Hasta ese día, con el contrato enlazado, el material y la pileta quedaban apagados y el pie decía "se cambian desde el tablero".
+
+- **Qué se puede tocar con el contrato enlazado:** Material, Pileta (de quién es) y Modelo de pileta. El nombre, el teléfono y la dirección siguen fijos: esos se cambian en el tablero. El pie de la caja "Enlazado con el tablero y el calendario" lo dice.
+- **El dato sigue viviendo en la ficha.** Al guardar, la página manda el cambio al tablero por los caminos de siempre (`tablero-editar.php` para el material, la acción `bacha` de `tablero.php` para la pileta) con la marca `desde_contrato`. El contrato guarda además su copia, como siempre.
+- **Primero la ficha, después el contrato.** Si el tablero no acepta el cambio (por ejemplo: pileta nuestra, ya tildada "Tenemos la bacha", y el modelo en blanco), el error se lee en la ventana y **no se guarda nada**: ni la pileta, ni el material, ni el resto del contrato. No queda nada a medias.
+- **Viaja solo lo que la persona cambió en esa ventana.** Guardar el contrato por otra cosa (el total, un pago) no le manda nada a la ficha. Vale también cuando la ficha no tiene material y el contrato tiene el suyo: mientras no se toque, no viaja.
+- **El renglón automático.** Si el dato de verdad cambia, el servidor le agrega solo un renglón a la **nota de la ficha**:
+  - `7/12 · Color: Gris Mara → Negro Brasil`
+  - `7/12 · Modelo de pileta: Johnson E37 → Johnson Q76`
+  - `7/12 · Pileta: del cliente → nuestra, Johnson E37`
+  - Lo que no había se dice "sin definir" (el color, la pileta) o "sin modelo".
+- **Dónde se lee:** en el tablero, con "Ver notas" (la ficha pasa a llevar la notita). En el contrato, en dos lugares: arriba, en "Nota del tablero", renglón por renglón; y en las Notas del contrato, dentro del renglón "Tablero: ...", que es por donde la nota de la ficha llega siempre al contrato (ahí va todo seguido, en una línea). No se escribe dos veces: es la misma nota.
+- **Es texto común.** Se corrige o se borra en "Ver notas" como el resto de la nota; borrado ahí, se va también del contrato.
+- **El largo.** La nota de la ficha sigue teniendo 300 letras para lo que escribe una persona. El renglón automático entra siempre: si con él la nota pasa de 300, se van primero los renglones automáticos más viejos. Lo escrito a mano no se toca nunca; si eso solo ya ocupa casi todo, la nota queda más larga que el máximo y para cambiarla a mano hay que acortarla.
+- **No deja renglón:** un cambio que es solo de mayúsculas o de espacios; y un cambio hecho desde el tablero ("Editar obra", el cuadro de la bacha), que queda como siempre.
+- **El modelo, también con la pileta del cliente.** El campo "Modelo de pileta" aparece con "Nuestra" y con "Del cliente" (ahí dice "si se sabe"), igual que en el tablero. Antes el contrato lo tenía solo con la nuestra, y el modelo de una pileta del cliente no se podía ver ni cambiar desde acá. Al cambiar de quién es la pileta, el modelo no se arrastra de una a la otra; si se vuelve atrás sin guardar, vuelve el que estaba escrito.
+- **Dejar la pileta sin marcar** no se puede si la ficha ya la tiene anotada: lo dice en la ventana.
+- **El aviso al guardar** dice qué pasó a la ficha: "El material pasó a la ficha del tablero, con su renglón en la nota."
+- **Quién:** quien puede editar contratos (Administrador y Operador). Planos y bacha sigue anotando la bacha en el tablero; aunque mande la marca del contrato, no escribe en la nota (lo controla el servidor).
+- **En Control**, el registro lo dice con su texto: "Cambió el color de la ficha desde su contrato" y "Cambió la pileta de la ficha desde su contrato". No guarda qué material ni qué modelo.
+- **Lo que no cambió:** "Cargar en Por medir" sigue pasando el material y la pileta a la ficha nueva sin dejar renglón (no es un cambio, es la carga). Un contrato sin ficha guarda su material y su pileta como siempre. La importación de la planilla (`contratos-importar.php`) no se tocó.
+- **Dónde vive:** las reglas del renglón, en `_tablero.php` (`bs_tablero_renglon_color()`, `bs_tablero_renglon_bacha()`, `bs_tablero_nota_sumar()`). En la página, `abrirFicha()` y `guardar()` de `relacion-contrato.php`.

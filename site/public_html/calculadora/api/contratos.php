@@ -140,7 +140,10 @@ function bs_contrato_campos($body) {
 
     $bacha = (string)($body['bacha'] ?? '');
     $c['bacha'] = in_array($bacha, ['nuestra', 'cliente', 'no'], true) ? $bacha : '';
-    $c['bacha_modelo'] = ($c['bacha'] === 'nuestra') ? bs_contrato_texto($body, 'bacha_modelo', 80, 'Modelo de bacha') : '';
+    // El modelo se guarda si la pileta es nuestra o del cliente (dueño, 7/12/2026: "necesito poder modificar el color
+    // y modelo de la pileta desde relación de contrato"). Hasta ese día el contrato lo guardaba solo si era nuestra;
+    // el tablero ya lo anotaba en los dos casos ("si es del cliente, si se sabe"). Con "no lleva" no hay modelo.
+    $c['bacha_modelo'] = in_array($c['bacha'], ['nuestra', 'cliente'], true) ? bs_contrato_texto($body, 'bacha_modelo', 80, 'Modelo de bacha') : '';
 
     $med = trim((string)($body['medicion'] ?? ''));
     if ($med !== '' && !bs_contrato_fecha_ok($med)) bs_error('Fecha de medición inválida');

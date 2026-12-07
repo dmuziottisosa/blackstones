@@ -32,6 +32,86 @@ function bs_tablero_nota($txt) {
     foreach ($lineas as $i => $l) $lineas[$i] = trim((string)preg_replace('/\s+/u', ' ', $l));
     return trim((string)preg_replace('/\n{3,}/', "\n\n", implode("\n", $lineas)));
 }
+
+// ------------------------------------------------------------
+// CAMBIOS QUE LLEGAN DESDE EL CONTRATO (dueño, 7/12/2026: "necesito poder modificar el color y modelo de la
+// pileta desde relación de contrato, y que se sincronice en su ficha tablero; que se agregue una nota append
+// automática a su ficha tablero/relación-contrato").
+//
+// Con el contrato enlazado, el material y la pileta se pueden cambiar también desde Relación-Contrato. El dato
+// sigue viviendo en la ficha: la página del contrato lo manda por los caminos de siempre (tablero-editar.php
+// para el material, tablero.php "bacha" para la pileta) con "desde_contrato". Si el dato de verdad cambia, a la
+// nota de la ficha se le agrega solo un renglón que dice qué cambió:
+//     7/12 · Color: Gris Mara → Negro Brasil
+//     7/12 · Modelo de pileta: Johnson E37 → Johnson Q76
+//     7/12 · Pileta: del cliente → nuestra, Johnson E37
+// De la ficha, ese renglón pasa al contrato dentro de "Tablero: ...", como cualquier nota de la ficha
+// (bs_contrato_traer, en contratos.php): así queda escrito en los dos lados sin guardarlo dos veces.
+// Es texto común: se corrige o se borra en "Ver notas" como el resto de la nota.
+//
+// El renglón entra siempre. Si con él la nota pasa del máximo, se van primero los renglones automáticos más
+// viejos; lo que escribió una persona no se toca nunca (ahí la nota queda más larga que el máximo y, para
+// cambiarla a mano, hay que acortarla). Un cambio que es solo de mayúsculas o de espacios no deja renglón.
+// ------------------------------------------------------------
+define('BS_TABLERO_NOTA_AUTO', '/^\d{1,2}\/\d{1,2} · (?:Color|Pileta|Modelo de pileta): /u');
+
+/** Un valor dentro del renglón automático: en una línea y sin pasarse de largo. */
+function bs_tablero_nota_corto($txt, $max = 60) {
+    $t = trim((string)preg_replace('/\s+/u', ' ', (string)$txt));
+    return mb_strlen($t) > $max ? rtrim(mb_substr($t, 0, $max - 1)) . '…' : $t;
+}
+
+/** ¿Es el mismo texto, sin mirar mayúsculas ni espacios de más? */
+function bs_tablero_mismo_texto($a, $b) {
+    $n = function ($x) { return mb_strtolower(trim((string)preg_replace('/\s+/u', ' ', (string)$x)), 'UTF-8'); };
+    return $n($a) === $n($b);
+}
+
+/** La nota con un renglón automático más al final (ver arriba). */
+function bs_tablero_nota_sumar($nota, $renglon) {
+    $renglon = trim((string)preg_replace('/\s+/u', ' ', (string)$renglon));
+    if ($renglon === '') return bs_tablero_nota($nota);
+    $base = bs_tablero_nota($nota);
+    $lineas = $base === '' ? [] : explode("\n", $base);
+    $lineas[] = $renglon;
+    while (mb_strlen(implode("\n", $lineas)) > BS_TABLERO_NOTA_MAX) {
+        $viejo = -1;
+        for ($i = 0; $i < count($lineas) - 1; $i++) { if (preg_match(BS_TABLERO_NOTA_AUTO, $lineas[$i])) { $viejo = $i; break; } }
+        if ($viejo < 0) break; // no queda ninguno automático para sacar: lo escrito a mano no se toca
+        array_splice($lineas, $viejo, 1);
+    }
+    return bs_tablero_nota(implode("\n", $lineas));
+}
+
+/** El renglón de un cambio de color ("" si no cambió). */
+function bs_tablero_renglon_color($antes, $ahora) {
+    if (bs_tablero_mismo_texto($antes, $ahora)) return '';
+    $d = function ($x) { $t = bs_tablero_nota_corto($x); return $t !== '' ? $t : 'sin definir'; };
+    return date('j/n') . ' · Color: ' . $d($antes) . ' → ' . $d($ahora);
+}
+
+/**
+ * Cómo se dice una pileta en el renglón: de quién es y el modelo. Si es nuestra el modelo va siempre (o "sin
+ * modelo", porque hace falta); si es del cliente va solo cuando se sabe, igual que en "Tenemos la bacha".
+ */
+function bs_tablero_bacha_txt($origen, $modelo) {
+    $m = bs_tablero_nota_corto($modelo);
+    if ($origen === 'nuestra') return 'nuestra, ' . ($m !== '' ? $m : 'sin modelo');
+    if ($origen === 'cliente') return 'del cliente' . ($m !== '' ? ', ' . $m : '');
+    if ($origen === 'no') return 'no lleva';
+    return 'sin definir';
+}
+
+/** El renglón de un cambio de pileta ("" si no cambió). Si es de quien era y cambió el modelo, dice solo el modelo. */
+function bs_tablero_renglon_bacha($origen0, $modelo0, $origen1, $modelo1) {
+    $origen0 = (string)$origen0; $origen1 = (string)$origen1;
+    if ($origen0 === $origen1) {
+        if (!in_array($origen1, ['nuestra', 'cliente'], true) || bs_tablero_mismo_texto($modelo0, $modelo1)) return '';
+        $d = function ($x) { $t = bs_tablero_nota_corto($x); return $t !== '' ? $t : 'sin modelo'; };
+        return date('j/n') . ' · Modelo de pileta: ' . $d($modelo0) . ' → ' . $d($modelo1);
+    }
+    return date('j/n') . ' · Pileta: ' . bs_tablero_bacha_txt($origen0, $modelo0) . ' → ' . bs_tablero_bacha_txt($origen1, $modelo1);
+}
 // Papelera: una ficha borrada se puede recuperar durante estos días (decisión del dueño, 16/11/2026).
 define('BS_PAPELERA_DIAS', 30);
 

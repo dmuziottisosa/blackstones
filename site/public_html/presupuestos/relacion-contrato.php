@@ -430,7 +430,7 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .lista-c{margin:4px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--text2);line-height:1.5}
 .lista-c li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-soft)}
 .lista-c li span{flex:0 0 118px;color:var(--text3);font-size:12px;font-weight:700}
-.lista-c li b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.lista-c li b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere;white-space:pre-line} /* la nota del tablero se lee con sus renglones (los automáticos van uno debajo del otro) */
 .modal .btns{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));padding:14px var(--mp) var(--mp);border-radius:0 0 var(--radius) var(--radius)}
 .modal .btns button{padding:9px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card)}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
@@ -932,7 +932,9 @@ function etapaDet(k){
   return {t:[turno,plazo].filter(Boolean).join(' · '),rojo:venc,turno:turno,plazo:plazo};
 }
 const BACHA={nuestra:'Nuestra',cliente:'Del cliente',no:'No lleva'};
-const bachaTxt=v=>v.bacha?BACHA[v.bacha]+(v.bacha==='nuestra'&&v.bacha_modelo?' · modelo '+v.bacha_modelo:''):'';
+// El modelo va con la pileta nuestra y con la del cliente (7/12/2026; antes, en el contrato, solo con la nuestra).
+const conModelo=b=>b==='nuestra'||b==='cliente';
+const bachaTxt=v=>v.bacha?BACHA[v.bacha]+(conModelo(v.bacha)&&v.bacha_modelo?' · modelo '+v.bacha_modelo:''):'';
 
 async function cargar(){
   try{
@@ -1117,7 +1119,7 @@ function exportarCSV(){
     ['Saldo USD',c=>nro(N(c).sal.USD)],['Saldo $',c=>nro(N(c).sal.ARS)],['Seña',c=>c.sena?plata(c.sena.monto,c.sena.moneda):''],
     ['Estado del cobro',c=>saldoTxt(N(c)).l.join(' + ')]
   ]).concat([
-    ['Factura',c=>sn(c.factura)],['Muebles',c=>sn(c.muebles)],['Se retira',c=>sn(c.retira)],['Pileta',c=>V(c).bacha?BACHA[V(c).bacha]:''],['Modelo de bacha',c=>V(c).bacha==='nuestra'?V(c).bacha_modelo:''],
+    ['Factura',c=>sn(c.factura)],['Muebles',c=>sn(c.muebles)],['Se retira',c=>sn(c.retira)],['Pileta',c=>V(c).bacha?BACHA[V(c).bacha]:''],['Modelo de bacha',c=>conModelo(V(c).bacha)?V(c).bacha_modelo:''],
     ['Presupuesto adjunto',c=>c.archivo?'SI':'NO'],['Enlazado con el tablero',c=>kd(c)?'SI':(c.enlace?'La ficha ya no está en el tablero':'NO')],['Completo',c=>completo(c)?'SI':'NO'],
     ['Etapa',c=>kd(c)?(ETAPAS[kd(c).etapa]||kd(c).etapa):''],
     ['Medición',c=>{const k=kd(c);return k?(k.medido_at?'Medida el '+dia(k.medido_at):(k.etapa==='medir'&&k.fecha?dia(k.fecha)+(k.hora?' '+k.hora:''):'')):dia(c.medicion);}],
@@ -1356,17 +1358,24 @@ function abrirFicha(id){
   if(id&&!c)return;
   if(!EDITA){if(c)verFicha(c);return;}
   const v=c?ver(c):{},k=c?cardDe(c):null;
-  // Enlazado y con la ficha a la vista: lo operativo se edita en el tablero (un solo lugar por dato).
+  // Enlazado y con la ficha a la vista: el cliente, el teléfono y la dirección se editan en el tablero (un solo
+  // lugar por dato). El material y la pileta también se pueden cambiar acá (dueño, 7/12/2026: "necesito poder
+  // modificar el color y modelo de la pileta desde relación de contrato, y que se sincronice en su ficha tablero;
+  // que se agregue una nota append automática"): al guardar viajan a la ficha, que sigue siendo donde viven, y el
+  // servidor le agrega solo un renglón a su nota ("7/12 · Color: A → B"). Ver guardar() y _tablero.php.
   const fijo=!!k,ro=fijo?' readonly':'';
   const dif=c?senaDif(c):null;
   F={id:c?c.id:'',factura:c?c.factura:'',muebles:c?c.muebles:'',retira:c?(c.retira||''):'',bacha:c?v.bacha:'',pagos:c?(c.pagos||[]).slice():[],fijo:fijo,
+     // con qué material y qué pileta abre la ventana: a la ficha viaja solo lo que la persona cambió acá
+     abre:{material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():''},
+     modelos:{}, // el modelo escrito para cada pileta (nuestra / del cliente), mientras la ventana está abierta
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
   const val=x=>esc(x==null?'':x);
   let h='<div class="m-cab"><div><h3>'+(c?esc(v.cliente):'Nuevo contrato')+'<span class="ver" id="hVer" hidden>'+ICO_VER+'Verificado</span></h3>'+(c?'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>':'')+'<div class="m-chk" id="mChk"></div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   h+='<div class="m-res"><div><div class="t">Total</div><b id="rTot"></b></div><div><div class="t">Cobrado</div><b id="rCob"></b></div><div><div class="t">Saldo</div><b id="rSal"></b></div></div>';
-  if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'<div class="t-pie">Cliente, teléfono, dirección, material y pileta se cambian desde el tablero.</div></div>';
+  if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'<div class="t-pie">Cliente, teléfono y dirección se cambian desde el tablero. El material y la pileta se pueden cambiar también acá: pasan a la ficha y el cambio queda anotado en su nota.</div></div>';
   else if(c&&c.enlace&&TABLERO_OK){
     if(FUERA[c.ficha])h+='<div class="nota-t"><span class="enl roto">'+ICO_ENL+FUERA[c.ficha][0]+'</span><br>'+FUERA[c.ficha][1]+fotosHtml(c)+'</div>';
     else h+='<div class="nota-t rota"><span class="enl roto">'+ICO_ENL+'Esta ficha no existe en el tablero</span><br>El contrato está enlazado con '+esc(fichaIda(c))+' que ya no está: se borró o le cambiaron el N° de presupuesto. <button type="button" class="lnk" data-desenlazar="'+esc(c.id)+'">Desenlazar</button></div>';
@@ -1390,7 +1399,7 @@ function abrirFicha(id){
     +'<div class="dos"><label class="campo">Fecha del contrato<input id="fFecha" type="date" value="'+val(c?c.fecha:(mes===HOY.slice(0,7)?HOY:mes+'-01'))+'"></label>'
     +'<label class="campo">Vendedor'+selHtml('fVend',VENDEDORES,c?c.vendedor:'')+'</label></div>'
     +'<div class="dos"><label class="campo">Procedencia'+selHtml('fProc',PROCEDENCIAS,c?c.procedencia:'')+'</label>'
-    +'<label class="campo">Material<input id="fMat" value="'+val(v.material)+'" list="catalogo" autocomplete="off" placeholder="Color, o Por definir"'+ro+'></label></div>'
+    +'<label class="campo">Material<input id="fMat" value="'+val(v.material)+'" list="catalogo" autocomplete="off" placeholder="Color, o Por definir"></label></div>'
     +'<label class="campo">Medidas<input id="fMed" value="'+val(c&&c.medidas)+'" placeholder="2,40 x 0,62 + isla 1,80 x 0,90" autocomplete="off"></label>'
     ;
   h+='<h4>Plata</h4>'
@@ -1412,8 +1421,9 @@ function abrirFicha(id){
   h+='<h4>Obra</h4>'
     +'<div class="dos"><div class="campo">Factura'+opcHtml('factura',[['si','Sí'],['no','No'],['cf','Cons. final']],F.factura)+'</div>'
     +'<div class="campo">Muebles colocados'+opcHtml('muebles',[['si','Sí'],['no','No']],F.muebles)+'</div></div>'
-    +'<div class="campo">Pileta'+opcHtml('bacha',[['nuestra','Nuestra'],['cliente','Del cliente'],['no','No lleva']],F.bacha,fijo)+'</div>'
-    +'<label class="campo" id="cModelo"'+(F.bacha==='nuestra'?'':' hidden')+'>Modelo de pileta<input id="fModelo" value="'+val(v.bacha_modelo)+'" autocomplete="off"'+ro+'></label>'
+    +'<div class="campo">Pileta'+opcHtml('bacha',[['nuestra','Nuestra'],['cliente','Del cliente'],['no','No lleva']],F.bacha)+'</div>'
+    // el modelo se anota si la pileta es nuestra o del cliente (de la del cliente, si se sabe: como en el tablero)
+    +'<label class="campo" id="cModelo"'+(conModelo(F.bacha)?'':' hidden')+'>Modelo de pileta <i id="fModeloI"'+(F.bacha==='cliente'?'':' hidden')+'>· si se sabe</i><input id="fModelo" value="'+val(conModelo(v.bacha)?v.bacha_modelo:'')+'" maxlength="80" autocomplete="off" placeholder="Ej: Johnson E37, 37 × 34"></label>'
     +(c&&c.enlace?'':'<label class="campo">Medición coordinada <i>· si ya tiene día</i><input id="fMedicion" type="date" value="'+val(c&&c.medicion)+'"></label>');
   h+='<div class="m-err" id="mErr" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div>';
   abrirModal(h,false,true);
@@ -1428,7 +1438,7 @@ function datosForm(){
     contrato:F.contrato||'',contrato_paralelo:g('fCttoP'),material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
     sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),
     sena_aplica:destino(g('fSenM')||'ARS',{USD:num(g('fTotU')),ARS:num(g('fTotA'))},{USD:num(g('fTotU')),ARS:num(g('fTotA'))}),sena_cotizacion:num(g('fSenC'))||'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
-    bacha_modelo:F.bacha==='nuestra'?g('fModelo'):'',medicion:g('fMedicion'),nota:g('fNota')};
+    bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
 // Presupuestos) y con el PDF o Excel adjunto. Solo el archivo adjunto lo deja VERIFICADO.
@@ -1529,6 +1539,23 @@ async function guardar(){
   const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key;
   const nuevo=F.archivoNuevo,quitar=F.quitarArchivo&&!!F.archivo&&!nuevo;
   if(!d.cliente)throw new Error('Falta el nombre del cliente.');
+  // El material y la pileta de un contrato enlazado viven en la ficha del tablero. Si acá se cambiaron, van primero
+  // a la ficha (dueño, 7/12/2026): si el tablero no los toma (por ejemplo, falta el modelo de una pileta que ya
+  // está en el taller), no se guarda nada y el error se lee en esta ventana. El tablero agrega solo el renglón a la
+  // nota de la ficha y lo devuelve en "renglon". Viaja lo que la persona cambió, no lo que ya estaba.
+  const pasaron=[];let anotado=false;
+  if(key&&CARDS[key]&&F.abre){
+    const p=key.split('-'),base={cliente_nro:p[0],sub:+p[1],desde_contrato:true};
+    if(d.bacha!==F.abre.bacha||d.bacha_modelo!==F.abre.modelo){
+      if(!d.bacha)throw new Error('Elegí de quién es la pileta: la ficha del tablero ya lo tiene anotado.');
+      const j=await pedir(API_T,Object.assign({accion:'bacha',origen:d.bacha,modelo:d.bacha_modelo},base));
+      F.abre.bacha=d.bacha;F.abre.modelo=d.bacha_modelo;pasaron.push('la pileta');if(j.renglon)anotado=true;
+    }
+    if(d.material!==F.abre.material){
+      const j=await pedir(API_EDITAR,Object.assign({material:d.material},base));
+      F.abre.material=d.material;pasaron.push('el material');if(j.renglon)anotado=true;
+    }
+  }
   const r=await pedir(API,Object.assign({accion:id?'editar':'crear'},id?{id:id}:{},d));
   let aviso='';
   // El presupuesto adjunto va después de guardar: un contrato nuevo recién ahí tiene dónde colgarlo.
@@ -1547,9 +1574,16 @@ async function guardar(){
     try{await pedir(API_T,{cliente_nro:p[0],sub:+p[1],accion:'retira',valor:d.retira==='si'});}
     catch(e){aviso+=' No se pudo avisar al tablero que '+(d.retira==='si'?'se retira':'ya no se retira')+': '+e.message;}
   }
+  // El renglón que el tablero agregó a la nota de la ficha pasa ya a la nota del contrato ("Tablero: ..."), sin
+  // esperar a que la página lo levante sola. Si esto falla no se pierde nada: lo levanta al volver a cargar.
+  if(anotado){
+    const p=key.split('-');
+    try{await pedir(API,{accion:'de_ficha',cliente_nro:p[0],sub:+p[1]});}catch(e){}
+  }
   cerrarModal();
   if(/^\d{4}-\d{2}/.test(d.fecha||'')&&!llano(q).trim())mes=d.fecha.slice(0,7);
-  toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+aviso);
+  const paso=pasaron.length?' '+(pasaron.length>1?'La pileta y el material pasaron':(pasaron[0]==='la pileta'?'La pileta pasó':'El material pasó'))+' a la ficha del tablero'+(anotado?', con su renglón en la nota.':'.'):'';
+  toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+paso+aviso);
   await cargar();
   const cg=CONTRATOS.find(x=>x.id===r.id);
   if(cg&&fichaPara(cg))pedirEnlazar(cg.id);
@@ -1622,7 +1656,7 @@ async function desenlazar(id){
     await pedir(API,{accion:'editar',id:c.id,nro:c.nro,fecha:c.fecha,cliente:v.cliente,telefono:telLindo(v.telefono),direccion:v.direccion,vendedor:c.vendedor,procedencia:c.procedencia,
       contrato:c.contrato,contrato_paralelo:c.contrato_paralelo,material:v.material,medidas:c.medidas,total_usd:c.total_usd,total_ars:c.total_ars,
       sena_monto:v.sena?v.sena.monto:0,sena_moneda:v.sena?v.sena.moneda:'ARS',sena_fecha:v.sena?v.sena.fecha:'',sena_cotizacion:(v.sena&&v.sena.cotizacion)||'',sena_aplica:(v.sena&&v.sena.aplica)||'',
-      factura:c.factura,muebles:c.muebles,bacha:v.bacha,bacha_modelo:v.bacha==='nuestra'?v.bacha_modelo:'',medicion:c.medicion,nota:c.nota}).catch(()=>{});
+      factura:c.factura,muebles:c.muebles,bacha:v.bacha,bacha_modelo:conModelo(v.bacha)?v.bacha_modelo:'',medicion:c.medicion,nota:c.nota}).catch(()=>{});
   }
   await pedir(API,{accion:'desenlazar',id:id});
   cerrarModal();
@@ -1709,7 +1743,7 @@ function pedirSinContrato(){
 // El contrato de una ficha: nace enlazado. Lo operativo lo sigue mandando el tablero.
 function crearDeFicha(k){
   return pedir(API,{accion:'crear',cliente:k.nombre||'Sin nombre',telefono:telLindo(k.celular),direccion:k.direccion,material:k.material,
-    nro:k.manual?'':k.cliente_nro+(k.sub>1?'-'+k.sub:''),fecha:HOY,bacha:k.bacha,bacha_modelo:k.bacha==='nuestra'?k.bacha_modelo:'',
+    nro:k.manual?'':k.cliente_nro+(k.sub>1?'-'+k.sub:''),fecha:HOY,bacha:k.bacha,bacha_modelo:conModelo(k.bacha)?k.bacha_modelo:'',
     retira:k.retira?'si':'', // la ficha ya se retiraba: su contrato nuevo lo dice, así no se lo saca
     sena_monto:k.sena?k.sena.monto:0,sena_moneda:k.sena?k.sena.moneda:'ARS',enlace:{cliente_nro:k.cliente_nro,sub:k.sub}});
 }
@@ -1835,10 +1869,16 @@ document.addEventListener('click',ev=>{
     return;
   }
   if((b=t.closest('.opc button'))&&F){
-    const campo=b.parentElement.dataset.opc,v=b.dataset.v;
+    const campo=b.parentElement.dataset.opc,v=b.dataset.v,previo=F[campo];
     F[campo]=F[campo]===v?'':v; // tocar de nuevo lo deja sin marcar
     b.parentElement.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===F[campo];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
-    if(campo==='bacha')$('cModelo').hidden=F.bacha!=='nuestra';
+    if(campo==='bacha'){
+      // Cada pileta tiene su modelo: al cambiar de quién es no se arrastra el modelo de la otra, y si se vuelve
+      // atrás vuelve el que estaba escrito (un toque equivocado no borra nada).
+      if(conModelo(previo))F.modelos[previo]=$('fModelo').value;
+      if(conModelo(F.bacha))$('fModelo').value=F.modelos[F.bacha]||'';
+      $('cModelo').hidden=!conModelo(F.bacha);$('fModeloI').hidden=F.bacha!=='cliente';
+    }
     if(campo==='retira')$('cDir').classList.toggle('oculto',F.retira==='si'); // si se retira, la dirección no hace falta
     if(campo==='muebles')pintarPagos(); // el porcentaje habitual de seña depende de si hay muebles
     return;

@@ -30,7 +30,14 @@
 //     "nro":       "2250" | "2250-2",           // opcional: mudarla a ese presupuesto
 //     "nombre":    "...", "celular": "...", "direccion": "...",
 //     "material":  "...", "concepto": "..."     // opcionales: solo los que cambian
+//     "desde_contrato": true                    // opcional: el material lo cambia Relación-Contrato
 //   }
+//
+// DESDE EL CONTRATO (dueño, 7/12/2026: "necesito poder modificar el color y modelo de la pileta desde
+// relación de contrato, y que se sincronice en su ficha tablero; que se agregue una nota append
+// automática"). Con "desde_contrato", si el material de verdad cambia, a la nota de la ficha se le
+// agrega solo un renglón ("7/12 · Color: Gris Mara → Negro Brasil") y la respuesta lo trae en
+// "renglon". Solo vale para quien puede editar contratos. Las reglas del renglón: _tablero.php.
 //
 // Response: { "ok": true, "cliente_nro": "2250", "sub": 1, "mudada": true|false }
 // ============================================================
@@ -226,16 +233,39 @@ try {
     if ($celular !== null)   $origen['cliente']['celular'] = $celular;
     if ($direccion !== null) $origen['cliente']['direccion'] = $direccion;
     if ($concepto !== null)  $origen['cotizaciones'][$i_origen]['concepto'] = $concepto;
+    $renglon = '';
     if ($material !== null) {
+        $material_antes = bs_tablero_material($origen['cotizaciones'][$i_origen])[0];
         // Vacío en un presupuesto de la calc = volver al material que sale de sus ítems.
         if ($material === '' && empty($origen['cotizaciones'][$i_origen]['manual'])) unset($origen['cotizaciones'][$i_origen]['material_final']);
         else $origen['cotizaciones'][$i_origen]['material_final'] = $material;
+        // Desde el contrato: el cambio de color deja su renglón en la nota de la ficha (se escribe más abajo,
+        // después de guardar el material). Se compara lo que la ficha mostraba con lo que pasa a mostrar.
+        if (!empty($body['desde_contrato']) && auth_puede('contratos_editar') && function_exists('bs_tablero_renglon_color')) {
+            $renglon = bs_tablero_renglon_color($material_antes, bs_tablero_material($origen['cotizaciones'][$i_origen])[0]);
+            $GLOBALS['bs_registro_mas'] = ['desde' => 'contrato'];
+        }
     }
     $origen['ultima_actualizacion'] = $now;
     if (!bs_write_json_atomic($path_de($cliente_nro), $origen)) $fallar('No se pudo escribir el cliente', 500);
 
+    // El renglón automático va a la nota de la ficha, que vive en el archivo del tablero.
+    if ($renglon !== '') {
+        if (!is_dir(BS_TABLERO_DIR) && !@mkdir(BS_TABLERO_DIR, 0755, true)) $fallar('El material se guardó, pero no se pudo anotar el cambio en la nota de la ficha.', 500);
+        $fp_t = bs_lock_acquire(BS_TABLERO_LOCK);
+        if (!$fp_t) $fallar('El material se guardó, pero no se pudo anotar el cambio en la nota de la ficha.', 500);
+        $tablero = bs_tablero_leer();
+        $key = $cliente_nro . '-' . $sub;
+        $obra = is_array($tablero['obras'][$key] ?? null) ? $tablero['obras'][$key] : bs_tablero_obra_vacia(); // solo se le toca la nota
+        $obra['nota'] = bs_tablero_nota_sumar((string)($obra['nota'] ?? ''), $renglon);
+        $obra['upd'] = $now;
+        $tablero['obras'][$key] = $obra;
+        $tablero['updated_at'] = $now;
+        if (!bs_write_json_atomic(BS_TABLERO_FILE, $tablero)) $fallar('El material se guardó, pero no se pudo anotar el cambio en la nota de la ficha.', 500);
+    }
+
     $soltar();
-    bs_ok(['cliente_nro' => $cliente_nro, 'sub' => $sub, 'mudada' => false]);
+    bs_ok(['cliente_nro' => $cliente_nro, 'sub' => $sub, 'mudada' => false] + ($renglon !== '' ? ['renglon' => $renglon] : []));
 
 } catch (Throwable $e) {
     $soltar();
