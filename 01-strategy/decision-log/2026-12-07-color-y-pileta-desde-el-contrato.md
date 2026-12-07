@@ -42,23 +42,29 @@ Había dos lugares posibles: la nota de la ficha o la nota del contrato.
 
 El costo es el largo: la nota de la ficha tiene 300 letras. Se resolvió así: el renglón entra siempre; si la nota pasa de 300, se van primero los renglones automáticos más viejos; lo que escribió una persona no se toca nunca. Un renglón común mide entre 40 y 50 letras ("7/12 · Color: Gris Perla → Negro Brasil" son 39), así que con una nota a mano corta entran cinco o seis. En la prueba, con materiales de nombre largo (renglones de 95 letras) y una nota a mano de dos renglones, quedaron los dos últimos cambios.
 
+## Confirmado por el dueño (7/12/2026, al ver la entrega)
+
+**"Color" es el color del material.** La entrega lo había tomado así, pero avisaba que podía ser el color de la pileta. El dueño: "No, no: color del material, claro. No existe color pileta. No te pediría eso, porque nunca hablamos de eso."
+
+Queda como criterio (lectura de quien lo anota, no palabras del dueño): una interpretación que nunca apareció en las conversaciones ni existe en el sistema no se plantea como duda. En este negocio "color" es siempre el del material de la mesada.
+
 ## Lo que eligió quien lo hizo
 
 El dueño pidió poder cambiarlos desde el contrato, que pase a la ficha y que quede una nota automática. Esto no lo dijo; cada punto es un cambio chico si prefiere otra cosa:
 
-1. **Qué es "color".** Se tomó como el campo Material del contrato ("material y color" de la mesada), que es como se dice en el taller. Si se refería al color de la pileta, ese dato no existe en el sistema: hoy iría escrito dentro del modelo.
-2. **Que también se pueda cambiar de quién es la pileta**, no solo el modelo. El modelo depende de eso (con "No lleva" no hay modelo).
-3. **Que el contrato anote el modelo también con la pileta del cliente.** Al probar apareció el hueco: cuando la pileta la trae el cliente, el tablero le anota el modelo ("si se sabe"), y desde el contrato ese modelo no se veía ni se podía cambiar. Sin esto, el pedido quedaba cumplido solo para las piletas nuestras.
-4. **Qué dice el renglón:** el día, qué cambió y de qué a qué. **No dice quién lo cambió**: eso queda en el registro de Control ("Cambió el color de la ficha desde su contrato"), con el usuario y la hora.
-5. **Que el renglón diga "Color" y "Pileta"**, las palabras del pedido, aunque el campo se llame "Material" y en el tablero se diga "bacha".
-6. **Que un cambio hecho desde el tablero no deje renglón.** Ahí "Editar obra" se usa también para corregir un error de tipeo, y Planos y bacha anota la bacha por primera vez: sería ruido. Si el dueño lo quiere también ahí, es prender la misma regla.
-7. **Que un cambio que es solo de mayúsculas o de espacios no deje renglón.**
-8. **Que se mantengan las 300 letras de la nota** y se vayan los renglones automáticos más viejos, en lugar de agrandar la nota.
-9. **Que al cambiar de quién es la pileta no se arrastre el modelo** de una a la otra.
-10. **Que la "Nota del tablero", dentro del contrato, se lea renglón por renglón** (antes mostraba todo seguido).
+1. **Que también se pueda cambiar de quién es la pileta**, no solo el modelo. El modelo depende de eso (con "No lleva" no hay modelo).
+2. **Que el contrato anote el modelo también con la pileta del cliente.** Al probar apareció el hueco: cuando la pileta la trae el cliente, el tablero le anota el modelo ("si se sabe"), y desde el contrato ese modelo no se veía ni se podía cambiar. Sin esto, el pedido quedaba cumplido solo para las piletas nuestras.
+3. **Qué dice el renglón:** el día, qué cambió y de qué a qué. **No dice quién lo cambió**: eso queda en el registro de Control ("Cambió el color de la ficha desde su contrato"), con el usuario y la hora.
+4. **Que el renglón diga "Color" y "Pileta"**, las palabras del pedido, aunque el campo se llame "Material" y en el tablero se diga "bacha".
+5. **Que un cambio hecho desde el tablero no deje renglón.** Ahí "Editar obra" se usa también para corregir un error de tipeo, y Planos y bacha anota la bacha por primera vez: sería ruido. Si el dueño lo quiere también ahí, es prender la misma regla.
+6. **Que un cambio que es solo de mayúsculas o de espacios no deje renglón.**
+7. **Que se mantengan las 300 letras de la nota** y se vayan los renglones automáticos más viejos, en lugar de agrandar la nota.
+8. **Que al cambiar de quién es la pileta no se arrastre el modelo** de una a la otra.
+9. **Que la "Nota del tablero", dentro del contrato, se lea renglón por renglón** (antes mostraba todo seguido).
 
 ## Knowns
 
+- "Color" es el del material: lo confirmó el dueño (ver arriba).
 - Prueba propia (`rcmatpileta.js`, 50 comprobaciones): las reglas del servidor pedido por pedido, la pantalla del contrato, tablet y celular, y los tres roles.
 - Un cambio rechazado por el tablero no deja nada guardado: ni la pileta, ni el material, ni el resto del contrato.
 - Si alguien cambió el material en el tablero mientras la ventana del contrato estaba abierta, el renglón dice lo que la ficha tenía de verdad, no lo que mostraba la ventana: el "antes" lo lee el servidor en el momento.
@@ -68,7 +74,6 @@ El dueño pidió poder cambiarlos desde el contrato, que pase a la ficha y que q
 
 ## Known unknowns
 
-- **Si "color" era el de la mesada** (punto 1). Es lo más probable por cómo se usa la palabra en el negocio, pero no se le preguntó.
 - **En la nota del contrato, el renglón "Tablero: ..." va todo seguido**: la nota de la ficha pasa al contrato en una sola línea (regla del 3/12/2026), así que con dos o tres renglones automáticos queda largo. Arriba, en "Nota del tablero", se lee bien. No se cambió esa regla.
 - **La importación de la planilla** (`contratos-importar.php`) sigue guardando el modelo solo cuando la pileta es nuestra. No se tocó porque nadie importa hoy; si se vuelve a usar, hay que emparejarla.
 - **Solo se probó en Chromium.** No hay nada en la pantalla que dependa del navegador (son campos comunes), pero no se probó en Safari.
