@@ -42,6 +42,14 @@ function bs_contrato_procedencia($v) {
     $v = trim((string)$v);
     return isset($BS_CONTRATO_PROCEDENCIAS_ANTES[$v]) ? $BS_CONTRATO_PROCEDENCIAS_ANTES[$v] : $v;
 }
+// Cómo entró un cobro: lista cerrada, como las de arriba. Lo que no figura queda vacío (la página lo muestra como
+// "Cobro"). "punto_venta" es el posnet (dueño, 8/12/2026: "en nuevo pago, en el cómo, debemos agregar la opción punto
+// de venta"). Para sumar un medio se toca acá y en MEDIO, en relacion-contrato.php, que es donde está su nombre.
+define('BS_CONTRATO_MEDIOS', ['efectivo', 'transferencia', 'punto_venta']);
+/** El medio de un cobro, si es uno de la lista; si no, vacío. */
+function bs_contrato_medio($v) {
+    return in_array($v, BS_CONTRATO_MEDIOS, true) ? $v : '';
+}
 
 function bs_contratos_leer() {
     $d = bs_read_json(BS_CONTRATOS_FILE);

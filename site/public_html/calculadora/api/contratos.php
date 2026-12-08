@@ -21,6 +21,9 @@
 //   editar         { id, ...los mismos campos }
 //   sena           { id, monto, moneda, fecha }      (monto 0 = sin seña)
 //   pago           { id, fecha, monto, moneda, medio, nota }
+//                  medio: "efectivo", "transferencia" o "punto_venta" (el posnet; dueño, 8/12/2026:
+//                  "en nuevo pago, en el cómo, debemos agregar la opción punto de venta"). Otro valor queda vacío.
+//                  La lista es cerrada y vive en _contratos.php (bs_contrato_medio).
 //   borrar_pago    { id, pago_id }
 //   borrar         { id }
 //   enlazar        { id, cliente_nro, sub }           (la ficha ya existe en el tablero)
@@ -158,13 +161,20 @@ function bs_contrato_campos($body) {
 /**
  * Cotización de un cobro. Hace falta cuando se cobra en una moneda y se descuenta de un total
  * en la otra (lo habitual: contrato en pesos, pago en dólares). "aplica" es de qué total se
- * descuenta; si es la misma moneda del cobro, no hay conversión.
+ * descuenta.
+ * Si es la misma moneda del cobro, la cotización es opcional (dueño, 8/12/2026: una seña en pesos más
+ * grande que el total en pesos, con el resto del contrato en dólares, quedaba "a favor": "no debería
+ * ser así"). Cuando viene, quiere decir que el cobro cubre primero lo que falta en su moneda y lo que
+ * sobra se descuenta de la otra con esa cotización. Cuánto va a cada total no se guarda: lo calcula
+ * la página cada vez (repartir(), en relacion-contrato.php), así el reparto sigue al total si cambia.
+ * Sin cotización, un cobro en su misma moneda queda como siempre.
  * Devuelve ['cotizacion' => float|0, 'aplica' => 'USD'|'ARS'].
  */
 function bs_contrato_cambio($moneda, $cotizacion, $aplica, $etiqueta) {
     $aplica = ($aplica === 'USD' || $aplica === 'ARS') ? $aplica : $moneda;
-    if ($aplica === $moneda) return ['cotizacion' => 0, 'aplica' => $moneda];
-    if ($cotizacion === '' || $cotizacion === null || !is_numeric($cotizacion)) bs_error($etiqueta . ': falta la cotización del dólar.');
+    $falta = ($cotizacion === '' || $cotizacion === null || !is_numeric($cotizacion));
+    if ($aplica === $moneda && ($falta || floatval($cotizacion) <= 0)) return ['cotizacion' => 0, 'aplica' => $moneda];
+    if ($falta) bs_error($etiqueta . ': falta la cotización del dólar.');
     $cot = round(floatval($cotizacion), 2);
     if ($cot < 1 || $cot > 1000000) bs_error($etiqueta . ': la cotización del dólar no parece correcta.');
     return ['cotizacion' => $cot, 'aplica' => $aplica];
@@ -578,7 +588,7 @@ if ($accion === 'pago') {
         'fecha'  => $fecha,
         'monto'  => $monto,
         'moneda' => (($body['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS',
-        'medio'  => in_array($medio, ['efectivo', 'transferencia'], true) ? $medio : '',
+        'medio'  => bs_contrato_medio($medio),
         'nota'   => bs_contrato_texto($body, 'nota', 200, 'Nota del pago'),
     ];
     $pago = array_merge($pago, bs_contrato_cambio($pago['moneda'], $body['cotizacion'] ?? '', $body['aplica'] ?? '', 'Pago'));

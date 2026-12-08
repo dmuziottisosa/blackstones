@@ -331,7 +331,16 @@ button{font-family:inherit;color:inherit}
 .modal .nota{font-size:12.5px;color:var(--text3);margin-top:6px;line-height:1.5}
 .modal .nota.rojo{color:var(--red);font-weight:700}
 .modal .lnk{background:none;border:none;padding:0;font-size:12.5px;font-weight:700;color:var(--text2);text-decoration:underline;cursor:pointer}
-.modal .ir{display:inline-block;margin-top:20px;font-size:13px;font-weight:700;color:var(--text2)}
+/* "Ir a la ficha" (dueño, 8/12/2026: "cuando abro la ficha en calendario y se abre, debe haber botón ir a ficha
+   tablero, ir a ficha relación-contrato"). Dos botones parejos en un renglón, con su rótulo arriba como los demás
+   campos de la ventana. Reemplazan al link "Ver en el tablero →", que era letra chica y pasaba desapercibido. Son
+   links con forma de botón, porque llevan a otra página. No traen ningún color nuevo. */
+.modal .irs{display:flex;gap:8px;margin-top:5px}
+.modal .irs a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-size:13.5px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none}
+.modal .irs a span{color:var(--text3)}
+.modal .irs a:focus-visible{outline:none;border-color:var(--gd);box-shadow:0 0 0 3px var(--gd-soft)}
+@media(hover:hover){.modal .irs a:hover{background:var(--card-alt)}}
+@media(max-width:430px){.modal .irs{flex-direction:column}.modal .irs a{flex:none}}
 .modal .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:26px}
 .modal .btns button{padding:9px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card)}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
@@ -524,6 +533,9 @@ function toggleTheme(){
 // Calendario de obras
 // ============================================================
 const API='/calculadora/api/tablero.php';
+// ¿Quien mira puede entrar a Relación-Contrato? Solo para mostrarle o no el botón que lleva ahí: esta página no lee
+// contratos. Si Relación-Contrato se borró entera (se puede: ver 04-operations/relacion-contrato.md), el botón no sale.
+const VE_CONTRATOS=<?= auth_puede('contratos') && is_file(__DIR__ . '/relacion-contrato.php') ? 'true' : 'false' ?>;
 
 let ETAPAS=[];   // definición de etapas (viene del server)
 // "Se retira" (dueño, 4/12/2026): una mesada que el cliente pasa a buscar hace el mismo camino, con otros tildes en
@@ -1278,7 +1290,10 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
   h+='<label class="campo" for="fPlazo">Plazo de entrega</label><div class="fila"><input type="date" id="fPlazo" value="'+esc(c.limite)+'"></div>'
     +'<p class="nota">'+(c.limite_auto?'Plazo normal: '+esc(fechaCorta(c.limite_auto))+' ('+c.plazo_dias+' días corridos desde la medición).':'Todavía no se midió: el plazo normal se calcula al medir ('+c.plazo_dias+' días corridos).'+(previsto(c)?' Si se mide el '+esc(fechaCorta(c.fecha))+', vence el '+esc(fechaCorta(previsto(c)))+'.':''))
     +' <button type="button" class="lnk" id="fNormal"'+(c.plazo_manual?'':' hidden')+'>Volver al plazo normal</button></p>';
-  h+='<a class="ir" href="/presupuestos/tablero.php?q='+encodeURIComponent(c.cliente_nro+'-'+c.sub)+'">Ver en el tablero →</a>';
+  // Ir a la ficha (dueño, 8/12/2026): al tablero, con esta obra a la vista, y a su contrato en Relación-Contrato.
+  // El calendario no lee nada de contratos: manda la clave de la ficha y Relación-Contrato busca el contrato (?ficha=).
+  h+='<span class="campo">Ir a la ficha</span><div class="irs"><a href="/presupuestos/tablero.php?q='+encodeURIComponent(c.key)+'">Tablero <span>→</span></a>'
+    +(VE_CONTRATOS?'<a href="/presupuestos/relacion-contrato.php?ficha='+encodeURIComponent(c.key)+'">Relación-Contrato <span>→</span></a>':'')+'</div>';
   // El historial va acá, a la vista (dueño, 18/11/2026); en la ficha de al lado ya no está adentro de "Más".
   h+='<div class="hist"><div class="t">Historial</div><div id="fHist">'+historialHtml(c)+'</div></div>';
   // Abajo del historial (dueño, 18/11/2026): teléfono y dirección ya a la vista, sin abrir "Más", con su botón de copiar.

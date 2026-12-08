@@ -22,8 +22,8 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 | Material | Sugiere del catálogo de la calculadora ("Marca · Color") |
 | Medidas | Texto libre |
 | Total del contrato | En dólares y/o en pesos, por separado |
-| Seña recibida | Monto, moneda y fecha. Si se cobró en una moneda y el contrato está en la otra, lleva la cotización del dólar (ver abajo). Debajo dice qué porcentaje del total es |
-| Pagos | Fecha, monto y cómo: efectivo en pesos, efectivo en dólares o transferencia. Con cotización cuando hace falta |
+| Seña recibida | Monto, moneda y fecha. Si se cobró en una moneda y el contrato está en la otra, o si pasa del total de su moneda y el contrato tiene también total en la otra (8/12/2026), lleva la cotización del dólar (ver abajo). Debajo dice qué porcentaje del total es |
+| Pagos | Fecha, monto y cómo: efectivo en pesos, efectivo en dólares, transferencia o punto de venta (8/12/2026). Con cotización cuando hace falta |
 | Saldo pendiente | Se calcula solo: total menos seña menos pagos, ya convertidos. "Cobrado" muestra lo que entró de verdad, en cada moneda |
 | Factura | Sí / No / Cons. final (o sin marcar) |
 | Muebles colocados | Sí / No (o sin marcar) |
@@ -67,6 +67,7 @@ Decisión del dueño (16/11/2026). Los contratos se hacen en pesos y muchas vece
 - En la lista de pagos queda a la vista: "Efectivo · a $ 1.580 = $ 790.000 · USD 500". **Cobrado** muestra lo que entró de verdad (USD 500); **Saldo**, lo que falta ya convertido.
 - **Porcentaje de la seña:** debajo de la seña dice qué parte del total es. Lo habitual es 50%, o 75% si no hay muebles; si queda por debajo se pone en ámbar. Informa, no bloquea (el dueño: "no podemos confiar ciegamente").
 - La seña que llega del tablero no trae cotización: el contrato conserva la que tenga anotada para esa moneda.
+- **Lo que un cobro pasa del total de su moneda se descuenta del otro (8/12/2026).** En un contrato con total en dólares y en pesos, una seña en pesos más grande que el total en pesos ya no deja plata "a favor": cubre los pesos y lo que sobra se descuenta de los dólares, con la cotización del cobro. → "Lo que sobra de un cobro va al otro total", al final.
 
 ## Completo: cuándo un contrato cierra limpio
 
@@ -159,6 +160,7 @@ Menú con: copiar N° de presupuesto, copiar teléfono (como diez dígitos, list
 - **Enlazado, manda el tablero en lo operativo**: cliente, teléfono, dirección, material y pileta se ven como están en la ficha. Cliente, teléfono y dirección se cambian desde el tablero. **El material y la pileta se pueden cambiar también acá (7/12/2026):** siguen viviendo en la ficha, el contrato se los manda y el cambio queda anotado solo en la nota. Ver "Material y pileta: se cambian también desde el contrato", más abajo. La plata se cambia acá.
 - **Distintivo de enlace (cambió el 19/11/2026):** en la planilla, el renglón enlazado muestra la etapa de su ficha (una pastilla con su color), que es el link a la ficha; ya no lleva la raya verde ni la palabra "Enlazado" en cada renglón. Adentro del contrato sigue diciendo "Enlazado con el tablero y el calendario" (el calendario lee del tablero, así que queda enlazado solo).
 - **Del otro lado también se ve (17/11/2026):** en el tablero, la ficha abierta de una obra con contrato muestra la marca "Con contrato", que lleva directo a ese contrato (`relacion-contrato.php?contrato=<id>` lo abre en su mes). Solo en la ficha abierta, no en la plegada.
+- **Y desde el calendario (dueño, 8/12/2026):** la ventana de la ficha que abre el calendario tiene, bajo "Ir a la ficha", el botón "Relación-Contrato →", que abre el contrato de esa obra. → "Llegar desde el calendario", más abajo.
 - El renglón muestra **la etapa** de la obra (Por medir, Por cortar…), la fecha de medición o instalación y el vencimiento, y lleva a la ficha con un toque.
 - **La seña y la nota de la ficha pasan solas al contrato (dueño, 19/11/2026).** Antes no se pisaban nunca. Ver "La seña y la nota llegan del tablero", más abajo. Si aun así difieren, debajo de la etapa del renglón dice "Seña distinta en el tablero" y el aviso dentro del contrato explica por qué no pasó.
   - No cuenta como diferencia la misma plata dicha de otra forma: la seña en dólares con su cotización contra la del tablero en pesos, o el tablero con todo lo cobrado anotado como seña.
@@ -245,6 +247,7 @@ Lo pidió el dueño: "si puse la seña en el tablero tiene que actualizarse en R
   - el contrato ya tiene pagos: podría contarse dos veces;
   - las dos ya venían distintas de antes: se corrige a mano la que esté mal.
 - **Destildar la seña en el tablero no borra la del contrato.** Corregirla a mano en el contrato tampoco se deshace sola.
+- **Si la seña que llega pasa del total de su moneda** y el contrato tiene también total en la otra (8/12/2026), pasa igual, sin cotización: el tablero no sabe de cotizaciones. La planilla lo dice ("sin cotización") hasta que alguien abre el contrato y la pone.
 - **La nota.** La nota de la ficha queda como un renglón al final de la nota del contrato: "Tablero: ...". Si se edita en la ficha, se reemplaza ese renglón; si se borra en la ficha, ese renglón se va del contrato (25/11/2026; antes quedaba). Lo escrito a mano en el contrato no se toca, y un renglón "Tablero: ..." que alguien cambió a mano tampoco: dejó de ser la copia.
 - **Y al revés: la nota del contrato se ve en la ficha del tablero (dueño, 25/11/2026).** "Debería poder ver las notas que pongo en Relación-Contrato, en tablero, y viceversa. Si borro en Relación-Contrato se debe borrar su append correspondiente."
   - En el tablero se lee con "Ver notas", en los tres puntitos de la ficha: una ventana con la nota de la ficha y, debajo, la del contrato con sus renglones y el link a este contrato. La ficha no muestra ninguna de las dos (dueño, mismo día: "así no saturamos la ficha"); si hay alguna, al lado de los tres puntitos va una notita que las abre.
@@ -328,7 +331,7 @@ Con la lista vacía aparece "Cargar 3 de prueba". Quedan marcados PRUEBA, no cue
 | Página | `site/public_html/presupuestos/relacion-contrato.php` |
 | Endpoint | `site/public_html/calculadora/api/contratos.php` |
 | Subir y bajar el presupuesto adjunto | `site/public_html/calculadora/api/contratos-adjunto.php` |
-| Listas, rutas y lo compartido | `site/public_html/calculadora/api/_contratos.php` (vendedores y procedencias se editan ahí) |
+| Listas, rutas y lo compartido | `site/public_html/calculadora/api/_contratos.php` (vendedores, procedencias y medios de pago se editan ahí) |
 | Carga de la planilla | `site/public_html/calculadora/api/contratos-importar.php` |
 | Datos | `bs-data/contratos/contratos.json` y `bs-data/contratos/adjuntos/`, aparte de `clientes/` y `tablero/` |
 
@@ -341,17 +344,17 @@ Exigencia del dueño (16/11/2026): **Relación-Contrato se tiene que poder elimi
 - Relación-Contrato **lee** del tablero y de `clientes/`. El calendario, el hub y la calculadora **nunca** leen ni escriben nada de contratos.
 - Desde el 25/11/2026 `contratos.php` carga `_tablero.php` para leer la lista de fotos de cada ficha, y abre las fotos con `tablero-adjunto.php`. Es la misma dirección de siempre (contratos lee del tablero). Al revés también aguanta: si `_tablero.php` no está, la lista de contratos responde igual, sin fotos (probado).
 - **Única excepción, a prueba de ausencia:** el tablero llama a `contratos.php` en dos momentos: al cargar, para saber qué fichas tienen contrato y mostrar la marca "Con contrato" (`?enlaces=1`, una sola consulta, aparte y sin esperar la respuesta); y al borrar o restaurar una ficha (`?enlace=` para avisar, `borrar_enlazado` y `restaurar_enlazado`). Si el archivo no existe, la llamada falla en silencio: el tablero no muestra la marca y borra la ficha igual. Probado el 16 y el 17/11/2026 con Relación-Contrato borrada.
-- Ningún archivo existente llama a `contratos.php`, `contratos-adjunto.php` ni `_contratos.php`, ni abre `bs-data/contratos/`. Relación-Contrato sí lee `clientes/` (para saber si un N° existe) y el tablero, sin modificarlos. Lo único que la nombra desde afuera es el link de la pestaña en la barra de páginas.
+- Ningún archivo existente llama a `contratos.php`, `contratos-adjunto.php` ni `_contratos.php`, ni abre `bs-data/contratos/`. Relación-Contrato sí lee `clientes/` (para saber si un N° existe) y el tablero, sin modificarlos. Lo único que la nombra desde afuera es el link de la pestaña en la barra de páginas y, desde el 8/12/2026, el botón "Relación-Contrato →" de la ventana de la ficha del calendario. Ese botón también es un link: lleva la clave de la ficha y el contrato se busca acá. La página del calendario no le hace ningún pedido a `contratos.php` (probado), y si `relacion-contrato.php` no está, el botón no sale (probado).
 - Las fichas creadas con "Cargar en Por medir" son fichas comunes del tablero: siguen ahí, con su fecha y su seña, aunque el contrato desaparezca.
 - Verificado el 16/11/2026 (dos veces, la segunda con los adjuntos ya hechos): con la página, el endpoint y los datos borrados, pasaron la regresión completa del tablero y las pruebas del calendario.
 
 **Para quien toque esto después:** no agregar en `tablero.php`, `calendario.php` ni en sus endpoints nada que dependa de contratos. Si algún día el tablero necesita mostrar algo del contrato, tiene que tolerar que no exista.
 
-Para eliminarla: borrar `presupuestos/relacion-contrato.php`, los cuatro archivos de `calculadora/api/` (`contratos.php`, `contratos-adjunto.php`, `contratos-importar.php`, `_contratos.php`) y la carpeta `bs-data/contratos/`, y sacar el link de la pestaña de las cinco páginas que lo tienen (calculadora, presupuestos, tablero, calendario, stock). Si el link queda, lleva a una página que no existe; nada más.
+Para eliminarla: borrar `presupuestos/relacion-contrato.php`, los cuatro archivos de `calculadora/api/` (`contratos.php`, `contratos-adjunto.php`, `contratos-importar.php`, `_contratos.php`) y la carpeta `bs-data/contratos/`, y sacar el link de la pestaña de las cinco páginas que lo tienen (calculadora, presupuestos, tablero, calendario, stock). Si el link queda, lleva a una página que no existe; nada más. El botón "Relación-Contrato →" de la ficha del calendario se va solo: la página mira si `relacion-contrato.php` existe.
 
 ## Lo que esta versión deja afuera a propósito
 
-- El medio de la seña (efectivo o transferencia): hoy solo lo llevan los pagos.
+- El medio de la seña (efectivo, transferencia o punto de venta): hoy solo lo llevan los pagos.
 - Un respaldo automático diario de los datos (la papelera cubre el borrado por error, no un problema del servidor).
 - Permisos: hoy todo el equipo ve la plata (decisión del dueño, "por los momentos").
 - Filtro por vendedor. (Exportar a planilla ya está, desde el 18/11/2026; el filtro por procedencia, desde el 20/11/2026.)
@@ -423,3 +426,40 @@ Hasta ese día, con el contrato enlazado, el material y la pileta quedaban apaga
 - **En Control**, el registro lo dice con su texto: "Cambió el color de la ficha desde su contrato" y "Cambió la pileta de la ficha desde su contrato". No guarda qué material ni qué modelo.
 - **Lo que no cambió:** "Cargar en Por medir" sigue pasando el material y la pileta a la ficha nueva sin dejar renglón (no es un cambio, es la carga). Un contrato sin ficha guarda su material y su pileta como siempre. La importación de la planilla (`contratos-importar.php`) no se tocó.
 - **Dónde vive:** las reglas del renglón, en `_tablero.php` (`bs_tablero_renglon_color()`, `bs_tablero_renglon_bacha()`, `bs_tablero_nota_sumar()`). En la página, `abrirFicha()` y `guardar()` de `relacion-contrato.php`.
+
+## Punto de venta (8/12/2026)
+
+El dueño: "En nuevo pago, en el cómo, debemos agregar la opción punto de venta." Lo que eligió quien lo hizo está en `01-strategy/decision-log/2026-12-08-punto-de-venta.md`.
+
+- **El "Cómo" de Nuevo pago tiene cuatro opciones:** Efectivo $, Efectivo USD, Transferencia y Punto de venta (el posnet), que va última.
+- **Entra en pesos.** Contra un total en dólares pide la cotización, igual que la transferencia.
+- **Dónde se lee:** en la lista de pagos del contrato ("7/12 · Punto de venta") y en la ventana de solo mirar ("$ 100.000 · punto de venta").
+- **No se cuenta aparte.** Cobrado y Saldo suman igual venga por donde venga; no hay filtro ni suma por medio de pago (tampoco los había para efectivo y transferencia).
+- **La seña sigue sin medio:** la opción está solo en los pagos.
+- **La lista de medios es cerrada y vive en un solo lugar:** `bs_contrato_medio()` en `_contratos.php`. La usan `contratos.php` y la carga de la planilla (`contratos-importar.php`), que hasta ese día tenía su propia lista. Un medio que no figura queda vacío y se muestra como "Cobro". El nombre que se lee en pantalla está en `MEDIO`, en `relacion-contrato.php`: para sumar un medio se tocan esos dos lugares.
+- **El renglón de Nuevo pago se reacomodó** para que "Punto de venta" entre entero en el selector: necesita 152 px (159 en una pantalla táctil) y la columna medía 150. Ahora sobran por lo menos 19 px (medido en trece anchos, de 390 a 1920 px), y el renglón de la seña, que usa las mismas columnas, sigue a plomo con el de Nuevo pago.
+
+## Llegar desde el calendario (8/12/2026)
+
+El dueño: "Cuando abro la ficha en calendario y se abre, debe haber botón ir a ficha tablero, ir a ficha relación-contrato." Lo del calendario está en `04-operations/tablero-obras.md`, "Calendario"; lo que eligió quien lo hizo, en `01-strategy/decision-log/2026-12-08-ir-a-la-ficha-desde-el-calendario.md`.
+
+- **`relacion-contrato.php?ficha=<clave de la ficha>`** abre la ventana del contrato enlazado con esa ficha, con la planilla parada en el mes de ese contrato. La dirección queda limpia: al recargar no se vuelve a abrir.
+- **El calendario no sabe qué contrato es.** Manda la clave de la ficha y el contrato se busca acá, entre los que esta página ya leyó. Así el calendario sigue sin leer nada de contratos.
+- **Si la obra no tiene contrato,** se abre una ventana que lo dice ("Esta obra todavía no tiene contrato"), con esa sola obra y su botón "Crear contrato", que lo crea enlazado y lo deja abierto. Es la ventana "Obras en el tablero sin contrato" de siempre, con una sola fila. A quien no puede editar contratos solo se le avisa.
+- **Si la obra ya no está en el tablero,** lo avisa y no abre nada. Si no se pudo leer el tablero, también lo dice.
+- `?contrato=<id>`, que es como llega "Con contrato" desde el tablero, sigue igual.
+
+## Lo que sobra de un cobro va al otro total (8/12/2026)
+
+El dueño, sobre un contrato con total en dólares y en pesos y una seña en pesos más grande que el total en pesos: "Pagó seña más grande, pero en vez de aportar al total me dice que tengo a favor. No debería ser así." En un contrato de USD 800 + $ 200.000 con una seña de $ 500.000 (los montos de acá son un ejemplo), la planilla decía "USD 800" y "$ 300.000 a favor". El porqué de cada detalle y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-08-lo-que-sobra-de-un-cobro-va-al-otro-total.md`.
+
+- **La regla.** Cada cobro, en el orden en que se cargó (primero la seña), cubre primero lo que falta en **su moneda**. Lo que sobra se descuenta del **otro total**, convertido con la cotización de ese cobro, hasta cubrirlo. Recién lo que pasa de los dos totales queda "a favor", en la moneda en que se cobró.
+- **El ejemplo.** USD 800 + $ 200.000, seña de $ 500.000 a $ 1.500: $ 200.000 cubren los pesos y $ 300.000 pasan a dólares (USD 200). Saldo: USD 600. Cobrado sigue diciendo lo que entró de verdad: $ 500.000.
+- **Cuándo pide la cotización.** La seña, cuando pasa del total de su moneda y el contrato tiene total en la otra. Un pago nuevo, cuando pasa de lo que falta en su moneda y todavía se debe la otra. El campo aparece solo, con el dólar del día propuesto, y al lado dice la cuenta: "$ 300.000 pasan del total en pesos y se descuentan de los dólares: USD 200". Sin la cotización no deja guardar la seña ni agregar el pago.
+- **No se guarda cuánto fue a cada total.** Se guarda la cotización en el cobro (`cotizacion`, con `aplica` en su misma moneda) y el reparto se calcula cada vez. Si el total cambia después de la medición, el reparto se acomoda solo; si la seña deja de pasar, el campo desaparece y se guarda sin cotización.
+- **"Sin cotización".** Un cobro que pasa de su moneda y no tiene cotización no se convierte: no hay con qué. Mientras se deba la otra moneda, esa plata ya no se dice "a favor": la planilla muestra los montos y, debajo, "sin cotización" en ámbar; la ventana y la exportación dicen "$ 300.000 sin cotización". Así quedan los contratos cargados antes de este cambio y las señas que llegan solas del tablero. Se resuelve abriendo el contrato: pide la cotización de la seña y propone la del día.
+- **Un pago ya cargado** no tiene dónde ponerle la cotización. Si es un pago el que quedó así (por ejemplo, porque después bajó el total en pesos), el pago dice "sin cotización" y debajo se explica: se borra y se carga de nuevo, que ahí la pide.
+- **"A favor" sigue existiendo** cuando de verdad se cobró de más: el contrato tiene una sola moneda, o los dos totales ya están cubiertos.
+- **El porcentaje de la seña.** Cuando la seña cubre su total y parte del otro, se mide contra los dos totales sumados con su cotización (en el ejemplo, 36 %; antes decía 250 %). En los demás casos se mide como siempre, contra el total del que se descuenta.
+- **Lo que no cambió.** Un cobro cargado para descontar del otro total (pesos contra un contrato en dólares, o al revés) va entero al otro, como siempre. Y ningún contrato ya cargado cambia sus números solo: sin cotización en el cobro, la cuenta es la de antes (probado con 4.000 contratos armados al azar).
+- **Dónde vive.** La cuenta, en un solo lugar: `repartir()` en `relacion-contrato.php`; la usan la planilla, las cajas de arriba, la ventana, la de solo mirar y la exportación (`cuentas()`), y el formulario (`pintarPagos()`). En el servidor, `bs_contrato_cambio()` en `contratos.php` guarda la cotización también cuando el cobro se descuenta de su misma moneda. El cierre del mes ya escribía la cotización de cada cobro; la carga de la planilla no se tocó.

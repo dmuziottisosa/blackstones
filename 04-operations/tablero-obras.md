@@ -358,7 +358,14 @@ Es un traspaso: la planilla se adapta a los campos del tablero, no al revés. Lo
 - **Cambiar el plazo de entrega:** desde la ficha, o arrastrando el recuadro "Vence". El plazo normal es medición + 20 días corridos; el modificado queda guardado en la obra (`plazo`) y manda sobre el calculado. "Volver al plazo normal" lo borra. En el tablero la ficha dice "plazo modificado".
 - **Avisos en el turno ("!"):** atrasado, falta la hora, se pisa con otra instalación, o la instalación quedó después del plazo.
 - **Celular:** en vez de la grilla, la lista del mes día por día (solo los días que tienen algo, más hoy).
-- **"Ver la ficha en el tablero":** abre `tablero.php?q=0042-1` con esa obra ya buscada.
+- **"Ir a la ficha" (dueño, 8/12/2026):** "Cuando abro la ficha en calendario y se abre, debe haber botón ir a ficha tablero, ir a ficha relación-contrato." En la ventana de la ficha, a la izquierda, debajo del plazo, hay un rótulo "Ir a la ficha" con dos botones:
+  - **Tablero →** abre `tablero.php?q=0042-1`, con esa obra ya buscada: queda esa ficha sola, abierta. Es lo que hacía el link "Ver en el tablero →", que era letra chica debajo del plazo; los botones lo reemplazan.
+  - **Relación-Contrato →** abre `relacion-contrato.php?ficha=0042-1`, que abre el contrato de esa obra o, si no tiene, la ventana para crearlo. → `04-operations/relacion-contrato.md`, "Llegar desde el calendario".
+  - **El calendario sigue sin leer nada de contratos.** El botón es un link que lleva la clave de la ficha; qué contrato es se resuelve en Relación-Contrato. Probado: la página del calendario no le hace ningún pedido a `contratos.php`. Si Relación-Contrato se borra entera, el botón no sale (la página mira si el archivo existe) y queda el del tablero, a todo el ancho.
+  - En computadora y tablet van los dos en un renglón, parejos y a plomo con los campos de arriba. En el celular van uno debajo del otro, a todo el ancho: en dos mitades de 150 px "Relación-Contrato" no entraba en un renglón (medido).
+  - No traen color nuevo: letra, fondo y borde son los de los campos de la ventana; el texto mide 17,7:1 en claro y 16,2:1 en oscuro; la flecha, 5,3:1 y 5,5:1. Con el mouse encima lo más bajo es la flecha en claro, 4,7:1.
+  - "Con contrato", el link gris de la ficha embebida a la derecha, sigue estando: aparece solo si la obra tiene contrato.
+  - Lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-08-ir-a-la-ficha-desde-el-calendario.md`.
 
 - **Con un bloque marcado el calendario no se recorta (16/11/2026):** arranca en la semana de la medición y muestra semanas enteras hasta el vencimiento (nunca menos de 5), sin días apagados. Las flechas siguen andando: corren la vista de a 4 semanas con el filtro puesto, y "Hoy" trae la semana actual. Si te alejaste, "Ir al bloque" vuelve al tramo de ese bloque; "Volver al mes" saca el filtro. Antes, con filtro, las flechas desaparecían y la grilla terminaba en el vencimiento.
 

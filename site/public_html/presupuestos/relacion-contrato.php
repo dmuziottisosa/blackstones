@@ -221,6 +221,10 @@ button{font-family:inherit;color:inherit}
 .plata.nada{color:var(--text3);font-weight:500}
 .plata.debe{color:var(--text);font-weight:700}
 .plata.ok{color:var(--gr);font-weight:700}
+/* "sin cotización": en una moneda se cobró de más y en la otra todavía se debe; a esa plata le falta la cotización para
+   descontarse (dueño, 8/12/2026). Va en su renglón, debajo de los montos, escrito como "Seña distinta en el tablero"
+   (.tab small.sena-d): chico y en ámbar, que es el color de lo que pide una acción. */
+.plata .sin-cot{font-size:11.5px;font-weight:700;color:var(--amb)}
 
 /* sí / no / sin dato: se lee de un vistazo, sin color */
 .sn{font-size:12px;font-weight:600;color:var(--text2)}
@@ -411,7 +415,11 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .pista.baja{color:var(--amb);font-weight:600}
 .pista[hidden]{display:none}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
-.tres{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1.2fr);gap:0 12px}
+/* Tres campos en un renglón: monto, selector y fecha (la seña y "Nuevo pago", que quedan a plomo uno con otro).
+   La columna del medio tiene que mostrar entera su opción más larga, "Punto de venta" (dueño, 8/12/2026): con las
+   proporciones de antes (1,4 / 0,9 / 1,2) el selector medía 150 px y el texto pedía 152 (159 en tablet, con la letra
+   de 16 px), y la última letra quedaba debajo de la flecha. Medido en trece anchos: ahora sobran 19 px o más. */
+.tres{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:0 12px}
 .opc{display:flex;gap:8px;margin-top:6px}
 .opc button{flex:1;padding:10px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer}
 .opc button.on{background:var(--dk);border-color:var(--dk);color:var(--cr)}
@@ -870,12 +878,52 @@ function aplicar(p,x){
   if(x.aplica&&x.aplica!==x.moneda&&x.cotizacion>0)p[x.aplica]+=x.moneda==='USD'?x.monto*x.cotizacion:x.monto/x.cotizacion;
   else p[x.moneda]+=x.monto;
 }
-// tot: el contrato · pag: lo que entró de verdad, en cada moneda · sal: lo que falta, ya convertido
+// Un monto pasado a la otra moneda: los dólares por la cotización, los pesos dividido la cotización.
+const aOtra=(monto,moneda,cot)=>moneda==='USD'?monto*cot:monto/cot;
+// Cómo se reparte lo cobrado entre los dos totales de un contrato. El dueño, 8/12/2026, sobre un contrato en dólares
+// y pesos con una seña en pesos más grande que el total en pesos: "en vez de aportar al total, me dice que tengo a
+// favor; no debería ser así". Cada cobro, en el orden en que se cargó (primero la seña):
+//   - cobrado en una moneda para descontar de la otra (aplica): va entero a la otra, convertido. Como siempre.
+//   - si no, cubre primero lo que falta en su moneda. Lo que sobra, si el cobro tiene cotización y el contrato tiene
+//     total en la otra moneda, se descuenta de la otra hasta cubrirla. Recién lo que pasa de las dos queda "a favor".
+//   - sin cotización no se convierte nada: lo que sobra queda en su moneda (saldoTxt lo dice "sin cotización" si
+//     todavía se debe la otra). Así ningún contrato cargado antes cambia sus números solo.
+// No se guarda cuánto fue a cada total: se calcula cada vez, así que si el total cambia (después de la medición
+// pueden cambiar los m²) el reparto se acomoda solo.
+// Devuelve lo que falta en cada moneda y, por cobro, cuánto pasó a la otra: pasa (en su moneda) y en (convertido);
+// sin: a ese cobro le sobra plata que iría al otro total, y no tiene cotización para pasarla.
+function repartir(tot,cobros){
+  const falta={USD:tot.USD||0,ARS:tot.ARS||0};
+  const det=cobros.map(x=>{
+    const m=x.moneda==='USD'?'USD':'ARS',o=m==='USD'?'ARS':'USD',cot=x.cotizacion>0?x.cotizacion:0;
+    if(x.aplica&&x.aplica!==m&&cot){const todo=aOtra(x.monto,m,cot);falta[o]-=todo;return {pasa:x.monto,en:todo,sin:false};}
+    let pasa=0,en=0,sin=false;
+    const sobra=x.monto-Math.max(falta[m],0);
+    if(tot[o]>0&&sobra>0.004&&falta[o]>0.004){
+      if(!cot)sin=true;
+      else{
+        const conv=aOtra(sobra,m,cot);
+        if(conv<=falta[o]){en=conv;pasa=sobra;}
+        else{en=falta[o];pasa=aOtra(en,o,cot);} // cubre la otra y todavía sobra: ese resto queda en su moneda, a favor
+        falta[o]-=en;
+      }
+    }
+    falta[m]-=x.monto-pasa;
+    return {pasa:pasa,en:en,sin:sin};
+  });
+  return {falta:falta,det:det};
+}
+// ¿Un cobro de ese monto pasa de lo que falta en su moneda mientras todavía se debe la otra? Ahí lo que sobra se
+// descuenta de la otra, y para eso hace falta la cotización. (sal: lo que falta antes de ese cobro.)
+const pasaDeSuMoneda=(monto,moneda,tot,sal)=>{const o=moneda==='USD'?'ARS':'USD';return monto>0&&tot[moneda]>0&&tot[o]>0&&sal[o]>0.004&&monto>Math.max(sal[moneda],0)+0.004;};
+// tot: el contrato · pag: lo que entró de verdad, en cada moneda · sal: lo que falta, ya convertido ·
+// det: por cada cobro (la seña primero), lo que pasó al otro total
 function cuentas(c,v){
   v=v||ver(c);
-  const p={USD:0,ARS:0},a={USD:0,ARS:0},r=x=>Math.round(x*100)/100;
-  (v.sena?[v.sena]:[]).concat(c.pagos||[]).forEach(x=>{p[x.moneda]+=x.monto;aplicar(a,x);});
-  return {tot:{USD:v.total_usd,ARS:v.total_ars},pag:{USD:r(p.USD),ARS:r(p.ARS)},sal:{USD:r(v.total_usd-a.USD),ARS:r(v.total_ars-a.ARS)}};
+  const p={USD:0,ARS:0},r=x=>Math.round(x*100)/100,tot={USD:v.total_usd,ARS:v.total_ars},cobros=(v.sena?[v.sena]:[]).concat(c.pagos||[]);
+  cobros.forEach(x=>{p[x.moneda]+=x.monto;});
+  const rep=repartir(tot,cobros);
+  return {tot:tot,pag:{USD:r(p.USD),ARS:r(p.ARS)},sal:{USD:r(rep.falta.USD),ARS:r(rep.falta.ARS)},det:rep.det};
 }
 // De qué total se descuenta un cobro en esa moneda: del suyo si todavía hay saldo ahí;
 // si no, del otro (y entonces hace falta la cotización).
@@ -887,16 +935,29 @@ function destino(moneda,tot,sal){
 // El dólar del día, el mismo que usa la calculadora: es solo el valor que se propone; se puede cambiar.
 let DOLAR=0;
 fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DOLAR=Math.round(+j.venta||0);if(F)pintarPagos();else if(document.querySelector('#lista .fila')&&!document.querySelector('.menu'))dibujar();}).catch(()=>{});
-const cambioTxt=x=>x.aplica&&x.aplica!==x.moneda&&x.cotizacion>0?' · a $ '+NF.format(x.cotizacion)+' = '+plata(x.moneda==='USD'?x.monto*x.cotizacion:x.monto/x.cotizacion,x.aplica):'';
+// Lo que un cobro dice de su cotización: si fue entero a la otra moneda, " · a $ 1.575 = USD 346,50"; si solo pasó
+// lo que sobraba de su total (d, de cuentas().det), " · $ 300.000 a $ 1.500 = USD 200".
+const cambioTxt=(x,d)=>{
+  if(d&&d.sin)return ' · sin cotización';
+  if(!(x.cotizacion>0))return '';
+  if(x.aplica&&x.aplica!==x.moneda)return ' · a $ '+NF.format(x.cotizacion)+' = '+plata(aOtra(x.monto,x.moneda,x.cotizacion),x.aplica);
+  return d&&d.pasa>0.004?' · '+plata(d.pasa,x.moneda)+' a $ '+NF.format(x.cotizacion)+' = '+plata(d.en,x.moneda==='USD'?'ARS':'USD'):'';
+};
 const partes=o=>['USD','ARS'].filter(m=>Math.abs(o[m])>0.004).map(m=>plata(o[m],m));
 const partesR=o=>['USD','ARS'].filter(m=>Math.abs(o[m])>=0.5).map(m=>plataR(o[m],m));
-// Saldo: lo que falta cobrar en cada moneda. Si se cobró de más en una, queda "a favor".
+// Saldo: lo que falta cobrar en cada moneda. Si se cobró de más, queda "a favor". Pero si en una moneda sobra y en la
+// otra todavía se debe, esa plata no está a favor: le falta la cotización para descontarse de la otra (dueño,
+// 8/12/2026: "me dice que tengo a favor, no debería ser así"). Se dice "sin cotización" hasta que alguien la ponga.
+// l: los renglones enteros ("$ 300.000 sin cotización"), para la ventana y la exportación. En la planilla ese texto
+// no entra en la columna (158 px en 110): ahí van los montos solos (lm) y el aviso en un renglón propio (sinCot).
 function saldoTxt(n,redondo){
   if(!n.tot.USD&&!n.tot.ARS)return {cls:'nada',l:['Sin total']};
   const p=(v,m)=>redondo&&Math.abs(v)>=1?plataR(v,m):plata(v,m); // un resto de centavos no se redondea a "$ 0": se dice entero
-  const l=['USD','ARS'].filter(m=>Math.abs(n.sal[m])>0.004).map(m=>n.sal[m]>0?p(n.sal[m],m):p(-n.sal[m],m)+' a favor');
-  if(!l.length)return {cls:'ok',l:['Pagado']};
-  return {cls:['USD','ARS'].some(m=>n.sal[m]>0.004)?'debe':'ok',l:l};
+  const ms=['USD','ARS'].filter(m=>Math.abs(n.sal[m])>0.004);
+  if(!ms.length)return {cls:'ok',l:['Pagado']};
+  const cola=m=>n.sal[m]>0?'':(n.sal[m==='USD'?'ARS':'USD']>0.004?' sin cotización':' a favor');
+  const sinCot=ms.some(m=>cola(m)===' sin cotización');
+  return {cls:ms.some(m=>n.sal[m]>0.004)?'debe':'ok',l:ms.map(m=>p(Math.abs(n.sal[m]),m)+cola(m)),sinCot:sinCot,lm:ms.map(m=>p(Math.abs(n.sal[m]),m)+(cola(m)===' a favor'?cola(m):''))};
 }
 // Qué parte del contrato ya se cobró, de 0 a 1 (null si no hay total). Es solo para la barra: con dólares y pesos
 // en el mismo contrato se suman al dólar del día, que es una aproximación; los números de al lado son los exactos.
@@ -932,6 +993,10 @@ function etapaDet(k){
   return {t:[turno,plazo].filter(Boolean).join(' · '),rojo:venc,turno:turno,plazo:plazo};
 }
 const BACHA={nuestra:'Nuestra',cliente:'Del cliente',no:'No lleva'};
+// Cómo entró un pago. "Punto de venta" es el posnet (dueño, 8/12/2026: "en nuevo pago, en el cómo, debemos agregar
+// la opción punto de venta"); entra en pesos, como la transferencia. La lista que acepta el servidor es cerrada y está
+// en _contratos.php (bs_contrato_medio): para sumar un medio se toca ahí y acá.
+const MEDIO={efectivo:'Efectivo',transferencia:'Transferencia',punto_venta:'Punto de venta'};
 // El modelo va con la pileta nuestra y con la del cliente (7/12/2026; antes, en el contrato, solo con la nuestra).
 const conModelo=b=>b==='nuestra'||b==='cliente';
 const bachaTxt=v=>v.bacha?BACHA[v.bacha]+(conModelo(v.bacha)&&v.bacha_modelo?' · modelo '+v.bacha_modelo:''):'';
@@ -1281,7 +1346,7 @@ function dibujar(){
       // la plata: sin total se dice una vez, en su columna; lo que no hay queda en blanco (antes, una raya en cada celda)
       +'<div class="der"><span class="rot">Total</span><div class="plata'+(sinTotal?' nada':'')+'">'+(sinTotal?'Sin total':tot.map(x=>'<span>'+x+'</span>').join(''))+'</div></div>'
       +'<div class="der"><span class="rot">Cobrado</span><div class="plata">'+pag.map(x=>'<span>'+x+'</span>').join('')+'</div>'+(fr!=null?barraHtml(fr):'')+'</div>'
-      +'<div class="der"><span class="rot">Saldo</span><div class="plata '+(sinTotal?'':s.cls)+'">'+(sinTotal?'':s.l.map(x=>'<span>'+esc(x)+'</span>').join(''))+'</div></div>'
+      +'<div class="der"><span class="rot">Saldo</span><div class="plata '+(sinTotal?'':s.cls)+'">'+(sinTotal?'':(s.sinCot?s.lm:s.l).map(x=>'<span>'+esc(x)+'</span>').join('')+(s.sinCot?'<span class="sin-cot">sin cotización</span>':''))+'</div></div>'
       +'<div class="c-sn">'+SN(c.factura)+'</div><div class="c-sn">'+SN(c.muebles)+'</div><div class="c-sn">'+(v.bacha?'<span class="sn'+(v.bacha==='no'?' no':'')+'">'+PIL[v.bacha]+'</span>':'')+'</div>'
       +(obra?'<div class="c-obra">'+obra+'</div>':'')
       +'<div class="c-not"'+(nota?' title="'+esc(nota)+'"':'')+'>'+esc(nota)+'</div>'
@@ -1332,7 +1397,7 @@ function verFicha(c){
     const n=cuentas(c,v),s=saldoTxt(n),l=o=>partes(o).map(esc).join('<br>')||'—';
     h+='<div class="m-res"><div><div class="t">Total</div><b>'+l(n.tot)+'</b></div><div><div class="t">Cobrado</div><b>'+l(n.pag)+'</b></div><div><div class="t">Saldo</div><b class="'+s.cls+'">'+s.l.map(esc).join('<br>')+'</b></div></div>';
     const cobros=(c.sena?[Object.assign({sena:true},c.sena)]:[]).concat(c.pagos||[]);
-    if(cobros.length)h+='<div class="lec cob">'+cobros.map(x=>'<span>'+(x.sena?'Seña':'Pago')+(x.fecha?' · '+esc(fch(x.fecha)):'')+'</span><div>'+esc(plata(x.monto,x.moneda))+(x.medio?' · '+esc(x.medio):'')+esc(cambioTxt(x))+(x.nota?' · '+esc(x.nota):'')+'</div>').join('')+'</div>';
+    if(cobros.length)h+='<div class="lec cob">'+cobros.map((x,i)=>'<span>'+(x.sena?'Seña':'Pago')+(x.fecha?' · '+esc(fch(x.fecha)):'')+'</span><div>'+esc(plata(x.monto,x.moneda))+(x.medio?' · '+esc((MEDIO[x.medio]||x.medio).toLowerCase()):'')+esc(cambioTxt(x,n.det[i]))+(x.nota?' · '+esc(x.nota):'')+'</div>').join('')+'</div>';
   }
   h+='<div class="lec">'
     +fila('Teléfono',v.telefono?(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(telLindo(v.telefono))+'</a>':esc(telLindo(v.telefono))):'')
@@ -1414,7 +1479,7 @@ function abrirFicha(id){
     +(F.empujarSena?'<div class="nota-t">Al guardar, la seña queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.</div>':'');
   if(c)h+='<div id="fPagos"></div>'
     +'<div class="tres"><label class="campo">Nuevo pago<input id="pMonto" inputmode="decimal" placeholder="Monto" autocomplete="off"></label>'
-    +'<label class="campo">Cómo<select id="pComo"><option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option></select></label>'
+    +'<label class="campo">Cómo<select id="pComo"><option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option><option value="punto_venta|ARS">Punto de venta</option></select></label>'
     +'<label class="campo">Fecha<input id="pFecha" type="date" value="'+val(HOY)+'"></label></div>'
     +'<label class="campo cot" id="cPagC" hidden>Cotización del dólar para este pago <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
     +'<div style="margin-top:10px"><button type="button" class="btn chico" data-pago>Agregar pago</button></div>';
@@ -1434,10 +1499,14 @@ function abrirFicha(id){
 }
 function datosForm(){
   const g=id=>$(id)?$(id).value.trim():'';
+  // La seña: a qué total va y si lleva cotización. La lleva si se cobró en una moneda y el contrato está en la otra,
+  // o si pasa del total de su moneda y el contrato tiene también total en la otra (lo que sobra se descuenta de esa).
+  const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},sm=g('fSenM')||'ARS',sen=num(g('fSen')),ap=destino(sm,tot,tot);
+  const senaPasa=sen>0&&ap===sm&&pasaDeSuMoneda(sen,sm,tot,tot);
   return {nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
     contrato:F.contrato||'',contrato_paralelo:g('fCttoP'),material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
     sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),
-    sena_aplica:destino(g('fSenM')||'ARS',{USD:num(g('fTotU')),ARS:num(g('fTotA'))},{USD:num(g('fTotU')),ARS:num(g('fTotA'))}),sena_cotizacion:num(g('fSenC'))||'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
+    sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa)?(num(g('fSenC'))||''):'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
@@ -1504,41 +1573,65 @@ function crecerNota(){const t=$('fNota');if(!t)return;t.style.height='auto';t.st
 // Pagos y saldo de la ventana: se recalculan con lo que está escrito, sin guardar.
 function pintarPagos(){
   if(!F)return;
-  const d=datosForm(),p={USD:0,ARS:0},a={USD:0,ARS:0},r=x=>Math.round(x*100)/100;
-  const tot={USD:d.total_usd,ARS:d.total_ars};
-  // la seña: si se cobró en una moneda y el contrato está en la otra, pide la cotización
-  const sm=d.sena_moneda==='USD'?'USD':'ARS',conCambio=d.sena_monto>0&&d.sena_aplica!==sm;
+  const d=datosForm(),p={USD:0,ARS:0},r=x=>Math.round(x*100)/100;
+  const tot={USD:d.total_usd,ARS:d.total_ars},enLetras=m=>m==='USD'?'dólares':'pesos',otraDe=m=>m==='USD'?'ARS':'USD';
+  const junto=(n,m)=>plata(n,m).replace(' ','\u00a0'); // un monto no se parte entre dos renglones ("USD" arriba y el número abajo)
+  // La seña pide la cotización en dos casos: si se cobró en una moneda y el contrato está en la otra (cruza), o si
+  // pasa del total de su moneda y el contrato tiene también total en la otra (pasa): lo que sobra se descuenta de esa.
+  const sm=d.sena_moneda==='USD'?'USD':'ARS',cruza=d.sena_monto>0&&d.sena_aplica!==sm,pasaS=d.sena_monto>0&&!cruza&&pasaDeSuMoneda(d.sena_monto,sm,tot,tot),conCambio=cruza||pasaS;
   $('cSenC').hidden=!conCambio;
   if(conCambio&&!$('fSenC').value&&DOLAR&&document.activeElement!==$('fSenC'))$('fSenC').value=enCampo(DOLAR);
   const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio?num($('fSenC').value):0}:null;
-  $('fSenCI').textContent=sena&&conCambio&&sena.cotizacion?'· '+plata(sena.monto,sm)+' = '+plata(sm==='USD'?sena.monto*sena.cotizacion:sena.monto/sena.cotizacion,sena.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares');
-  (sena?[sena]:[]).concat(F.pagos).forEach(x=>{p[x.moneda]+=x.monto;aplicar(a,x);});
-  const sal={USD:r(tot.USD-a.USD),ARS:r(tot.ARS-a.ARS)},s=saldoTxt({tot:tot,sal:sal});
+  const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros),dS=sena?rep.det[0]:null;
+  $('fSenCI').textContent=pasaS
+    ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
+    :(sena&&cruza&&sena.cotizacion?'· '+plata(sena.monto,sm)+' = '+plata(aOtra(sena.monto,sm,sena.cotizacion),sena.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
+  cobros.forEach(x=>{p[x.moneda]+=x.monto;});
+  const sal={USD:r(rep.falta.USD),ARS:r(rep.falta.ARS)},s=saldoTxt({tot:tot,sal:sal});
   const pon=(id,l,cls)=>{$(id).className=l.length?cls:'nada';$(id).innerHTML=l.length?l.map(esc).join('<br>'):'—';};
   pon('rTot',partes(tot),'');pon('rCob',partes({USD:r(p.USD),ARS:r(p.ARS)}),'');
   $('rSal').className=s.cls;$('rSal').innerHTML=s.l.map(esc).join('<br>');
   // Qué parte del total es la seña. Lo habitual es 50%, o 75% si no hay muebles; es un dato para mirar, no una regla.
   const ps=$('fSenP');
   if(sena){
+    // Si la seña cubre su total y parte del otro, se mide contra los dos, sumados con su cotización (sin
+    // cotización todavía no hay cuenta que hacer). Si no, contra el total del que se descuenta, como siempre.
     const ap={USD:0,ARS:0};aplicar(ap,sena);
-    const m=ap.USD>0?'USD':'ARS',pct=tot[m]>0?ap[m]/tot[m]*100:null,esp=F.muebles==='no'?75:50;
+    const m=ap.USD>0?'USD':'ARS',esp=F.muebles==='no'?75:50;
+    const pct=pasaS?(sena.cotizacion>0?sena.monto/(tot[sm]+aOtra(tot[otraDe(sm)],otraDe(sm),sena.cotizacion))*100:null):(tot[m]>0?ap[m]/tot[m]*100:null);
     ps.hidden=pct===null;
     if(pct!==null){ps.textContent='La seña es el '+NF.format(Math.round(pct))+'% del total. Lo habitual: 50%, o 75% si no hay muebles.';ps.classList.toggle('baja',pct<esp-0.5);}
   }else ps.hidden=true;
   // el pago nuevo: ¿hace falta cotización?
   if($('pComo')){
-    const pm=$('pComo').value.split('|')[1],dst=destino(pm,tot,sal),cc=dst!==pm;
+    // Igual que la seña: pide la cotización si entra en una moneda y se descuenta de la otra (cruza), o si pasa de lo
+    // que falta en su moneda mientras se debe la otra (pasa). Ahí "aplica" sigue siendo su moneda: el reparto lo hace
+    // repartir() con la cotización.
+    const pm=$('pComo').value.split('|')[1],dst=destino(pm,tot,sal),pmon=num($('pMonto').value),cruzaP=dst!==pm,pasaP=!cruzaP&&pasaDeSuMoneda(pmon,pm,tot,sal),cc=cruzaP||pasaP;
     $('cPagC').hidden=!cc;$('cPagC').dataset.aplica=dst;
     if(cc&&!$('pCot').value&&DOLAR&&document.activeElement!==$('pCot'))$('pCot').value=enCampo(DOLAR);
-    const pmon=num($('pMonto').value),pc=num($('pCot').value);
-    $('pCotI').textContent=cc&&pmon&&pc?'· '+plata(pmon,pm)+' = '+plata(pm==='USD'?pmon*pc:pmon/pc,dst):'· '+(pm==='USD'?'entra en dólares y se descuenta de los pesos':'entra en pesos y se descuenta de los dólares');
+    const pc=num($('pCot').value);
+    if(pasaP){
+      const dP=pc?repartir(tot,cobros.concat([{monto:pmon,moneda:pm,aplica:pm,cotizacion:pc}])).det[cobros.length]:null;
+      $('pCotI').textContent=dP&&dP.pasa>0.004?'· '+junto(dP.pasa,pm)+' pasan de lo que falta en '+enLetras(pm)+' y se descuentan de los '+enLetras(otraDe(pm))+': '+junto(dP.en,otraDe(pm)):'· pasa de lo que falta en '+enLetras(pm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(pm));
+    }else $('pCotI').textContent=cc&&pmon&&pc?'· '+plata(pmon,pm)+' = '+plata(aOtra(pmon,pm,pc),dst):'· '+(pm==='USD'?'entra en dólares y se descuenta de los pesos':'entra en pesos y se descuenta de los dólares');
   }
-  if($('fPagos'))$('fPagos').innerHTML='<div class="pagos">'+(F.pagos.length?F.pagos.map(x=>'<div class="pago"><span class="q"><b>'+esc(fch(x.fecha))+'</b> · '+(x.medio==='transferencia'?'Transferencia':(x.medio==='efectivo'?'Efectivo':'Cobro'))+esc(cambioTxt(x))+(x.nota?' · '+esc(x.nota):'')+'</span><span class="m">'+plata(x.monto,x.moneda)+'</span><button type="button" data-borrar-pago="'+esc(x.id)+'"  aria-label="Borrar este pago">×</button></div>').join(''):'<div class="nada">Sin pagos cargados, aparte de la seña.</div>')+'</div>';
+  const d0=sena?1:0; // en rep.det la seña va primero
+  if($('fPagos'))$('fPagos').innerHTML='<div class="pagos">'+(F.pagos.length?F.pagos.map((x,i)=>'<div class="pago"><span class="q"><b>'+esc(fch(x.fecha))+'</b> · '+(MEDIO[x.medio]||'Cobro')+esc(cambioTxt(x,rep.det[d0+i]))+(x.nota?' · '+esc(x.nota):'')+'</span><span class="m">'+plata(x.monto,x.moneda)+'</span><button type="button" data-borrar-pago="'+esc(x.id)+'"  aria-label="Borrar este pago">×</button></div>').join(''):'<div class="nada">Sin pagos cargados, aparte de la seña.</div>')+'</div>'
+    // Un pago ya cargado no tiene dónde ponerle la cotización: se dice cómo resolverlo (al cargarlo de nuevo, la pide).
+    +(F.pagos.some((x,i)=>rep.det[d0+i].sin)?'<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, borralo y cargalo de nuevo: al cargarlo pide la cotización.</div>':'');
 }
 async function guardar(){
   const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key;
   const nuevo=F.archivoNuevo,quitar=F.quitarArchivo&&!!F.archivo&&!nuevo;
   if(!d.cliente)throw new Error('Falta el nombre del cliente.');
+  // La seña pasa del total de su moneda y el contrato tiene también total en la otra: lo que sobra se descuenta de
+  // esa, y sin cotización no hay cuenta que hacer (8/12/2026). Se pide acá, antes de mandar nada al tablero.
+  {
+    const tot={USD:d.total_usd,ARS:d.total_ars},pesos=d.sena_moneda!=='USD';
+    if(d.sena_monto>0&&d.sena_aplica===d.sena_moneda&&!d.sena_cotizacion&&pasaDeSuMoneda(d.sena_monto,d.sena_moneda,tot,tot))
+      throw new Error('Poné la cotización del dólar de la seña: pasa del total en '+(pesos?'pesos':'dólares')+' y lo que sobra se descuenta de los '+(pesos?'dólares':'pesos')+'.');
+  }
   // El material y la pileta de un contrato enlazado viven en la ficha del tablero. Si acá se cambiaron, van primero
   // a la ficha (dueño, 7/12/2026): si el tablero no los toma (por ejemplo, falta el modelo de una pileta que ya
   // está en el taller), no se guarda nada y el error se lee en esta ventana. El tablero agrega solo el renglón a la
@@ -1734,10 +1827,12 @@ async function borrarContrato(id){
 }
 // Papelera de contratos: los borrados en los últimos 30 días, con el botón para recuperarlos.
 // --- obras en el tablero sin contrato ---
-function pedirSinContrato(){
-  const l=sinContrato();
+// solo: la clave de una ficha. Es cuando se llega buscando el contrato de esa obra (desde el calendario, "Ir a la
+// ficha · Relación-Contrato") y resulta que no tiene: la ventana trae esa sola obra, con su botón para crearlo.
+function pedirSinContrato(solo){
+  const l=sinContrato().filter(k=>!solo||k.key===solo);
   const filas=l.map(k=>'<div class="pap-f"><div><b>'+esc(k.nombre||'Sin nombre')+(k.manual?'':' · '+esc(k.key))+'</b><small>'+[esc(ETAPAS[k.etapa]||k.etapa),esc(k.material)].filter(Boolean).join(' · ')+'</small></div><button type="button" class="btn chico" data-crear-de="'+esc(k.key)+'">Crear contrato</button></div>').join('');
-  abrirModal('<h3>Obras en el tablero sin contrato</h3><div class="bajada">'+(filas?'Cada obra del tablero tendría que tener su contrato acá. Al crearlo queda enlazado, con el cliente, el teléfono, la dirección, el material y la seña que ya están en la ficha. Después se le cargan el total y los pagos.':'Todas las obras del tablero tienen su contrato.')+'</div>'+(filas?'<div class="pap">'+filas+'</div>':'')
+  abrirModal('<h3>'+(solo?'Esta obra todavía no tiene contrato':'Obras en el tablero sin contrato')+'</h3><div class="bajada">'+(filas?(solo?'':'Cada obra del tablero tendría que tener su contrato acá. ')+'Al crearlo queda enlazado, con el cliente, el teléfono, la dirección, el material y la seña que ya están en la ficha. Después se le cargan el total y los pagos.':'Todas las obras del tablero tienen su contrato.')+'</div>'+(filas?'<div class="pap">'+filas+'</div>':'')
     +'<div class="m-err" id="mErr" hidden></div><div class="btns">'+(l.length>1?'<button type="button" class="izq-n" data-crear-todos>Crear los '+l.length+'</button>':'')+'<button type="button" data-cerrar data-foco>Cerrar</button></div>',false,false);
 }
 // El contrato de una ficha: nace enlazado. Lo operativo lo sigue mandando el tablero.
@@ -1926,15 +2021,25 @@ $('mesHoy').addEventListener('click',()=>{mes=HOY.slice(0,7);dibujar();});
 $('catalogo').innerHTML='<option value="Por definir">';
 pedir(API_COLORES).then(r=>{$('catalogo').innerHTML='<option value="Por definir">'+(r.colors||[]).map(c=>'<option value="'+esc(c.full)+'">').join('');}).catch(()=>{});
 // Llegando desde el tablero ("Con contrato"): ?contrato=<id> abre ese contrato, en su mes.
+// Llegando desde el calendario ("Ir a la ficha · Relación-Contrato", dueño 8/12/2026): ?ficha=<clave de la ficha>
+// abre el contrato enlazado con esa ficha. El calendario no lee nada de contratos: manda la clave y se resuelve acá.
 (async function(){
   await cargar();
-  const id=new URLSearchParams(location.search).get('contrato');
-  if(!id)return;
+  const sp=new URLSearchParams(location.search),id=sp.get('contrato'),fk=/^\d{4,}-\d+$/.test(sp.get('ficha')||'')?sp.get('ficha'):'';
+  if(!id&&!fk)return;
   history.replaceState(null,'',location.pathname); // que al recargar no se vuelva a abrir solo
-  const c=CONTRATOS.find(x=>x.id===id);
-  if(!c){toast('Ese contrato ya no está. Puede estar en la papelera.');return;}
+  const c=id?CONTRATOS.find(x=>x.id===id):CONTRATOS.find(x=>keyDe(x)===fk);
+  if(!c){
+    if(id){toast('Ese contrato ya no está. Puede estar en la papelera.');return;}
+    if(!TABLERO_OK){toast('No se pudo leer el tablero: no se sabe qué contrato tiene esa obra.');return;}
+    if(!CARDS[fk]){toast('Esa obra ya no está en el tablero.');return;}
+    // La obra existe y no tiene contrato: a quien puede crearlo se le abre la ventana con esa sola obra y su botón
+    // "Crear contrato"; al que no, se le avisa.
+    if(EDITA)pedirSinContrato(fk);else toast('Esa obra del tablero todavía no tiene contrato.');
+    return;
+  }
   if(/^\d{4}-\d{2}/.test(c.fecha||'')){mes=c.fecha.slice(0,7);dibujar();}
-  abrirFicha(id);
+  abrirFicha(c.id);
 })();
 
 // === THEME TOGGLE (mismo que calc, hub y tablero) ===

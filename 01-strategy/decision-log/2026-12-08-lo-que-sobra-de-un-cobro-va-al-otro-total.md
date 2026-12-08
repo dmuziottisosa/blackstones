@@ -1,0 +1,76 @@
+---
+fecha: 2026-12-08
+tema: En un contrato con total en dólares y en pesos, lo que un cobro pasa del total de su moneda se descuenta del otro
+status: corregido a pedido del dueño; cómo se reparte y cómo se dice lo eligió quien lo hizo (ver "Lo que eligió quien lo hizo")
+---
+
+# Lo que sobra de un cobro va al otro total
+
+## Qué dijo el dueño (8/12/2026)
+
+Mandó la planilla exportada y dos capturas de un contrato con total en dólares y en pesos, y una seña en pesos más grande que el total en pesos:
+
+"Pagó seña más grande, pero en vez de aportar al total, me dice que tengo a favor. No debería ser así."
+
+Los montos de este doc son un ejemplo, no los de ese contrato.
+
+## Qué pasaba
+
+Un cobro se descontaba entero de un solo total: el de su moneda, si el contrato tenía total en esa moneda. En un contrato de USD 800 + $ 200.000 con una seña de $ 500.000:
+
+- Saldo: "USD 800" y "$ 300.000 a favor". Los pesos de más no bajaban los dólares.
+- Debajo de la seña: "La seña es el 250% del total" (se medía contra los $ 200.000).
+- En la exportación: Saldo USD 800, Saldo $ -300000, "USD 800 + $ 300.000 a favor".
+
+No es un caso raro de armar: en la planilla que exportó el dueño ese día, 14 de 50 contratos tenían total en las dos monedas.
+
+## Cómo quedó
+
+**La regla.** Cada cobro, en el orden en que se cargó (primero la seña), cubre primero lo que falta en su moneda. Lo que sobra se descuenta del otro total, convertido con la cotización de ese cobro, hasta cubrirlo. Recién lo que pasa de los dos queda "a favor", en la moneda en que se cobró.
+
+En el ejemplo, con la seña a $ 1.500: $ 200.000 cubren los pesos, $ 300.000 pasan a dólares (USD 200) y el saldo es USD 600. "Cobrado" sigue diciendo lo que entró de verdad: $ 500.000. La seña pasa a medirse contra los dos totales: 36 %.
+
+**La cotización.** La pide el contrato cuando hace falta: en la seña, si pasa del total de su moneda y hay total en la otra; en un pago nuevo, si pasa de lo que falta en su moneda y todavía se debe la otra. Propone el dólar del día, se puede cambiar, y al lado dice la cuenta ("$ 300.000 pasan del total en pesos y se descuentan de los dólares: USD 200"). Sin ella no deja guardar.
+
+**Lo que no cambia solo.** Ningún contrato ya cargado cambia sus números: sin cotización en el cobro no hay con qué convertir. Lo que cambia para esos es el cartel: mientras se deba la otra moneda, la plata que sobra ya no se dice "a favor" sino "sin cotización". Se resuelve abriendo el contrato y guardando la cotización que propone.
+
+## Por qué así
+
+- **Primero su moneda, después la otra.** Es la regla que ya había ("un cobro se descuenta del total de su misma moneda"), llevada un paso más. No da saltos: una seña de $ 199.999 deja $ 1 de saldo en pesos; una de $ 200.001 deja cero pesos y baja los dólares en un peso.
+- **Con la cotización de cada cobro.** Es la regla del 16/11/2026: "cobro en una moneda, contrato en la otra: lleva cotización", y cada cobro guarda la suya.
+- **No se guarda cuánto fue a cada total.** Se calcula cada vez a partir de los totales y los cobros. El dueño ya avisó que "post-medición pueden cambiar los m²": si el total cambia, el reparto se acomoda sin que nadie toque nada.
+- **No se inventa una cotización.** Para los contratos ya cargados y para las señas que llegan solas del tablero no se usa el dólar del día por atrás: el saldo cambiaría de un día para otro sin que nadie cargue nada.
+
+## Lo que eligió quien lo hizo
+
+El dueño dijo qué estaba mal. Esto no lo dijo:
+
+- **Que la seña cubra primero los pesos y después los dólares.** La otra lectura es que la seña va primero a los dólares y los pesos quedan para el final. En plata es lo mismo; cambia cómo se lee el saldo: "USD 600" con esta cuenta, "USD 467 + $ 200.000" con la otra.
+- **Que la cotización sea obligatoria** para guardar una seña que pasa de su total, igual que ya lo era para un cobro en la otra moneda.
+- **Que proponga el dólar de hoy**, no el del día de la seña (el sistema no guarda el dólar de cada día). Se puede cambiar antes de guardar.
+- **Que los contratos ya cargados no se conviertan solos**, y que haya que abrirlos y guardar.
+- **El cartel "sin cotización"**, en lugar de "a favor", cuando en una moneda sobra y en la otra se debe. Y que en la planilla vaya en un renglón propio, chico y en ámbar, debajo de los montos: en una sola línea no entra en la columna (158 px en una de 110).
+- **Que el porcentaje de la seña se mida contra los dos totales** solo cuando la seña llega a los dos. En los demás contratos con dos monedas sigue midiéndose contra el total del que se descuenta, como hasta ahora.
+- **Que lo que pasa de los dos totales quede "a favor" en la moneda en que se cobró.**
+- **Que un pago ya cargado se resuelva borrándolo y cargándolo de nuevo.** No se agregó un lugar para ponerle la cotización a un pago viejo.
+- **Que un cobro cargado para descontar del otro total siga yendo entero al otro**, aunque en su moneda todavía se deba. Es como estaba; cambiarlo movería números de contratos ya cargados.
+
+## Knowns
+
+- Prueba propia (`rcreparto.js`, 67 comprobaciones): el servidor; diecisiete casos de cuentas (el del dueño con y sin cotización, la seña justa, la que no pasa, una sola moneda, lo que sobra de los dos totales, dólares que pasan a pesos, un pago después de la seña, el total que cambia); la planilla, la ventana, la de solo mirar y la exportación; el pago nuevo; tablet y celular.
+- **Lo ya cargado no se mueve:** 4.000 contratos armados al azar con cobros como los de hoy dan el mismo saldo con la cuenta nueva que con la vieja.
+- El aviso "sin cotización" mide 5,9:1 en claro y 10,1:1 en oscuro, y los tres renglones entran en la columna Saldo (110 px; 106 en pantallas de menos de 1350 px), también con montos de siete cifras.
+- En la planilla que exportó el dueño ese día había dos contratos en esta situación, los dos por la seña.
+- Regresión completa del sistema (78 pruebas): las 74 que ya había dan lo mismo que la vez anterior, una por una.
+
+## Known unknowns
+
+- **Si el dueño lee el saldo como quedó** (todo lo que falta, en dólares) o si esperaba que la seña fuera primero a los dólares.
+- **Qué cotización corresponde a una seña de hace días.** El sistema propone la de hoy; la que vale la sabe quien cobró.
+- **Las señas que llegan solas del tablero** y pasan de su total quedan "sin cotización" hasta que alguien abre el contrato. No se probó cuánto molesta en el uso real.
+- **El porcentaje de la seña en los contratos con dos monedas que no pasan de su total** sigue midiéndose contra un solo total. Puede que también ahí convenga medirlo contra todo el contrato; no se tocó porque cambiaría lo que hoy leen en muchos contratos.
+
+## Unknown unknowns
+
+- Contratos armados de formas que no se probaron: varios cobros con cotizaciones muy distintas, totales que cambian varias veces, cobros borrados en el medio.
+- Otros lugares que algún día hagan cuentas con los cobros por fuera de `repartir()` (un reporte nuevo, una exportación del servidor): tienen que usar la misma regla.

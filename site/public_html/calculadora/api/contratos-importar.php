@@ -118,7 +118,7 @@ foreach ($plan['contratos'] as $i => $o) {
         if ($apl !== $mon && ($cot < 1 || $cot > 1000000)) { $errores[] = "$quien: cobro en otra moneda sin cotización."; return null; }
         $fecha = (string)($x['fecha'] ?? '');
         return ['fecha' => bs_contrato_fecha_ok($fecha) ? $fecha : '', 'monto' => $monto($x['monto']), 'moneda' => $mon, 'cotizacion' => $cot, 'aplica' => $apl,
-                'medio' => in_array($x['medio'] ?? '', ['efectivo', 'transferencia'], true) ? $x['medio'] : '',
+                'medio' => bs_contrato_medio($x['medio'] ?? ''),
                 'nota' => mb_substr(trim((string)($x['nota'] ?? '')), 0, 200)];
     };
     $f = [
