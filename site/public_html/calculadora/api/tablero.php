@@ -12,7 +12,9 @@
 //   Body JSON: { "cliente_nro": "0042", "sub": 3, "accion": "...", ... }
 //     accion "check" → { "clave": "medida", "valor": true }
 //                      La seña pide además el monto que trajo el medidor:
-//                      { "clave": "sena", "valor": true, "monto": 250000, "moneda": "ARS" | "USD" }
+//                      { "clave": "sena", "valor": true, "monto": 250000, "moneda": "ARS" | "USD", "cotizacion": 1645 }
+//                      (la cotización es de la seña en dólares; dueño, 8/12/2026: "si es en USD, debe ponerse la
+//                      cotización del día"; viaja con la seña a su contrato)
 //                      Piso y ascensor pide cómo sube la pieza:
 //                      { "clave": "acceso", "valor": true, "modo": "pb" | "ascensor" | "escalera", "pisos": 3 }
 //                      La bacha pide de quién es:
@@ -351,7 +353,17 @@ try {
                     $GLOBALS['bs_no_registrar'] = true;
                     bs_ok(['sin_cambios' => true, 'motivo' => 'el tablero ya tiene seña']);
                 }
-                $obra['sena'] = ['monto' => $monto, 'moneda' => $moneda, 'at' => $hoy];
+                // La seña en dólares lleva a cuánto se tomó el dólar (dueño, 8/12/2026). La ventana del tablero la pide
+                // siempre; acá es opcional, porque el contrato también manda su seña por este camino sin ella.
+                $cot = 0;
+                if ($moneda === 'USD' && isset($body['cotizacion']) && $body['cotizacion'] !== '' && is_numeric($body['cotizacion'])) {
+                    $cot = round(floatval($body['cotizacion']), 2);
+                    if ($cot < 1 || $cot > 1000000) {
+                        bs_lock_release($fp);
+                        bs_error('La cotización del dólar no parece correcta.');
+                    }
+                }
+                $obra['sena'] = ['monto' => $monto, 'moneda' => $moneda, 'at' => $hoy] + ($cot > 0 ? ['cotizacion' => $cot] : []);
             } else {
                 $obra['sena'] = null;
             }

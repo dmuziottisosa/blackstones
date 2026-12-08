@@ -77,6 +77,35 @@ Prueba propia (`rcsenacot.js`, 26 comprobaciones): contrato en dólares y en dó
 
 No se sabe para qué la quiere anotar el dueño (llevar el registro, como en su planilla, o alguna cuenta que hoy hace aparte). Si es para una cuenta, puede que falte mostrarla en otro lado.
 
+## Más tarde: dos caminos para la cotización, en el contrato y en el tablero
+
+Tres mensajes más del dueño, el mismo día:
+
+- "Cuando la seña es en dólares aún no me sale para agregar el nro de cotización. Debo tener 2: tomar día automático, cotización dólar manual."
+- Sobre un contrato en dólares y pesos que seguía diciendo "a favor": "Va a seguir quedando así porque no pusimos a qué dólar se cotiza la seña. Y no debería."
+- Sobre la ventana de la seña del tablero, con USD elegido: "Acá en el tablero si es en USD debe ponerse la cotización del día. Decir tomar automático o manual. En el automático debe decir cuánto lo está tomando."
+
+Cómo quedó:
+
+- **En los dos lugares, lo mismo:** dos botones y el campo con el número. "Dólar del día · 1.645" es el automático y dice cuánto toma; "Manual" es el que se escribe. Escribir en el campo ya es Manual.
+- **En el contrato**, con la seña en dólares el campo está siempre. La del día se toma sola cuando la cuenta la necesita y no hay ninguna (el contrato que decía "a favor" se abre con la cotización ya puesta y se guarda), y cuando en esa ventana se está cargando una seña en dólares.
+- **En el tablero**, al elegir USD la cotización aparece con "Dólar del día" marcado, y en dólares no se guarda sin cotización. Queda con la seña de la ficha y viaja con ella al contrato: una seña en dólares contra un contrato solo en pesos ahora puede pasar sola, porque trae su cotización.
+
+Esto reemplaza lo de la sección anterior en un punto: la cotización de una seña en dólares ya no viene vacía cuando la seña se está cargando; viene con la del día.
+
+Lo que eligió quien lo hizo:
+
+- **Que el botón diga "Dólar del día · 1.645"** y no "Automático". Dice qué es y cuánto; el dueño usó la palabra "automático".
+- **Que se guarde el número y no el modo.** "Del día" es el dólar del día en que se carga; guardado, es un número fijo. Mañana no cambia.
+- **Que a una seña en dólares ya guardada sin cotización no se le ponga sola** cuando la cuenta no la necesita. Abrir un contrato viejo por otra cosa le anotaría el dólar de hoy a una seña de otro día.
+- **Que el del día sea el de hoy.** El sistema no guarda el dólar de cada fecha. Para una seña de otro día, la cotización que vale se pone a mano.
+- **Que en el tablero sea obligatoria en dólares** ("debe ponerse") y en el contrato, cuando la cuenta no la necesita, se pueda dejar vacía.
+- **Que el tilde de la ficha no muestre la cotización**, para no sumarle texto a la ficha.
+- **Solo la seña.** Los pagos del contrato no cambiaron.
+- **Que el contrato no le mande la cotización a la ficha** cuando es él quien tilda la seña en el tablero. La cotización va de la ficha al contrato, no al revés.
+
+Los contratos que hoy dicen "a favor" (o "sin cotización") no se arreglan solos: hay que abrir cada uno y guardar. No se convierten por atrás porque el único dólar que el sistema conoce es el de hoy.
+
 ## Knowns
 
 - Prueba propia (`rcreparto.js`, 67 comprobaciones): el servidor; diecisiete casos de cuentas (el del dueño con y sin cotización, la seña justa, la que no pasa, una sola moneda, lo que sobra de los dos totales, dólares que pasan a pesos, un pago después de la seña, el total que cambia); la planilla, la ventana, la de solo mirar y la exportación; el pago nuevo; tablet y celular.

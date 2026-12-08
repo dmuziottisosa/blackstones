@@ -373,7 +373,12 @@ function bs_contrato_obra($enlace) {
 
 /** La seña dicha en una línea, para saber si la de la ficha cambió desde la última vez que se miró. */
 function bs_contrato_sena_firma($s) {
-    return is_array($s) ? rtrim(rtrim(number_format(floatval($s['monto']), 2, '.', ''), '0'), '.') . ' ' . $s['moneda'] : '';
+    if (!is_array($s)) return '';
+    $n = function ($v) { return rtrim(rtrim(number_format(floatval($v), 2, '.', ''), '0'), '.'); };
+    // Con cotización (la seña en dólares cargada en el tablero, 8/12/2026) la firma la lleva: si después le ponen
+    // o le cambian la cotización, es un cambio. Sin cotización la firma es la de siempre, así nada ya mirado se vuelve a mirar.
+    $cot = floatval($s['cotizacion'] ?? 0);
+    return $n($s['monto']) . ' ' . $s['moneda'] . ($cot > 0 ? ' a ' . $n($cot) : '');
 }
 
 /**
@@ -386,6 +391,9 @@ function bs_contrato_sena_firma($s) {
  *   - el contrato no tiene seña pero sí pagos       → no se toca: la seña puede ser uno de esos pagos y se contaría dos veces;
  *   - la seña entró en una moneda y el contrato solo tiene total en la otra → no se copia: hace falta la
  *     cotización, y esa la pone una persona (fue el error del 16/11: dólares sin cotización contra un total en pesos).
+ *     Desde el 8/12/2026 la seña en dólares del tablero trae su cotización (la puso una persona en la ficha):
+ *     con ella sí se copia, y se descuenta del total en pesos.
+ *   - la cotización que trae la seña de la ficha queda en la seña del contrato; si no trae, el contrato conserva la suya.
  * Destildar la seña en el tablero no borra la del contrato. Lo que después se corrija a mano en el
  * contrato queda, hasta que alguien vuelva a cambiar la seña en el tablero.
  *
@@ -407,27 +415,33 @@ function bs_contrato_traer($c, $obra) {
     $x = is_array($obra) ? ($obra['sena'] ?? null) : null;
     if (is_array($x) && floatval($x['monto'] ?? 0) > 0) {
         $s = ['monto' => round(floatval($x['monto']), 2), 'moneda' => (($x['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS', 'fecha' => substr((string)($x['at'] ?? ''), 0, 10)];
+        $xc = round(floatval($x['cotizacion'] ?? 0), 2);
+        if ($xc >= 1 && $xc <= 1000000) $s['cotizacion'] = $xc;
     }
+    $s_cot = $s ? floatval($s['cotizacion'] ?? 0) : 0;
     $firma = bs_contrato_sena_firma($s);
     $vista = array_key_exists('sena_ficha', $c);
     if (!$vista || (string)$c['sena_ficha'] !== $firma) {
         $guardar = true;
         if ($s) {
             $vieja = (is_array($c['sena'] ?? null) && floatval($c['sena']['monto'] ?? 0) > 0) ? $c['sena'] : null;
-            $igual = $vieja && ($vieja['moneda'] ?? '') === $s['moneda'] && abs(floatval($vieja['monto']) - $s['monto']) < 0.005;
+            $igual = $vieja && ($vieja['moneda'] ?? '') === $s['moneda'] && abs(floatval($vieja['monto']) - $s['monto']) < 0.005
+                && ($s_cot <= 0 || abs(floatval($vieja['cotizacion'] ?? 0) - $s_cot) < 0.005);
             $pagos = is_array($c['pagos'] ?? null) ? count($c['pagos']) : 0;
             if ($vieja ? ($vista && !$igual) : ($pagos === 0)) {
                 $otra = $s['moneda'] === 'USD' ? 'ARS' : 'USD';
                 $tot = ['USD' => floatval($c['total_usd'] ?? 0), 'ARS' => floatval($c['total_ars'] ?? 0)];
                 $con_cot = $vieja && ($vieja['moneda'] ?? '') === $s['moneda'] && floatval($vieja['cotizacion'] ?? 0) > 0;
-                if ($tot[$s['moneda']] <= 0 && $tot[$otra] > 0 && !$con_cot) {
+                $cruza = $tot[$s['moneda']] <= 0 && $tot[$otra] > 0; // el contrato solo tiene total en la otra moneda
+                if ($cruza && !$con_cot && $s_cot <= 0) {
                     $info['sena'] = 'cotizacion';
                 } else {
                     $c['sena'] = [
                         'monto' => $s['monto'], 'moneda' => $s['moneda'],
                         'fecha' => bs_contrato_fecha_ok($s['fecha']) ? $s['fecha'] : date('Y-m-d'),
-                        'cotizacion' => $con_cot ? floatval($vieja['cotizacion']) : 0,
-                        'aplica' => $con_cot ? (string)($vieja['aplica'] ?? $s['moneda']) : $s['moneda'],
+                        // la cotización que trae la seña de la ficha; si no trae, la que el contrato ya tenía para esa moneda
+                        'cotizacion' => $s_cot > 0 ? $s_cot : ($con_cot ? floatval($vieja['cotizacion']) : 0),
+                        'aplica' => $s_cot > 0 ? ($cruza ? $otra : $s['moneda']) : ($con_cot ? (string)($vieja['aplica'] ?? $s['moneda']) : $s['moneda']),
                     ];
                     $info['sena'] = 'copiada';
                 }

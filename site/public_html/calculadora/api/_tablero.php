@@ -719,7 +719,8 @@ function bs_tablero_aprobado_at($cot) {
 function bs_tablero_sena($obra) {
     $s = $obra['sena'] ?? null;
     if (!is_array($s) || floatval($s['monto'] ?? 0) <= 0) return null;
-    return ['monto' => floatval($s['monto']), 'moneda' => (($s['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS'];
+    $cot = floatval($s['cotizacion'] ?? 0); // a cuánto se tomó el dólar de una seña en dólares (8/12/2026)
+    return ['monto' => floatval($s['monto']), 'moneda' => (($s['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS'] + ($cot > 0 ? ['cotizacion' => $cot] : []);
 }
 
 /**

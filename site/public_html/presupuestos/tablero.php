@@ -545,6 +545,14 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .modal .sena button{padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:14px;font-weight:700;color:var(--text2);cursor:pointer}
 .modal .sena button.on{background:var(--dk);color:var(--cr);border-color:var(--dk)}
 .modal .sena{flex-wrap:wrap}
+/* La cotización de la seña en dólares: su rótulo y, en un renglón, los dos caminos y el número (8/12/2026). */
+.modal .cot-t{margin:14px 0 0;font-size:13px;color:var(--text2)}
+.modal .cot-t span{color:var(--text3)}
+.modal .sena.cot{margin-top:6px}
+.modal .sena.cot button{white-space:nowrap;min-height:44px}
+@media(max-width:480px){.modal .sena.cot button{flex:1 1 auto}.modal .sena.cot input{flex:1 1 100%}}
+.modal .sena.cot button:disabled{cursor:default;opacity:.75}
+.modal .sena.cot input{flex:1 1 90px}
 .modal .sena input[type=date],.modal .sena input[type=time]{flex:1 1 130px;font-size:16px;font-weight:600}
 .modal .sena [data-op]{flex:1 1 28%;white-space:nowrap}
 [data-theme="dark"] .modal .sena button.on{background:var(--gd);color:#1A1816;border-color:var(--gd)}
@@ -2405,33 +2413,64 @@ document.addEventListener('keydown',ev=>{
 });
 $('mOk').addEventListener('click',()=>{if(modalOk)modalOk();});
 
+// Mientras se escribe, un monto se va separando en miles: 1.000 · 10.000 · 100.000 · 1.000.000. La coma abre los centavos.
+function enMiles(el){
+  const t=el.value.replace(/[^\d,]/g,''),i=t.indexOf(',');
+  const entero=(i>=0?t.slice(0,i):t).replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  el.value=entero+(i>=0?','+t.slice(i+1).replace(/,/g,'').slice(0,2):'');
+}
+// El dólar del día, el mismo que usan la calculadora y Relación-Contrato. Se pide la primera vez que hace falta.
+let DOLAR=0,dolarP=null;
+function pedirDolar(){
+  if(!dolarP)dolarP=fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DOLAR=Math.round(+j.venta||0);return DOLAR;}).catch(()=>{dolarP=null;return 0;});
+  return dolarP;
+}
 // Seña: no alcanza con tildar, hay que cargar cuánto se cobró.
+// En dólares lleva además a cuánto se tomó el dólar (dueño, 8/12/2026: "si es en USD, debe ponerse la cotización del
+// día; decir tomar automático o manual; en el automático debe decir cuánto lo está tomando"). Dos caminos, los mismos
+// que en la ventana del contrato: "Dólar del día", que es el automático y dice cuánto es, y "Manual". La cotización
+// se guarda con la seña de la ficha y viaja con ella a su contrato.
 function pedirSena(c){
-  let moneda='ARS';
+  let moneda='ARS',modo='';
   abrirModal('Seña de '+nroTxt(c)+' · '+(nombreCorto(c.nombre)||'Sin nombre'),
-    '<p>¿Cuánto se cobró?</p><div class="sena"><input type="text" id="senaMonto" inputmode="decimal" autocomplete="off" placeholder="Monto"><button type="button" data-mon="ARS" class="on">$</button><button type="button" data-mon="USD">USD</button></div>',
+    '<p>¿Cuánto se cobró?</p><div class="sena"><input type="text" id="senaMonto" inputmode="decimal" autocomplete="off" placeholder="Monto"><button type="button" data-mon="ARS" class="on">$</button><button type="button" data-mon="USD">USD</button></div>'
+    +'<div id="senaCot" hidden><p class="cot-t">Cotización del dólar <span id="senaCotI"></span></p><div class="sena cot"><button type="button" data-cot="dia" id="senaCotD">Dólar del día</button><button type="button" data-cot="manual" id="senaCotM">Manual</button><input type="text" id="senaCotV" inputmode="decimal" autocomplete="off" placeholder="1.575" aria-label="Cotización del dólar"></div></div>',
     'Guardar seña',
     ()=>{
-      const monto=leerMonto($('senaMonto').value);
+      const monto=leerMonto($('senaMonto').value),cot=moneda==='USD'?leerMonto($('senaCotV').value):0;
       if(!(monto>0)){$('senaMonto').focus();toast('Cargá el monto de la seña.');return;}
+      if(moneda==='USD'&&!(cot>0)){$('senaCotV').focus();toast('Poné la cotización del dólar de la seña.');return;}
       cerrarModal();
-      guardar(c,{accion:'check',clave:'sena',valor:true,monto:monto,moneda:moneda},()=>{
-        c.checks.sena=true;c.sena={monto:monto,moneda:moneda};
+      guardar(c,Object.assign({accion:'check',clave:'sena',valor:true,monto:monto,moneda:moneda},cot>0?{cotizacion:cot}:{}),()=>{
+        c.checks.sena=true;c.sena=Object.assign({monto:monto,moneda:moneda},cot>0?{cotizacion:cot}:{});
       });
     });
+  // La cotización: se ve solo con USD. Arranca en "Dólar del día" si se sabe cuál es; escribir en el campo es "Manual".
+  const pintarCot=()=>{
+    if(!$('senaCot'))return; // la ventana ya se cerró
+    $('senaCot').hidden=moneda!=='USD';
+    if(moneda!=='USD')return;
+    if(!modo&&DOLAR)modo='dia';
+    if(modo==='dia'&&DOLAR)$('senaCotV').value=DOLAR.toLocaleString('es-AR');
+    $('senaCotD').textContent='Dólar del día'+(DOLAR?' · '+DOLAR.toLocaleString('es-AR'):'');$('senaCotD').disabled=!DOLAR;
+    $('senaCotD').classList.toggle('on',modo==='dia');$('senaCotM').classList.toggle('on',modo==='manual');
+    const m=leerMonto($('senaMonto').value),k=leerMonto($('senaCotV').value);
+    $('senaCotI').textContent=m>0&&k>0?'· USD '+m.toLocaleString('es-AR',{maximumFractionDigits:2})+' = $ '+Math.round(m*k).toLocaleString('es-AR'):'';
+  };
   $('mCuerpo').querySelectorAll('[data-mon]').forEach(b=>b.addEventListener('click',()=>{
     moneda=b.dataset.mon;
     $('mCuerpo').querySelectorAll('[data-mon]').forEach(x=>x.classList.toggle('on',x===b));
+    if(moneda==='USD')pedirDolar().then(pintarCot);
+    pintarCot();
     $('senaMonto').focus();
   }));
-  // Mientras se escribe, el monto se va separando en miles: 1.000 · 10.000 · 100.000 · 1.000.000
-  $('senaMonto').addEventListener('input',()=>{
-    const el=$('senaMonto');
-    const t=el.value.replace(/[^\d,]/g,'');
-    const i=t.indexOf(',');
-    const entero=(i>=0?t.slice(0,i):t).replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-    el.value=entero+(i>=0?','+t.slice(i+1).replace(/,/g,'').slice(0,2):''); // la coma abre los centavos
-  });
+  $('mCuerpo').querySelectorAll('[data-cot]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.cot==='dia'&&!DOLAR)return;
+    modo=b.dataset.cot;pintarCot();
+    if(modo==='manual'){$('senaCotV').focus();$('senaCotV').select();}
+  }));
+  $('senaCotV').addEventListener('input',()=>{enMiles($('senaCotV'));modo='manual';pintarCot();});
+  $('senaMonto').addEventListener('input',()=>{enMiles($('senaMonto'));pintarCot();});
   $('senaMonto').focus();
 }
 
