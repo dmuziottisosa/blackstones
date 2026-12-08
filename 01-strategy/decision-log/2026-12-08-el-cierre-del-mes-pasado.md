@@ -47,6 +47,14 @@ El dueño preguntó qué hacer. Esto no lo dijo:
 - **El ámbar para "no se bajó"**, también el último día del mes.
 - **Que el recordatorio "Bajar el cierre" no se toque.** Sigue apagado; si se prende, avisa solo el último día y no sabe del mes pasado.
 
+## Qué contestó el dueño (8/12/2026)
+
+"Perfecto."
+
+Fue su respuesta al mensaje de entrega, que decía con todas las letras que él había limitado el cierre al último día del mes, que esto lo abría a cualquier día, y que se podía cerrar más (una sola vez, o solo los primeros días del mes) si lo prefería. No pidió cambios. Los otros siete puntos de la lista de arriba no se le nombraron uno por uno: siguen sin decidir.
+
+Lectura de quien lo hizo: la regla de "cualquier día y repetir" queda como está y no hay que volver a preguntarla; si un día pide cerrarla, es un cambio chico en `cierre-mes.php`.
+
 ## Knowns
 
 - Prueba del servidor (`cierretarde.py`, 26 comprobaciones, con la fecha del servidor simulada del 8/12/2026 al 31/3/2027): el 8 de diciembre toca el de noviembre y baja; después dice cuándo se bajó y deja repetir, ese día, al día siguiente y el 30; el 31 toca el de diciembre; en enero el de diciembre se puede repetir; con dos meses sin bajar, el siguiente trae todo lo archivado desde el último que se bajó; una obra archivada entre dos bajadas del mismo cierre sale también en el siguiente; el registro lo anota sin nombres ni plata; una línea rota del registro no cuenta; un cierre bajado hace más de 14 meses tampoco (el registro se lee hasta ahí, para que la pantalla no se haga lenta con los años); sin sesión, no; no quedan temporales.
