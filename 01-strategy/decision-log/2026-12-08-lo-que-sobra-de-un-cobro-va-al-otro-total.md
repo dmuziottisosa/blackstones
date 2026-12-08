@@ -73,7 +73,7 @@ Lo que eligió quien lo hizo, además de lo de arriba:
 - **Solo la seña.** El dueño habló de la seña; un pago en dólares sigue pidiendo la cotización solo cuando la cuenta la necesita.
 - **Que no aparezca en la planilla ni en la exportación.** Son un dato del cobro, y esas dos no muestran la cotización de ningún cobro.
 
-Prueba propia (`rcsenacot.js`, 26 comprobaciones): contrato en dólares y en dólares y pesos; opcional, anotada, borrada; la propuesta que no queda; la escrita que sí; cuando hace falta sigue siendo obligatoria; con la seña en pesos nada cambia; tablet y celular.
+Prueba propia (`rcsenacot.js`; quedó en 34 comprobaciones con lo de más abajo): contrato en dólares y en dólares y pesos; anotada, borrada; cuando hace falta sigue siendo obligatoria; con la seña en pesos nada cambia; tablet y celular.
 
 No se sabe para qué la quiere anotar el dueño (llevar el registro, como en su planilla, o alguna cuenta que hoy hace aparte). Si es para una cuenta, puede que falte mostrarla en otro lado.
 
@@ -112,7 +112,8 @@ Los contratos que hoy dicen "a favor" (o "sin cotización") no se arreglan solos
 - **Lo ya cargado no se mueve:** 4.000 contratos armados al azar con cobros como los de hoy dan el mismo saldo con la cuenta nueva que con la vieja.
 - El aviso "sin cotización" mide 5,9:1 en claro y 10,1:1 en oscuro, y los tres renglones entran en la columna Saldo (110 px; 106 en pantallas de menos de 1350 px), también con montos de siete cifras.
 - En la planilla que exportó el dueño ese día había dos contratos en esta situación, los dos por la seña.
-- Regresión completa del sistema (78 pruebas): las 74 que ya había dan lo mismo que la vez anterior, una por una.
+- Regresión completa del sistema al cerrar el día (81 pruebas): las que ya había dan lo mismo que la vez anterior, una por una.
+- La seña en dólares del tablero (`tabsenacot.js`, 29 comprobaciones): el servidor, el viaje al contrato (solo pesos, solo dólares, las dos monedas), la ventana con sus dos caminos, las medidas y el contraste, tablet y celular. Los puntos de miles (`rcmiles.js`, 27): cifra por cifra en los seis campos, centavos, borrar, escribir en el medio, pegar.
 
 ## Known unknowns
 
