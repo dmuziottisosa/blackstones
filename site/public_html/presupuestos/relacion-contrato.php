@@ -421,10 +421,18 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
    de 16 px), y la última letra quedaba debajo de la flecha. Medido en trece anchos: ahora sobran 19 px o más. */
 .tres{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:0 12px}
 .opc{display:flex;gap:8px;margin-top:6px}
-.opc button{flex:1;padding:10px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer}
-.opc button.on{background:var(--dk);border-color:var(--dk);color:var(--cr)}
-[data-theme="dark"] .opc button.on{background:var(--gd);border-color:var(--gd);color:#1A1816}
-.opc button:disabled{cursor:default;opacity:.75}
+.opc button,.modos button{flex:1;padding:10px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer}
+.opc button.on,.modos button.on{background:var(--dk);border-color:var(--dk);color:var(--cr)}
+[data-theme="dark"] .opc button.on,[data-theme="dark"] .modos button.on{background:var(--gd);border-color:var(--gd);color:#1A1816}
+.opc button:disabled,.modos button:disabled{cursor:default;opacity:.75}
+/* La cotización de la seña, con sus dos caminos (dueño, 8/12/2026: "debo tener 2: tomar día automático, cotización
+   dólar manual"): los dos botones, escritos igual que los demás botones de opción de la ventana, y al lado el campo
+   con el número. Los tres en un renglón, del mismo alto; en el celular el campo baja y ocupa todo el ancho. */
+.cot-f{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:6px}
+.cot-f .modos{display:flex;gap:8px;flex:0 0 auto}
+.cot-f .modos button{flex:0 0 auto;padding:10px 14px;white-space:nowrap;font-family:inherit}
+.campo.cot .cot-f input{flex:0 1 220px;width:auto;min-width:120px;margin-top:0}
+@media(max-width:639px){.cot-f .modos{flex:1 1 100%}.cot-f .modos button{flex:1 1 0;min-height:44px}.campo.cot .cot-f input{flex:1 1 100%;max-width:none}}
 .nota-t{margin-top:14px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--card-alt);font-size:12.5px;color:var(--text2);line-height:1.5}
 .nota-t a{color:var(--text);font-weight:700}
 .nota-t[hidden]{display:none}
@@ -700,6 +708,35 @@ function num(s){
   return isFinite(n)&&n>0?Math.round(n*100)/100:0;
 }
 const enCampo=n=>n?NF.format(n):'';
+// Los campos de plata de la ventana del contrato se escriben con sus puntos de miles a medida que se teclea (dueño,
+// 8/12/2026: "cuando cargo el nro de la seña, no puedo ver la separación tipo 1.000 10.000 100.000 1.000.000").
+// Los puntos los pone el campo: uno tecleado a mano no cuenta. Los centavos van con coma (hasta dos); la tecla de
+// decimal del teclado numérico escribe la coma. El cursor queda donde estaba, contando cifras.
+// Un valor que entra entero (pegado, o puesto por un programa) se lee como siempre, con num(): "1250.50" sigue
+// siendo mil doscientos cincuenta con cincuenta.
+const MONTOS={fTotU:1,fTotA:1,fSen:1,fSenC:1,pMonto:1,pCot:1};
+function conMiles(inp,ev){
+  const v=inp.value,tipo=ev&&ev.inputType;
+  // entero: no viene de una tecla, o lo que entró de una vez es todo lo que hay en el campo (autocompletado, dictado)
+  if(!tipo||/^(insertFromPaste|insertFromDrop|insertReplacementText|historyUndo|historyRedo)$/.test(tipo)||(ev.data&&ev.data.length>1&&ev.data===v)){
+    const t=v.trim()?enCampo(num(v)):'';
+    if(t!==v)inp.value=t;
+    return;
+  }
+  const cif=t=>t.replace(/[^\d,]/g,''),pos=inp.selectionStart==null?v.length:inp.selectionStart;
+  let t=cif(v),antes=cif(v.slice(0,pos)).length;
+  const ic=t.indexOf(',');
+  let ent=ic<0?t:t.slice(0,ic),dec=ic<0?null:t.slice(ic+1).replace(/,/g,'').slice(0,2);
+  const ceros=ent.length-ent.replace(/^0+(?=\d)/,'').length; // "007" es 7
+  ent=ent.slice(ceros).slice(0,12);antes=Math.max(0,antes-Math.min(ceros,antes));
+  if(dec!==null&&!ent){ent='0';antes++;} // ",5" es "0,5"
+  const limpio=ent+(dec!==null?','+dec:'');
+  antes=Math.min(antes,limpio.length);
+  const out=ent.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dec!==null?','+dec:'');
+  if(out===v)return;
+  inp.value=out;
+  if(document.activeElement===inp){let p=0,n=0;while(p<out.length&&n<antes){if(out[p]!=='.')n++;p++;}try{inp.setSelectionRange(p,p);}catch(e){}}
+}
 const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
 function fch(iso){
   if(!/^\d{4}-\d{2}-\d{2}/.test(iso||''))return '';
@@ -1475,7 +1512,9 @@ function abrirFicha(id){
     +'<div class="tres"><label class="campo">Seña recibida<input id="fSen" value="'+enCampo(v.sena&&v.sena.monto)+'" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
     +'<label class="campo">Moneda<select id="fSenM"><option value="ARS"'+(v.sena&&v.sena.moneda==='USD'?'':' selected')+'>Pesos</option><option value="USD"'+(v.sena&&v.sena.moneda==='USD'?' selected':'')+'>Dólares</option></select></label>'
     +'<label class="campo">Fecha de la seña<input id="fSenF" type="date" value="'+val((v.sena&&v.sena.fecha)||'')+'"></label></div>'
-    +'<label class="campo cot" id="cSenC" hidden>Cotización del dólar para la seña <i id="fSenCI"></i><input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
+    +'<div class="campo cot" id="cSenC" hidden><label for="fSenC">Cotización del dólar para la seña</label> <i id="fSenCI"></i>'
+      +'<div class="cot-f"><div class="modos" role="group" aria-label="De dónde sale la cotización de la seña"><button type="button" id="fSenCD" data-cot-modo="dia" aria-pressed="false">Dólar del día</button><button type="button" id="fSenCM" data-cot-modo="manual" aria-pressed="false">Manual</button></div>'
+      +'<input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'"'+(v.sena&&v.sena.cotizacion?' data-modo="manual"':'')+' inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
     +'<div class="pista" id="fSenP" hidden></div>'
     +(dif?'<div class="nota-t sena-d"><b>La seña no coincide con el tablero.</b> '+esc(dif.txt)+' '+esc(senaPorQue(c,dif))+'</div>':'')
     +(F.empujarSena?'<div class="nota-t">Al guardar, la seña queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.</div>':'');
@@ -1584,12 +1623,20 @@ function pintarPagos(){
   // pasa del total de su moneda y el contrato tiene también total en la otra (pasa): lo que sobra se descuenta de esa.
   const sm=d.sena_moneda==='USD'?'USD':'ARS',cruza=d.sena_monto>0&&d.sena_aplica!==sm,pasaS=d.sena_monto>0&&!cruza&&pasaDeSuMoneda(d.sena_monto,sm,tot,tot),conCambio=cruza||pasaS;
   // Con la seña en dólares la cotización se puede anotar siempre (dueño, 8/12/2026: "si la seña es en dólares
-  // debería poder añadir la cotización del dólar"). Cuando no hace falta para la cuenta es opcional: el campo está,
-  // vacío, y no se propone el dólar del día (quedaría guardada una cotización que nadie eligió).
-  const opcS=d.sena_monto>0&&sm==='USD'&&!conCambio,campoC=$('fSenC');
-  $('cSenC').hidden=!(conCambio||opcS);
-  if(!conCambio&&campoC.dataset.propuesta){campoC.value='';delete campoC.dataset.propuesta;} // la que se había propuesto sola se va si ya no hace falta
-  if(conCambio&&!campoC.value&&DOLAR&&document.activeElement!==campoC){campoC.value=enCampo(DOLAR);campoC.dataset.propuesta='1';}
+  // debería poder añadir la cotización del dólar"). Y tiene dos caminos ("debo tener 2: tomar día automático,
+  // cotización dólar manual"): "Dólar del día" pone el de hoy, el mismo que usa la calculadora; "Manual" es el que
+  // escribe la persona. El modo va en el campo (data-modo: dia o manual). Se guarda el número, no el modo.
+  //   - El del día se toma solo cuando la cuenta lo necesita (como siempre) o cuando en esta ventana se está
+  //     cargando o cambiando una seña en dólares. A una seña en dólares ya guardada sin cotización no se le pone
+  //     nada solo: quedaría anotado el dólar de hoy en una seña de otro día sin que nadie lo eligiera.
+  //   - Escribir en el campo pasa a Manual. Manual y vacío es "sin cotización" (si la cuenta la necesita, no guarda).
+  const opcS=d.sena_monto>0&&sm==='USD'&&!conCambio,campoC=$('fSenC'),seVe=conCambio||opcS;
+  $('cSenC').hidden=!seVe;
+  if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';} // el que se tomó solo se va con el campo
+  if(seVe&&!campoC.dataset.modo&&!campoC.value&&DOLAR&&(conCambio||F.senaTocada))campoC.dataset.modo='dia';
+  if(campoC.dataset.modo==='dia'&&DOLAR)campoC.value=enCampo(DOLAR);
+  $('fSenCD').textContent='Dólar del día'+(DOLAR?' · '+enCampo(DOLAR):'');$('fSenCD').disabled=!DOLAR;
+  [['fSenCD','dia'],['fSenCM','manual']].forEach(([id,m])=>{const on=campoC.dataset.modo===m;$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on);});
   const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio||opcS?num(campoC.value):0}:null;
   const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros),dS=sena?rep.det[0]:null;
   $('fSenCI').textContent=opcS
@@ -1949,6 +1996,16 @@ document.addEventListener('click',ev=>{
   if(t.closest('[data-borrar]')){pedirBorrar('');return;}
   if(t.closest('[data-elegir-archivo]')){$('fArchivo').click();return;}
   if(t.closest('[data-quitar-archivo]')&&F){if(F.archivoNuevo)F.archivoNuevo=null;else F.quitarArchivo=true;$('fArchivo').value='';pintarPres();return;}
+  if((b=t.closest('[data-cot-modo]'))&&F){
+    // Los dos caminos de la cotización de la seña. "Dólar del día" pone el de hoy; "Manual" deja escribirla.
+    const campo=$('fSenC'),modo=b.dataset.cotModo;
+    if(modo==='dia'&&!DOLAR)return;
+    campo.dataset.modo=modo;
+    if(modo==='dia')campo.value=enCampo(DOLAR);
+    pintarPagos();
+    if(modo==='manual'){campo.focus();campo.select();}
+    return;
+  }
   if((b=t.closest('[data-pago]'))){
     conBoton(b,async()=>{
       const m=num($('pMonto').value),como=$('pComo').value.split('|');
@@ -2006,10 +2063,28 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&$('modalBg').classList.contains('show')&&!protegida){cerrarModal();return;}
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('fila')){ev.preventDefault();abrirFicha(ev.target.dataset.id);}
 });
-$('modal').addEventListener('input',ev=>{if(ev.target.id==='fNota'){crecerNota();return;}if(ev.target.id==='fNro'){buscarNro();return;}if(ev.target.id==='fSenC')delete ev.target.dataset.propuesta;if(F&&['fTotU','fTotA','fSen','fSenM','fSenC','pMonto','pCot'].indexOf(ev.target.id)>=0)pintarPagos();});
+$('modal').addEventListener('input',ev=>{
+  const id=ev.target.id;
+  if(id==='fNota'){crecerNota();return;}
+  if(id==='fNro'){buscarNro();return;}
+  if(MONTOS[id])conMiles(ev.target,ev);
+  if(id==='fSenC')ev.target.dataset.modo='manual'; // lo que escribe la persona es Manual, también si lo deja vacío
+  if(F&&(id==='fSen'||id==='fSenM'))F.senaTocada=true; // en esta ventana se está cargando o cambiando la seña
+  if(F&&(MONTOS[id]||id==='fSenM'))pintarPagos();
+});
+// La tecla de decimal del teclado numérico escribe la coma de los centavos (el punto lo pone el campo, para los miles).
+$('modal').addEventListener('keydown',ev=>{
+  if(ev.code!=='NumpadDecimal'||!MONTOS[ev.target.id]||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  ev.preventDefault();
+  const inp=ev.target,a=inp.selectionStart,b=inp.selectionEnd;
+  if((inp.value.slice(0,a)+inp.value.slice(b)).indexOf(',')>=0)return; // ya tiene su coma
+  inp.setRangeText(',',a,b,'end');
+  inp.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:','}));
+});
 $('filtros').addEventListener('change',ev=>{if(ev.target.id==='fEtapa'){fEtapa=ev.target.value;dibujar();}else if(ev.target.id==='fProced'){fProc=ev.target.value;dibujar();}});
 $('expB').addEventListener('click',exportarCSV);
 $('modal').addEventListener('change',ev=>{
+  if(F&&ev.target.id==='fSenM')F.senaTocada=true;
   if(F&&(ev.target.id==='fSenM'||ev.target.id==='pComo'))pintarPagos();
   if(ev.target.id==='fTel')pintarTel(true);
   if(F&&ev.target.id==='fArchivo'){
@@ -2021,7 +2096,17 @@ $('modal').addEventListener('change',ev=>{
     F.archivoNuevo=f;F.quitarArchivo=false;pintarPres();
   }
 });
-$('modal').addEventListener('paste',ev=>{if(ev.target.id==='fTel')setTimeout(()=>pintarTel(true),0);});
+$('modal').addEventListener('paste',ev=>{
+  if(ev.target.id==='fTel'){setTimeout(()=>pintarTel(true),0);return;}
+  // Un monto pegado se lee entero, como siempre ("570000", "570.000" y "1250.50" valen lo que valían), y entra ya con sus puntos.
+  if(!MONTOS[ev.target.id]||!ev.clipboardData)return;
+  const n=num(ev.clipboardData.getData('text'));
+  ev.preventDefault();
+  if(!n)return;
+  const inp=ev.target,f=n.toFixed(2).replace('.',',').replace(/,00$/,'');
+  inp.setRangeText(f,inp.selectionStart,inp.selectionEnd,'end');
+  inp.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:f}));
+});
 $('buscar').addEventListener('input',()=>{q=$('buscar').value;if(mes)dibujar();});
 $('mesAnt').addEventListener('click',()=>moverMes(-1));
 $('mesSig').addEventListener('click',()=>moverMes(1));
