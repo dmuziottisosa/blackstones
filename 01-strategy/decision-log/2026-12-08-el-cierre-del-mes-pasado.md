@@ -55,6 +55,10 @@ Fue su respuesta al mensaje de entrega, que decía con todas las letras que él 
 
 Lectura de quien lo hizo: la regla de "cualquier día y repetir" queda como está y no hay que volver a preguntarla; si un día pide cerrarla, es un cambio chico en `cierre-mes.php`.
 
+## Más tarde ese día: el cierre impreso es otra cosa
+
+El dueño pidió después un segundo botón para imprimir y, enseguida, corrigió: el cierre de un mes se imprime, para la carpeta física, cuando todo ese mes está pagado y archivado. Eso no es esta foto del sistema: es el mes de los contratos. Lo de este doc (el archivo que se baja cualquier día) sigue igual. → `2026-12-08-el-cierre-impreso-de-un-mes.md`
+
 ## Knowns
 
 - Prueba del servidor (`cierretarde.py`, 26 comprobaciones, con la fecha del servidor simulada del 8/12/2026 al 31/3/2027): el 8 de diciembre toca el de noviembre y baja; después dice cuándo se bajó y deja repetir, ese día, al día siguiente y el 30; el 31 toca el de diciembre; en enero el de diciembre se puede repetir; con dos meses sin bajar, el siguiente trae todo lo archivado desde el último que se bajó; una obra archivada entre dos bajadas del mismo cierre sale también en el siguiente; el registro lo anota sin nombres ni plata; una línea rota del registro no cuenta; un cierre bajado hace más de 14 meses tampoco (el registro se lee hasta ahí, para que la pantalla no se haga lenta con los años); sin sesión, no; no quedan temporales.

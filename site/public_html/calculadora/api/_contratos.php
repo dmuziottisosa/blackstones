@@ -4,7 +4,7 @@
 // BlackStones Marmolería
 // ============================================================
 // Dónde viven los datos, las listas cerradas y los adjuntos.
-// Lo usan contratos.php, contratos-adjunto.php y contratos-importar.php; nadie más.
+// Lo usan contratos.php, contratos-adjunto.php y contratos-importar.php; y el cierre del mes (cierre-mes.php), que lee.
 // (El tablero, el calendario y el hub NO incluyen este archivo:
 //  Relación-Contrato se tiene que poder borrar entera sin que se caiga nada.)
 // ============================================================
@@ -49,6 +49,43 @@ define('BS_CONTRATO_MEDIOS', ['efectivo', 'transferencia', 'punto_venta']);
 /** El medio de un cobro, si es uno de la lista; si no, vacío. */
 function bs_contrato_medio($v) {
     return in_array($v, BS_CONTRATO_MEDIOS, true) ? $v : '';
+}
+
+// ¿Cuánto le falta cobrar a un contrato, en cada moneda? Es la misma cuenta que hace Relación-Contrato en la
+// pantalla (repartir() y cuentas(), en relacion-contrato.php): cada cobro, en el orden en que se cargó, cubre
+// primero lo que falta en su moneda; lo que sobra se descuenta del otro total con la cotización de ese cobro; y un
+// cobro cargado para el otro total va entero al otro. Sin cotización no se convierte nada.
+// La pantalla sigue siendo la que muestra la plata. Esta copia existe para que el servidor pueda decir si un
+// contrato está cobrado (el cierre de un mes se imprime cuando todo ese mes está pagado y archivado: dueño,
+// 8/12/2026) sin mandar ni anotar ningún monto. SI SE TOCA UNA, SE TOCA LA OTRA: una prueba les pasa los mismos
+// contratos a las dos y compara el resultado.
+function bs_contrato_falta($c) {
+    $tot = ['USD' => floatval($c['total_usd'] ?? 0), 'ARS' => floatval($c['total_ars'] ?? 0)];
+    $falta = $tot;
+    $cobros = array_merge(is_array($c['sena'] ?? null) ? [$c['sena']] : [], array_values((array)($c['pagos'] ?? [])));
+    foreach ($cobros as $x) {
+        if (!is_array($x)) continue;
+        $m = ($x['moneda'] ?? '') === 'USD' ? 'USD' : 'ARS'; $o = $m === 'USD' ? 'ARS' : 'USD';
+        $monto = floatval($x['monto'] ?? 0); $cot = floatval($x['cotizacion'] ?? 0); if (!($cot > 0)) $cot = 0;
+        $a_otra = function ($n, $mon) use ($cot) { return $mon === 'USD' ? $n * $cot : $n / $cot; };
+        $aplica = (string)($x['aplica'] ?? '');
+        if ($aplica !== '' && $aplica !== $m && $cot) { $falta[$o] -= $a_otra($monto, $m); continue; }
+        $pasa = 0.0;
+        $sobra = $monto - max($falta[$m], 0);
+        if ($tot[$o] > 0 && $sobra > 0.004 && $falta[$o] > 0.004 && $cot) {
+            $conv = $a_otra($sobra, $m);
+            if ($conv <= $falta[$o]) { $en = $conv; $pasa = $sobra; } else { $en = $falta[$o]; $pasa = $a_otra($en, $o); }
+            $falta[$o] -= $en;
+        }
+        $falta[$m] -= $monto - $pasa;
+    }
+    return ['USD' => round($falta['USD'], 2), 'ARS' => round($falta['ARS'], 2)];
+}
+/** ¿Está cobrado entero? Tiene que tener un total, y no faltarle nada en ninguna de las dos monedas. */
+function bs_contrato_cobrado($c) {
+    if (!(floatval($c['total_usd'] ?? 0) > 0) && !(floatval($c['total_ars'] ?? 0) > 0)) return false;
+    $f = bs_contrato_falta($c);
+    return $f['USD'] <= 0.004 && $f['ARS'] <= 0.004;
 }
 
 function bs_contratos_leer() {

@@ -18,6 +18,11 @@ Reportes no escribe nada en el sistema y nada depende de ella. Si se decide saca
 
 La idea del dueño: al final de cada mes se baja todo y se guarda dos veces, **una copia impresa y una digital**.
 
+Desde el 8/12/2026 son dos cosas distintas, y la caja las separa:
+
+- **El archivo** (la copia digital): la foto del sistema. Se baja desde el último día del mes. Es lo que sigue acá abajo.
+- **El cierre impreso de un mes** (la carpeta física): los contratos de ese mes, una hoja por cliente. Se imprime cuando todo ese mes está pagado y archivado. Está más abajo, en "El cierre impreso de un mes".
+
 - **El cierre de un mes se baja desde su último día** (28, 29, 30 o 31, según el mes) **y durante todo el mes siguiente** (dueño, 8/12/2026; antes, solo el último día). El último día del mes el botón baja el cierre de ese mes; cualquier otro día, el del mes pasado. Se puede repetir las veces que haga falta. El detalle está más abajo, en "El cierre del mes pasado".
 - **Es una foto del sistema en el momento en que se baja**, no del último día del mes. Baja un archivo `blackstones-cierre-AAAA-MM.zip`, con el mes que se cierra.
 - **Sirve para dos cosas:** una **carpeta por cliente** lista para guardar (su ficha, el presupuesto, planos, fotos de entrega y de bacha) y la **foto completa del sistema** de ese día.
@@ -28,7 +33,7 @@ Qué trae el ZIP:
 | Archivo | Para qué |
 |---|---|
 | `LEEME.txt` | Qué es y cómo guardarlo |
-| `para-imprimir.html` | La copia impresa: una hoja por obra, con sus datos, su contrato, su historial y sus fotos |
+| `para-imprimir.html` | Una hoja por obra, con sus datos, su contrato, su historial y sus fotos. Desde el 8/12/2026 cada obra entra en una sola hoja (el mismo formato del cierre impreso) y adelante va una carátula con el índice |
 | `fichas.csv` | Todas las obras, para Excel |
 | `contratos.csv` | Todos los contratos, de todos los meses, con su seña y pagos |
 | `fichas/<N° Nombre>/` | La carpeta del cliente: `ficha.html` (su ficha, se abre e imprime sola, con sus fotos), el presupuesto adjunto de su contrato y las fotos tildadas |
@@ -51,6 +56,52 @@ El dueño, el 8 de diciembre: "Ya rectifiqué noviembre. Pero no me dio chance d
 - **Lo que no cambia.** Solo administradores. El contenido del ZIP. El recordatorio "Bajar el cierre", que sigue apagado y, si un día se prende, habla solo del último día.
 
 Lo que eligió quien lo hizo, y espera al dueño, está en el decision log: `01-strategy/decision-log/2026-12-08-el-cierre-del-mes-pasado.md`.
+
+### El cierre impreso de un mes, para la carpeta física (8/12/2026)
+
+El dueño lo pidió en tres mensajes, el mismo día:
+
+- "Debería haber un segundo botón: imprimir cierre noviembre. Cada hoja es un cliente/obra. Todas esas hojas impresas luego deben guardarse en la carpeta física de noviembre."
+- "En la hoja por cliente no olvides los planos o imágenes adjuntas."
+- "No, disculpá. Un mes debería poder imprimirse el cierre, para guardado de carpeta física, cuando todo ese mes esté pagado y archivado."
+
+El último corrige a los dos primeros: lo que se imprime no es la foto del sistema, es **el mes**, y recién cuando ese mes terminó de verdad.
+
+**Qué es "el mes".** Los contratos de Relación-Contrato con fecha de ese mes. Noviembre son los contratos fechados en noviembre, se archiven cuando se archiven.
+
+**Cuándo se puede imprimir.** Cuando todos esos contratos están:
+
+- **pagados**: sin saldo en ninguna de las dos monedas, con la misma cuenta que hace Relación-Contrato en pantalla;
+- **archivados**: con su obra enlazada ya archivada en el tablero.
+
+Un contrato sin ficha en el tablero, o sin total, cuenta como que falta. El servidor no deja imprimir un mes incompleto, tampoco con el link directo (responde 409 y dice cuántos faltan).
+
+**En la pantalla** (parte "Para la carpeta física" de la caja):
+
+- Un selector con los meses que tienen contratos, cada uno con su estado: "faltan 4 de 6", "completo, sin imprimir", "impreso".
+- Propone solo el mes más viejo que ya está completo y sin imprimir. Si no hay ninguno, el del cierre que toca.
+- Si al mes le falta alguno, los nombra con el motivo ("falta cobrar", "en Por instalar", "sin ficha en el tablero", "no tiene el total"). Cada nombre abre su contrato. No muestra montos.
+- En ámbar, que el mes ya se puede imprimir. En verde, cuándo se mandó a imprimir. Sin color, que todavía le falta.
+- El botón "Imprimir el cierre de noviembre de 2026" está apagado hasta que el mes está completo.
+
+**Qué imprime.** El botón abre las hojas en otra pestaña y la ventana de imprimir aparece sola.
+
+- Una carátula con el índice del mes (hoja, fecha del contrato, N°, nombre, material y día en que se archivó).
+- Una hoja por contrato, en el orden de la fecha del contrato, numeradas ("Hoja 3 de 50").
+- En cada hoja: los datos de la obra, su contrato (total y cobrado), el historial de etapas y sus planos y fotos (plano, entrega y bacha). Siempre con las fotos: no mira los tildes de la descarga.
+- **Cada cliente entra en una sola hoja.** Si no entra, la página achica primero las fotos, después la letra y después las fotos otra vez. La hoja mide 190 mm de ancho y se ajusta a 255 mm de alto, así entra igual en A4 y en Carta.
+- **Lo que no es una foto no entra en la hoja:** un plano subido en PDF o un link de Drive. La hoja lo nombra ("se imprime aparte") y la página lo ofrece arriba, en un recuadro que no sale impreso, para abrirlo e imprimirlo desde ahí.
+- Si una foto no carga, la página lo avisa, la saca y manda a imprimir igual.
+
+**Qué queda anotado.** En el registro, que se mandó a imprimir ese mes (`que=imprimir_cierre_AAAA-MM`), sin nombres ni plata. De ahí sale el "se mandó a imprimir el...". El sistema sabe que se abrieron las hojas, no que el papel salió.
+
+**Si el mes cambia después de impreso.** Un contrato nuevo con fecha de ese mes, o una obra que se devuelve al tablero, lo dejan otra vez incompleto: la pantalla lo dice, junto con cuándo se había impreso.
+
+**Lo que no entra en ningún mes.** Una obra sin contrato: no tiene mes. Y los meses de más de 14 atrás: una archivada dura un año, así que sus obras y fotos ya no están.
+
+**Dónde vive.** Todo en `cierre-mes.php` (`?imprimir=AAAA-MM`). Si un contrato está cobrado lo dice `bs_contrato_cobrado()`, en `_contratos.php`, que es una copia de la cuenta de la pantalla (`repartir()` en `relacion-contrato.php`): si se toca una, se toca la otra, y una prueba les pasa los mismos contratos a las dos. Las fotos las entrega `tablero-adjunto.php`, como en el tablero.
+
+No se imprimió en papel: se midió el PDF que el navegador le manda a la impresora, en A4 y en Carta. Lo que eligió quien lo hizo, y espera al dueño: `01-strategy/decision-log/2026-12-08-el-cierre-impreso-de-un-mes.md`.
 
 ### Lo que el cierre del mes no cubre
 

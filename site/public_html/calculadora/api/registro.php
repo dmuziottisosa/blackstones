@@ -75,7 +75,7 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
         case 'edit-cliente.php': return 'Editó los datos de un cliente';
         case 'edit-concepto.php': case 'edit-cotizacion.php': return 'Editó un presupuesto';
         case 'add-manual.php': return 'Cargó un entregado a mano';
-        case 'cierre-mes.php': return 'Bajó el cierre del mes';
+        case 'cierre-mes.php': return strpos((string)($d['que'] ?? ''), 'imprimir') === 0 ? 'Mandó a imprimir el cierre del mes' : 'Bajó el cierre del mes';
         case 'copias.php': return 'Usó un respaldo: todo el sistema volvió a como estaba antes';
         case 'control.php': return $a === 'deshacer' ? 'Volvió a dejar pendiente un recordatorio' : 'Marcó como hecho un recordatorio';
         case 'usuarios.php':
