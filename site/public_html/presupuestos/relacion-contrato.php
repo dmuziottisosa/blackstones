@@ -936,12 +936,14 @@ function destino(moneda,tot,sal){
 let DOLAR=0;
 fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DOLAR=Math.round(+j.venta||0);if(F)pintarPagos();else if(document.querySelector('#lista .fila')&&!document.querySelector('.menu'))dibujar();}).catch(()=>{});
 // Lo que un cobro dice de su cotización: si fue entero a la otra moneda, " · a $ 1.575 = USD 346,50"; si solo pasó
-// lo que sobraba de su total (d, de cuentas().det), " · $ 300.000 a $ 1.500 = USD 200".
+// lo que sobraba de su total (d, de cuentas().det), " · $ 300.000 a $ 1.500 = USD 200"; si está anotada y no
+// convierte nada (una seña en dólares que se descuenta de los dólares), " · dólar a $ 1.500".
 const cambioTxt=(x,d)=>{
   if(d&&d.sin)return ' · sin cotización';
   if(!(x.cotizacion>0))return '';
   if(x.aplica&&x.aplica!==x.moneda)return ' · a $ '+NF.format(x.cotizacion)+' = '+plata(aOtra(x.monto,x.moneda,x.cotizacion),x.aplica);
-  return d&&d.pasa>0.004?' · '+plata(d.pasa,x.moneda)+' a $ '+NF.format(x.cotizacion)+' = '+plata(d.en,x.moneda==='USD'?'ARS':'USD'):'';
+  if(d&&d.pasa>0.004)return ' · '+plata(d.pasa,x.moneda)+' a $ '+NF.format(x.cotizacion)+' = '+plata(d.en,x.moneda==='USD'?'ARS':'USD');
+  return ' · dólar a $ '+NF.format(x.cotizacion); // anotada con el cobro: no convierte nada (8/12/2026)
 };
 const partes=o=>['USD','ARS'].filter(m=>Math.abs(o[m])>0.004).map(m=>plata(o[m],m));
 const partesR=o=>['USD','ARS'].filter(m=>Math.abs(o[m])>=0.5).map(m=>plataR(o[m],m));
@@ -1501,12 +1503,14 @@ function datosForm(){
   const g=id=>$(id)?$(id).value.trim():'';
   // La seña: a qué total va y si lleva cotización. La lleva si se cobró en una moneda y el contrato está en la otra,
   // o si pasa del total de su moneda y el contrato tiene también total en la otra (lo que sobra se descuenta de esa).
+  // Y una seña en dólares la puede llevar siempre, si se la escriben (dueño, 8/12/2026: "si la seña es en dólares
+  // debería poder añadir la cotización del dólar"): queda anotada con la seña.
   const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},sm=g('fSenM')||'ARS',sen=num(g('fSen')),ap=destino(sm,tot,tot);
   const senaPasa=sen>0&&ap===sm&&pasaDeSuMoneda(sen,sm,tot,tot);
   return {nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
     contrato:F.contrato||'',contrato_paralelo:g('fCttoP'),material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
     sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),
-    sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa)?(num(g('fSenC'))||''):'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
+    sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa||sm==='USD')?(num(g('fSenC'))||''):'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
@@ -1579,11 +1583,18 @@ function pintarPagos(){
   // La seña pide la cotización en dos casos: si se cobró en una moneda y el contrato está en la otra (cruza), o si
   // pasa del total de su moneda y el contrato tiene también total en la otra (pasa): lo que sobra se descuenta de esa.
   const sm=d.sena_moneda==='USD'?'USD':'ARS',cruza=d.sena_monto>0&&d.sena_aplica!==sm,pasaS=d.sena_monto>0&&!cruza&&pasaDeSuMoneda(d.sena_monto,sm,tot,tot),conCambio=cruza||pasaS;
-  $('cSenC').hidden=!conCambio;
-  if(conCambio&&!$('fSenC').value&&DOLAR&&document.activeElement!==$('fSenC'))$('fSenC').value=enCampo(DOLAR);
-  const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio?num($('fSenC').value):0}:null;
+  // Con la seña en dólares la cotización se puede anotar siempre (dueño, 8/12/2026: "si la seña es en dólares
+  // debería poder añadir la cotización del dólar"). Cuando no hace falta para la cuenta es opcional: el campo está,
+  // vacío, y no se propone el dólar del día (quedaría guardada una cotización que nadie eligió).
+  const opcS=d.sena_monto>0&&sm==='USD'&&!conCambio,campoC=$('fSenC');
+  $('cSenC').hidden=!(conCambio||opcS);
+  if(!conCambio&&campoC.dataset.propuesta){campoC.value='';delete campoC.dataset.propuesta;} // la que se había propuesto sola se va si ya no hace falta
+  if(conCambio&&!campoC.value&&DOLAR&&document.activeElement!==campoC){campoC.value=enCampo(DOLAR);campoC.dataset.propuesta='1';}
+  const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio||opcS?num(campoC.value):0}:null;
   const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros),dS=sena?rep.det[0]:null;
-  $('fSenCI').textContent=pasaS
+  $('fSenCI').textContent=opcS
+    ?(sena.cotizacion>0?'· '+junto(sena.monto,'USD')+' = '+junto(aOtra(sena.monto,'USD',sena.cotizacion),'ARS')+'. Queda anotada con la seña':'· opcional: a cuánto se tomó el dólar')
+    :pasaS
     ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
     :(sena&&cruza&&sena.cotizacion?'· '+plata(sena.monto,sm)+' = '+plata(aOtra(sena.monto,sm,sena.cotizacion),sena.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
   cobros.forEach(x=>{p[x.moneda]+=x.monto;});
@@ -1995,7 +2006,7 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&$('modalBg').classList.contains('show')&&!protegida){cerrarModal();return;}
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('fila')){ev.preventDefault();abrirFicha(ev.target.dataset.id);}
 });
-$('modal').addEventListener('input',ev=>{if(ev.target.id==='fNota'){crecerNota();return;}if(ev.target.id==='fNro'){buscarNro();return;}if(F&&['fTotU','fTotA','fSen','fSenM','fSenC','pMonto','pCot'].indexOf(ev.target.id)>=0)pintarPagos();});
+$('modal').addEventListener('input',ev=>{if(ev.target.id==='fNota'){crecerNota();return;}if(ev.target.id==='fNro'){buscarNro();return;}if(ev.target.id==='fSenC')delete ev.target.dataset.propuesta;if(F&&['fTotU','fTotA','fSen','fSenM','fSenC','pMonto','pCot'].indexOf(ev.target.id)>=0)pintarPagos();});
 $('filtros').addEventListener('change',ev=>{if(ev.target.id==='fEtapa'){fEtapa=ev.target.value;dibujar();}else if(ev.target.id==='fProced'){fProc=ev.target.value;dibujar();}});
 $('expB').addEventListener('click',exportarCSV);
 $('modal').addEventListener('change',ev=>{

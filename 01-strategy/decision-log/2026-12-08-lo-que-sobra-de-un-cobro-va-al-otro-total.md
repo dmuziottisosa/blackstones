@@ -55,6 +55,28 @@ El dueño dijo qué estaba mal. Esto no lo dijo:
 - **Que un pago ya cargado se resuelva borrándolo y cargándolo de nuevo.** No se agregó un lugar para ponerle la cotización a un pago viejo.
 - **Que un cobro cargado para descontar del otro total siga yendo entero al otro**, aunque en su moneda todavía se deba. Es como estaba; cambiarlo movería números de contratos ya cargados.
 
+## Más tarde ese día: la cotización en una seña en dólares
+
+Mientras se hacía lo anterior, el dueño agregó: "Si la seña es en dólares debería poder añadir la cotización del dólar."
+
+Hasta ahí el campo de la cotización de la seña aparecía solo cuando la cuenta lo necesitaba. Ahora, con la seña en dólares, está siempre:
+
+- Si la cuenta la necesita (el contrato está solo en pesos, o la seña pasa del total en dólares y se deben pesos), es obligatoria y propone el dólar del día. Como antes.
+- Si no, es **opcional**: el campo viene vacío y dice "opcional: a cuánto se tomó el dólar". Escrita, dice a cuánto equivale ("USD 500 = $ 782.500. Queda anotada con la seña") y se guarda con la seña. No cambia el saldo, lo cobrado ni el porcentaje.
+- Se lee en la ventana de solo mirar ("USD 500 · dólar a $ 1.565") y sale en el cierre del mes, que ya escribía la cotización de cada cobro.
+
+Lo que eligió quien lo hizo, además de lo de arriba:
+
+- **Que sea opcional y no venga propuesta.** Si viniera con el dólar del día, cada seña en dólares quedaría guardada con una cotización que nadie eligió.
+- **Que una cotización propuesta sola se borre del campo si deja de hacer falta** (por ejemplo, se escribió mal el monto y se corrigió). La que escribe una persona no se toca.
+- **Que la cotización anotada sirva para la cuenta si un día hace falta:** si el total en dólares baja de la seña, lo que sobra pasa a pesos con esa cotización.
+- **Solo la seña.** El dueño habló de la seña; un pago en dólares sigue pidiendo la cotización solo cuando la cuenta la necesita.
+- **Que no aparezca en la planilla ni en la exportación.** Son un dato del cobro, y esas dos no muestran la cotización de ningún cobro.
+
+Prueba propia (`rcsenacot.js`, 26 comprobaciones): contrato en dólares y en dólares y pesos; opcional, anotada, borrada; la propuesta que no queda; la escrita que sí; cuando hace falta sigue siendo obligatoria; con la seña en pesos nada cambia; tablet y celular.
+
+No se sabe para qué la quiere anotar el dueño (llevar el registro, como en su planilla, o alguna cuenta que hoy hace aparte). Si es para una cuenta, puede que falte mostrarla en otro lado.
+
 ## Knowns
 
 - Prueba propia (`rcreparto.js`, 67 comprobaciones): el servidor; diecisiete casos de cuentas (el del dueño con y sin cotización, la seña justa, la que no pasa, una sola moneda, lo que sobra de los dos totales, dólares que pasan a pesos, un pago después de la seña, el total que cambia); la planilla, la ventana, la de solo mirar y la exportación; el pago nuevo; tablet y celular.
