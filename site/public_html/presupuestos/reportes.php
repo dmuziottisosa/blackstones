@@ -138,7 +138,10 @@ button{font-family:inherit;color:inherit}
 @media(max-width:560px){.rg-f{grid-template-columns:46px minmax(0,1fr)}.rg-f .q{grid-column:2}.rg-f .d{grid-column:2}}
 .msg{font-size:13.5px;font-weight:600}.msg.ok{color:var(--gr)}
 .ci-estado{font-size:14px;font-weight:600;margin-bottom:12px}
+/* El color dice una sola cosa (8/12/2026): ámbar, ese cierre todavía no se bajó; verde, ya se bajó. */
 .ci-estado.si{color:var(--gr)}
+.ci-estado.falta{color:var(--amb)}
+.ci-prox{font-size:13px;color:var(--text2);margin:-6px 0 12px}
 .ci-ops{display:flex;flex-direction:column;gap:9px}
 .ci-ops label{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
 .ci-ops input{width:18px;height:18px;flex-shrink:0}
@@ -216,8 +219,9 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
     <div class="ctl-der">
     <div class="caja" id="cajaCierre">
       <h2>Cierre del mes</h2>
-      <p class="sub">El último día del mes se baja todo en un archivo, para imprimir y guardar en la carpeta física: una <b>carpeta por cliente</b> y la <b>foto completa del sistema</b>.</p>
+      <p class="sub">El último día del mes se baja todo en un archivo, para imprimir y guardar en la carpeta física: una <b>carpeta por cliente</b> y la <b>foto completa del sistema</b>. Si ese día no se bajó, o después se corrigió algo, se baja durante el mes siguiente.</p>
       <div id="ciEstado" class="ci-estado">Cargando…</div>
+      <div id="ciProx" class="ci-prox" hidden></div>
       <div class="ci-ops" id="ciOps">
         <label><input type="checkbox" checked disabled> Fichas, contratos y presupuestos adjuntos <small id="ciBase"></small></label>
         <label><input type="checkbox" id="ciPlanos" checked> Planos <small id="ciPlanosN"></small></label>
@@ -254,27 +258,46 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 
 <script>
 const $=id=>document.getElementById(id);
-// ---------- Cierre del mes: bajar todo, solo el último día del mes (dueño, 18/11/2026) ----------
+// ---------- Cierre del mes: bajar todo (dueño, 18/11/2026) ----------
+// El último día del mes se baja el cierre de ese mes; cualquier otro día, el del mes pasado, las veces que haga
+// falta (dueño, 8/12/2026: "ya rectifiqué noviembre, pero no me dio chance de descargar"). Qué cierre toca y
+// cuándo se bajó lo dice el servidor (cierre-mes.php).
 const API_CIERRE='/calculadora/api/cierre-mes.php';
 const ddmm=iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+let ciBajado=null; // cuándo se bajó por última vez el cierre que toca hoy, según la última consulta
 async function cargarCierre(){
   try{
     const r=await fetch(API_CIERRE,{credentials:'same-origin'}),j=await r.json();
     if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo consultar');
     const cu=(n,una,varias)=>n+' '+(n===1?una:varias);
-    $('ciEstado').className='ci-estado'+(j.habilitado?' si':'');
-    $('ciEstado').textContent=j.habilitado?'Hoy es el último día de '+j.mes+': se puede descargar.':'Se habilita el '+ddmm(j.cierre)+', último día de '+j.mes+'.';
-    $('ciBase').textContent='· '+cu(j.fichas,'obra','obras')+' en el tablero'+(j.archivadas_mes?', '+cu(j.archivadas_mes,'archivada','archivadas')+' este mes':'')+', '+cu(j.contratos,'contrato','contratos')+', '+cu(j.presupuestos,'presupuesto adjunto','presupuestos adjuntos')+(j.mb.base?' ('+j.mb.base+' MB)':'');
+    const bj=j.bajado||'',cuando=bj?(bj.slice(0,10)===j.hoy?'hoy':'el '+ddmm(bj))+' a las '+bj.slice(11,16):'';
+    ciBajado=bj;
+    $('ciEstado').className='ci-estado'+(!j.habilitado?'':bj?' si':' falta');
+    $('ciEstado').textContent=!j.habilitado?'Se habilita el '+ddmm(j.cierre)+', último día de '+j.mes+'.'
+      :bj?'El cierre de '+j.mes+' se bajó '+cuando+'. Se puede volver a descargar'+(j.atrasado?': sale con el sistema como está hoy.':'.')
+      :j.atrasado?'El cierre de '+j.mes+' no se bajó. Se puede descargar ahora: sale con el sistema como está hoy.'
+      :'Hoy es el último día de '+j.mes+': se puede descargar.';
+    $('ciProx').hidden=!(j.atrasado&&j.mes_hoy);
+    $('ciProx').textContent=j.atrasado&&j.mes_hoy?'El de '+j.mes_hoy+' se baja desde el '+ddmm(j.cierre)+'.':'';
+    $('ciBase').textContent='· '+cu(j.fichas,'obra','obras')+' en el tablero'+(j.archivadas_mes?', '+cu(j.archivadas_mes,'archivada','archivadas')+(j.desde?' desde el cierre anterior ('+ddmm(j.desde)+')':''):'')+', '+cu(j.contratos,'contrato','contratos')+', '+cu(j.presupuestos,'presupuesto adjunto','presupuestos adjuntos')+(j.mb.base?' ('+j.mb.base+' MB)':'');
     [['ciPlanosN',j.planos,j.mb.planos],['ciEntregasN',j.entregas,j.mb.entregas],['ciBachasN',j.bachas,j.mb.bachas]].forEach(x=>{$(x[0]).textContent='· '+cu(x[1],'archivo','archivos')+(x[2]?' ('+x[2]+' MB)':'');});
     $('ciBajar').disabled=!j.habilitado;
     $('ciBajar').textContent=j.habilitado?'Descargar el cierre de '+j.mes:'Descargar';
-  }catch(e){$('ciEstado').textContent=e.message;}
+  }catch(e){$('ciEstado').className='ci-estado';$('ciEstado').textContent=e.message;}
 }
+let ciEspera=null;
 $('ciBajar').addEventListener('click',()=>{
   const q=['bajar=1'].concat([['planos','ciPlanos'],['entregas','ciEntregas'],['bachas','ciBachas']].filter(x=>$(x[1]).checked).map(x=>x[0]+'=1'));
   $('ciMsg').className='msg ok';$('ciMsg').textContent='Armando el archivo… puede tardar si hay muchas fotos.';
   location.href=API_CIERRE+'?'+q.join('&');
-  setTimeout(()=>{$('ciMsg').textContent='';},15000);
+  // Cuando el archivo sale, el renglón de arriba pasa a decir que ya se bajó: se vuelve a consultar hasta que cambia.
+  const antes=ciBajado;let n=0;
+  clearInterval(ciEspera);
+  ciEspera=setInterval(async()=>{
+    n++;await cargarCierre();
+    if(n===3)$('ciMsg').textContent='';
+    if(ciBajado!==antes||n>=36){clearInterval(ciEspera);$('ciMsg').textContent='';}
+  },5000);
 });
 cargarCierre();
 

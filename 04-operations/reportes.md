@@ -18,8 +18,8 @@ Reportes no escribe nada en el sistema y nada depende de ella. Si se decide saca
 
 La idea del dueño: al final de cada mes se baja todo y se guarda dos veces, **una copia impresa y una digital**.
 
-- **Solo el último día del mes** (28, 29, 30 o 31, según el mes). El resto de los días el botón está apagado y dice qué día se habilita.
-- **Es una foto del sistema en ese momento.** Baja un archivo `blackstones-cierre-AAAA-MM.zip`.
+- **El cierre de un mes se baja desde su último día** (28, 29, 30 o 31, según el mes) **y durante todo el mes siguiente** (dueño, 8/12/2026; antes, solo el último día). El último día del mes el botón baja el cierre de ese mes; cualquier otro día, el del mes pasado. Se puede repetir las veces que haga falta. El detalle está más abajo, en "El cierre del mes pasado".
+- **Es una foto del sistema en el momento en que se baja**, no del último día del mes. Baja un archivo `blackstones-cierre-AAAA-MM.zip`, con el mes que se cierra.
 - **Sirve para dos cosas:** una **carpeta por cliente** lista para guardar (su ficha, el presupuesto, planos, fotos de entrega y de bacha) y la **foto completa del sistema** de ese día.
 - **Opciones:** las fichas, los contratos y los presupuestos adjuntos van siempre. **Planos, Fotos de entrega y Fotos de bacha** vienen tildados y se pueden destildar. Al lado de cada una dice cuántos archivos son y cuánto pesan.
 
@@ -34,9 +34,23 @@ Qué trae el ZIP:
 | `fichas/<N° Nombre>/` | La carpeta del cliente: `ficha.html` (su ficha, se abre e imprime sola, con sus fotos), el presupuesto adjunto de su contrato y las fotos tildadas |
 | `datos/` | Los archivos del sistema tal cual, para poder reconstruirlo |
 
-- **Qué obras entran:** las que están vivas en el tablero y las que se archivaron en el mes que se cierra. Las archivadas antes ya salieron en el cierre de su mes.
+- **Qué obras entran:** las que están vivas en el tablero y las que se archivaron desde el cierre anterior (8/12/2026; antes, "las archivadas en el mes que se cierra"). Si nunca se bajó un cierre, van todas las archivadas.
 - **No trae los usuarios ni sus contraseñas**: el ZIP se guarda fuera del sistema.
 - **Tiene nombres, teléfonos, direcciones y plata de clientes.** No se sube al repo ni se manda por canales abiertos.
+
+### El cierre del mes pasado (8/12/2026)
+
+El dueño, el 8 de diciembre: "Ya rectifiqué noviembre. Pero no me dio chance de descargar para imprimir todo. ¿Qué hago?" El botón funcionaba solo el último día del mes y estaba apagado hasta el 31/12. Un mes se termina de corregir cuando ya empezó el siguiente, así que el cierre no puede depender de un solo día.
+
+- **Qué cierre toca cada día.** El último día del mes, el de ese mes. Cualquier otro día, el del mes pasado. El botón dice cuál: "Descargar el cierre de noviembre de 2026". Ya no hay un día en que esté apagado.
+- **Se puede repetir.** Si después de bajarlo se corrige algo, se vuelve a bajar: sale otra vez con el mismo nombre de mes y con el sistema como está en ese momento.
+- **Qué dice la pantalla.** En ámbar, que ese cierre todavía no se bajó; en verde, cuándo se bajó ("se bajó hoy a las 10:22", "se bajó el 08/12/2026 a las 10:22"). Debajo, desde qué día se baja el de este mes. Después de descargar, el renglón cambia solo, sin recargar la pantalla.
+- **El archivo y la hoja para imprimir lo dicen.** El ZIP se llama como el mes que cierra (`blackstones-cierre-2026-11.zip`); la hoja y el `LEEME.txt` dicen "Cierre de noviembre de 2026", de qué día y hora es la foto y que se bajó después de fin de mes.
+- **Qué archivadas entran.** Las que se archivaron desde la primera vez que se bajó el cierre anterior (el del último mes que se bajó). Así una obra archivada sale siempre en el primer cierre que se baja después de archivarla, se baje tarde o se saltee un mes. Repetir la bajada de un cierre no corre esa fecha: lo que se archivó entre una bajada y la otra sale en las dos, la repetida y el cierre siguiente. Se prefirió que una obra pueda salir dos veces a que pueda no salir.
+- **De dónde sale cuándo se bajó cada cierre.** Del registro de acciones, que es donde `cierre-mes.php` lo deja anotado al terminar (`que=cierre_del_mes_AAAA-MM`). No hay un archivo nuevo. Se leen los registros de los últimos 14 meses: una archivada dura un año, así que un cierre más viejo ya no cambia qué entra. Si esa línea faltara, el cierre siguiente traería archivadas de más, nunca de menos.
+- **Lo que no cambia.** Solo administradores. El contenido del ZIP. El recordatorio "Bajar el cierre", que sigue apagado y, si un día se prende, habla solo del último día.
+
+Lo que eligió quien lo hizo, y espera al dueño, está en el decision log: `01-strategy/decision-log/2026-12-08-el-cierre-del-mes-pasado.md`.
 
 ### Lo que el cierre del mes no cubre
 

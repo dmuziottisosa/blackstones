@@ -3,13 +3,25 @@
 // cierre-mes.php — El cierre del mes: bajar TODO en un archivo
 // ============================================================
 // Idea del dueño (18/11/2026): al final de cada mes se baja todo y se guarda dos veces, una copia
-// en físico y otra en digital. El botón solo funciona el ÚLTIMO DÍA DEL MES (28, 29, 30 o 31) y
-// baja una foto del sistema tal como está en ese momento.
+// en físico y otra en digital. El cierre de un mes se baja desde su ÚLTIMO DÍA (28, 29, 30 o 31) y
+// trae una foto del sistema tal como está en el momento en que se baja.
+//
+// EL CIERRE NO SE PIERDE SI ESE DÍA NO SE BAJÓ (dueño, 8/12/2026: "ya rectifiqué noviembre, pero no me dio
+// chance de descargar para imprimir todo; ¿qué hago?"). Hasta ese día el botón funcionaba solo el último día
+// del mes. Ahora: el último día del mes se baja el cierre de ese mes; cualquier otro día, el del mes pasado,
+// las veces que haga falta (un mes se termina de corregir cuando ya empezó el siguiente). Sale con el nombre
+// del mes que cierra y con el sistema como está el día en que se baja.
+// Cuándo se bajó cada cierre lo dice el registro, que es donde este archivo lo deja anotado.
 //
 // Solo administradores (permiso "reportes"). La pantalla es /presupuestos/reportes.php.
-//   GET                 → { ok, hoy, cierre, habilitado, mes, fichas, archivadas_mes, contratos,
-//                           presupuestos, planos, entregas, bachas, mb:{base,planos,entregas,bachas} }
-//   GET ?bajar=1&planos=1&entregas=1&bachas=0  → el ZIP (409 si hoy no es el último día del mes)
+//   GET                 → { ok, hoy, cierre, habilitado, atrasado, bajado, desde, mes, mes_hoy, fichas,
+//                           archivadas_mes, contratos, presupuestos, planos, entregas, bachas,
+//                           mb:{base,planos,entregas,bachas} }
+//                         mes: el mes que se cierra · atrasado: es el del mes pasado (hoy no es el último día)
+//                         bajado: cuándo se bajó ese cierre por última vez ("AAAA-MM-DD HH:MM:SS", o "")
+//                         desde: el día del cierre anterior · cierre: el último día de este mes
+//                         habilitado: siempre true (queda para la pantalla de antes del 8/12/2026)
+//   GET ?bajar=1&planos=1&entregas=1&bachas=0  → el ZIP
 //
 // Qué trae el ZIP:
 //   LEEME.txt                  qué es y cómo se usa
@@ -20,8 +32,14 @@
 //                              contrato y, si se tildan, planos, fotos de entrega y fotos de bacha
 //   datos/                     los archivos del sistema tal cual, para poder reconstruirlo
 //
-// Qué obras entran: las que están vivas en el tablero y las que se archivaron en el mes que se
-// cierra (las archivadas antes ya salieron en el cierre de su mes).
+// Qué obras entran: las que están vivas en el tablero y las que se archivaron DESDE EL CIERRE ANTERIOR
+// (la primera vez que se bajó el cierre del último mes que se bajó antes de este). Así una obra archivada
+// sale siempre en el primer cierre que se baja después de archivarla: ninguna se queda afuera si un cierre se
+// baja tarde o no se baja. Volver a bajar el mismo cierre no corre esa fecha: trae lo mismo y lo que se haya
+// archivado después, que sale también en el cierre siguiente (mejor dos veces que ninguna).
+// Si nunca se bajó un cierre, van todas las archivadas.
+// (Hasta el 8/12/2026 entraban "las archivadas en el mes": la que se archivaba el último día después de bajar
+// el cierre, o en un mes cuyo cierre no se bajó, no salía en ninguno.)
 // No trae el archivo de usuarios: tiene las contraseñas, y este ZIP se guarda fuera del sistema.
 // ============================================================
 
@@ -39,11 +57,42 @@ function bs_cierre_hoy() {
     if (php_sapi_name() === 'cli-server' && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)getenv('BS_FECHA_PRUEBA'))) return getenv('BS_FECHA_PRUEBA');
     return date('Y-m-d');
 }
+// Cuándo se bajó el cierre de cada mes: ['2026-11' => ['primera' => '2026-11-30 18:02:11', 'ultima' => '2026-12-08 10:22:31'], ...].
+// Sale del registro: al bajar un cierre queda anotado "que=cierre_del_mes_AAAA-MM", con su hora de Argentina.
+// Se leen solo los registros de los últimos 14 meses: una obra archivada dura un año, así que un cierre más
+// viejo ya no cambia qué entra, y la consulta no se hace más lenta con los años.
+function bs_cierre_bajados($hoy) {
+    $out = [];
+    $tope = date('Y-m', strtotime(substr($hoy, 0, 7) . '-01 -14 months'));
+    foreach (@glob(dirname(auth_usuarios_archivo()) . '/registro-*.log') ?: [] as $f) {
+        if (!preg_match('/registro-(\d{4}-\d{2})\.log$/', $f, $n) || strcmp($n[1], $tope) < 0) continue;
+        $txt = (string)@file_get_contents($f);
+        if (strpos($txt, "\tcierre-mes.php\t") === false) continue;
+        // fecha y hora · quién · archivo · permiso · datos
+        if (!preg_match_all('/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\t[^\t\n]*\tcierre-mes\.php\t[^\t\n]*\t[^\t\n]*que=cierre_del_mes_(\d{4}-\d{2})/m', $txt, $mm, PREG_SET_ORDER)) continue;
+        foreach ($mm as $m) {
+            if (!isset($out[$m[2]])) $out[$m[2]] = ['primera' => $m[1], 'ultima' => $m[1]];
+            if (strcmp($m[1], $out[$m[2]]['primera']) < 0) $out[$m[2]]['primera'] = $m[1];
+            if (strcmp($m[1], $out[$m[2]]['ultima']) > 0) $out[$m[2]]['ultima'] = $m[1];
+        }
+    }
+    return $out;
+}
 $HOY = bs_cierre_hoy();
 $CIERRE = date('Y-m-t', strtotime($HOY)); // último día de este mes
-$MES = substr($HOY, 0, 7);
 $MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-$MES_TXT = $MESES[intval(substr($HOY, 5, 2)) - 1] . ' de ' . substr($HOY, 0, 4);
+// Qué cierre toca hoy: el último día del mes, el de este mes; cualquier otro día, el del mes pasado.
+$ATRASADO = $HOY !== $CIERRE;
+$MES = $ATRASADO ? date('Y-m', strtotime(substr($HOY, 0, 7) . '-01 -1 day')) : substr($HOY, 0, 7);
+$MES_TXT = $MESES[intval(substr($MES, 5, 2)) - 1] . ' de ' . substr($MES, 0, 4);
+$BAJADOS = bs_cierre_bajados($HOY);
+$BAJADO = (string)($BAJADOS[$MES]['ultima'] ?? ''); // la última vez que se bajó el cierre que toca hoy
+// Desde cuándo se miran las archivadas: la PRIMERA vez que se bajó el cierre del último mes, anterior al que
+// se cierra, que se bajó. (La primera y no la última: repetir una bajada no tiene que dejar afuera del cierre
+// siguiente lo que se archivó entre una y otra.)
+$DESDE = ''; $bs_mes_ant = '';
+foreach ($BAJADOS as $bs_m => $bs_b) { if (strcmp((string)$bs_m, $MES) < 0 && strcmp((string)$bs_m, $bs_mes_ant) > 0) { $bs_mes_ant = (string)$bs_m; $DESDE = $bs_b['primera']; } }
+$DESDE_TS = $DESDE !== '' ? (int)strtotime($DESDE) : 0;
 
 // ---------- juntar todo ----------
 $tablero = bs_tablero_leer();
@@ -75,7 +124,7 @@ foreach (@scandir(BS_CLIENTES_DIR) ?: [] as $f) {
         $archivada = $bs_ea ? date('Y-m-d', $bs_ea) : '';
         $key = $nro . '-' . intval($cot['sub'] ?? 0);
         if ($estado === 'entregado' && !isset($tablero['obras'][$key])) continue;   // un entregado histórico, sin ficha
-        if (!($estado === 'aprobado' || ($archivada !== '' && substr($archivada, 0, 7) === $MES))) continue;
+        if (!($estado === 'aprobado' || ($bs_ea && $bs_ea >= $DESDE_TS))) continue; // viva, o archivada desde el cierre anterior
         $obra = array_merge(bs_tablero_obra_vacia(), (array)($tablero['obras'][$key] ?? []));
         $manual = !empty($cot['manual']);
         $con = $contrato_de[$key] ?? null;
@@ -137,13 +186,14 @@ $vivas = count(array_filter($fichas, function ($f) { return $f['archivada'] === 
 $n_contratos = count(array_filter($contratos, function ($c) { return empty($c['borrado']); }));
 
 if (empty($_GET['bajar'])) {
-    bs_ok(['hoy' => $HOY, 'cierre' => $CIERRE, 'habilitado' => $HOY === $CIERRE, 'mes' => $MES_TXT,
+    bs_ok(['hoy' => $HOY, 'cierre' => $CIERRE, 'habilitado' => true, 'atrasado' => $ATRASADO, 'mes' => $MES_TXT,
+        'mes_hoy' => $MESES[intval(substr($HOY, 5, 2)) - 1] . ' de ' . substr($HOY, 0, 4),
+        'bajado' => $BAJADO, 'desde' => substr($DESDE, 0, 10),
         'fichas' => $vivas, 'archivadas_mes' => count($fichas) - $vivas, 'contratos' => $n_contratos,
         'presupuestos' => count($archivos['presupuesto']), 'planos' => count($archivos['plano']), 'entregas' => count($archivos['entrega']), 'bachas' => count($archivos['bacha']),
         'mb' => ['base' => $mb($archivos['presupuesto']), 'planos' => $mb($archivos['plano']), 'entregas' => $mb($archivos['entrega']), 'bachas' => $mb($archivos['bacha'])]]);
 }
 
-if ($HOY !== $CIERRE) bs_error('El cierre del mes se baja el último día del mes: el ' . $dia($CIERRE) . '.', 409);
 if (!class_exists('ZipArchive')) bs_error('El servidor no puede armar el archivo (falta ZipArchive).', 500);
 $quiero = ['presupuesto' => true, 'plano' => !empty($_GET['planos']), 'entrega' => !empty($_GET['entregas']), 'bacha' => !empty($_GET['bachas'])];
 
@@ -180,7 +230,7 @@ $html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Black
     . 'table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #bbb;padding:4px 7px;text-align:left;vertical-align:top}th{width:150px;background:#f1f1f1;font-weight:bold}'
     . 'h3{font-size:14px;margin:14px 0 4px}.hist td{border:0;border-bottom:1px solid #ddd;padding:2px 6px}.fotos img{max-width:48%;max-height:330px;margin:4px 1% 4px 0;border:1px solid #999}'
     . '.ind td{padding:3px 7px}@media print{body{margin:10mm}a{color:#111;text-decoration:none}}</style></head><body>'
-    . '<h1>BlackStones · Cierre de ' . $h($MES_TXT) . '</h1><p class="sub">Foto del sistema del ' . $h($dia($HOY)) . ' a las ' . date('H:i') . '. ' . $vivas . ' obras en el tablero, ' . (count($fichas) - $vivas) . ' archivadas en el mes, ' . $n_contratos . ' contratos.</p>'
+    . '<h1>BlackStones · Cierre de ' . $h($MES_TXT) . '</h1><p class="sub">Foto del sistema del ' . $h($dia($HOY)) . ' a las ' . date('H:i') . '. ' . ($ATRASADO ? 'Es el cierre de ' . $h($MES_TXT) . ', bajado después de fin de mes. ' : '') . $vivas . ' obras en el tablero, ' . (count($fichas) - $vivas) . ' archivadas ' . ($DESDE !== '' ? 'desde el cierre anterior (' . $h($dia($DESDE)) . ')' : '(todas: es el primer cierre)') . ', ' . $n_contratos . ' contratos.</p>'
     . '<div class="obra"><h3>Índice</h3><table class="ind"><tr><th style="width:auto">N°</th><th style="width:auto">Nombre y apellido</th><th style="width:auto">Etapa</th><th style="width:auto">Material</th><th style="width:auto">Saldo a mirar en</th></tr>';
 foreach ($fichas as $fi) $html .= '<tr><td>' . $h($fi['nro'] ?: 'Sin N°') . '</td><td>' . $h($fi['nombre']) . '</td><td>' . $h($fi['etapa']) . '</td><td>' . $h($fi['material']) . '</td><td>' . ($fi['contrato'] ? 'contratos.csv' : 'sin contrato') . '</td></tr>';
 $html .= '</table></div>';
@@ -213,11 +263,11 @@ $cabeza = substr($html, 0, strpos($html, '<body>') + 6); // el mismo encabezado 
 foreach ($fichas as $fi) $html .= $hoja($fi, false);
 $html .= '</body></html>';
 
-$leeme = "BLACKSTONES · CIERRE DE " . mb_strtoupper($MES_TXT, 'UTF-8') . "\r\nFoto del sistema del " . $dia($HOY) . " a las " . date('H:i') . ".\r\n\r\n"
+$leeme = "BLACKSTONES · CIERRE DE " . mb_strtoupper($MES_TXT, 'UTF-8') . "\r\nFoto del sistema del " . $dia($HOY) . " a las " . date('H:i') . "." . ($ATRASADO ? " Se bajo despues de fin de mes: muestra el sistema como esta hoy." : "") . "\r\n\r\n"
     . "QUE HAY ACA\r\n- para-imprimir.html: abrilo con doble clic y mandalo a imprimir. Sale una hoja por obra.\r\n- fichas.csv y contratos.csv: se abren en Excel.\r\n"
     . "- fichas/: una carpeta por cliente, lista para guardar: su ficha (ficha.html, se abre e imprime sola), el presupuesto adjunto de su contrato" . ($quiero['plano'] ? ', sus planos' : '') . ($quiero['entrega'] ? ', sus fotos de entrega' : '') . ($quiero['bacha'] ? ', sus fotos de bacha' : '') . ".\r\n"
     . "- datos/: los archivos del sistema tal cual. Sirven para reconstruirlo si hiciera falta.\r\n\r\n"
-    . "QUE OBRAS ENTRAN\r\nLas " . $vivas . " que estan en el tablero y las " . (count($fichas) - $vivas) . " que se archivaron este mes. Las archivadas antes salieron en el cierre de su mes.\r\n\r\n"
+    . "QUE OBRAS ENTRAN\r\nLas " . $vivas . " que estan en el tablero y las " . (count($fichas) - $vivas) . " archivadas " . ($DESDE !== '' ? "desde el cierre anterior (bajado el " . $dia($DESDE) . "). Las archivadas antes salieron en ese cierre o en uno anterior." : "(todas: es el primer cierre que se baja).") . " Cada obra archivada sale en un solo cierre: el primero que se baja despues de archivarla.\r\n\r\n"
     . "COMO GUARDARLO\r\nDos copias: una impresa (para-imprimir.html y lo que haga falta de cada carpeta) y otra digital, en un lugar que no sea esta computadora.\r\n"
     . "Este archivo tiene nombres, telefonos, direcciones y plata de clientes: no se manda por canales abiertos.\r\nNo trae los usuarios ni sus contrasenas.\r\n";
 
@@ -243,7 +293,7 @@ foreach ([[BS_CLIENTES_DIR, 'clientes'], [BS_TABLERO_DIR, 'tablero'], [BS_CONTRA
     foreach (@scandir($d[0]) ?: [] as $f) { if (preg_match('/^[\w.-]+\.json$/', $f) && is_file($d[0] . '/' . $f) && filesize($d[0] . '/' . $f) < 8 * 1048576) { $zip->addFile($d[0] . '/' . $f, 'datos/' . $d[1] . '/' . $f); $n_datos++; } }
 }
 if (!$zip->close() || !is_file($tmp) || filesize($tmp) === 0) { @unlink($tmp); bs_error('No se pudo cerrar el archivo.', 500); }
-if (function_exists('auth_registrar')) auth_registrar('reportes', ['que' => 'cierre del mes ' . $MES, 'fichas' => count($fichas), 'bytes' => filesize($tmp)]);
+if (function_exists('auth_registrar')) auth_registrar('reportes', ['que' => 'cierre del mes ' . $MES, 'fichas' => count($fichas), 'bytes' => filesize($tmp)] + ($ATRASADO ? ['atrasado' => 'si'] : []));
 
 while (ob_get_level()) ob_end_clean();
 header('Content-Type: application/zip');
