@@ -50,7 +50,8 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
             if ($a === 'check') { $l = $tildes[$d['tilde'] ?? ''] ?? ''; $v = $d['valor'] ?? null; return ($v === null ? 'Tildó o destildó' : (in_array($v, ['si', '1', 'true'], true) ? 'Tildó' : 'Destildó')) . ($l !== '' ? ' "' . $l . '"' : ' un ítem'); }
             if ($a === 'mover') return 'Pasó la obra a ' . ($etapas[$d['etapa'] ?? ''] ?? 'otra etapa');
             if ($a === 'fecha') return !empty($d['fecha']) ? 'Puso el turno: ' . implode('/', array_reverse(explode('-', $d['fecha']))) . (!empty($d['hora']) ? ' ' . str_replace('_', ':', $d['hora']) . ' hs' : '') : (array_key_exists('fecha', $d) ? 'Le sacó el turno' : 'Cambió el turno');
-            if ($a === 'plazo') return 'Cambió el plazo de entrega';
+            if ($a === 'plazo') return ($d['desde'] ?? '') === 'contrato' ? 'Cambió el plazo de entrega desde su contrato' : 'Cambió el plazo de entrega';
+            if ($a === 'sena_fecha') return 'La fecha de la seña de la ficha se puso al día con la de su contrato (automático)';
             if ($a === 'nota') return 'Cambió la nota';
             if ($a === 'bacha') return ($d['desde'] ?? '') === 'contrato' ? 'Cambió la pileta de la ficha desde su contrato' : 'Anotó la bacha';
             if ($a === 'borrar') return 'Borró la ficha';

@@ -412,6 +412,8 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 @media(max-width:639px){.campo.oculto,.campo.junto+.campo.oculto{display:none}} /* el segundo: le gana al display:flex de arriba */
 .campo.cot input{max-width:220px}
 .pista{margin-top:8px;font-size:12.5px;color:var(--text3)}
+.pista .lnk{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--text2);text-decoration:underline;cursor:pointer}
+.pista .lnk[hidden]{display:none}
 .pista.baja{color:var(--amb);font-weight:600}
 .pista[hidden]{display:none}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
@@ -449,6 +451,10 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .lista-c li b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere;white-space:pre-line} /* la nota del tablero se lee con sus renglones (los automáticos van uno debajo del otro) */
 .modal .btns{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));padding:14px var(--mp) var(--mp);border-radius:0 0 var(--radius) var(--radius)}
 .modal .btns button{padding:9px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card)}
+/* El pie de la ventana del contrato: los botones con un aviso arriba. Es el pie el que queda fijo, no los botones. */
+.modal .m-pie{position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));padding:0 var(--mp);border-radius:0 0 var(--radius) var(--radius)}
+.modal .m-pie .btns{position:static;margin:0;padding:14px 0 var(--mp);background:none;border-radius:0}
+.modal .m-pie .pista{margin:0;padding-top:12px;line-height:1.45}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
 [data-theme="dark"] .modal .btns .ok{background:var(--gd);color:#1A1816;border-color:var(--gd)}
 .modal .btns .ok.peligro,[data-theme="dark"] .modal .btns .ok.peligro{background:var(--red);border-color:var(--red);color:#fff}
@@ -494,6 +500,7 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .btn.chico{padding:10px 14px;font-size:13px}
   .mes button{height:42px;min-width:42px}
   .opc button{padding:12px 6px}
+  .pista .lnk{padding:13px 0;display:inline-block} /* 44 px de alto para el dedo */
   .pago button{width:40px;height:40px}
 }
 /* Tablet acostada (auditoría del 18/11/2026): es ancha como una compu, así que no le tocan las reglas de arriba,
@@ -507,6 +514,7 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .mes button{height:42px;min-width:42px}
   .pago button{width:40px;height:40px}
   .opc button{padding:12px 6px}
+  .pista .lnk{padding:13px 0;display:inline-block} /* 44 px de alto para el dedo */
   .campo input,.campo select,.campo textarea,.buscar input{font-size:16px}
   .modal .btns button{padding:11px 18px;font-size:14px}
 }
@@ -668,6 +676,7 @@ const RESUMEN=!!YO.puede.contratos_resumen; // sin esto no se arma el resumen de
 const API='/calculadora/api/contratos.php',API_T='/calculadora/api/tablero.php',API_CARGAR='/calculadora/api/tablero-cargar.php',API_EDITAR='/calculadora/api/tablero-editar.php',API_DEL='/calculadora/api/delete.php',API_COLORES='/calculadora/api/colors-db.php',API_ADJ='/calculadora/api/contratos-adjunto.php',API_PAP_T='/calculadora/api/tablero-papelera.php';
 let CONTRATOS=[],CARDS={},ETAPAS={},HOY='',TABLERO_OK=false,q='';
 let SIN_MED='Sin medición'; // la opción del medidor en una ficha que se retira (viene del tablero)
+let PLAZO_RET=12; // los días corridos que se prometen para retirar (viene del tablero)
 let VENDEDORES=[],PROCEDENCIAS=[];
 let EN_PAPELERA=0; // contratos borrados que todavía se pueden recuperar (30 días) // listas cerradas: las manda el servidor (se editan en contratos.php)
 let mes=''; // mes a la vista, 'YYYY-MM' (por la fecha del contrato)
@@ -1047,11 +1056,12 @@ async function cargar(){
     $('papB').hidden=!EN_PAPELERA;$('papB').textContent='Papelera · '+EN_PAPELERA;
     if(!mes)mes=HOY.slice(0,7);
     TABLERO_OK=!!t;CARDS={};ETAPAS={};
-    if(t){t.cards.forEach(k=>{CARDS[k.key]=k;});t.etapas.forEach(e=>{ETAPAS[e.id]=e.titulo;});SIN_MED=t.sin_medicion||SIN_MED;}
+    if(t){t.cards.forEach(k=>{CARDS[k.key]=k;});t.etapas.forEach(e=>{ETAPAS[e.id]=e.titulo;});SIN_MED=t.sin_medicion||SIN_MED;PLAZO_RET=t.plazo_retira||PLAZO_RET;}
     $('err').hidden=true;
     dibujar();
     pasarNros();
     pasarRetira();
+    pasarSenaFecha();
     pasarNombres();
     traerDeFichas();
   }catch(e){$('err').textContent=e.message;$('err').hidden=false;$('lista').innerHTML='<div class="vacio">No se pudo cargar la lista.</div>';}
@@ -1093,6 +1103,23 @@ async function pasarRetira(){
   }
   pasandoRetira=false;
   if(hubo)dibujar();
+}
+// El día de la seña de la ficha sigue al del contrato, que es donde manda la plata (dueño, 9/12/2026: "en el
+// calendario, en la ficha, necesito ver las fechas de seña"; el calendario no lee contratos: lee la ficha). Vale
+// solo cuando es la misma seña (misma moneda y mismo monto) y lo que cambia es el día: una seña que entró por el
+// contrato y llegó al tablero otro día, o una fecha que se corrigió acá. No toca ningún monto.
+let pasandoSenaF=false;
+async function pasarSenaFecha(){
+  if(!EDITA||!TABLERO_OK||pasandoSenaF)return;
+  const cambios=[];
+  CONTRATOS.forEach(c=>{const k=cardDe(c),s=c.sena,t=k&&k.sena;
+    if(s&&t&&typeof k.sena_fecha==='string'&&s.moneda===t.moneda&&Math.abs(s.monto-t.monto)<1&&/^\d{4}-\d{2}-\d{2}$/.test(s.fecha||'')&&s.fecha<=HOY&&s.fecha!==k.sena_fecha)cambios.push([k,s.fecha]);});
+  if(!cambios.length)return;
+  pasandoSenaF=true;
+  for(const x of cambios){
+    try{await pedir(API_T,{cliente_nro:x[0].cliente_nro,sub:x[0].sub,accion:'sena_fecha',fecha:x[1]});x[0].sena_fecha=x[1];}catch(e){}
+  }
+  pasandoSenaF=false;
 }
 // El contrato completa lo que le falta a su ficha: nombre, teléfono y dirección (dueño, 17 y 18/11/2026).
 // Un presupuesto hecho sin saber el nombre trae el teléfono en su lugar y casi nunca trae la dirección:
@@ -1471,8 +1498,9 @@ function abrirFicha(id){
   const dif=c?senaDif(c):null;
   F={id:c?c.id:'',factura:c?c.factura:'',muebles:c?c.muebles:'',retira:c?(c.retira||''):'',bacha:c?v.bacha:'',pagos:c?(c.pagos||[]).slice():[],fijo:fijo,
      // con qué material y qué pileta abre la ventana: a la ficha viaja solo lo que la persona cambió acá
-     abre:{material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():''},
+     abre:{material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():'',plazo:k&&EDITA?plazoDe(k).valor:null},
      modelos:{}, // el modelo escrito para cada pileta (nuestra / del cliente), mientras la ventana está abierta
+     fechaAntes:c?String(c.fecha||''):'', // la fecha con la que el contrato está guardado: si al guardar va a ser otra, se avisa
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
   const val=x=>esc(x==null?'':x);
@@ -1500,7 +1528,8 @@ function abrirFicha(id){
     +'<label class="campo">Ctto paralelo<input id="fCttoP" value="'+val(c&&c.contrato_paralelo)+'" placeholder="0815" autocomplete="off"></label></div>'
     +'<div class="pres"><div><span class="t">Enlace con Presupuestos</span><div class="lin" id="pEst"></div></div><div><span class="t">Presupuesto adjunto</span><div class="lin" id="pArch"></div></div></div>'
     +'<input type="file" id="fArchivo" accept=".pdf,.xlsx,.xls,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>'
-    +'<div class="dos"><label class="campo">Fecha del contrato<input id="fFecha" type="date" value="'+val(c?c.fecha:(mes===HOY.slice(0,7)?HOY:mes+'-01'))+'"></label>'
+    // Con seña, esta fecha no se escribe: es la de la seña (atarFecha). Sin seña se pone a mano, como siempre.
+    +'<div class="dos"><label class="campo">Fecha del contrato <i id="fFechaI" hidden>· la marca la seña</i><input id="fFecha" type="date" value="'+val(c?c.fecha:(mes===HOY.slice(0,7)?HOY:mes+'-01'))+'"></label>'
     +'<label class="campo">Vendedor'+selHtml('fVend',VENDEDORES,c?c.vendedor:'')+'</label></div>'
     +'<div class="dos"><label class="campo">Procedencia'+selHtml('fProc',PROCEDENCIAS,c?c.procedencia:'')+'</label>'
     +'<label class="campo">Material<input id="fMat" value="'+val(v.material)+'" list="catalogo" autocomplete="off" placeholder="Color, o Por definir"></label></div>'
@@ -1530,13 +1559,68 @@ function abrirFicha(id){
     +'<div class="campo">Pileta'+opcHtml('bacha',[['nuestra','Nuestra'],['cliente','Del cliente'],['no','No lleva']],F.bacha)+'</div>'
     // el modelo se anota si la pileta es nuestra o del cliente (de la del cliente, si se sabe: como en el tablero)
     +'<label class="campo" id="cModelo"'+(conModelo(F.bacha)?'':' hidden')+'>Modelo de pileta <i id="fModeloI"'+(F.bacha==='cliente'?'':' hidden')+'>· si se sabe</i><input id="fModelo" value="'+val(conModelo(v.bacha)?v.bacha_modelo:'')+'" maxlength="80" autocomplete="off" placeholder="Ej: Johnson E37, 37 × 34"></label>'
+    +(k&&EDITA?plazoCampo(k):'')
     +(c&&c.enlace?'':'<label class="campo">Medición coordinada <i>· si ya tiene día</i><input id="fMedicion" type="date" value="'+val(c&&c.medicion)+'"></label>');
-  h+='<div class="m-err" id="mErr" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div>';
+  // El pie de la ventana: los botones y, arriba de ellos, el aviso de que al guardar el contrato cambia de fecha
+  // (atarFecha). Va ahí porque es lo que va a hacer "Guardar", y queda a la vista con la ventana en cualquier lugar.
+  h+='<div class="m-err" id="mErr" hidden></div><div class="m-pie"><div class="pista baja" id="fFechaP" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div></div>';
   abrirModal(h,false,true);
   pintarPagos();
+  atarFecha(false);
   crecerNota();
   pintarTel(false);
   pintarPres();
+  // El plazo: el botón de al lado del texto lleva el campo al día propuesto (como en el calendario). Se esconde cuando
+  // el campo ya dice ese día y, en la que no se retira, también cuando está vacío: vacío ya es "el plazo normal".
+  if($('fPlz')){
+    const pl=plazoDe(k),ver=()=>{const v=$('fPlz').value;$('fPlzN').hidden=k.retira?v===pl.sug:(!v||v===pl.sug);};
+    $('fPlz').addEventListener('input',ver);
+    $('fPlzN').addEventListener('click',()=>{$('fPlz').value=pl.sug;ver();});
+    ver();
+  }
+}
+// EL DÍA DE LA SEÑA ES EL QUE MARCA EL DÍA DEL CONTRATO (dueño, 9/12/2026). Con seña, "Fecha del contrato" no se
+// escribe: muestra la de la seña y la sigue; para cambiarla se cambia "Fecha de la seña". Sin seña se pone a mano,
+// como siempre. La regla la aplica el servidor (bs_contrato_fecha_de_sena); acá se ve antes de guardar.
+//   - Al escribir el monto de una seña que no tenía día: en un contrato nuevo es del día del contrato (son el
+//     mismo); en uno que ya existía es de hoy, que es cuando se la está cargando.
+//   - Un contrato ya cargado con las dos fechas distintas no se movió solo: al abrirlo acá se avisa, en ámbar y
+//     en el pie de la ventana (arriba de "Guardar", que es quien lo va a hacer), que al guardar pasa al día de la
+//     seña, y que si la seña fue otro día se corrige esa. El mismo aviso sale si acá se le cambia el día a la seña.
+function atarFecha(porMonto){
+  const f=$('fFecha'),sf=$('fSenF');
+  if(!F||!f||!sf)return;
+  const con=num($('fSen').value)>0;
+  if(con&&porMonto&&!sf.value)sf.value=F.id?HOY:(f.value||HOY);
+  if(con&&sf.value)f.value=sf.value;
+  f.readOnly=con;
+  $('fFechaI').hidden=!con;
+  const a=F.fechaAntes,cambia=con&&!!a&&!!f.value&&f.value!==a,p=$('fFechaP');
+  p.hidden=!cambia;
+  if(cambia)p.textContent='Al guardar, el contrato pasa del '+fch(a)+' al '+fch(f.value)+', que es el día de la seña. Si la seña fue otro día, cambiá "Fecha de la seña".';
+}
+// El plazo de entrega de la ficha, también desde el contrato (dueño, 9/12/2026: "tanto en calendario como ficha
+// relación de contrato debo poder definir el plazo de entrega, sincronizado con el tablero"). No es un dato del
+// contrato: es el plazo de la ficha, el mismo que se pone en el calendario. Al guardar viaja al tablero (accion
+// "plazo") y de ahí lo leen las tres pantallas. Dice lo mismo que la ventana del calendario.
+function masDias(iso,n){const p=iso.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Qué día muestra el campo, cuál propone y cómo lo dice. La que se retira no tiene "plazo normal": su plazo se define
+// (es su tilde "Plazo de entrega" del tablero), y para retirar se prometen 12 días corridos, que es lo que propone el
+// tablero; hasta que se define, el campo va vacío. Es lo mismo que dice la ventana del calendario (plazoDe en
+// calendario.php): si se toca una, se toca la otra.
+function plazoDe(k){
+  if(k.retira){
+    const sug=masDias(k.medido_at||HOY,PLAZO_RET);
+    return {valor:k.plazo_manual?(k.limite||''):'',sug:sug,boton:'Usar ese día',
+      txt:'Para retirar se prometen '+PLAZO_RET+' días corridos desde '+(k.medido_at?'la medición':'hoy')+': '+fch(sug)+'.'};
+  }
+  return {valor:k.limite||'',sug:k.limite_auto||'',boton:'Volver al plazo normal',
+    txt:k.limite_auto?'Plazo normal: '+fch(k.limite_auto)+' ('+k.plazo_dias+' días corridos desde la medición).':'Todavía no se midió: el plazo normal se calcula al medir ('+k.plazo_dias+' días corridos).'};
+}
+function plazoCampo(k){
+  const pl=plazoDe(k);
+  return '<label class="campo" id="cPlz">Plazo de entrega <i>· el mismo del tablero y del calendario</i><input id="fPlz" type="date" value="'+esc(pl.valor)+'"></label>'
+    +'<div class="pista" id="fPlzP">'+esc(pl.txt)+' <button type="button" class="lnk" id="fPlzN" hidden>'+pl.boton+'</button></div>';
 }
 function datosForm(){
   const g=id=>$(id)?$(id).value.trim():'';
@@ -1694,7 +1778,7 @@ async function guardar(){
   // a la ficha (dueño, 7/12/2026): si el tablero no los toma (por ejemplo, falta el modelo de una pileta que ya
   // está en el taller), no se guarda nada y el error se lee en esta ventana. El tablero agrega solo el renglón a la
   // nota de la ficha y lo devuelve en "renglon". Viaja lo que la persona cambió, no lo que ya estaba.
-  const pasaron=[];let anotado=false;
+  const pasaron=[];let anotado=false,plazoPaso=false;
   if(key&&CARDS[key]&&F.abre){
     const p=key.split('-'),base={cliente_nro:p[0],sub:+p[1],desde_contrato:true};
     if(d.bacha!==F.abre.bacha||d.bacha_modelo!==F.abre.modelo){
@@ -1706,7 +1790,14 @@ async function guardar(){
       const j=await pedir(API_EDITAR,Object.assign({material:d.material},base));
       F.abre.material=d.material;pasaron.push('el material');if(j.renglon)anotado=true;
     }
+    // El plazo de entrega vive en la ficha: si acá se cambió, va a la ficha (es el mismo dato del calendario).
+    if($('fPlz')&&F.abre.plazo!=null&&$('fPlz').value!==F.abre.plazo){
+      await pedir(API_T,Object.assign({accion:'plazo',fecha:$('fPlz').value},base));
+      F.abre.plazo=$('fPlz').value;plazoPaso=true;
+    }
   }
+  // Con seña, la fecha del contrato es la de la seña: si con este guardado un contrato ya cargado cambia de fecha, se dice.
+  const fechaPaso=!!id&&d.sena_monto>0&&!!F.fechaAntes&&/^\d{4}-\d{2}-\d{2}$/.test(d.fecha||'')&&d.fecha!==F.fechaAntes;
   const r=await pedir(API,Object.assign({accion:id?'editar':'crear'},id?{id:id}:{},d));
   let aviso='';
   // El presupuesto adjunto va después de guardar: un contrato nuevo recién ahí tiene dónde colgarlo.
@@ -1716,7 +1807,7 @@ async function guardar(){
   }catch(e){aviso=' El archivo no se pudo '+(nuevo?'subir':'quitar')+': '+e.message;}
   if(empujar){
     const p=key.split('-');
-    try{await pedir(API_T,{cliente_nro:p[0],sub:+p[1],accion:'check',clave:'sena',valor:true,monto:d.sena_monto,moneda:d.sena_moneda,solo_si_vacia:true});}
+    try{await pedir(API_T,{cliente_nro:p[0],sub:+p[1],accion:'check',clave:'sena',valor:true,monto:d.sena_monto,moneda:d.sena_moneda,fecha:d.sena_fecha,solo_si_vacia:true});} // con su fecha: el calendario la muestra
     catch(e){aviso=' La seña no se pudo tildar en el tablero: '+e.message;}
   }
   // "Se retira" viaja a la ficha enlazada (si por algo no llega, se vuelve a mandar al abrir esta página: pasarRetira).
@@ -1734,7 +1825,7 @@ async function guardar(){
   cerrarModal();
   if(/^\d{4}-\d{2}/.test(d.fecha||'')&&!llano(q).trim())mes=d.fecha.slice(0,7);
   const paso=pasaron.length?' '+(pasaron.length>1?'La pileta y el material pasaron':(pasaron[0]==='la pileta'?'La pileta pasó':'El material pasó'))+' a la ficha del tablero'+(anotado?', con su renglón en la nota.':'.'):'';
-  toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+paso+aviso);
+  toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+paso+(plazoPaso?' El plazo de entrega quedó guardado en la ficha del tablero.':'')+(fechaPaso?' La fecha del contrato pasó al '+fch(d.fecha)+', el día de la seña.':'')+aviso);
   await cargar();
   const cg=CONTRATOS.find(x=>x.id===r.id);
   if(cg&&fichaPara(cg))pedirEnlazar(cg.id);
@@ -1767,7 +1858,7 @@ async function enviar(id){
     const base={cliente_nro:nro,sub:sub};
     if(c.bacha)await pedir(API_T,Object.assign({accion:'bacha',origen:c.bacha,modelo:c.bacha_modelo},base)).catch(()=>falto.push('la pileta'));
     if(c.medicion)await pedir(API_T,Object.assign({accion:'fecha',fecha:c.medicion},base)).catch(()=>falto.push('la fecha de medición'));
-    if(c.sena)await pedir(API_T,Object.assign({accion:'check',clave:'sena',valor:true,monto:c.sena.monto,moneda:c.sena.moneda},base)).catch(()=>falto.push('la seña'));
+    if(c.sena)await pedir(API_T,Object.assign({accion:'check',clave:'sena',valor:true,monto:c.sena.monto,moneda:c.sena.moneda,fecha:c.sena.fecha||''},base)).catch(()=>falto.push('la seña'));
   }
   cerrarModal();
   toast(yaEstaba?'Ya estaba en el tablero: quedó enlazada con el tablero y el calendario.':('Cargada en Por medir: quedó enlazada con el tablero y el calendario.'+(falto.length?' Faltó copiar '+falto.join(', ')+': cargalo en el tablero.':'')));
@@ -1898,7 +1989,8 @@ function crearDeFicha(k){
   return pedir(API,{accion:'crear',cliente:k.nombre||'Sin nombre',telefono:telLindo(k.celular),direccion:k.direccion,material:k.material,
     nro:k.manual?'':k.cliente_nro+(k.sub>1?'-'+k.sub:''),fecha:HOY,bacha:k.bacha,bacha_modelo:conModelo(k.bacha)?k.bacha_modelo:'',
     retira:k.retira?'si':'', // la ficha ya se retiraba: su contrato nuevo lo dice, así no se lo saca
-    sena_monto:k.sena?k.sena.monto:0,sena_moneda:k.sena?k.sena.moneda:'ARS',enlace:{cliente_nro:k.cliente_nro,sub:k.sub}});
+    // la seña de la ficha, con su día: es el que marca el día del contrato (dueño, 9/12/2026)
+    sena_monto:k.sena?k.sena.monto:0,sena_moneda:k.sena?k.sena.moneda:'ARS',sena_fecha:(k.sena&&k.sena_fecha)||'',enlace:{cliente_nro:k.cliente_nro,sub:k.sub}});
 }
 async function crearUno(key){
   const k=CARDS[key];
@@ -2071,6 +2163,7 @@ $('modal').addEventListener('input',ev=>{
   if(id==='fSenC')ev.target.dataset.modo='manual'; // lo que escribe la persona es Manual, también si lo deja vacío
   if(F&&(id==='fSen'||id==='fSenM'))F.senaTocada=true; // en esta ventana se está cargando o cambiando la seña
   if(F&&(MONTOS[id]||id==='fSenM'))pintarPagos();
+  if(F&&(id==='fSen'||id==='fSenF'))atarFecha(id==='fSen'); // con seña, la fecha del contrato es la de la seña
 });
 // La tecla de decimal del teclado numérico escribe la coma de los centavos (el punto lo pone el campo, para los miles).
 $('modal').addEventListener('keydown',ev=>{
@@ -2086,6 +2179,7 @@ $('expB').addEventListener('click',exportarCSV);
 $('modal').addEventListener('change',ev=>{
   if(F&&ev.target.id==='fSenM')F.senaTocada=true;
   if(F&&(ev.target.id==='fSenM'||ev.target.id==='pComo'))pintarPagos();
+  if(F&&ev.target.id==='fSenF')atarFecha(false);
   if(ev.target.id==='fTel')pintarTel(true);
   if(F&&ev.target.id==='fArchivo'){
     const f=ev.target.files[0];

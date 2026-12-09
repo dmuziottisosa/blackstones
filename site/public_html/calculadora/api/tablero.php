@@ -15,6 +15,9 @@
 //                      { "clave": "sena", "valor": true, "monto": 250000, "moneda": "ARS" | "USD", "cotizacion": 1645 }
 //                      (la cotización es de la seña en dólares; dueño, 8/12/2026: "si es en USD, debe ponerse la
 //                      cotización del día"; viaja con la seña a su contrato)
+//                      Con "fecha": "2026-11-10" la seña queda con ese día y no con el de hoy: lo manda
+//                      Relación-Contrato cuando la seña es la del contrato, que ya tiene su fecha (9/12/2026).
+//                      Sin fecha es de hoy; si la ficha ya tenía seña y se corrige el monto, conserva su día.
 //                      Piso y ascensor pide cómo sube la pieza:
 //                      { "clave": "acceso", "valor": true, "modo": "pb" | "ascensor" | "escalera", "pisos": 3 }
 //                      La bacha pide de quién es:
@@ -31,7 +34,11 @@
 //                      En Por instalar el turno lleva hora: { "fecha": "2026-11-24", "hora": "09:30" }
 //     accion "nota"  → { "nota": "Falta la bacha" } ("" la borra; puede llevar saltos de línea)
 //     accion "plazo" → { "fecha": "2026-12-16" }   plazo de entrega puesto a mano ("" vuelve al calculado).
-//                      Lo usan el calendario y, en una ficha que se retira, el tilde "Plazo de entrega".
+//                      Lo usan el calendario, la ventana del contrato (dueño, 9/12/2026; con "desde_contrato")
+//                      y, en una ficha que se retira, el tilde "Plazo de entrega". Es un solo dato: el
+//                      'plazo' de la ficha. Si el día coincide con el plazo normal, queda el normal.
+//     accion "sena_fecha" → { "fecha": "2026-11-10" }   el día de la seña que la ficha ya tiene. Lo manda
+//                      Relación-Contrato cuando la seña es la misma y en el contrato figura con otro día.
 //     accion "retira" → { "valor": true | false }  la mesada se retira (dueño, 4/12/2026). El dato es del
 //                      contrato: lo manda Relación-Contrato. Cambia los tildes de Por medir y de Por
 //                      instalar de esa ficha (ver $BS_ETAPAS_RETIRA en _tablero.php).
@@ -184,10 +191,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     'hitos'       => $hitos,
                     // La seña solo la ve quien tiene permiso; al resto no le sale del servidor.
                     'sena'        => auth_puede('tablero_plata') ? bs_tablero_sena($obra) : null,
+                    // Qué día entró esa seña (dueño, 9/12/2026: se ve en la ficha del calendario).
+                    'sena_fecha'  => auth_puede('tablero_plata') ? bs_tablero_sena_fecha($obra) : '',
                     'acceso'      => bs_tablero_acceso($obra),
                     'bacha'       => in_array($obra['bacha'], ['nuestra', 'cliente', 'no'], true) ? $obra['bacha'] : '',
                     'bacha_modelo' => (string)($obra['bacha_modelo'] ?? ''),
-                    'equipo'      => array_values(array_intersect($BS_INSTALADORES, (array)$obra['equipo'])),
+                    // La que se retira no lleva instaladores (dueño, 9/12/2026): si le habían cargado alguno antes de
+                    // marcarla como retiro, no se manda a ninguna pantalla. No se borran: si deja de retirarse, vuelven.
+                    'equipo'      => bs_tablero_retira($obra) ? [] : array_values(array_intersect($BS_INSTALADORES, (array)$obra['equipo'])),
                     'fabrica'     => array_values(array_intersect($BS_FABRICADORES, (array)($obra['fabrica'] ?? []))),
                     'cortador'    => array_values(array_intersect($BS_CORTADORES, (array)($obra['cortador'] ?? []))),
                     'medidor'     => array_values(array_intersect(bs_tablero_personas_lista('medidor'), (array)($obra['medidor'] ?? []))),
@@ -255,15 +266,15 @@ $accion = (string)($body['accion'] ?? '');
 
 if (intval($cliente_nro) <= 0) bs_error('cliente_nro inválido');
 if ($sub <= 0) bs_error('sub inválido');
-if (!in_array($accion, ['check', 'fecha', 'plazo', 'nota', 'bacha', 'nro_contrato', 'retira', 'mover', 'borrar'], true)) bs_error('accion inválida');
+if (!in_array($accion, ['check', 'fecha', 'plazo', 'sena_fecha', 'nota', 'bacha', 'nro_contrato', 'retira', 'mover', 'borrar'], true)) bs_error('accion inválida');
 
 // La obra tiene que existir como cotización aprobada: el tablero no crea
 // obras, solo acompaña a las que el hub ya aprobó.
 $cliente_obj = bs_read_json(BS_CLIENTES_DIR . '/' . $cliente_nro . '.json');
 if (!$cliente_obj) bs_error('Cliente no encontrado', 404);
-$aprobada = false; $es_manual = false;
+$aprobada = false; $es_manual = false; $cot_obra = null;
 foreach ($cliente_obj['cotizaciones'] ?? [] as $cot) {
-    if (intval($cot['sub'] ?? 0) === $sub && ($cot['estado'] ?? '') === 'aprobado') { $aprobada = true; $es_manual = !empty($cot['manual']); break; }
+    if (intval($cot['sub'] ?? 0) === $sub && ($cot['estado'] ?? '') === 'aprobado') { $aprobada = true; $es_manual = !empty($cot['manual']); $cot_obra = $cot; break; }
 }
 if (!$aprobada) bs_error('Esa obra ya no está aprobada. Actualizá el tablero.', 409);
 
@@ -363,7 +374,15 @@ try {
                         bs_error('La cotización del dólar no parece correcta.');
                     }
                 }
-                $obra['sena'] = ['monto' => $monto, 'moneda' => $moneda, 'at' => $hoy] + ($cot > 0 ? ['cotizacion' => $cot] : []);
+                // El día de la seña: hoy, salvo que venga con el suyo. Lo manda Relación-Contrato cuando la seña
+                // es la del contrato, que ya tiene su fecha (9/12/2026). Una fecha rara o del futuro no se toma.
+                $bs_sena_dia = trim((string)($body['fecha'] ?? ''));
+                if (!bs_tablero_fecha_valida($bs_sena_dia) || strcmp($bs_sena_dia, $hoy) > 0) {
+                    // Sin fecha: hoy. Pero si la ficha ya tenía seña y lo que se corrige es el monto, sigue siendo la
+                    // seña de aquel día: el día de la seña marca el día del contrato, y no cambia por corregir un número.
+                    $bs_sena_dia = bs_tablero_sena_fecha($obra) ?: $hoy;
+                }
+                $obra['sena'] = ['monto' => $monto, 'moneda' => $moneda, 'at' => $bs_sena_dia] + ($cot > 0 ? ['cotizacion' => $cot] : []);
             } else {
                 $obra['sena'] = null;
             }
@@ -445,7 +464,7 @@ try {
 
         // Cuándo se tildó cada cosa: es lo que después arma el historial de la obra.
         if (!is_array($obra['tildes_at'] ?? null)) $obra['tildes_at'] = [];
-        if ($valor) $obra['tildes_at'][$clave] = $hoy;
+        if ($valor) $obra['tildes_at'][$clave] = ($clave === 'sena' && isset($bs_sena_dia)) ? $bs_sena_dia : $hoy; // la seña, con su día
         else unset($obra['tildes_at'][$clave]);
 
         // Quién lo tildó (desde que hay usuarios). Se muestra en las aprobaciones.
@@ -545,11 +564,41 @@ try {
             bs_lock_release($fp);
             bs_error('Fecha inválida');
         }
+        // Si el día que se pone es justo el plazo normal, no hay nada "a mano": queda el normal. La regla vive acá
+        // (9/12/2026) porque el plazo se pone desde tres lados: el tablero, el calendario y la ventana del contrato.
+        // En una ficha que se retira el plazo es siempre un día definido, así que se guarda aunque coincida.
+        if ($fecha !== '' && !bs_tablero_retira($obra) && bs_tablero_fecha_valida($obra['medido_at']) && is_array($cot_obra)
+            && $fecha === date('Y-m-d', strtotime($obra['medido_at'] . ' +' . bs_tablero_material($cot_obra)[1] . ' days'))) $fecha = '';
+        // En el registro se dice si se cambió desde la ventana del contrato.
+        if (!empty($body['desde_contrato'])) $GLOBALS['bs_registro_mas'] = array_merge((array)($GLOBALS['bs_registro_mas'] ?? []), ['desde' => 'contrato']);
         $obra['plazo'] = $fecha;
         // Cuándo se definió: en una ficha que se retira es el tilde "Plazo de entrega", y va al historial.
         if (!is_array($obra['tildes_at'] ?? null)) $obra['tildes_at'] = [];
         if ($fecha !== '') $obra['tildes_at']['plazo'] = $hoy;
         else unset($obra['tildes_at']['plazo']);
+
+    } elseif ($accion === 'sena_fecha') {
+        // El día de la seña de la ficha se pone al día con el de su contrato (dueño, 9/12/2026: "en el calendario,
+        // en la ficha, necesito ver las fechas de seña"). Lo manda Relación-Contrato, que es donde manda la plata,
+        // cuando la seña es la misma (mismo monto y moneda) y solo cambia el día. Acá no se toca ningún monto.
+        $fecha = trim((string)($body['fecha'] ?? ''));
+        if (!bs_tablero_fecha_valida($fecha) || strcmp($fecha, $hoy) > 0) {
+            bs_lock_release($fp);
+            bs_error('Fecha inválida');
+        }
+        if (!bs_tablero_sena($obra)) {
+            bs_lock_release($fp);
+            bs_error('Esa ficha no tiene seña cargada.', 409);
+        }
+        if (bs_tablero_sena_fecha($obra) === $fecha) {
+            bs_lock_release($fp);
+            $GLOBALS['bs_no_registrar'] = true;
+            bs_ok(['sin_cambios' => true]);
+        }
+        $obra['sena']['at'] = $fecha;
+        if (!is_array($obra['tildes_at'] ?? null)) $obra['tildes_at'] = [];
+        if (!empty($obra['checks']['sena'])) $obra['tildes_at']['sena'] = $fecha; // en el historial, "Trajo la seña" con su día
+        $GLOBALS['bs_registro_mas'] = array_merge((array)($GLOBALS['bs_registro_mas'] ?? []), ['auto' => 1]);
 
     } elseif ($accion === 'retira') {
         // La mesada se retira (dueño, 4/12/2026). El dato es del contrato: lo manda Relación-Contrato al

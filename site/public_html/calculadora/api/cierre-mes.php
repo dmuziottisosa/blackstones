@@ -178,7 +178,7 @@ foreach (@scandir(BS_CLIENTES_DIR) ?: [] as $f) {
             'sena' => $sena ? $plata($sena['monto'], $sena['moneda']) : '',
             'bacha' => ['nuestra' => 'Nuestra', 'cliente' => 'Del cliente', 'no' => 'No lleva'][$obra['bacha']] ?? '', 'bacha_modelo' => (string)($obra['bacha_modelo'] ?? ''),
             'mide' => implode(', ', (array)($obra['medidor'] ?? [])), 'corta' => implode(', ', (array)($obra['cortador'] ?? [])),
-            'fabrica' => implode(', ', (array)($obra['fabrica'] ?? [])), 'instala' => implode(', ', (array)($obra['equipo'] ?? [])),
+            'fabrica' => implode(', ', (array)($obra['fabrica'] ?? [])), 'instala' => bs_tablero_retira($obra) ? '' : implode(', ', (array)($obra['equipo'] ?? [])), // la que se retira no lleva instaladores
             'nota' => (string)$obra['nota'], 'historia' => $historia, 'adjuntos' => bs_tablero_adjuntos($obra), 'contrato' => $con, 'pagado' => $pagado,
             'carpeta' => $carpeta(($nro_ver !== '' ? $nro_ver : 'Sin N') . ' ' . ((string)($cli['nombre'] ?? '') ?: 'Sin nombre')) . ' (' . $key . ')',
         ];

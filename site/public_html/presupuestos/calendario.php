@@ -536,11 +536,13 @@ const API='/calculadora/api/tablero.php';
 // ¿Quien mira puede entrar a Relación-Contrato? Solo para mostrarle o no el botón que lleva ahí: esta página no lee
 // contratos. Si Relación-Contrato se borró entera (se puede: ver 04-operations/relacion-contrato.md), el botón no sale.
 const VE_CONTRATOS=<?= auth_puede('contratos') && is_file(__DIR__ . '/relacion-contrato.php') ? 'true' : 'false' ?>;
+// La seña de la ficha solo le llega a quien la puede ver: al resto no se le dice "Sin seña", porque no se sabe.
+const VE_SENA=<?= auth_puede('tablero_plata') ? 'true' : 'false' ?>;
 
 let ETAPAS=[];   // definición de etapas (viene del server)
 // "Se retira" (dueño, 4/12/2026): una mesada que el cliente pasa a buscar hace el mismo camino, con otros tildes en
 // Por medir y en Por instalar (ahí la fecha es el día de retiro). ETAPAS_RET trae esas etapas; defDe(c) elige la de cada ficha.
-let ETAPAS_RET={},SIN_MED='Sin medición';
+let ETAPAS_RET={},SIN_MED='Sin medición',PLAZO_RET=12; // PLAZO_RET: los días que se prometen para retirar (viene del server)
 let CARDS=[];    // las obras del tablero
 let HOY='';      // YYYY-MM-DD según el server
 let mes='';      // mes a la vista, 'YYYY-MM'
@@ -662,7 +664,7 @@ async function cargar(){
     const j=await pedir(API);
     if(arrastre)return;
     ETAPAS=j.etapas;CARDS=j.cards;HOY=j.hoy;
-    ETAPAS_RET={};(j.etapas_retira||[]).forEach(e=>{ETAPAS_RET[e.id]=e;});SIN_MED=j.sin_medicion||SIN_MED;
+    ETAPAS_RET={};(j.etapas_retira||[]).forEach(e=>{ETAPAS_RET[e.id]=e;});SIN_MED=j.sin_medicion||SIN_MED;PLAZO_RET=j.plazo_retira||PLAZO_RET;
     if(j.ventana)VENTANA=+j.ventana;
     MEDIR=(ETAPAS.find(e=>e.boton==='medido')||{}).id||'';
     if(!mes)mes=HOY.slice(0,7);
@@ -1259,6 +1261,27 @@ function historialHtml(c){
   return H.map(et=>'<div class="e"><b>'+esc(et.etapa)+'</b>'+(et.salio?' <span>· salió el '+esc(fechaCorta(et.salio))+'</span>':'')+(et.dias!=null?' <span>· estuvo '+estuvoTxt(et.dias)+'</span>':'')+'</div>'
     +(et.items.length?et.items.map(x=>'<div class="i"><span>'+esc(x.txt)+'</span><span>'+(x.fecha?esc(fechaCorta(x.fecha)):'—')+'</span></div>').join(''):'<div class="i"><span>Sin tildes cargados</span><span></span></div>')).join('')+ahora;
 }
+// La seña de la ficha y su día (dueño, 9/12/2026: "en el calendario, en la ficha, necesito ver las fechas de seña").
+// Es la seña del tablero: el calendario no lee nada de contratos. Si la seña entró por el contrato, la ficha la
+// tiene con la fecha del contrato (se la manda Relación-Contrato).
+function senaTxt(c){
+  if(!c.sena)return 'Sin seña';
+  return 'Seña: '+(c.sena_fecha?fechaCorta(c.sena_fecha)+' · ':'')+(c.sena.moneda==='USD'?'USD ':'$ ')+Number(c.sena.monto).toLocaleString('es-AR',{maximumFractionDigits:2});
+}
+// El plazo de la ficha en su ventana: qué día muestra el campo, cuál propone y cómo lo dice (9/12/2026).
+// La que se retira no tiene "plazo normal": su plazo se define (es su tilde "Plazo de entrega" del tablero), y para
+// retirar se prometen 12 días corridos, que es lo que propone el tablero. Hasta que se define, el campo va vacío.
+// La ventana del contrato dice lo mismo (plazoDe en relacion-contrato.php): si se toca una, se toca la otra.
+function plazoDe(c){
+  if(c.retira){
+    const sug=masDias(c.medido_at||HOY,PLAZO_RET);
+    return {valor:c.plazo_manual?c.limite:'',sug:sug,boton:'Usar ese día',
+      txt:'Para retirar se prometen '+PLAZO_RET+' días corridos desde '+(c.medido_at?'la medición':'hoy')+': '+fechaCorta(sug)+'.'};
+  }
+  return {valor:c.limite,sug:c.limite_auto,boton:'Volver al plazo normal',
+    txt:c.limite_auto?'Plazo normal: '+fechaCorta(c.limite_auto)+' ('+c.plazo_dias+' días corridos desde la medición).'
+      :'Todavía no se midió: el plazo normal se calcula al medir ('+c.plazo_dias+' días corridos).'+(previsto(c)?' Si se mide el '+fechaCorta(c.fecha)+', vence el '+fechaCorta(previsto(c))+'.':'')};
+}
 // ---------- Ficha de la obra: su turno y su plazo, en un solo lugar ----------
 let modalOk=null;
 // Al cerrar se vuelve a leer el tablero: en la ficha se pudo haber cambiado cualquier cosa.
@@ -1280,6 +1303,7 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
   if(mat)h+='<p class="sub">'+esc(mat)+'</p>';
   if(c.equipo.length&&e.exige_fecha)h+='<p class="sub">Instalan: '+esc(c.equipo.join(', '))+'</p>';
+  if(VE_SENA)h+='<p class="sub" id="fSena">'+esc(senaTxt(c))+'</p>';
   if(conTurno){
     h+='<label class="campo" for="fDia">'+esc(e.fecha)+'</label><div class="fila"><input type="date" id="fDia" value="'+esc(dia||c.fecha)+'">'+(e.pide_hora?'<input type="time" id="fHora" step="900" value="'+esc(c.hora)+'" aria-label="Hora">':'')+'</div>'
       +'<p class="nota">'+(e.exige_fecha?'Día y hora.':(e.pide_hora?'La hora es opcional.':''))+' Para sacarle la fecha, dejá el día vacío.</p><p class="nota rojo" id="fAviso"></p>';
@@ -1287,9 +1311,11 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
     // el día que se muestra es el de ESA fecha: el de la medición en Por medir, el del turno en Por instalar
     h+='<p class="nota">'+esc(e.fecha==='Retiro'?'Retiro hecho':e.fecha+' hecha')+': '+esc(fechaCorta((e.boton==='medido'&&c.medido_at)||c.fecha))+'.</p>';
   }
-  h+='<label class="campo" for="fPlazo">Plazo de entrega</label><div class="fila"><input type="date" id="fPlazo" value="'+esc(c.limite)+'"></div>'
-    +'<p class="nota">'+(c.limite_auto?'Plazo normal: '+esc(fechaCorta(c.limite_auto))+' ('+c.plazo_dias+' días corridos desde la medición).':'Todavía no se midió: el plazo normal se calcula al medir ('+c.plazo_dias+' días corridos).'+(previsto(c)?' Si se mide el '+esc(fechaCorta(c.fecha))+', vence el '+esc(fechaCorta(previsto(c)))+'.':''))
-    +' <button type="button" class="lnk" id="fNormal"'+(c.plazo_manual?'':' hidden')+'>Volver al plazo normal</button></p>';
+  // El botón de al lado del texto lleva el campo al día propuesto: se esconde cuando el campo ya dice ese día (y, en
+  // la que no se retira, también cuando está vacío: vacío ya es "el plazo normal").
+  const pl=plazoDe(c),plOculto=v=>c.retira?v===pl.sug:(!v||v===pl.sug);
+  h+='<label class="campo" for="fPlazo">Plazo de entrega</label><div class="fila"><input type="date" id="fPlazo" value="'+esc(pl.valor)+'"></div>'
+    +'<p class="nota">'+esc(pl.txt)+' <button type="button" class="lnk" id="fNormal"'+(plOculto(pl.valor)?' hidden':'')+'>'+pl.boton+'</button></p>';
   // Ir a la ficha (dueño, 8/12/2026): al tablero, con esta obra a la vista, y a su contrato en Relación-Contrato.
   // El calendario no lee nada de contratos: manda la clave de la ficha y Relación-Contrato busca el contrato (?ficha=).
   h+='<span class="campo">Ir a la ficha</span><div class="irs"><a href="/presupuestos/tablero.php?q='+encodeURIComponent(c.key)+'">Tablero <span>→</span></a>'
@@ -1322,7 +1348,7 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
         pedir(API).then(j=>{
           const n=(j.cards||[]).find(x=>x.key===c.key);
           if(!n||!$('fHist'))return;
-          $('fHist').innerHTML=historialHtml(n);$('fDatos').innerHTML=datosHtml(n);
+          $('fHist').innerHTML=historialHtml(n);$('fDatos').innerHTML=datosHtml(n);if($('fSena'))$('fSena').textContent=senaTxt(n);
           $('mTitulo').textContent=(n.manual?(n.nro_contrato||'Sin N°'):n.cliente_nro+'-'+n.sub)+' · '+(nombreCorto(n.nombre)||'Sin nombre');
           const es=document.querySelector('#mCuerpo .estado');if(es)es.textContent=etapaDe(n.etapa).titulo;
         }).catch(()=>{});
@@ -1347,8 +1373,8 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
     $('fAviso').textContent=out.join(' ');
   };
   if($('fDia'))$('fDia').addEventListener('input',revisar);
-  $('fPlazo').addEventListener('input',()=>{$('fNormal').hidden=!$('fPlazo').value||$('fPlazo').value===c.limite_auto;revisar();});
-  $('fNormal').addEventListener('click',()=>{$('fPlazo').value=c.limite_auto;$('fNormal').hidden=true;revisar();});
+  $('fPlazo').addEventListener('input',()=>{$('fNormal').hidden=plOculto($('fPlazo').value);revisar();});
+  $('fNormal').addEventListener('click',()=>{$('fPlazo').value=pl.sug;$('fNormal').hidden=true;revisar();});
   revisar();
 
   modalOk=()=>{
@@ -1359,7 +1385,7 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
       if(dd!==c.fecha||hh!==c.hora)cambios.push(cambioFecha(c,dd,hh));
     }
     const pz=$('fPlazo').value;
-    if(pz!==c.limite)cambios.push(cambioPlazo(c,pz));
+    if(pz!==pl.valor)cambios.push(cambioPlazo(c,pz));
     cerrarModal(!cambios.length); // si hay cambios, guardar() recarga al terminar
     guardar(c,cambios,cambios.length?'Guardado: '+quien(c):'');
   };

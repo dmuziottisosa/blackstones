@@ -154,7 +154,11 @@ function bs_contrato_campos($body) {
 
     $c['total_usd'] = bs_contrato_monto($body, 'total_usd', 'Total en dólares');
     $c['total_ars'] = bs_contrato_monto($body, 'total_ars', 'Total en pesos');
-    $c['sena'] = bs_contrato_sena($body['sena_monto'] ?? 0, $body['sena_moneda'] ?? '', $body['sena_fecha'] ?? '', $body['sena_cotizacion'] ?? '', $body['sena_aplica'] ?? '');
+    // Una seña que llega sin fecha: en un contrato nuevo es del día del contrato (son el mismo día); en uno que
+    // ya existe se resuelve al guardar, que es donde se sabe si ya tenía seña (ver "editar"). Y la regla de las
+    // dos fechas (el día de la seña marca el día del contrato) también se aplica al guardar: "crear" y "editar".
+    $bs_sf = trim((string)($body['sena_fecha'] ?? ''));
+    $c['sena'] = bs_contrato_sena($body['sena_monto'] ?? 0, $body['sena_moneda'] ?? '', $bs_sf !== '' ? $bs_sf : $c['fecha'], $body['sena_cotizacion'] ?? '', $body['sena_aplica'] ?? '');
     return $c;
 }
 
@@ -444,6 +448,9 @@ function bs_contrato_traer($c, $obra) {
                         'aplica' => $s_cot > 0 ? ($cruza ? $otra : $s['moneda']) : ($con_cot ? (string)($vieja['aplica'] ?? $s['moneda']) : $s['moneda']),
                     ];
                     $info['sena'] = 'copiada';
+                    // El día de la seña marca el día del contrato (dueño, 9/12/2026): la seña que llega tildada
+                    // desde el tablero le pone su fecha al contrato.
+                    bs_contrato_fecha_de_sena($c);
                 }
             }
         }
@@ -648,6 +655,7 @@ try {
             bs_contratos_salir($fp, 'Esa obra del tablero ya tiene contrato (' . ($d['contratos'][$k]['cliente'] ?? '') . ').', 409);
         }
         $id = bs_contrato_id();
+        bs_contrato_fecha_de_sena($campos); // el día de la seña marca el día del contrato (dueño, 9/12/2026)
         $d['contratos'][$id] = array_merge($campos, ['id' => $id, 'creado' => $ahora, 'actualizado' => $ahora, 'pagos' => [], 'prueba' => false, 'enlace' => $enlace]);
 
     } elseif ($accion === 'prueba') {
@@ -812,7 +820,26 @@ try {
         $c = $d['contratos'][$id];
 
         if ($accion === 'editar') {
+            $bs_antes = $c; // como estaba guardado
             $c = array_merge($c, $campos);
+            if (is_array($c['sena'] ?? null)) {
+                $bs_sa = (is_array($bs_antes['sena'] ?? null) && floatval($bs_antes['sena']['monto'] ?? 0) > 0) ? $bs_antes['sena'] : null;
+                // La seña que llega sin fecha: si el contrato ya tenía seña, sigue siendo la de aquel día (corregir
+                // el monto no la mueve); si es la primera que se le carga, es de hoy.
+                if (trim((string)($body['sena_fecha'] ?? '')) === '') {
+                    $bs_d = $bs_sa ? (string)($bs_sa['fecha'] ?? '') : '';
+                    $c['sena']['fecha'] = bs_contrato_fecha_ok($bs_d) ? $bs_d : date('Y-m-d');
+                }
+                // EL DÍA DE LA SEÑA ES EL QUE MARCA EL DÍA DEL CONTRATO (dueño, 9/12/2026). Con seña, la fecha del
+                // contrato es la de la seña: cuando la seña se carga o se cambia, y cuando alguien toca la fecha del
+                // contrato. Un contrato ya cargado con las dos fechas distintas no se mueve solo: si en este guardado
+                // no cambió ni la seña ni la fecha del contrato (desenlazar, una pestaña vieja), queda como estaba.
+                // La ventana del contrato manda siempre la fecha de la seña como fecha del contrato, y lo avisa.
+                $bs_misma = $bs_sa && (($bs_sa['moneda'] ?? '') === 'USD' ? 'USD' : 'ARS') === $c['sena']['moneda']
+                    && abs(floatval($bs_sa['monto']) - floatval($c['sena']['monto'])) < 0.005
+                    && (string)($bs_sa['fecha'] ?? '') === (string)$c['sena']['fecha'];
+                if (!$bs_misma || (string)($bs_antes['fecha'] ?? '') !== (string)$c['fecha']) bs_contrato_fecha_de_sena($c);
+            }
         } elseif ($accion === 'sena') {
             // El tablero no sabe de cotizaciones: si la seña llega de ahí sin cambio de moneda,
             // se conserva la cotización que el contrato ya tenía anotada.
@@ -822,7 +849,12 @@ try {
                 $sena_nueva['cotizacion'] = $vieja['cotizacion'];
                 $sena_nueva['aplica'] = $vieja['aplica'] ?? $sena_nueva['moneda'];
             }
+            // Sin fecha, la seña que ya estaba conserva su día: corregir el monto no la mueve (ni mueve el contrato).
+            if ($sena_nueva && $vieja && trim((string)($body['fecha'] ?? '')) === '' && bs_contrato_fecha_ok((string)($vieja['fecha'] ?? ''))) {
+                $sena_nueva['fecha'] = (string)$vieja['fecha'];
+            }
             $c['sena'] = $sena_nueva;
+            bs_contrato_fecha_de_sena($c); // el día de la seña marca el día del contrato
         } elseif ($accion === 'pago') {
             if (!is_array($c['pagos'] ?? null)) $c['pagos'] = [];
             if (count($c['pagos']) >= 200) bs_contratos_salir($fp, 'Demasiados pagos en un mismo contrato.');

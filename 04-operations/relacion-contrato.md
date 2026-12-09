@@ -482,3 +482,39 @@ El dueño: "Cuando cargo el nro de la seña, no puedo ver la separación tipo 1.
 - **El punto lo pone el campo.** Un punto tecleado a mano no cuenta: "570.000" queda 570.000 y "1.5" queda 15 (los centavos son con coma, y se ve en el momento). La tecla de decimal del teclado numérico escribe la coma.
 - **Un monto pegado, o puesto entero, se lee como siempre:** "570000", "570.000", "1250.50" y "$ 1.234.567,8" valen lo mismo que antes, y entran ya con sus puntos.
 - **Dónde vive:** `conMiles()` en `relacion-contrato.php`; los campos, en `MONTOS`. No cambió cómo se guarda ni cómo se lee un número (`num()`).
+
+## El día de la seña marca el día del contrato (9/12/2026)
+
+Dueño: "El día de la seña es el que marca el día del contrato." Y, cuando se le contó cómo iba a quedar: "¿Si no tiene seña qué pasa?" El porqué y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-09-el-dia-de-la-sena-marca-el-dia-del-contrato.md`.
+
+- **Con seña, la fecha del contrato es la de la seña.** En la ventana, "Fecha del contrato" dice al lado "· la marca la seña", muestra el día de la seña y no se escribe: para cambiarla se cambia "Fecha de la seña", y la del contrato la sigue.
+- **Sin seña no cambia nada:** la fecha del contrato se pone a mano, como siempre. El día que se le carga la seña, pasa a ser el de la seña.
+- **Qué día toma una seña a la que no se le pone fecha:** en un contrato nuevo, el del contrato (son el mismo día); en uno que ya existía, hoy, que es cuando se la está cargando. La ventana lo muestra antes de guardar.
+- **Corregir el monto no mueve el día**, ni de la seña ni del contrato.
+- **La seña que se tilda en el tablero** pasa al contrato con su día (ya pasaba) y, desde hoy, el contrato toma ese día.
+- **El contrato que se crea desde una ficha** ("Obras en el tablero sin contrato") nace con el día de la seña de la ficha, no con el de hoy.
+- **Como el mes de un contrato es el de su fecha,** un contrato que recibe la seña en otro mes pasa a ese mes: en la planilla, en los totales y en el cierre impreso (`reportes.md`).
+- **Los contratos ya cargados no se mueven solos.** Uno que quedó con las dos fechas distintas sigue igual hasta que alguien lo abre y lo guarda desde su ventana, le cambia la seña o le toca la fecha. No lo mueven un pago, desenlazarlo, ni que se abra la página.
+- **El aviso va en el pie de la ventana, arriba de "Guardar":** "Al guardar, el contrato pasa del lun 09/11 al lun 30/11, que es el día de la seña. Si la seña fue otro día, cambiá «Fecha de la seña»." En ámbar (pide una acción). Sale cuando el contrato va a cambiar de fecha: al abrir uno de antes, o al cambiarle el día a la seña. Está en el pie porque es lo que va a hacer "Guardar" y se ve con la ventana en cualquier lugar. Después de guardar, el cartel lo repite y la lista queda en el mes nuevo.
+- **Por qué no se alinearon todos de una:** hasta hoy una seña cargada sin fecha quedaba con el día en que se cargaba, que puede no ser el día en que se cobró. Moverlos solos habría cambiado de mes contratos con una fecha que nadie miró.
+- **Dónde está:** `bs_contrato_fecha_de_sena()` en `_contratos.php` es la regla; la llaman `crear`, `editar`, `sena` y `bs_contrato_traer()` en `contratos.php`. En la página, `atarFecha()`. La carga de la planilla (`contratos-importar.php`) no cambió: respeta las dos fechas como vienen.
+
+## El día de la seña llega a la ficha (9/12/2026)
+
+Para que el calendario pueda mostrar la seña con su día sin leer contratos, la ficha lleva el día de su seña.
+
+- Al pasar la seña del contrato a la ficha (al guardar, y al "Cargar en Por medir") viaja con su fecha.
+- Al abrir Relación-Contrato, si un contrato y su ficha tienen la misma seña (misma moneda y mismo monto) con distinto día, el de la ficha se pone al día con el del contrato (`pasarSenaFecha()`; acción `sena_fecha` del tablero). Manda el contrato, que es donde manda la plata. No toca ningún monto.
+- La primera vez que se abra la página después de subir esto se van a alinear, de una, todas las fichas que estén en ese caso. En Control quedan como "La fecha de la seña de la ficha se puso al día con la de su contrato (automático)".
+
+## El plazo de entrega, también desde el contrato (9/12/2026)
+
+Dueño: "Tanto en calendario como ficha relación de contrato debo poder definir el plazo de entrega, sincronizado con el tablero."
+
+- En un contrato enlazado, al final de "Obra", está el campo **"Plazo de entrega · el mismo del tablero y del calendario"**. No es un dato del contrato: es el plazo de la ficha. Al guardar viaja al tablero (acción `plazo`, con `desde_contrato`) y de ahí lo leen las tres pantallas. Solo viaja si se cambió en esa ventana.
+- Debajo dice lo mismo que la ventana del calendario: "Plazo normal: mar 29/12 (20 días corridos desde la medición)", o "Todavía no se midió: …". Con un día distinto del normal aparece "Volver al plazo normal".
+- **La que se retira** propone 12 días ("Para retirar se prometen 12 días corridos desde la medición: …", botón "Usar ese día"), y el campo va vacío hasta que el plazo se define. → `tablero-obras.md`, "Se retira".
+- Un contrato sin ficha no tiene el campo. Quien no puede editar contratos, tampoco.
+- Las reglas del texto están dos veces, una en cada página (`plazoDe()` en `relacion-contrato.php` y en `calendario.php`): si se toca una, se toca la otra. La prueba `senadia.js` compara lo que dicen las dos.
+- En pantallas táctiles el botón de al lado del texto mide 44 px de alto. De paso se arregló que ahí se veía aunque estuviera escondido.
+

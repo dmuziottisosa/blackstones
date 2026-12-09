@@ -88,6 +88,20 @@ function bs_contrato_cobrado($c) {
     return $f['USD'] <= 0.004 && $f['ARS'] <= 0.004;
 }
 
+// EL DÍA DE LA SEÑA ES EL QUE MARCA EL DÍA DEL CONTRATO (dueño, 9/12/2026). Un contrato con seña lleva la fecha de
+// su seña; sin seña, la fecha es la que se le pone a mano. Esta función le pone al contrato la fecha de su seña y
+// devuelve si la cambió. La llama contratos.php: al cargar un contrato, al editarlo si en ese guardado cambió la
+// seña o la fecha del contrato, al cargar o cambiar la seña sola, y cuando la seña llega tildada desde el tablero.
+// Un contrato ya guardado con las dos fechas distintas no se mueve solo: cambia cuando pasa por uno de esos caminos.
+function bs_contrato_fecha_de_sena(&$c) {
+    $s = $c['sena'] ?? null;
+    if (!is_array($s) || !(floatval($s['monto'] ?? 0) > 0)) return false;
+    $f = (string)($s['fecha'] ?? '');
+    if (!bs_contrato_fecha_ok($f) || (string)($c['fecha'] ?? '') === $f) return false;
+    $c['fecha'] = $f;
+    return true;
+}
+
 function bs_contratos_leer() {
     $d = bs_read_json(BS_CONTRATOS_FILE);
     if (!is_array($d) || !isset($d['contratos']) || !is_array($d['contratos'])) $d = ['version' => 1, 'contratos' => []];

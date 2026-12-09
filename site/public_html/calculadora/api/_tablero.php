@@ -724,6 +724,20 @@ function bs_tablero_sena($obra) {
 }
 
 /**
+ * El día de la seña de la ficha ("AAAA-MM-DD"), o vacío si no tiene seña. Es el día en que se cargó en el
+ * tablero o, si la seña vino del contrato, la fecha que tiene allá (Relación-Contrato la manda: dueño,
+ * 9/12/2026, "en el calendario, en la ficha, necesito ver las fechas de seña"). El calendario no lee contratos:
+ * por eso la fecha vive acá, con la seña de la ficha.
+ */
+function bs_tablero_sena_fecha($obra) {
+    if (!bs_tablero_sena($obra)) return '';
+    $at = substr((string)($obra['sena']['at'] ?? ''), 0, 10);
+    if (bs_tablero_fecha_valida($at)) return $at;
+    $t = substr((string)($obra['tildes_at']['sena'] ?? ''), 0, 10);
+    return bs_tablero_fecha_valida($t) ? $t : '';
+}
+
+/**
  * Historial de la obra: qué se hizo en cada etapa que ya pasó, y cuándo.
  * Devuelve [historia, hitos]:
  *   historia → por etapa anterior: sus tildes cumplidos con fecha y dato, y el día en que salió de ahí
