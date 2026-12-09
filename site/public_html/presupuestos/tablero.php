@@ -2441,7 +2441,8 @@ function pedirSena(c){
       if(!(monto>0)){$('senaMonto').focus();toast('Cargá el monto de la seña.');return;}
       if(moneda==='USD'&&!(cot>0)){$('senaCotV').focus();toast('Poné la cotización del dólar de la seña.');return;}
       cerrarModal();
-      guardar(c,Object.assign({accion:'check',clave:'sena',valor:true,monto:monto,moneda:moneda},cot>0?{cotizacion:cot}:{}),()=>{
+      // con la cotización va de dónde salió ("Dólar del día" o a mano): el contrato la muestra como se eligió
+      guardar(c,Object.assign({accion:'check',clave:'sena',valor:true,monto:monto,moneda:moneda},cot>0?{cotizacion:cot,cotizacion_auto:modo==='dia'}:{}),()=>{
         c.checks.sena=true;c.sena=Object.assign({monto:monto,moneda:moneda},cot>0?{cotizacion:cot}:{});
       });
     });

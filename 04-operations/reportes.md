@@ -12,6 +12,8 @@ Reportes no escribe nada en el sistema y nada depende de ella. Si se decide saca
 - `site/public_html/calculadora/api/cierre-mes.php`
 - `site/public_html/calculadora/api/registro.php`
 
+Desde el 9/12/2026 hay un archivo más, `site/public_html/calculadora/api/ingresos.php` (los ingresos del mes). Lo único que guarda es el tilde "Anotado" de cada cobro, en `bs-data/control/ingresos.json`, que nadie más lee. Si se borra, esa caja no aparece y nada más cambia.
+
 **El respaldo no es parte de Control** (19/11/2026). La caja "Respaldo" está en esta pantalla, pero las copias las toma el sistema por su cuenta (`_copias.php`) y volver a una lo hace otro archivo (`copias.php`). Si se borra Control, las copias se siguen tomando; lo que se pierde es la pantalla para usar una. → `respaldo.md`
 
 ## Cierre del mes
@@ -108,6 +110,41 @@ No se imprimió en papel: se midió el PDF que el navegador le manda a la impres
 Un error que pise datos a mitad de mes (como el cruce de dos clientes del 18/11/2026) no se arregla con el cierre del mes anterior. Para eso está, desde el 19/11/2026, el **respaldo**: una copia por hora, las últimas 25, y se puede volver a cualquiera desde esta misma pantalla. → `respaldo.md`
 
 Al revés también vale: el respaldo vive en el mismo servidor, así que no reemplaza al cierre del mes, que es la copia que se guarda afuera.
+
+## Ingresos del mes (9/12/2026)
+
+Dueño, con la planilla del contador en la mano: "En tab Control necesitamos hacer algo: un control de contabilidad por meses. Lo que nos interesa es registrar los pagos por renglones. Pagos de diciembre sin importar de cuándo sea el contrato. Las señas y los nuevo pago, cada uno como renglón, todo ordenado por fecha. Más abajo debo ver los que entraron ese mes con su total y cuánto va abonado, y los que terminaron de pagar de otros meses. El máximo agrupador será el mes." Y: "¿Dónde puede estar el talón de Aquiles? Que no se anoten. Así que cada renglón debe tener un check de anotado." Y después: "La idea no es sobresaturar el sistema. La idea es que todo cierre: seña de contrato, tipo de pago, fechas." El porqué y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-09-ingresos-del-mes.md`.
+
+Es una caja a todo el ancho, entre los recordatorios y el registro.
+
+- **No se carga nada ahí.** Los renglones son la seña y los pagos de cada contrato, que se cargan donde siempre (Relación-Contrato; la seña, también desde el tablero). Si un cobro está mal, se corrige en su contrato: el nombre de cada renglón lo abre.
+- **Un renglón por cobro, del mes en que entró,** sin importar de cuándo es el contrato. Van por día, con el día escrito entero y aire entre un día y el siguiente. Los renglones de prueba y los contratos de la papelera no cuentan.
+- **Cada renglón dice:** el cliente y su N° de contrato; qué es; el monto en su moneda; cómo se pagó; y el tilde "Anotado".
+- **Qué es cada cobro** (en la pantalla, corto; en el archivo que se exporta, con las palabras de la planilla del contador):
+  - la seña de un contrato: "Seña · contrato nuevo" → `SEÑA - contrato nuevo del mes`
+  - el pago con el que terminó de pagar: "Saldo · terminó de pagar" → `SALDO - termino de pagar`
+  - cualquier otro pago: "Pago a cuenta" → `OBRA VIEJA / PENDIENTE`
+  - Las dos primeras, si el cliente es de Publicidad/Página, dicen "· publicidad" → `… POR PUBLICIDAD`.
+  - Con qué pago terminó de pagar lo dice la misma cuenta de Relación-Contrato (`bs_contrato_cobros()` en `_contratos.php`, que usa `bs_contrato_falta()`): no hay otra cuenta.
+- **Arriba:** lo cobrado en el mes en cada moneda, y cómo viene el control: "Faltan anotar 5 de 9" (ámbar) o "Los 9 cobros están anotados" (verde); y, si hay, "2 sin cómo se pagó" y "1 cambió después de anotarse".
+- **"Anotado"** es lo único que esta caja guarda: quién lo tildó y cuándo. Vive en su propio archivo (`bs-data/control/ingresos.json`), que nadie más lee.
+  - **Si el cobro cambia después de anotado** (fecha, monto, moneda o cómo se pagó), el renglón lo dice, con cómo estaba cuando se anotó, y vuelve a contar como sin anotar: lo que quedó en la planilla ya no es lo que dice el sistema.
+  - **Si el cobro se borra** (o su contrato va a la papelera), queda abajo en "anotados que ya no están en el sistema", para sacarlo también de la planilla. "Ya lo saqué" lo quita de la lista. Si el contrato vuelve de la papelera antes de eso, vuelve con su tilde.
+- **Un cobro sin "cómo se pagó"** dice "Falta cómo se pagó", en ámbar. Se completa en su contrato. No es obligatorio para guardar.
+- **Un cobro sin fecha** (puede venir de la planilla vieja) no cae en ningún mes: se avisa abajo, en todos los meses.
+- **Más abajo, dos listas:**
+  - **Entraron en el mes:** los contratos con fecha de ese mes, con su total, lo abonado hasta hoy y lo que falta (o "Pagado"). Desde el 9/12/2026 la fecha de un contrato con seña es la de su seña.
+  - **Terminaron de pagar en el mes, de otros meses:** de qué mes es cada uno y qué día terminó.
+- **Exportar** baja `blackstones-ingresos-AAAA-MM.csv` (se abre con Excel o se importa en la hoja de Google), con las columnas que pidió el dueño: `FECHA; CLIENTE; TIPO DE COBRO; N° CONTRATO; MONTO; COMO PAGÓ; NOTA`.
+  - Un cobro en dólares sale escrito "USD 500": así no se suma con los pesos de la columna.
+  - En NOTA va la nota del pago (si tiene) y, si el cobro tiene cotización, "dólar a 1.645".
+  - El dueño escribió "NRO CLIENTE" en la segunda columna; se puso el nombre del cliente, que es lo que lleva esa columna en la planilla del contador ("CONCEPTO: cliente / cobro"). **Falta que lo confirme.**
+- **Las flechas** cambian de mes. Un mes sin cobros lo dice y no deja exportar.
+- **En el celular** cada cobro es una tarjeta; en la tablet y en la computadora, una planilla con los montos y los tildes encolumnados.
+- **El color dice una sola cosa:** ámbar, pide una acción; verde, anotado. No hay color nuevo.
+- **En el registro** queda "Marcó un cobro como anotado", "Le sacó a un cobro la marca de anotado" y "Bajó los ingresos del mes", sin el nombre ni el monto.
+- **Dónde está:** `site/public_html/calculadora/api/ingresos.php` y la caja `#cajaIng` de `reportes.php`. Si se borra `ingresos.php`, la caja no aparece y nada más cambia. Si se borra Relación-Contrato, tampoco aparece.
+- **Lo que no hace todavía:** anotar solo en la hoja de Google del mes. El dueño lo nombró como alternativa al tilde ("o simplemente poner Anotar y que se agregue solo al Google Sheet de ese mes"). Se puede hacer, pero necesita que alguien pegue un programa chico en esa hoja; está preguntado.
 
 ## Registro de acciones
 

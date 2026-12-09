@@ -1501,6 +1501,7 @@ function abrirFicha(id){
      abre:{material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():'',plazo:k&&EDITA?plazoDe(k).valor:null},
      modelos:{}, // el modelo escrito para cada pileta (nuestra / del cliente), mientras la ventana está abierta
      fechaAntes:c?String(c.fecha||''):'', // la fecha con la que el contrato está guardado: si al guardar va a ser otra, se avisa
+     senaMedio:c&&c.sena?(c.sena.medio||''):'', // cómo se pagó la seña (efectivo, transferencia, punto_venta, o sin anotar)
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
   const val=x=>esc(x==null?'':x);
@@ -1541,9 +1542,18 @@ function abrirFicha(id){
     +'<div class="tres"><label class="campo">Seña recibida<input id="fSen" value="'+enCampo(v.sena&&v.sena.monto)+'" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
     +'<label class="campo">Moneda<select id="fSenM"><option value="ARS"'+(v.sena&&v.sena.moneda==='USD'?'':' selected')+'>Pesos</option><option value="USD"'+(v.sena&&v.sena.moneda==='USD'?' selected':'')+'>Dólares</option></select></label>'
     +'<label class="campo">Fecha de la seña<input id="fSenF" type="date" value="'+val((v.sena&&v.sena.fecha)||'')+'"></label></div>'
+    // Cómo se pagó la seña (dueño, 9/12/2026: "la seña recibida debo marcar si fue efectivo, efectivo USD, transferencia,
+    // punto de venta"). Son los mismos medios de "Nuevo pago"; la moneda ya la dice el campo de al lado, así que
+    // "Efectivo" con "Dólares" es "Efectivo USD". En dólares solo hay efectivo, como en los pagos. Se ve cuando hay seña.
+    // No es obligatorio: la seña que no lo tiene figura como "falta cómo se pagó" en los ingresos del mes, en Control.
+    +'<div class="campo" id="cSenComo" hidden>Cómo se pagó la seña'+opcHtml('senaMedio',[['efectivo','Efectivo'],['transferencia','Transferencia'],['punto_venta','Punto de venta']],F.senaMedio)+'</div>'
     +'<div class="campo cot" id="cSenC" hidden><label for="fSenC">Cotización del dólar para la seña</label> <i id="fSenCI"></i>'
       +'<div class="cot-f"><div class="modos" role="group" aria-label="De dónde sale la cotización de la seña"><button type="button" id="fSenCD" data-cot-modo="dia" aria-pressed="false">Dólar del día</button><button type="button" id="fSenCM" data-cot-modo="manual" aria-pressed="false">Manual</button></div>'
-      +'<input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'"'+(v.sena&&v.sena.cotizacion?' data-modo="manual"':'')+' inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
+      // Una cotización ya guardada abre como se eligió: "Dólar del día" (lo que viene por defecto: dueño, 9/12/2026) o
+      // "Manual" si se escribió a mano. La de "Dólar del día" queda fija en el número de aquel día (data-fija): es el
+      // dólar del día de la seña, no el de hoy. Las guardadas antes de ese día no dicen de dónde salieron: abren en
+      // "Dólar del día", con su número.
+      +'<input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'"'+(v.sena&&v.sena.cotizacion?(v.sena.cot_auto===false?' data-modo="manual"':' data-modo="dia" data-fija="'+esc(v.sena.cotizacion)+'"'):'')+' inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
     +'<div class="pista" id="fSenP" hidden></div>'
     +(dif?'<div class="nota-t sena-d"><b>La seña no coincide con el tablero.</b> '+esc(dif.txt)+' '+esc(senaPorQue(c,dif))+'</div>':'')
     +(F.empujarSena?'<div class="nota-t">Al guardar, la seña queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.</div>':'');
@@ -1632,8 +1642,10 @@ function datosForm(){
   const senaPasa=sen>0&&ap===sm&&pasaDeSuMoneda(sen,sm,tot,tot);
   return {nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
     contrato:F.contrato||'',contrato_paralelo:g('fCttoP'),material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
-    sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),
-    sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa||sm==='USD')?(num(g('fSenC'))||''):'',factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
+    sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),sena_medio:sen>0?(F.senaMedio||''):'',
+    sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa||sm==='USD')?(num(g('fSenC'))||''):'',
+    sena_cot_modo:$('fSenC')&&$('fSenC').dataset.modo==='dia'?'dia':'manual', // de dónde salió la cotización: se guarda con ella
+    factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
@@ -1714,12 +1726,26 @@ function pintarPagos(){
   //     cargando o cambiando una seña en dólares. A una seña en dólares ya guardada sin cotización no se le pone
   //     nada solo: quedaría anotado el dólar de hoy en una seña de otro día sin que nadie lo eligiera.
   //   - Escribir en el campo pasa a Manual. Manual y vacío es "sin cotización" (si la cuenta la necesita, no guarda).
+  // Cómo se pagó la seña: el renglón está cuando hay seña. En dólares solo existe el efectivo: los otros dos se apagan
+  // y, si uno estaba marcado, se desmarca.
+  if($('cSenComo')){
+    $('cSenComo').hidden=!(d.sena_monto>0);
+    if(sm==='USD'&&F.senaMedio&&F.senaMedio!=='efectivo')F.senaMedio='';
+    $('cSenComo').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===F.senaMedio;b.disabled=sm==='USD'&&b.dataset.v!=='efectivo';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  }
   const opcS=d.sena_monto>0&&sm==='USD'&&!conCambio,campoC=$('fSenC'),seVe=conCambio||opcS;
   $('cSenC').hidden=!seVe;
-  if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';} // el que se tomó solo se va con el campo
-  if(seVe&&!campoC.dataset.modo&&!campoC.value&&DOLAR&&(conCambio||F.senaTocada))campoC.dataset.modo='dia';
-  if(campoC.dataset.modo==='dia'&&DOLAR)campoC.value=enCampo(DOLAR);
-  $('fSenCD').textContent='Dólar del día'+(DOLAR?' · '+enCampo(DOLAR):'');$('fSenCD').disabled=!DOLAR;
+  if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';delete campoC.dataset.fija;} // el que se tomó solo se va con el campo
+  // "Dólar del día" viene elegido por defecto (dueño, 9/12/2026: "debe estar seleccionado como default el dólar
+  // automático del día en la seña"): cuando la cuenta lo necesita, cuando en esta ventana se carga o se cambia la
+  // seña, y cuando la seña es de hoy. A una seña de otro día que no tiene cotización no se le pone el dólar de hoy:
+  // no es el de su día.
+  const senaHoy=!!$('fSenF')&&$('fSenF').value===HOY;
+  if(seVe&&!campoC.dataset.modo&&!campoC.value&&DOLAR&&(conCambio||F.senaTocada||senaHoy))campoC.dataset.modo='dia';
+  // El dólar del día de la seña: el que la seña ya tiene anotado de aquel día (fija) o, si se está cargando, el de hoy.
+  const delDia=+campoC.dataset.fija||DOLAR;
+  if(campoC.dataset.modo==='dia'&&delDia)campoC.value=enCampo(delDia);
+  $('fSenCD').textContent='Dólar del día'+(delDia?' · '+enCampo(delDia):'');$('fSenCD').disabled=!delDia;
   [['fSenCD','dia'],['fSenCM','manual']].forEach(([id,m])=>{const on=campoC.dataset.modo===m;$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on);});
   const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio||opcS?num(campoC.value):0}:null;
   const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros),dS=sena?rep.det[0]:null;
@@ -1898,6 +1924,7 @@ async function desenlazar(id){
     await pedir(API,{accion:'editar',id:c.id,nro:c.nro,fecha:c.fecha,cliente:v.cliente,telefono:telLindo(v.telefono),direccion:v.direccion,vendedor:c.vendedor,procedencia:c.procedencia,
       contrato:c.contrato,contrato_paralelo:c.contrato_paralelo,material:v.material,medidas:c.medidas,total_usd:c.total_usd,total_ars:c.total_ars,
       sena_monto:v.sena?v.sena.monto:0,sena_moneda:v.sena?v.sena.moneda:'ARS',sena_fecha:v.sena?v.sena.fecha:'',sena_cotizacion:(v.sena&&v.sena.cotizacion)||'',sena_aplica:(v.sena&&v.sena.aplica)||'',
+      // (cómo se pagó la seña no viaja: el servidor conserva el que el contrato ya tiene)
       factura:c.factura,muebles:c.muebles,bacha:v.bacha,bacha_modelo:conModelo(v.bacha)?v.bacha_modelo:'',medicion:c.medicion,nota:c.nota}).catch(()=>{});
   }
   await pedir(API,{accion:'desenlazar',id:id});
@@ -2091,8 +2118,10 @@ document.addEventListener('click',ev=>{
   if((b=t.closest('[data-cot-modo]'))&&F){
     // Los dos caminos de la cotización de la seña. "Dólar del día" pone el de hoy; "Manual" deja escribirla.
     const campo=$('fSenC'),modo=b.dataset.cotModo;
+    if(modo===campo.dataset.modo){if(modo==='manual'){campo.focus();campo.select();}return;} // el que ya está elegido no cambia nada
     if(modo==='dia'&&!DOLAR)return;
     campo.dataset.modo=modo;
+    delete campo.dataset.fija; // al elegir de nuevo "Dólar del día" se toma el de hoy; en "Manual" manda lo que se escriba
     if(modo==='dia')campo.value=enCampo(DOLAR);
     pintarPagos();
     if(modo==='manual'){campo.focus();campo.select();}
@@ -2160,7 +2189,7 @@ $('modal').addEventListener('input',ev=>{
   if(id==='fNota'){crecerNota();return;}
   if(id==='fNro'){buscarNro();return;}
   if(MONTOS[id])conMiles(ev.target,ev);
-  if(id==='fSenC')ev.target.dataset.modo='manual'; // lo que escribe la persona es Manual, también si lo deja vacío
+  if(id==='fSenC'){ev.target.dataset.modo='manual';delete ev.target.dataset.fija;} // lo que escribe la persona es Manual, también si lo deja vacío
   if(F&&(id==='fSen'||id==='fSenM'))F.senaTocada=true; // en esta ventana se está cargando o cambiando la seña
   if(F&&(MONTOS[id]||id==='fSenM'))pintarPagos();
   if(F&&(id==='fSen'||id==='fSenF'))atarFecha(id==='fSen'); // con seña, la fecha del contrato es la de la seña

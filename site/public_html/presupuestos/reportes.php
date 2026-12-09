@@ -200,6 +200,72 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
   .h-tabs a{padding:12px 12px}
   .wrap{padding:12px 12px 60px}
 }
+/* === INGRESOS DEL MES (dueño, 9/12/2026): un renglón por cobro, ordenado por día, con aire entre los días. ===
+   El color dice una sola cosa: ámbar, pide una acción (falta anotar, falta cómo se pagó, cambió); verde, anotado. */
+.in-cab{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.in-cab .sub{margin-bottom:0;max-width:640px}
+.in-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.in-nav .btn{min-height:44px}
+.in-nav .fl{min-width:44px;padding:10px 0;font-size:17px;line-height:1}
+.in-mes{min-width:164px;text-align:center;font-family:'Fraunces',serif;font-size:18px;font-weight:600}
+.in-res{display:flex;gap:8px 28px;flex-wrap:wrap;align-items:baseline;margin-top:18px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--card-alt)}
+.in-res .tot{font-size:14px;color:var(--text2)}
+.in-res .tot b{font-family:'Fraunces',serif;font-size:19px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;margin-left:3px}
+.in-res .est{font-size:13.5px;font-weight:700}
+.in-res .est.si{color:var(--gr)}
+.in-res .est.falta{color:var(--amb)}
+.in-dia{margin-top:26px;padding:6px 0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)}
+.in-f{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) minmax(104px,auto) minmax(0,1fr) 168px;gap:2px 18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.4}
+.in-f .c a{color:var(--text);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.in-f .c a:hover{text-decoration:underline}
+.in-f .c span{display:block;font-size:12.5px;color:var(--text3)}
+.in-f .t{color:var(--text2)}
+.in-f .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.in-f .k{color:var(--text2)}
+.in-f .falta,.in-f .d.cambio{color:var(--amb);font-weight:600}
+.in-f .a{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer;align-self:center}
+.in-f .a input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--gr);cursor:pointer}
+.in-f.an .a{color:var(--gr)}
+.in-f .a small{display:block;font-size:12px;font-weight:500;color:var(--text3)}
+.in-f .d{grid-column:1/-1;font-size:12.5px;color:var(--text3)}
+.in-vacio{padding:22px 0 6px;color:var(--text2);font-size:14px}
+.in-ab h3{margin-top:34px;font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.3}
+.in-ab h3 span{font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:600;color:var(--text3);margin-left:4px}
+.in-ab .sub{margin:4px 0 0}
+.in-t{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:2px 18px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.4}
+.in-t.cab{padding:10px 0 6px;border-bottom:1px solid var(--border);font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text3)}
+.in-t .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.in-t.cab .n{font-weight:800}
+.in-t .c a{color:var(--text);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.in-t .c a:hover{text-decoration:underline}
+.in-t .c span{display:block;font-size:12.5px;color:var(--text3)}
+.in-t .ok{color:var(--gr)}
+.in-t i{display:none;font-style:normal}
+.in-av{margin-top:26px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--amb-soft);color:var(--amb);font-size:13.5px;line-height:1.55}
+.in-av b{font-weight:800}
+.in-av ul{list-style:none;margin-top:6px}
+.in-av li{padding:5px 0;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.in-av a{color:inherit;font-weight:700}
+.in-av .btn{padding:7px 12px;font-size:12.5px;color:var(--text)}
+@media(max-width:1099px){.in-f{gap:2px 14px;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(92px,auto) minmax(0,1fr) 150px}.in-t{gap:2px 14px}}
+@media(max-width:699px){
+  /* Celular: cada cobro es una tarjeta. Nombre y monto; qué es; cómo se pagó; el tilde. En la tablet sigue siendo una planilla. */
+  .in-f{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0}
+  .in-f .t{grid-column:1/-1;grid-row:2}
+  .in-f .k{grid-column:1/-1;grid-row:3}
+  .in-f .a{grid-column:1/-1;grid-row:4;min-height:44px}
+  .in-f .d{grid-row:5}
+  .in-t{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
+  .in-t.cab{display:none}
+  .in-t .c{grid-column:1/-1}
+  .in-t .n{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-weight:600}
+  .in-t i{display:inline;color:var(--text3);font-weight:500}
+  .in-mes{min-width:0;flex:1 1 auto}
+}
+@media(max-width:1099px),(pointer:coarse){
+  .in-f .a input{width:32px;height:32px}
+  .in-av .btn{min-height:44px;padding:10px 14px}
+}
 </style>
 </head>
 <body>
@@ -259,6 +325,24 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
       <div id="coConf" hidden></div>
     </div>
     </div>
+  </div>
+
+  <div class="caja" id="cajaIng" hidden>
+    <div class="in-cab">
+      <div>
+        <h2>Ingresos del mes</h2>
+        <p class="sub">Cada seña y cada pago que entró en el mes, <b>sin importar de cuándo es el contrato</b>. No se cargan acá: salen de Relación-Contrato. Acá se controla que cada uno quede <b>anotado</b> en la planilla.</p>
+      </div>
+      <div class="in-nav">
+        <button class="btn fl" type="button" id="inAnt" aria-label="Mes anterior">‹</button>
+        <div class="in-mes" id="inMes" aria-live="polite"></div>
+        <button class="btn fl" type="button" id="inSig" aria-label="Mes siguiente">›</button>
+        <button class="btn" type="button" id="inExp">Exportar</button>
+      </div>
+    </div>
+    <div class="in-res" id="inRes"></div>
+    <div id="inLista"><div class="in-vacio">Cargando…</div></div>
+    <div class="in-ab" id="inAbajo"></div>
   </div>
 
   <div class="caja" id="cajaReg">
@@ -492,6 +576,109 @@ $('recLista').addEventListener('change',async ev=>{
 });
 cargarRec();
 setInterval(()=>{if(!document.hidden)cargarRec();},60000);
+
+// ---------- Ingresos del mes (dueño, 9/12/2026) ----------
+// "Un control de contabilidad por meses: registrar los pagos por renglones. Pagos de diciembre sin importar de cuándo
+// sea el contrato. Las señas y los nuevo pago, cada uno como renglón, todo ordenado por fecha. Más abajo, los que
+// entraron ese mes con su total y cuánto va abonado, y los que terminaron de pagar de otros meses." "¿Dónde puede
+// estar el talón de Aquiles? Que no se anoten: cada renglón debe tener un check de anotado."
+// Todo lo arma el servidor (ingresos.php) con la seña y los pagos de cada contrato. Acá no se carga nada: se mira, se
+// tilda "Anotado" y se exporta. Si la caja no puede leer (no hay contratos), no se muestra.
+const API_ING='/calculadora/api/ingresos.php',escI=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IN_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],IN_DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+// En la pantalla el tipo de cobro se dice corto; el archivo que se exporta lleva las palabras de la planilla.
+const IN_TIPO={sena:'Seña · contrato nuevo',saldo:'Saldo · terminó de pagar',pago:'Pago a cuenta'};
+const inNum=n=>{const p=(Math.round(n*100)/100).toFixed(2).split('.');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(p[1]==='00'?'':','+p[1]);};
+const inPlata=(n,m)=>(m==='USD'?'USD\u00a0':'$\u00a0')+inNum(n); // con espacio duro: un monto no se parte entre dos renglones
+const inDos=o=>[o.USD>0.004?inPlata(o.USD,'USD'):'',o.ARS>0.004?inPlata(o.ARS,'ARS'):''].filter(Boolean).join(' + ');
+const inDia=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return IN_DIAS[d.getDay()]+' '+d.getDate()+' de '+IN_MESES[d.getMonth()];};
+const inCorta=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+const inMesDe=m=>IN_MESES[+m.slice(5,7)-1];
+const inCto=id=>'/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(id);
+let inMes='',inYendo=false,inDatos=null;
+function inMover(n){const a=+inMes.slice(0,4),m=+inMes.slice(5,7)-1+n,d=new Date(a,m,1);inMes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cargarIng();}
+function inFila(r){
+  const an=!!r.anotado,cuando=an&&r.anotado.at?inCorta(r.anotado.at)+(r.anotado.por?' · '+escI(r.anotado.por):''):'';
+  const det=[];
+  if(r.cambio)det.push('<div class="d cambio">Cambió después de anotarse: estaba anotado '+escI(inPlata(r.cambio.monto,r.cambio.moneda))+(r.cambio.fecha?' el '+escI(inCorta(r.cambio.fecha)):'')+(r.cambio.como?' ('+escI(r.cambio.como)+')':'')+'. Corregilo en la planilla y volvé a tildarlo.</div>');
+  const extra=[r.nota,r.cotizacion>0?'dólar a '+inNum(r.cotizacion):''].filter(Boolean).join(' · ');
+  if(extra)det.push('<div class="d">'+escI(extra)+'</div>');
+  return '<div class="in-f'+(an?' an':'')+'">'
+    +'<div class="c"><a href="'+escI(inCto(r.contrato))+'">'+escI(r.cliente||'Sin nombre')+'</a><span>'+(r.nro?'N° '+escI(r.nro):'Sin N° de contrato')+'</span></div>'
+    +'<div class="t">'+escI(IN_TIPO[r.tipo]||r.tipo)+(r.publicidad?' · publicidad':'')+'</div>'
+    +'<div class="m">'+escI(inPlata(r.monto,r.moneda))+'</div>'
+    +'<div class="k">'+(r.como?escI(r.como):'<span class="falta">Falta cómo se pagó</span>')+'</div>'
+    +'<label class="a"><input type="checkbox" data-in="'+escI(r.contrato)+'" data-cobro="'+escI(r.cobro)+'"'+(an?' checked':'')+'><span>Anotado'+(cuando?'<small>'+cuando+'</small>':'')+'</span></label>'
+    +det.join('')+'</div>';
+}
+function inPintar(j){
+  inDatos=j;$('cajaIng').hidden=false;
+  const mesN=inMesDe(j.mes),n=j.filas.length,cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  $('inMes').textContent=cap(mesN)+' '+j.mes.slice(0,4);
+  $('inExp').disabled=!n;
+  // arriba: cuánto entró y cómo viene el control. Lo normal se dice una vez acá, no en cada renglón.
+  const tot=inDos(j.totales),falta=j.sin_anotar;
+  const avisos=[j.sin_como?(j.sin_como===1?'1 sin cómo se pagó':j.sin_como+' sin cómo se pagó'):'',j.cambiaron?(j.cambiaron===1?'1 cambió después de anotarse':j.cambiaron+' cambiaron después de anotarse'):''].filter(Boolean);
+  $('inRes').innerHTML='<span class="tot">Cobrado en '+escI(mesN)+' <b>'+(tot?escI(tot):'—')+'</b></span>'
+    +(n?'<span class="est '+(falta?'falta':'si')+'" id="inEst">'+(falta?(falta===1?'Falta anotar 1 de '+n:'Faltan anotar '+falta+' de '+n):(n===1?'El cobro del mes está anotado':'Los '+n+' cobros están anotados'))+'</span>':'')
+    +avisos.map(t=>'<span class="est falta">'+escI(t)+'</span>').join('');
+  // los renglones, por día
+  let h='',dia='';
+  j.filas.forEach(r=>{if(r.fecha!==dia){dia=r.fecha;h+='<div class="in-dia">'+escI(inDia(dia))+'</div>';}h+=inFila(r);});
+  $('inLista').innerHTML=h||'<div class="in-vacio">No entró ningún cobro en '+escI(mesN)+' de '+escI(j.mes.slice(0,4))+'.</div>';
+  // más abajo: los contratos que entraron ese mes, y los de otros meses que terminaron de pagar
+  let b='';
+  const cli=c=>'<div class="c"><a href="'+escI(inCto(c.id))+'">'+escI(c.cliente||'Sin nombre')+'</a><span>'+(c.nro?'N° '+escI(c.nro):'Sin N°')+' · '+escI(inCorta(c.fecha))+(c.publicidad?' · publicidad':'')+'</span></div>';
+  const tt=c=>inDos({USD:c.total_usd,ARS:c.total_ars})||'Sin total';
+  if(j.entraron.length){
+    b+='<h3>Entraron en '+escI(mesN)+' <span>'+(j.entraron.length===1?'1 contrato':j.entraron.length+' contratos')+'</span></h3><p class="sub">Los contratos con fecha de este mes: su total y cuánto llevan abonado hasta hoy.</p>'
+      +'<div class="in-t cab"><div>Contrato</div><div class="n">Total</div><div class="n">Abonado</div><div class="n">Falta</div></div>'
+      +j.entraron.map(c=>'<div class="in-t">'+cli(c)+'<div class="n"><i>Total</i>'+escI(tt(c))+'</div><div class="n"><i>Abonado</i>'+escI(inDos(c.abonado)||'—')+'</div><div class="n'+(c.pagado?' ok':'')+'"><i>Falta</i>'+(c.pagado?'Pagado':escI(inDos(c.falta)||'—'))+'</div></div>').join('');
+  }
+  if(j.terminaron.length){
+    b+='<h3>Terminaron de pagar en '+escI(mesN)+', de otros meses <span>'+(j.terminaron.length===1?'1 contrato':j.terminaron.length+' contratos')+'</span></h3>'
+      +'<div class="in-t cab"><div>Contrato</div><div class="n">Total</div><div class="n">Es de</div><div class="n">Terminó el</div></div>'
+      +j.terminaron.map(c=>'<div class="in-t">'+cli(c)+'<div class="n"><i>Total</i>'+escI(tt(c))+'</div><div class="n"><i>Es de</i>'+escI(inMesDe(c.fecha)+' de '+c.fecha.slice(0,4))+'</div><div class="n ok"><i>Terminó el</i>'+escI(inCorta(c.termino))+'</div></div>').join('');
+  }
+  // lo que no cierra: anotados que ya no están en el sistema, y cobros sin fecha (no caen en ningún mes)
+  if(j.no_estan.length)b+='<div class="in-av" id="inNoEstan"><b>'+(j.no_estan.length===1?'Hay 1 cobro anotado que ya no está en el sistema.':'Hay '+j.no_estan.length+' cobros anotados que ya no están en el sistema.')+'</b> Se borró, o su contrato está en la papelera. Si está en la planilla, hay que sacarlo de ahí también.<ul>'
+    +j.no_estan.map(x=>'<li><span>'+escI(inCorta(x.fecha))+' · '+escI(x.cliente||'Sin nombre')+(x.nro?' · N° '+escI(x.nro):'')+' · '+escI(inPlata(x.monto,x.moneda))+'</span><button class="btn" type="button" data-olvidar="'+escI(x.key)+'">Ya lo saqué</button></li>').join('')+'</ul></div>';
+  if(j.sin_fecha.length)b+='<div class="in-av" id="inSinFecha"><b>'+(j.sin_fecha.length===1?'Hay 1 cobro sin fecha:':'Hay '+j.sin_fecha.length+' cobros sin fecha:')+'</b> no figura en ningún mes. Para ponerle la fecha, en su contrato se borra ese pago y se carga de nuevo.<ul>'
+    +j.sin_fecha.map(x=>'<li><a href="'+escI(inCto(x.contrato))+'">'+escI(x.cliente||'Sin nombre')+'</a><span>'+(x.nro?'N° '+escI(x.nro)+' · ':'')+escI(inPlata(x.monto,x.moneda))+'</span></li>').join('')+'</ul></div>';
+  $('inAbajo').innerHTML=b;
+}
+async function cargarIng(){
+  if(inYendo)return;inYendo=true;
+  try{
+    const r=await fetch(API_ING+(inMes?'?mes='+encodeURIComponent(inMes):''),{credentials:'same-origin',cache:'no-store'}),j=await r.json();
+    if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudieron leer los ingresos');
+    if(j.sin_contratos){$('cajaIng').hidden=true;inYendo=false;return;}
+    inMes=j.mes;inPintar(j);
+  }catch(e){if(inDatos){$('inLista').innerHTML='<div class="in-vacio">'+escI(e.message)+'</div>';$('inAbajo').innerHTML='';}}
+  inYendo=false;
+}
+async function inMandar(cuerpo){
+  const r=await fetch(API_ING,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}),j=await r.json().catch(()=>null);
+  if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo guardar');
+}
+$('inLista').addEventListener('change',async ev=>{
+  const t=ev.target;if(!t.dataset||t.dataset.in===undefined)return;
+  t.disabled=true;
+  try{await inMandar({accion:t.checked?'anotar':'desanotar',id:t.dataset.in,cobro:t.dataset.cobro});}catch(e){alert(e.message);}
+  cargarIng();
+});
+$('inAbajo').addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-olvidar]');if(!b)return;
+  b.disabled=true;
+  try{await inMandar({accion:'olvidar',key:b.dataset.olvidar});}catch(e){alert(e.message);}
+  cargarIng();
+});
+$('inAnt').addEventListener('click',()=>inMover(-1));
+$('inSig').addEventListener('click',()=>inMover(1));
+// Exportar: el archivo del mes, para pasarlo a la planilla (se abre con Excel o se importa en la hoja de Google).
+$('inExp').addEventListener('click',()=>{if(inMes)location.href=API_ING+'?mes='+encodeURIComponent(inMes)+'&exportar=1';});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargarIng();});
+cargarIng();
 
 // ---------- Registro de acciones (dueño, 18/11/2026): solo lectura ----------
 const API_REG='/calculadora/api/registro.php',esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

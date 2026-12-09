@@ -12,7 +12,7 @@
 //   Body JSON: { "cliente_nro": "0042", "sub": 3, "accion": "...", ... }
 //     accion "check" → { "clave": "medida", "valor": true }
 //                      La seña pide además el monto que trajo el medidor:
-//                      { "clave": "sena", "valor": true, "monto": 250000, "moneda": "ARS" | "USD", "cotizacion": 1645 }
+//                      { "clave": "sena", "valor": true, "monto": 250000, "moneda": "ARS" | "USD", "cotizacion": 1645, "cotizacion_auto": true }
 //                      (la cotización es de la seña en dólares; dueño, 8/12/2026: "si es en USD, debe ponerse la
 //                      cotización del día"; viaja con la seña a su contrato)
 //                      Con "fecha": "2026-11-10" la seña queda con ese día y no con el de hoy: lo manda
@@ -382,7 +382,9 @@ try {
                     // seña de aquel día: el día de la seña marca el día del contrato, y no cambia por corregir un número.
                     $bs_sena_dia = bs_tablero_sena_fecha($obra) ?: $hoy;
                 }
-                $obra['sena'] = ['monto' => $monto, 'moneda' => $moneda, 'at' => $bs_sena_dia] + ($cot > 0 ? ['cotizacion' => $cot] : []);
+                // Con la cotización va de dónde salió: del "Dólar del día" o escrita a mano (9/12/2026). Viaja con la seña al contrato.
+                $obra['sena'] = ['monto' => $monto, 'moneda' => $moneda, 'at' => $bs_sena_dia] + ($cot > 0 ? ['cotizacion' => $cot] : [])
+                    + (($cot > 0 && array_key_exists('cotizacion_auto', $body)) ? ['cot_auto' => !empty($body['cotizacion_auto'])] : []);
             } else {
                 $obra['sena'] = null;
             }

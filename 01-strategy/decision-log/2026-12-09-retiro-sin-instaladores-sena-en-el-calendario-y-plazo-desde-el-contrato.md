@@ -10,6 +10,12 @@ status: hecho a pedido del dueño; los detalles los eligió quien lo hizo (ver "
 
 "Cuando es retira, en etapa Por instalar, no lleva instaladores. En el calendario, en la ficha, necesito ver las fechas de seña. Y tanto en calendario como ficha relación de contrato debo poder definir el plazo de entrega, sincronizado con el tablero, por supuesto."
 
+## Qué contestó el dueño al verlo (9/12/2026)
+
+"Veo que hay para establecer plazo de entrega para retira y no retira, y está correcto, porque sirve para reprogramar un no retira vencido. Así que dejar tal cual y confirmar que es así."
+
+Confirmado: el campo está para las dos. En una que no se retira y está vencida, ponerle un día nuevo la reprograma (deja de figurar vencida y pasa a vencer ese día); "Volver al plazo normal" la devuelve a medición + 20. **No sacar el plazo de las que no se retiran.**
+
 ## Cómo quedó
 
 1. **La que se retira no muestra instaladores en ningún lado.** El tilde "Instaladores" ya no estaba entre sus tildes desde el 4/12. Lo que quedaba era la ficha que había tenido instaladores cargados antes de marcarse como retiro: el tablero y la ficha del calendario decían "Instalan: …". Ahora el servidor no se los manda a ninguna pantalla, y el cierre del mes tampoco los escribe. No se borran.

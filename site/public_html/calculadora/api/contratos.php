@@ -158,7 +158,12 @@ function bs_contrato_campos($body) {
     // ya existe se resuelve al guardar, que es donde se sabe si ya tenía seña (ver "editar"). Y la regla de las
     // dos fechas (el día de la seña marca el día del contrato) también se aplica al guardar: "crear" y "editar".
     $bs_sf = trim((string)($body['sena_fecha'] ?? ''));
-    $c['sena'] = bs_contrato_sena($body['sena_monto'] ?? 0, $body['sena_moneda'] ?? '', $bs_sf !== '' ? $bs_sf : $c['fecha'], $body['sena_cotizacion'] ?? '', $body['sena_aplica'] ?? '');
+    $c['sena'] = bs_contrato_sena($body['sena_monto'] ?? 0, $body['sena_moneda'] ?? '', $bs_sf !== '' ? $bs_sf : $c['fecha'], $body['sena_cotizacion'] ?? '', $body['sena_aplica'] ?? '',
+        array_key_exists('sena_medio', $body) ? $body['sena_medio'] : null); // cómo se pagó: solo si el pedido lo trae
+    // De dónde salió la cotización de la seña: del "Dólar del día" (automática) o escrita a mano. Se guarda para que
+    // la ventana la muestre como se eligió (dueño, 9/12/2026: "debe estar seleccionado como default el dólar automático
+    // del día en la seña"; hasta ese día se guardaba solo el número, y al volver a abrir siempre decía "Manual").
+    if (is_array($c['sena']) && floatval($c['sena']['cotizacion'] ?? 0) > 0 && array_key_exists('sena_cot_modo', $body)) $c['sena']['cot_auto'] = ((string)$body['sena_cot_modo'] === 'dia');
     return $c;
 }
 
@@ -184,7 +189,11 @@ function bs_contrato_cambio($moneda, $cotizacion, $aplica, $etiqueta) {
     return ['cotizacion' => $cot, 'aplica' => $aplica];
 }
 
-function bs_contrato_sena($monto, $moneda, $fecha, $cotizacion = '', $aplica = '') {
+// $medio: cómo se pagó la seña (dueño, 9/12/2026: "la seña recibida debo marcar si fue efectivo, efectivo USD,
+// transferencia, punto de venta"). Es la misma lista cerrada de los pagos (bs_contrato_medio). Vacío es "sin anotar".
+// En dólares solo existe el efectivo, igual que en "Nuevo pago". Con null el dato no viene en el pedido: no se
+// escribe, y quien guarda decide si conserva el que la seña ya tenía (bs_contrato_sena_completar).
+function bs_contrato_sena($monto, $moneda, $fecha, $cotizacion = '', $aplica = '', $medio = null) {
     if ($monto === '' || $monto === null) $monto = 0;
     if (!is_numeric($monto)) bs_error('Seña: tiene que ser un número');
     $monto = round(floatval($monto), 2);
@@ -193,7 +202,37 @@ function bs_contrato_sena($monto, $moneda, $fecha, $cotizacion = '', $aplica = '
     $fecha = trim((string)$fecha);
     if ($fecha === '' || !bs_contrato_fecha_ok($fecha)) $fecha = date('Y-m-d');
     $moneda = ($moneda === 'USD') ? 'USD' : 'ARS';
-    return array_merge(['monto' => $monto, 'moneda' => $moneda, 'fecha' => $fecha], bs_contrato_cambio($moneda, $cotizacion, $aplica, 'Seña'));
+    $s = array_merge(['monto' => $monto, 'moneda' => $moneda, 'fecha' => $fecha], bs_contrato_cambio($moneda, $cotizacion, $aplica, 'Seña'));
+    if ($medio !== null) {
+        $m = bs_contrato_medio(is_scalar($medio) ? (string)$medio : '');
+        $s['medio'] = ($moneda === 'USD' && $m !== 'efectivo') ? '' : $m;
+    }
+    return $s;
+}
+
+// Lo que una seña conserva de la que el contrato ya tenía, y el dólar de su día (9/12/2026).
+//   - "Cómo se pagó" (medio): si el pedido no lo trae (una pestaña vieja, la seña que llega del tablero, que no sabe
+//     cómo se pagó), queda el que tenía, mientras siga siendo la misma moneda.
+//   - La nota de la seña (solo la trae la carga de la planilla): se conserva siempre.
+//   - De dónde salió la cotización (cot_auto: del "Dólar del día" o a mano): se conserva mientras el número no cambie.
+//   - El dólar del día de la seña (dolar_dia), que es con el que se pesifica el total de un contrato en dólares
+//     (bs_contrato_pesificado): el servidor lo anota solo cuando la seña es de hoy, el único día del que sabe el
+//     dólar. Si la seña sigue siendo del mismo día, se conserva el que ya tenía. No se muestra en ninguna pantalla.
+function bs_contrato_sena_completar($nueva, $vieja) {
+    if (!is_array($nueva)) return $nueva;
+    $v = is_array($vieja) ? $vieja : [];
+    if (!array_key_exists('medio', $nueva)) {
+        $m = bs_contrato_medio((string)($v['medio'] ?? ''));
+        if ($m !== '' && ((($v['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS') === $nueva['moneda']) $nueva['medio'] = $m;
+    }
+    if (!isset($nueva['nota']) && trim((string)($v['nota'] ?? '')) !== '') $nueva['nota'] = (string)$v['nota'];
+    // Si la cotización es la misma que tenía y el pedido no dice de dónde salió, sigue siendo lo que era (automática o a mano).
+    if (!array_key_exists('cot_auto', $nueva) && isset($v['cot_auto']) && floatval($nueva['cotizacion'] ?? 0) > 0
+        && abs(floatval($v['cotizacion'] ?? 0) - floatval($nueva['cotizacion'])) < 0.005) $nueva['cot_auto'] = !empty($v['cot_auto']);
+    $d = round(floatval($v['dolar_dia'] ?? 0), 2);
+    if ($d > 0 && (string)($v['fecha'] ?? '') === (string)$nueva['fecha']) $nueva['dolar_dia'] = $d;
+    elseif ((string)$nueva['fecha'] === date('Y-m-d') && ($d = bs_dolar_del_dia()) > 0) $nueva['dolar_dia'] = $d;
+    return $nueva;
 }
 
 function bs_contrato_salida($c) {
@@ -229,7 +268,8 @@ function bs_contrato_salida($c) {
         'medicion'     => (string)($c['medicion'] ?? ''),
         'total_usd'    => floatval($c['total_usd'] ?? 0),
         'total_ars'    => floatval($c['total_ars'] ?? 0),
-        'sena'         => (is_array($c['sena'] ?? null) && floatval($c['sena']['monto'] ?? 0) > 0) ? $c['sena'] : null,
+        // sin 'dolar_dia': el dólar del día de la seña es solo una cuenta del servidor, no se le manda a ninguna pantalla
+        'sena'         => (is_array($c['sena'] ?? null) && floatval($c['sena']['monto'] ?? 0) > 0) ? array_diff_key($c['sena'], ['dolar_dia' => 1]) : null,
         'pagos'        => array_values(is_array($c['pagos'] ?? null) ? $c['pagos'] : []),
         'nota'         => (string)($c['nota'] ?? ''),
         'prueba'       => !empty($c['prueba']),
@@ -420,7 +460,7 @@ function bs_contrato_traer($c, $obra) {
     if (is_array($x) && floatval($x['monto'] ?? 0) > 0) {
         $s = ['monto' => round(floatval($x['monto']), 2), 'moneda' => (($x['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS', 'fecha' => substr((string)($x['at'] ?? ''), 0, 10)];
         $xc = round(floatval($x['cotizacion'] ?? 0), 2);
-        if ($xc >= 1 && $xc <= 1000000) $s['cotizacion'] = $xc;
+        if ($xc >= 1 && $xc <= 1000000) { $s['cotizacion'] = $xc; if (isset($x['cot_auto'])) $s['cot_auto'] = !empty($x['cot_auto']); }
     }
     $s_cot = $s ? floatval($s['cotizacion'] ?? 0) : 0;
     $firma = bs_contrato_sena_firma($s);
@@ -440,13 +480,13 @@ function bs_contrato_traer($c, $obra) {
                 if ($cruza && !$con_cot && $s_cot <= 0) {
                     $info['sena'] = 'cotizacion';
                 } else {
-                    $c['sena'] = [
+                    $c['sena'] = bs_contrato_sena_completar([
                         'monto' => $s['monto'], 'moneda' => $s['moneda'],
                         'fecha' => bs_contrato_fecha_ok($s['fecha']) ? $s['fecha'] : date('Y-m-d'),
                         // la cotización que trae la seña de la ficha; si no trae, la que el contrato ya tenía para esa moneda
                         'cotizacion' => $s_cot > 0 ? $s_cot : ($con_cot ? floatval($vieja['cotizacion']) : 0),
                         'aplica' => $s_cot > 0 ? ($cruza ? $otra : $s['moneda']) : ($con_cot ? (string)($vieja['aplica'] ?? $s['moneda']) : $s['moneda']),
-                    ];
+                    ] + (($s_cot > 0 && isset($s['cot_auto'])) ? ['cot_auto' => $s['cot_auto']] : []), $vieja); // el tablero no sabe cómo se pagó: queda lo que el contrato tenía anotado
                     $info['sena'] = 'copiada';
                     // El día de la seña marca el día del contrato (dueño, 9/12/2026): la seña que llega tildada
                     // desde el tablero le pone su fecha al contrato.
@@ -594,7 +634,10 @@ $id = (string)($body['id'] ?? '');
 if (!in_array($accion, ['crear', 'prueba', 'borrar_prueba', 'borrar_enlazado', 'restaurar_enlazado', 'mudar_enlazado', 'nro_de_ficha', 'de_ficha', 'de_fichas'], true) && !bs_contrato_id_ok($id)) bs_error('id inválido');
 
 $sena_nueva = null;
-if ($accion === 'sena') $sena_nueva = bs_contrato_sena($body['monto'] ?? 0, $body['moneda'] ?? '', $body['fecha'] ?? '', $body['cotizacion'] ?? '', $body['aplica'] ?? '');
+if ($accion === 'sena') {
+    $sena_nueva = bs_contrato_sena($body['monto'] ?? 0, $body['moneda'] ?? '', $body['fecha'] ?? '', $body['cotizacion'] ?? '', $body['aplica'] ?? '', array_key_exists('medio', $body) ? $body['medio'] : null);
+    if (is_array($sena_nueva) && floatval($sena_nueva['cotizacion'] ?? 0) > 0 && array_key_exists('cot_modo', $body)) $sena_nueva['cot_auto'] = ((string)$body['cot_modo'] === 'dia');
+}
 
 $pago = null;
 if ($accion === 'pago') {
@@ -656,6 +699,7 @@ try {
         }
         $id = bs_contrato_id();
         bs_contrato_fecha_de_sena($campos); // el día de la seña marca el día del contrato (dueño, 9/12/2026)
+        $campos['sena'] = bs_contrato_sena_completar($campos['sena'], null); // el dólar de su día, si la seña es de hoy
         $d['contratos'][$id] = array_merge($campos, ['id' => $id, 'creado' => $ahora, 'actualizado' => $ahora, 'pagos' => [], 'prueba' => false, 'enlace' => $enlace]);
 
     } elseif ($accion === 'prueba') {
@@ -839,6 +883,7 @@ try {
                     && abs(floatval($bs_sa['monto']) - floatval($c['sena']['monto'])) < 0.005
                     && (string)($bs_sa['fecha'] ?? '') === (string)$c['sena']['fecha'];
                 if (!$bs_misma || (string)($bs_antes['fecha'] ?? '') !== (string)$c['fecha']) bs_contrato_fecha_de_sena($c);
+                $c['sena'] = bs_contrato_sena_completar($c['sena'], $bs_sa); // lo que conserva de la que tenía, y el dólar de su día
             }
         } elseif ($accion === 'sena') {
             // El tablero no sabe de cotizaciones: si la seña llega de ahí sin cambio de moneda,
@@ -853,7 +898,7 @@ try {
             if ($sena_nueva && $vieja && trim((string)($body['fecha'] ?? '')) === '' && bs_contrato_fecha_ok((string)($vieja['fecha'] ?? ''))) {
                 $sena_nueva['fecha'] = (string)$vieja['fecha'];
             }
-            $c['sena'] = $sena_nueva;
+            $c['sena'] = bs_contrato_sena_completar($sena_nueva, $vieja);
             bs_contrato_fecha_de_sena($c); // el día de la seña marca el día del contrato
         } elseif ($accion === 'pago') {
             if (!is_array($c['pagos'] ?? null)) $c['pagos'] = [];

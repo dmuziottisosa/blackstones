@@ -77,6 +77,12 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
         case 'edit-concepto.php': case 'edit-cotizacion.php': return 'Editó un presupuesto';
         case 'add-manual.php': return 'Cargó un entregado a mano';
         case 'cierre-mes.php': return strpos((string)($d['que'] ?? ''), 'imprimir') === 0 ? 'Mandó a imprimir el cierre del mes' : 'Bajó el cierre del mes';
+        // El control de ingresos del mes (9/12/2026). No se anota qué cobro ni de quién: solo qué se hizo.
+        case 'ingresos.php':
+            if (strpos((string)($d['que'] ?? ''), 'ingresos') === 0) return 'Bajó los ingresos del mes';
+            if ($a === 'desanotar') return 'Le sacó a un cobro la marca de anotado';
+            if ($a === 'olvidar') return 'Sacó de la lista un cobro anotado que ya no estaba';
+            return 'Marcó un cobro como anotado';
         case 'copias.php': return 'Usó un respaldo: todo el sistema volvió a como estaba antes';
         case 'control.php': return $a === 'deshacer' ? 'Volvió a dejar pendiente un recordatorio' : 'Marcó como hecho un recordatorio';
         case 'usuarios.php':

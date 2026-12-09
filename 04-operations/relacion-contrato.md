@@ -518,3 +518,36 @@ Dueño: "Tanto en calendario como ficha relación de contrato debo poder definir
 - Las reglas del texto están dos veces, una en cada página (`plazoDe()` en `relacion-contrato.php` y en `calendario.php`): si se toca una, se toca la otra. La prueba `senadia.js` compara lo que dicen las dos.
 - En pantallas táctiles el botón de al lado del texto mide 44 px de alto. De paso se arregló que ahí se veía aunque estuviera escondido.
 
+## Cómo se pagó la seña (9/12/2026)
+
+Dueño: "La seña recibida debo marcar si fue efectivo, efectivo USD, transferencia, punto de venta. Los que no lo tienen no importa." Hasta ese día la seña no decía cómo había entrado; los pagos, sí.
+
+- Debajo de la seña, cuando hay un monto, aparece **"Cómo se pagó la seña"** con tres botones: Efectivo, Transferencia y Punto de venta. Son los medios de "Nuevo pago". La moneda la dice el campo de al lado: "Efectivo" con "Dólares" es "Efectivo USD".
+- **En dólares solo hay efectivo,** igual que en los pagos: los otros dos se apagan y, si uno estaba marcado, se desmarca.
+- **No es obligatorio.** Tocar de nuevo el marcado lo deja sin marcar. La seña que no lo tiene figura como "Falta cómo se pagó" en los ingresos del mes, en Control (`reportes.md`).
+- **La seña que llega del tablero no lo trae** (el tablero no pregunta cómo se pagó): el contrato conserva el que tenía anotado, si es la misma moneda.
+- Un guardado que no sabe de este dato (una pestaña vieja, "Desenlazar") no se lo saca a la seña. De paso se arregló que guardar un contrato le borraba a la seña la nota que traía de la planilla.
+- Se guarda en la seña como `medio`, con la misma lista cerrada de los pagos (`bs_contrato_medio()`).
+
+## El dólar del día, elegido por defecto en la seña (9/12/2026)
+
+Dueño: "Debe estar seleccionado como default el dólar automático del día en la seña."
+
+- **Al cargar una seña, "Dólar del día" viene elegido** siempre que la cotización aparece (ya era así cuando la cuenta la necesitaba o cuando se cargaba la seña en esa ventana). Desde hoy también cuando la seña es de hoy y no tenía cotización.
+- **La ventana recuerda cómo se eligió.** Hasta ese día se guardaba solo el número, y al volver a abrir el contrato siempre aparecía elegido "Manual", aunque se hubiera tomado el dólar del día. Ahora se guarda también de dónde salió (`cot_auto`), en el contrato y en la ficha del tablero, y viaja con la seña de uno a otro.
+- **"Dólar del día" de una seña guardada es el de su día, no el de hoy.** Si hoy el dólar es otro, la seña sigue con el número de aquel día, y guardar el contrato no se lo cambia. Para tomar el de hoy se elige "Manual" y después "Dólar del día".
+- **A una seña de otro día que no tiene cotización no se le pone la de hoy:** no es el dólar de su día. El campo queda vacío para escribirla.
+- **Las cotizaciones guardadas antes de este cambio** no dicen de dónde salieron: abren en "Dólar del día", con su número. No cambia ningún número.
+- En el tablero, la ventana de la seña ya arrancaba en "Dólar del día".
+
+## La pesificación del total: por ahora, solo la cuenta (9/12/2026)
+
+Dueño: "El día que se seña, y el cambio del día USD, es el cambio con el cual se pesifica el total del contrato si este es un USD. Armalo pero dejalo por ahora como lógica backend, hasta que te diga qué hacer con ello."
+
+- **No se ve en ninguna pantalla, no sale en ninguna lista y no cambia ningún saldo.** Es una función del servidor: `bs_contrato_pesificado()` en `_contratos.php`.
+- **La cuenta:** total en dólares × el dólar del día de la seña, más el total en pesos si el contrato tiene los dos.
+- **Cuál es el dólar del día de la seña:** la cotización de la seña, si tiene. Si no, el dólar que el servidor anotó solo al guardarla.
+- **El servidor anota el dólar del día sin que nadie lo pida** (`sena.dolar_dia`): cuando se guarda una seña con fecha de hoy, toma el dólar oficial de hoy, el mismo que usa la calculadora (lo lee de lo que `dolar.php` dejó guardado; no sale a buscarlo). Sirve para la seña en pesos de un contrato que también tiene dólares, a la que la ventana no le pide cotización. No sale del servidor.
+- **Cuando no se puede saber,** la función lo dice: el contrato no tiene seña, o la seña es de otro día y no tiene cotización (el sistema no guarda el dólar de cada fecha).
+- Qué hacer con eso lo define el dueño: no mostrarlo ni usarlo en ninguna cuenta sin preguntarle.
+

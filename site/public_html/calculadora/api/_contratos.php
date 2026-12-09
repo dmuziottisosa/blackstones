@@ -59,11 +59,14 @@ function bs_contrato_medio($v) {
 // contrato está cobrado (el cierre de un mes se imprime cuando todo ese mes está pagado y archivado: dueño,
 // 8/12/2026) sin mandar ni anotar ningún monto. SI SE TOCA UNA, SE TOCA LA OTRA: una prueba les pasa los mismos
 // contratos a las dos y compara el resultado.
-function bs_contrato_falta($c) {
+// Con $hasta se cuentan solo los primeros $hasta cobros (la seña es el primero): así se sabe cuánto faltaba después
+// de cada uno, que es como el control de ingresos sabe con qué cobro un contrato terminó de pagarse.
+function bs_contrato_falta($c, $hasta = null) {
     $tot = ['USD' => floatval($c['total_usd'] ?? 0), 'ARS' => floatval($c['total_ars'] ?? 0)];
     $falta = $tot;
     $cobros = array_merge(is_array($c['sena'] ?? null) ? [$c['sena']] : [], array_values((array)($c['pagos'] ?? [])));
-    foreach ($cobros as $x) {
+    foreach ($cobros as $i => $x) {
+        if ($hasta !== null && $i >= $hasta) break;
         if (!is_array($x)) continue;
         $m = ($x['moneda'] ?? '') === 'USD' ? 'USD' : 'ARS'; $o = $m === 'USD' ? 'ARS' : 'USD';
         $monto = floatval($x['monto'] ?? 0); $cot = floatval($x['cotizacion'] ?? 0); if (!($cot > 0)) $cot = 0;
@@ -86,6 +89,66 @@ function bs_contrato_cobrado($c) {
     if (!(floatval($c['total_usd'] ?? 0) > 0) && !(floatval($c['total_ars'] ?? 0) > 0)) return false;
     $f = bs_contrato_falta($c);
     return $f['USD'] <= 0.004 && $f['ARS'] <= 0.004;
+}
+
+// LOS COBROS DE UN CONTRATO, UNO POR UNO (dueño, 9/12/2026: el control de ingresos por mes, en Control). La seña y
+// cada pago, en el orden en que se cargaron, que es el orden de la cuenta de arriba. De cada uno: qué es, cuándo,
+// cuánto, cómo se pagó y si con ese cobro el contrato quedó pagado entero ('cierra': el primero que lo deja en cero).
+// El 'id' de la seña es "sena"; el de un pago, el suyo.
+function bs_contrato_cobros($c) {
+    $l = [];
+    if (is_array($c['sena'] ?? null)) $l[] = ['sena', $c['sena']];
+    foreach (array_values((array)($c['pagos'] ?? [])) as $p) $l[] = [is_array($p) ? (string)($p['id'] ?? '') : '', $p];
+    $con_total = floatval($c['total_usd'] ?? 0) > 0 || floatval($c['total_ars'] ?? 0) > 0;
+    $out = []; $cerrado = false;
+    foreach ($l as $i => $r) {
+        $x = $r[1];
+        if (!is_array($x) || !(floatval($x['monto'] ?? 0) > 0)) continue;
+        $f = bs_contrato_falta($c, $i + 1);
+        $paga = $con_total && $f['USD'] <= 0.004 && $f['ARS'] <= 0.004;
+        $out[] = [
+            'id' => $r[0], 'sena' => $r[0] === 'sena',
+            'fecha' => substr((string)($x['fecha'] ?? ''), 0, 10),
+            'monto' => round(floatval($x['monto']), 2), 'moneda' => (($x['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS',
+            'medio' => bs_contrato_medio((string)($x['medio'] ?? '')), 'nota' => trim((string)($x['nota'] ?? '')),
+            'cotizacion' => round(floatval($x['cotizacion'] ?? 0), 2),
+            'cierra' => $paga && !$cerrado,
+        ];
+        if ($paga) $cerrado = true;
+    }
+    return $out;
+}
+
+// EL DÓLAR DEL DÍA DE LA SEÑA ES EL CAMBIO CON EL QUE SE PESIFICA EL TOTAL DE UN CONTRATO EN DÓLARES (dueño,
+// 9/12/2026: "el día que se seña, y el cambio del día USD, es el cambio con el cual se pesifica el total del contrato
+// si este es un USD. Armalo pero dejalo por ahora como lógica backend, hasta que te diga qué hacer con ello").
+// ES SOLO LA CUENTA: no se muestra en ninguna pantalla, no sale en ninguna lista y no cambia ningún saldo.
+//   - El cambio es la cotización de la seña, la que se le puso al cargarla ("Dólar del día" o a mano). Si la seña no
+//     tiene cotización, vale el dólar del día que el servidor anotó solo al guardarla (sena.dolar_dia: contratos.php).
+//   - Devuelve: 'total' (el total del contrato en pesos, o null si no se puede saber), 'cotizacion' (el cambio usado,
+//     o 0), 'de' ('cotizacion' | 'dolar_dia' | ''), 'dia' (el día de la seña) y 'falta' ('' | 'sena' | 'cotizacion').
+//   - Un contrato sin dólares no tiene nada que pesificar: su total en pesos es el que es.
+function bs_contrato_pesificado($c) {
+    $usd = round(floatval($c['total_usd'] ?? 0), 2); $ars = round(floatval($c['total_ars'] ?? 0), 2);
+    if (!($usd > 0)) return ['total' => $ars, 'cotizacion' => 0, 'de' => '', 'dia' => '', 'falta' => ''];
+    $s = (is_array($c['sena'] ?? null) && floatval($c['sena']['monto'] ?? 0) > 0) ? $c['sena'] : null;
+    if (!$s) return ['total' => null, 'cotizacion' => 0, 'de' => '', 'dia' => '', 'falta' => 'sena'];
+    $dia = substr((string)($s['fecha'] ?? ''), 0, 10);
+    foreach (['cotizacion', 'dolar_dia'] as $k) {
+        $v = round(floatval($s[$k] ?? 0), 2);
+        if ($v >= 1 && $v <= 1000000) return ['total' => round($ars + $usd * $v, 2), 'cotizacion' => $v, 'de' => $k, 'dia' => $dia, 'falta' => ''];
+    }
+    return ['total' => null, 'cotizacion' => 0, 'de' => '', 'dia' => $dia, 'falta' => 'cotizacion'];
+}
+
+// El dólar oficial de hoy (venta): el mismo que usa la calculadora. Se lee de lo que dolar.php dejó guardado; acá no
+// se sale a buscarlo. Si lo guardado no es de hoy, o no parece un valor, devuelve 0 y no se anota nada.
+function bs_dolar_del_dia() {
+    $f = dirname(__DIR__) . '/dolar_cache.json';
+    if (!is_file($f) || date('Y-m-d', (int)@filemtime($f)) !== date('Y-m-d')) return 0.0;
+    $d = json_decode((string)@file_get_contents($f), true);
+    $v = is_array($d) ? round(floatval($d['venta'] ?? 0), 2) : 0.0;
+    return ($v >= 1 && $v <= 1000000) ? $v : 0.0;
 }
 
 // EL DÍA DE LA SEÑA ES EL QUE MARCA EL DÍA DEL CONTRATO (dueño, 9/12/2026). Un contrato con seña lleva la fecha de
