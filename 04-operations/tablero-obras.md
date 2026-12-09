@@ -481,5 +481,6 @@ Cuatro pedidos del dueño en un día. El porqué, lo que se probó y lo que elig
   - **Corregir el monto no mueve el día.** Antes, cambiar el monto de una seña ya cargada le ponía la fecha de hoy.
   - La acción `sena_fecha` cambia solo el día de una seña que ya está (no toca el monto). La manda Relación-Contrato cuando la seña es la misma y allá figura con otro día. En Control queda como "(automático)". No la puede usar Planos y bacha.
   - El historial dice "Trajo la seña" con ese día.
+- **"Volver al plazo normal" se veía siempre en tablet y celular,** en la ventana de la ficha del calendario, aunque el plazo ya fuera el normal: el estilo que agranda el botón para el dedo le ganaba al atributo que lo esconde. Venía de antes; se vio al mirar la captura del celular. Arreglado (`.modal .lnk[hidden]`).
 - **Por qué importa el día:** desde hoy el día de la seña es el que marca el día del contrato. → `relacion-contrato.md`, "El día de la seña marca el día del contrato".
 

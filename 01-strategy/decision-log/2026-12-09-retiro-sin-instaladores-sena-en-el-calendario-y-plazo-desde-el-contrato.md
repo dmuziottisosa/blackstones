@@ -24,7 +24,7 @@ Detalle: `04-operations/tablero-obras.md` ("Se retira", "Calendario" y "Cambios 
 - **La ventana del calendario ya tenía el campo "Plazo de entrega".** Lo que faltaba era el contrato.
 - **La que se retira veía el plazo de 20 días** en la ventana del calendario, cuando para retirar se prometen 12 y el tablero ya proponía 12. Quedaron las tres ventanas iguales.
 - **La regla "si el día es justo el plazo normal, no queda nada a mano" estaba en la página del calendario.** Con tres lados que escriben el plazo, pasó al servidor.
-- **En tablet y celular, un botón escondido se veía igual.** El estilo que lo agranda para el dedo le ganaba al atributo que lo esconde. Lo mostró la prueba de esas pantallas.
+- **En tablet y celular, un botón escondido se veía igual.** El estilo que lo agranda para el dedo le ganaba al atributo que lo esconde. Lo mostró la prueba de esas pantallas. Pasaba también, desde antes, con "Volver al plazo normal" en la ventana del calendario: se veía siempre. Se arreglaron los dos.
 
 ## Lo que eligió quien lo hizo
 
@@ -41,9 +41,9 @@ Detalle: `04-operations/tablero-obras.md` ("Se retira", "Calendario" y "Cambios 
 ## Knowns
 
 - Servidor (`senadia.py`, 78 comprobaciones): la que se retira sin instaladores en la ficha, en la hoja, en la ficha suelta y en la planilla del cierre, y que vuelven si deja de retirarse; el día de la seña en cada camino (tildada hoy, con su día, con un día que no llegó, con algo que no es una fecha, corrigiendo el monto); la acción que cambia el día, con sus rechazos y sin dejar registro cuando no cambia nada; el plazo desde el contrato, el plazo normal que no queda "a mano", la ficha sin medir y la que se retira; que Planos y bacha no ve la seña ni su día y no puede cambiar el plazo.
-- Pantalla (`senadia.js`, 69 comprobaciones): el renglón de la seña en pesos, en dólares y sin seña; que cambia solo cuando la seña se tilda en la ficha de al lado; que el calendario no le pide nada a contratos; el plazo puesto en el contrato y visto en el calendario y en el tablero, y al revés; "Volver al plazo normal"; la que se retira, medida y sin medir, desde el contrato y desde el calendario; que la que se retira no nombra instaladores en el tablero, en el calendario, en el Cronograma ni en el contrato. En computadora, tablet y celular.
+- Pantalla (`senadia.js`, 71 comprobaciones): el renglón de la seña en pesos, en dólares y sin seña; que cambia solo cuando la seña se tilda en la ficha de al lado; que el calendario no le pide nada a contratos; el plazo puesto en el contrato y visto en el calendario y en el tablero, y al revés; "Volver al plazo normal"; la que se retira, medida y sin medir, desde el contrato y desde el calendario; que la que se retira no nombra instaladores en el tablero, en el calendario, en el Cronograma ni en el contrato. En computadora, tablet y celular.
 - Medido: los textos nuevos llegan a 4,5:1 (el más bajo, 5,35); el campo del plazo mide lo que los demás; nada se sale de la ventana en ninguna de las tres pantallas.
-- Regresión completa del sistema (84 pruebas): las 82 que ya había dan lo mismo que la vez anterior, una por una; las dos nuevas pasan. Las pruebas del cierre del mes que corren aparte también.
+- Regresión completa del sistema (84 pruebas): las 82 que ya había dan lo mismo que la vez anterior, una por una; las dos nuevas pasan. Las pruebas del cierre del mes que corren aparte también. Después de la regresión se cambió una sola cosa, el estilo del botón escondido del calendario: se volvieron a correr las 19 pruebas que abren el calendario y dan lo mismo.
 - Las medidas de la prueba de pantalla se comparan con el mismo renglón sin seña, no con un número fijo: sin la tipografía del sitio (la regresión corre con otra fecha y no la baja) los campos miden 4 px menos y la prueba fallaba sin que hubiera nada roto.
 
 ## Lo que quedó anotado para después

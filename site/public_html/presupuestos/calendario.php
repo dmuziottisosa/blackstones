@@ -331,6 +331,9 @@ button{font-family:inherit;color:inherit}
 .modal .nota{font-size:12.5px;color:var(--text3);margin-top:6px;line-height:1.5}
 .modal .nota.rojo{color:var(--red);font-weight:700}
 .modal .lnk{background:none;border:none;padding:0;font-size:12.5px;font-weight:700;color:var(--text2);text-decoration:underline;cursor:pointer}
+/* Escondido es escondido también en pantallas táctiles: ahí el botón pasa a inline-block para el dedo, y eso le ganaba
+   al atributo hidden ("Volver al plazo normal" se veía con el plazo ya en el normal). */
+.modal .lnk[hidden]{display:none}
 /* "Ir a la ficha" (dueño, 8/12/2026: "cuando abro la ficha en calendario y se abre, debe haber botón ir a ficha
    tablero, ir a ficha relación-contrato"). Dos botones parejos en un renglón, con su rótulo arriba como los demás
    campos de la ventana. Reemplazan al link "Ver en el tablero →", que era letra chica y pasaba desapercibido. Son
