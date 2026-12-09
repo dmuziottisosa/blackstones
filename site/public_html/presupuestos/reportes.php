@@ -88,7 +88,8 @@ button{font-family:inherit;color:inherit}
 
 .wrap{max-width:1480px;margin:0 auto;padding:20px 20px 60px}
 .wrap{max-width:1240px}
-/* Control (dueño, 18/11/2026): a la izquierda, el 70 %, los recordatorios; a la derecha, el 30 %, el cierre del mes. */
+/* Control (dueño, 18/11/2026): a la izquierda, el 70 %, los recordatorios; a la derecha, el 30 %, el cierre del mes.
+   Debajo de los recordatorios, en la misma columna, los ingresos del mes (dueño, 9/12/2026). */
 .ctl{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:18px;align-items:start}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}}
 .ctl .caja h2{font-size:20px}
@@ -201,9 +202,19 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
   .wrap{padding:12px 12px 60px}
 }
 /* === INGRESOS DEL MES (dueño, 9/12/2026): un renglón por cobro, ordenado por día, con aire entre los días. ===
-   El color dice una sola cosa: ámbar, pide una acción (falta anotar, falta cómo se pagó, cambió); verde, anotado. */
-.in-cab{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.in-cab .sub{margin-bottom:0;max-width:640px}
+   El color dice una sola cosa: ámbar, pide una acción (falta anotar, falta cómo se pagó, cambió); verde, anotado.
+   La caja va en la columna de los recordatorios, debajo (dueño, mismo día, al verla a todo el ancho: "¿por qué no
+   pusiste los ingresos en ese sector?"). Su ancho ya no es el de la pantalla, es el de esa columna: por eso los
+   renglones no miran la pantalla sino el lugar que tienen. La página lo mide (inAncho) y hay tres formas:
+   · planilla (sin clase): cinco columnas en un renglón. Es la de una computadora y la de una tablet parada.
+   · "media": dos renglones fijos por cobro (nombre y monto; qué es y cómo se pagó). Tablet acostada, ventana chica.
+   · "angosta": cada cobro es una tarjeta. El celular.
+   Cada renglón es su propia grilla: para que los montos y los tildes queden encolumnados de un renglón al otro,
+   ninguna columna se mide por lo que tiene adentro (nada de "auto" en la planilla ni en la media). */
+.in-cab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.in-cab h2{flex:1 1 auto;margin-bottom:0}
+.in-cab .in-nav{order:1}
+.in-cab .sub{order:2;flex:1 0 100%;margin-bottom:0;max-width:640px}
 .in-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .in-nav .btn{min-height:44px}
 .in-nav .fl{min-width:44px;padding:10px 0;font-size:17px;line-height:1}
@@ -215,12 +226,12 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 .in-res .est.si{color:var(--gr)}
 .in-res .est.falta{color:var(--amb)}
 .in-dia{margin-top:26px;padding:6px 0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)}
-.in-f{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) minmax(104px,auto) minmax(0,1fr) 168px;gap:2px 18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.4}
+.in-f{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 104px minmax(0,1fr) 150px;gap:2px 14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.4}
 .in-f .c a{color:var(--text);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 .in-f .c a:hover{text-decoration:underline}
 .in-f .c span{display:block;font-size:12.5px;color:var(--text3)}
 .in-f .t{color:var(--text2)}
-.in-f .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.in-f .m{justify-self:end;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} /* contra el borde derecho de su columna: un monto más largo que la columna crece hacia la izquierda y sigue terminando donde los demás */
 .in-f .k{color:var(--text2)}
 .in-f .falta,.in-f .d.cambio{color:var(--amb);font-weight:600}
 .in-f .a{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer;align-self:center}
@@ -232,7 +243,7 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 .in-ab h3{margin-top:34px;font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.3}
 .in-ab h3 span{font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:600;color:var(--text3);margin-left:4px}
 .in-ab .sub{margin:4px 0 0}
-.in-t{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:2px 18px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.4}
+.in-t{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:2px 14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:14px;line-height:1.4}
 .in-t.cab{padding:10px 0 6px;border-bottom:1px solid var(--border);font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text3)}
 .in-t .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .in-t.cab .n{font-weight:800}
@@ -247,21 +258,28 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 .in-av li{padding:5px 0;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
 .in-av a{color:inherit;font-weight:700}
 .in-av .btn{padding:7px 12px;font-size:12.5px;color:var(--text)}
-@media(max-width:1099px){.in-f{gap:2px 14px;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(92px,auto) minmax(0,1fr) 150px}.in-t{gap:2px 14px}}
-@media(max-width:699px){
-  /* Celular: cada cobro es una tarjeta. Nombre y monto; qué es; cómo se pagó; el tilde. En la tablet sigue siendo una planilla. */
-  .in-f{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0}
-  .in-f .t{grid-column:1/-1;grid-row:2}
-  .in-f .k{grid-column:1/-1;grid-row:3}
-  .in-f .a{grid-column:1/-1;grid-row:4;min-height:44px}
-  .in-f .d{grid-row:5}
-  .in-t{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
-  .in-t.cab{display:none}
-  .in-t .c{grid-column:1/-1}
-  .in-t .n{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-weight:600}
-  .in-t i{display:inline;color:var(--text3);font-weight:500}
-  .in-mes{min-width:0;flex:1 1 auto}
-}
+/* Media: el nombre con su N° al lado y el monto; debajo, qué es y, bajo el monto, cómo se pagó. El tilde, al costado. */
+.media .in-f{grid-template-columns:minmax(0,1fr) 132px 150px}
+.media .in-f .c{grid-column:1;grid-row:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.media .in-f .c span{white-space:nowrap}
+.media .in-f .m{grid-column:2;grid-row:1}
+.media .in-f .t{grid-column:1;grid-row:2}
+.media .in-f .k{grid-column:2;grid-row:2;text-align:right}
+.media .in-f .a{grid-column:3;grid-row:1/span 2}
+/* Angosta: cada cobro es una tarjeta. Nombre y monto; qué es; cómo se pagó; el tilde. Los renglones de detalle van
+   debajo, uno por línea. El mes y Exportar bajan debajo del texto. */
+.angosta .in-cab .sub{order:1}
+.angosta .in-cab .in-nav{order:2;flex:1 1 100%;margin-top:12px}
+.angosta .in-mes{min-width:0;flex:1 1 auto}
+.angosta .in-f{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0}
+.angosta .in-f .t{grid-column:1/-1;grid-row:2}
+.angosta .in-f .k{grid-column:1/-1;grid-row:3}
+.angosta .in-f .a{grid-column:1/-1;grid-row:4;min-height:44px}
+.angosta .in-t{grid-template-columns:minmax(0,1fr) auto}
+.angosta .in-t.cab{display:none}
+.angosta .in-t .c{grid-column:1/-1}
+.angosta .in-t .n{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.angosta .in-t i{display:inline;color:var(--text3);font-weight:500}
 @media(max-width:1099px),(pointer:coarse){
   .in-f .a input{width:32px;height:32px}
   .in-av .btn{min-height:44px;padding:10px 14px}
@@ -288,10 +306,27 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 
 <div class="wrap">
   <div class="ctl">
+    <div class="ctl-izq">
     <div class="caja" id="cajaRec">
       <h2>Recordatorios</h2>
       <p class="sub">Lo que hay que hacer hoy para que no se pase. Aparecen solos y se van cuando se hacen.</p>
       <div id="recLista"><div class="rec-vacio">Cargando…</div></div>
+    </div>
+    <div class="caja" id="cajaIng" hidden>
+      <div class="in-cab">
+        <h2>Ingresos del mes</h2>
+        <p class="sub">Cada seña y cada pago que entró en el mes, <b>sin importar de cuándo es el contrato</b>. No se cargan acá: salen de Relación-Contrato. Acá se controla que cada uno quede <b>anotado</b> en la planilla.</p>
+        <div class="in-nav">
+          <button class="btn fl" type="button" id="inAnt" aria-label="Mes anterior">‹</button>
+          <div class="in-mes" id="inMes" aria-live="polite"></div>
+          <button class="btn fl" type="button" id="inSig" aria-label="Mes siguiente">›</button>
+          <button class="btn" type="button" id="inExp">Exportar</button>
+        </div>
+      </div>
+      <div class="in-res" id="inRes"></div>
+      <div id="inLista"><div class="in-vacio">Cargando…</div></div>
+      <div class="in-ab" id="inAbajo"></div>
+    </div>
     </div>
     <div class="ctl-der">
     <div class="caja" id="cajaCierre">
@@ -325,24 +360,6 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
       <div id="coConf" hidden></div>
     </div>
     </div>
-  </div>
-
-  <div class="caja" id="cajaIng" hidden>
-    <div class="in-cab">
-      <div>
-        <h2>Ingresos del mes</h2>
-        <p class="sub">Cada seña y cada pago que entró en el mes, <b>sin importar de cuándo es el contrato</b>. No se cargan acá: salen de Relación-Contrato. Acá se controla que cada uno quede <b>anotado</b> en la planilla.</p>
-      </div>
-      <div class="in-nav">
-        <button class="btn fl" type="button" id="inAnt" aria-label="Mes anterior">‹</button>
-        <div class="in-mes" id="inMes" aria-live="polite"></div>
-        <button class="btn fl" type="button" id="inSig" aria-label="Mes siguiente">›</button>
-        <button class="btn" type="button" id="inExp">Exportar</button>
-      </div>
-    </div>
-    <div class="in-res" id="inRes"></div>
-    <div id="inLista"><div class="in-vacio">Cargando…</div></div>
-    <div class="in-ab" id="inAbajo"></div>
   </div>
 
   <div class="caja" id="cajaReg">
@@ -587,7 +604,8 @@ setInterval(()=>{if(!document.hidden)cargarRec();},60000);
 const API_ING='/calculadora/api/ingresos.php',escI=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IN_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],IN_DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 // En la pantalla el tipo de cobro se dice corto; el archivo que se exporta lleva las palabras de la planilla.
-const IN_TIPO={sena:'Seña · contrato nuevo',saldo:'Saldo · terminó de pagar',pago:'Pago a cuenta'};
+// Antes de cada punto va un espacio duro: si el texto baja de renglón, ninguno empieza con el punto.
+const IN_TIPO={sena:'Seña\u00a0· contrato nuevo',saldo:'Saldo\u00a0· terminó de pagar',pago:'Pago a cuenta'};
 const inNum=n=>{const p=(Math.round(n*100)/100).toFixed(2).split('.');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(p[1]==='00'?'':','+p[1]);};
 const inPlata=(n,m)=>(m==='USD'?'USD\u00a0':'$\u00a0')+inNum(n); // con espacio duro: un monto no se parte entre dos renglones
 const inDos=o=>[o.USD>0.004?inPlata(o.USD,'USD'):'',o.ARS>0.004?inPlata(o.ARS,'ARS'):''].filter(Boolean).join(' + ');
@@ -596,6 +614,17 @@ const inCorta=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
 const inMesDe=m=>IN_MESES[+m.slice(5,7)-1];
 const inCto=id=>'/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(id);
 let inMes='',inYendo=false,inDatos=null;
+// La caja va en la columna de los recordatorios: en una computadora mide lo que esa columna, no lo que la pantalla.
+// Por eso no alcanza con mirar el ancho de la pantalla: se mide el lugar que tienen los renglones. Con IN_PLANILLA px
+// o más, la planilla de cinco columnas; con menos, dos renglones por cobro ("media"); con menos de IN_MEDIA, una
+// tarjeta por cobro ("angosta"). Se vuelve a medir cada vez que la caja cambia (se achica la ventana, se gira la tablet).
+const IN_PLANILLA=720,IN_MEDIA=520;
+function inAncho(){
+  const c=$('cajaIng');if(c.hidden)return;
+  const w=$('inLista').clientWidth;
+  c.classList.toggle('media',w>=IN_MEDIA&&w<IN_PLANILLA);c.classList.toggle('angosta',w<IN_MEDIA);
+}
+if(window.ResizeObserver)new ResizeObserver(inAncho).observe($('inLista'));else window.addEventListener('resize',inAncho);
 function inMover(n){const a=+inMes.slice(0,4),m=+inMes.slice(5,7)-1+n,d=new Date(a,m,1);inMes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cargarIng();}
 function inFila(r){
   const an=!!r.anotado,cuando=an&&r.anotado.at?inCorta(r.anotado.at)+(r.anotado.por?' · '+escI(r.anotado.por):''):'';
@@ -605,14 +634,14 @@ function inFila(r){
   if(extra)det.push('<div class="d">'+escI(extra)+'</div>');
   return '<div class="in-f'+(an?' an':'')+'">'
     +'<div class="c"><a href="'+escI(inCto(r.contrato))+'">'+escI(r.cliente||'Sin nombre')+'</a><span>'+(r.nro?'N° '+escI(r.nro):'Sin N° de contrato')+'</span></div>'
-    +'<div class="t">'+escI(IN_TIPO[r.tipo]||r.tipo)+(r.publicidad?' · publicidad':'')+'</div>'
+    +'<div class="t">'+escI(IN_TIPO[r.tipo]||r.tipo)+(r.publicidad?'\u00a0· publicidad':'')+'</div>'
     +'<div class="m">'+escI(inPlata(r.monto,r.moneda))+'</div>'
     +'<div class="k">'+(r.como?escI(r.como):'<span class="falta">Falta cómo se pagó</span>')+'</div>'
     +'<label class="a"><input type="checkbox" data-in="'+escI(r.contrato)+'" data-cobro="'+escI(r.cobro)+'"'+(an?' checked':'')+'><span>Anotado'+(cuando?'<small>'+cuando+'</small>':'')+'</span></label>'
     +det.join('')+'</div>';
 }
 function inPintar(j){
-  inDatos=j;$('cajaIng').hidden=false;
+  inDatos=j;$('cajaIng').hidden=false;inAncho();
   const mesN=inMesDe(j.mes),n=j.filas.length,cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   $('inMes').textContent=cap(mesN)+' '+j.mes.slice(0,4);
   $('inExp').disabled=!n;

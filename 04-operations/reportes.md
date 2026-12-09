@@ -2,7 +2,7 @@
 
 > Pestaña creada el 18/11/2026 a pedido del dueño. Está en `/presupuestos/reportes.php` y solo la ven los administradores (permiso `reportes`). Tiene dos cosas: el **cierre del mes** y el **registro de acciones**.
 >
-> **Desde el 18/11/2026 se llama "Control".** El archivo (`reportes.php`), el permiso (`reportes`) y este doc conservan el nombre viejo para no romper links; en pantalla dice Control. Se sumaron los recordatorios y cambió la disposición: recordatorios a la izquierda (70 %), cierre del mes a la derecha (30 %), registro del día abajo.
+> **Desde el 18/11/2026 se llama "Control".** El archivo (`reportes.php`), el permiso (`reportes`) y este doc conservan el nombre viejo para no romper links; en pantalla dice Control. Se sumaron los recordatorios y cambió la disposición: recordatorios a la izquierda (70 %), cierre del mes a la derecha (30 %), registro del día abajo. Desde el 9/12/2026, debajo de los recordatorios y en su misma columna van los ingresos del mes.
 
 ## Regla: se puede borrar entera
 
@@ -115,7 +115,7 @@ Al revés también vale: el respaldo vive en el mismo servidor, así que no reem
 
 Dueño, con la planilla del contador en la mano: "En tab Control necesitamos hacer algo: un control de contabilidad por meses. Lo que nos interesa es registrar los pagos por renglones. Pagos de diciembre sin importar de cuándo sea el contrato. Las señas y los nuevo pago, cada uno como renglón, todo ordenado por fecha. Más abajo debo ver los que entraron ese mes con su total y cuánto va abonado, y los que terminaron de pagar de otros meses. El máximo agrupador será el mes." Y: "¿Dónde puede estar el talón de Aquiles? Que no se anoten. Así que cada renglón debe tener un check de anotado." Y después: "La idea no es sobresaturar el sistema. La idea es que todo cierre: seña de contrato, tipo de pago, fechas." El porqué y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-09-ingresos-del-mes.md`.
 
-Es una caja a todo el ancho, entre los recordatorios y el registro.
+**Va en la columna de los recordatorios, debajo** (dueño, 9/12/2026). La primera entrega la ponía a todo el ancho, entre las dos columnas y el registro, y dejaba un hueco vacío debajo de los recordatorios; al verla publicada marcó ese hueco y preguntó: "¿por qué no pusiste los ingresos en ese sector?". En la tablet parada y en el celular, que tienen una sola columna, también sigue a los recordatorios; después vienen el cierre, el respaldo y el registro. No volver a ponerla a todo el ancho sin preguntarle.
 
 - **No se carga nada ahí.** Los renglones son la seña y los pagos de cada contrato, que se cargan donde siempre (Relación-Contrato; la seña, también desde el tablero). Si un cobro está mal, se corrige en su contrato: el nombre de cada renglón lo abre.
 - **Un renglón por cobro, del mes en que entró,** sin importar de cuándo es el contrato. Van por día, con el día escrito entero y aire entre un día y el siguiente. Los renglones de prueba y los contratos de la papelera no cuentan.
@@ -140,7 +140,11 @@ Es una caja a todo el ancho, entre los recordatorios y el registro.
   - En NOTA va la nota del pago (si tiene) y, si el cobro tiene cotización, "dólar a 1.645".
   - El dueño escribió "NRO CLIENTE" en la segunda columna; se puso el nombre del cliente, que es lo que lleva esa columna en la planilla del contador ("CONCEPTO: cliente / cobro"). **Falta que lo confirme.**
 - **Las flechas** cambian de mes. Un mes sin cobros lo dice y no deja exportar.
-- **En el celular** cada cobro es una tarjeta; en la tablet y en la computadora, una planilla con los montos y los tildes encolumnados.
+- **El renglón tiene tres formas, según el lugar que tiene la caja** (no según la pantalla: en una computadora la caja mide lo que su columna, unos 830 px). La página lo mide (`inAncho()` en `reportes.php`) y vuelve a medir si la ventana se achica o la tablet se gira:
+  - **Planilla** (720 px o más para los renglones: una computadora, una tablet parada): cinco columnas en un renglón, nombre, qué es, monto, cómo se pagó y tilde.
+  - **Dos renglones** (de 520 a 719 px: una tablet acostada, una ventana chica): arriba el nombre con su N° y el monto; debajo, qué es y, bajo el monto, cómo se pagó; el tilde al costado. Ahí la planilla quedaba apretada, con textos partidos en tres renglones.
+  - **Tarjeta** (menos de 520 px: el celular): una cosa por renglón.
+  - En las tres, los montos terminan en la misma línea y los tildes van encolumnados. Cada renglón es su propia grilla, así que ninguna columna se mide por lo que tiene adentro: si una se pone en `auto`, un monto largo corre las demás. Un monto más largo que su columna crece hacia la izquierda y sigue terminando donde los demás.
 - **El color dice una sola cosa:** ámbar, pide una acción; verde, anotado. No hay color nuevo.
 - **En el registro** queda "Marcó un cobro como anotado", "Le sacó a un cobro la marca de anotado" y "Bajó los ingresos del mes", sin el nombre ni el monto.
 - **Dónde está:** `site/public_html/calculadora/api/ingresos.php` y la caja `#cajaIng` de `reportes.php`. Si se borra `ingresos.php`, la caja no aparece y nada más cambia. Si se borra Relación-Contrato, tampoco aparece.
