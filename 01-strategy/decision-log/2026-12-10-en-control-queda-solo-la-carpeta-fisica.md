@@ -75,4 +75,6 @@ Las capturas traen nombres de clientes; no se copian acá.
 
 ## Regresión
 
-Las pruebas de la pestaña Control se corrieron antes de entregar (arriba). La regresión completa del resto del sistema se corrió después, en tandas, porque el entorno de trabajo se venía reiniciando: el resultado se anota acá cuando termina.
+Las pruebas de la pestaña Control se corrieron antes de entregar (arriba). La regresión completa del resto del sistema se corrió después, en nueve tandas, porque el entorno de trabajo se venía reiniciando (se reinició otra vez en la cuarta y se retomó desde ahí).
+
+**Resultado (10/12/2026):** corrieron las 86 pruebas y las 86 dieron igual que antes del cambio. La prueba de la caja del respaldo (`copias.js`), que abre esta misma pantalla, se corrió además con la fecha de hoy: 24 comprobaciones, todas bien.
