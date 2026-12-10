@@ -95,6 +95,10 @@ foreach ($d['contratos'] as $id => $c) {
     $pub = bs_contrato_procedencia((string)($c['procedencia'] ?? '')) === $PUB;
     $fecha_c = (string)($c['fecha'] ?? substr((string)($c['creado'] ?? ''), 0, 10));
     $cobros = bs_contrato_cobros($c);
+    // El dólar del contrato, que es el de su seña (dueño, 10/12/2026: "todo toma el dólar de la fecha de la seña";
+    // "en Control, por ejemplo [un cliente], me muestras los 200 USD y los 315.000 correspondientes, para ver lo
+    // visualizado"). Con él se dicen los pesos de un cobro en dólares que no tiene su propia cotización.
+    $bs_dc = bs_contrato_dolar($c);
     $pag = ['USD' => 0.0, 'ARS' => 0.0]; $termino = '';
     foreach ($cobros as $i => $x) {
         $pag[$x['moneda']] += $x['monto'];
@@ -109,6 +113,8 @@ foreach ($d['contratos'] as $id => $c) {
             'tipo_txt' => BS_INGRESOS_TIPOS[$tipo . ($pub && $tipo !== 'pago' ? '_pub' : '')],
             'monto' => $x['monto'], 'moneda' => $x['moneda'], 'medio' => $x['medio'], 'como' => bs_ingreso_como($x['medio'], $x['moneda']),
             'cotizacion' => $x['cotizacion'], 'nota' => $x['nota'], 'firma' => bs_ingreso_firma($x),
+            // a qué dólar va: su cotización o, si es en dólares y no tiene, el dólar del contrato. 0 si no se sabe.
+            'dolar' => $x['cotizacion'] > 0 ? $x['cotizacion'] : ($x['moneda'] === 'USD' ? $bs_dc : 0.0),
         ];
     }
     $f = bs_contrato_falta($c);
@@ -207,7 +213,11 @@ if (!empty($_GET['exportar'])) {
     $num = function ($n) { return str_replace('.', ',', (string)round($n, 2)); };
     $o = "\xEF\xBB\xBF" . implode(';', ['FECHA', 'CLIENTE', 'TIPO DE COBRO', 'N° CONTRATO', 'MONTO', 'COMO PAGÓ', 'NOTA']) . "\r\n";
     foreach ($filas as $r) {
-        $nota = array_filter([$r['nota'], $r['cotizacion'] > 0 ? 'dólar a ' . number_format($r['cotizacion'], fmod($r['cotizacion'], 1) ? 2 : 0, ',', '.') : '']);
+        // Un cobro en dólares dice también sus pesos (dueño, 10/12/2026: "me muestras los 200 USD y los 315.000
+        // correspondientes"), con su cotización o con el dólar del contrato: "dólar a 1.575 = $ 315.000".
+        $bs_pesos = ($r['moneda'] === 'USD' && $r['dolar'] > 0) ? round($r['monto'] * $r['dolar'], 2) : 0;
+        $nota = array_filter([$r['nota'], $r['dolar'] > 0 ? 'dólar a ' . number_format($r['dolar'], fmod($r['dolar'], 1) ? 2 : 0, ',', '.')
+            . ($bs_pesos > 0 ? ' = $ ' . number_format($bs_pesos, fmod($bs_pesos, 1) ? 2 : 0, ',', '.') : '') : '']);
         $o .= implode(';', array_map($celda, [
             date('d/m/Y', strtotime($r['fecha'] . ' 12:00:00')), $r['cliente'], $r['tipo_txt'], $r['nro'],
             // los dólares no se suman con los pesos: salen escritos "USD 500", y la columna se sigue pudiendo sumar

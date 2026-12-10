@@ -10,6 +10,9 @@
 // ============================================================
 
 require_once __DIR__ . '/_config.php';
+// El dólar oficial de cada día (10/12/2026): para el dólar del contrato, que es el del día de la seña
+// (bs_contrato_dolar). Acá solo se consulta lo ya anotado; si el archivo no está, todo lo demás anda igual.
+if (is_file(__DIR__ . '/_dolar.php')) require_once __DIR__ . '/_dolar.php';
 
 define('BS_CONTRATOS_DIR',  BS_DATA_DIR . '/contratos');
 define('BS_CONTRATOS_FILE', BS_CONTRATOS_DIR . '/contratos.json');
@@ -139,6 +142,50 @@ function bs_contrato_pesificado($c) {
         if ($v >= 1 && $v <= 1000000) return ['total' => round($ars + $usd * $v, 2), 'cotizacion' => $v, 'de' => $k, 'dia' => $dia, 'falta' => ''];
     }
     return ['total' => null, 'cotizacion' => 0, 'de' => '', 'dia' => $dia, 'falta' => 'cotizacion'];
+}
+
+/**
+ * EL DÓLAR DEL CONTRATO (dueño, 10/12/2026). "Cuando se registra un pago de no tipo seña, acá podríamos pensar que la
+ * fecha de ese pago toma el dólar de la fecha del pago. Pero no: todo toma el dólar de la fecha de la seña. En
+ * contrato donde aplica, por supuesto." Y después: "ya no se pide cotización del dólar para ese pago, sino que ya el
+ * dólar que se guardó cuando se puso la seña y su fecha, ese es el dólar de cotización del contrato."
+ * Un contrato con seña tiene un solo dólar, en este orden:
+ *   1. la cotización que la seña tiene anotada;
+ *   2. si no tiene (una seña en pesos no la necesita), el dólar que el servidor anotó el día de la seña (dolar_dia);
+ *   3. si tampoco, el oficial venta que el sistema tiene anotado de ese día (_dolar.php). Acá no se sale a buscarlo.
+ * Devuelve 0 cuando no se sabe (sin seña, o de su día no hay dato): ahí la cotización de un pago se escribe a mano.
+ * Con ese dólar se convierte un pago que entra en una moneda y se descuenta de la otra (contratos.php, "pago"), y
+ * con ese dólar Control dice los pesos de un cobro en dólares (ingresos.php). Es el mismo dólar con el que
+ * bs_contrato_pesificado() pasa a pesos el total; el total pesificado sigue sin mostrarse en ninguna pantalla.
+ */
+function bs_contrato_dolar($c) {
+    $s = is_array($c) ? ($c['sena'] ?? null) : null;
+    if (!is_array($s) || !(floatval($s['monto'] ?? 0) > 0)) return 0.0;
+    foreach (['cotizacion', 'dolar_dia'] as $k) {
+        $v = round(floatval($s[$k] ?? 0), 2);
+        if ($v >= 1 && $v <= 1000000) return $v;
+    }
+    if (function_exists('bs_dolar_de')) {
+        $d = bs_dolar_de(substr((string)($s['fecha'] ?? ''), 0, 10), false);
+        if ($d) return round(floatval($d['venta']), 2);
+    }
+    return 0.0;
+}
+
+/**
+ * Los pagos cargados "al dólar del contrato" (cot_contrato) siguen a ese dólar: si a la seña se le corrige la
+ * cotización, esos pagos cambian con ella. Los que se cargaron antes del 10/12/2026 con su propia cotización no
+ * llevan la marca y no se tocan: ningún contrato ya cargado cambia sus números solo. Devuelve si cambió alguno.
+ */
+function bs_contrato_pagos_al_dolar(&$c) {
+    $dc = bs_contrato_dolar($c);
+    if (!($dc > 0) || !is_array($c['pagos'] ?? null)) return false;
+    $cambio = false;
+    foreach ($c['pagos'] as $i => $p) {
+        if (empty($p['cot_contrato']) || !(floatval($p['cotizacion'] ?? 0) > 0)) continue;
+        if (abs(floatval($p['cotizacion']) - $dc) >= 0.005) { $c['pagos'][$i]['cotizacion'] = $dc; $cambio = true; }
+    }
+    return $cambio;
 }
 
 // El dólar oficial de hoy (venta): el mismo que usa la calculadora. Se lee de lo que dolar.php dejó guardado; acá no

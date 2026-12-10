@@ -183,3 +183,19 @@ $json = json_encode($result, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 @file_put_contents($cacheFile, $json);
 
 echo $json;
+
+// ============================================================
+// EL DÓLAR DE CADA DÍA QUEDA ANOTADO (10/12/2026). Cada vez que se consigue el oficial, se anota en el día de hoy
+// (api/_dolar.php → bs-data/dolar/dias.json, un renglón por día). Así el sistema sabe con qué dólar se movió un día
+// que ya pasó, para la seña o el pago que se cargan después: el dueño encontró dos señas del 2/11 con 1.565 y
+// 1.575, porque la segunda había tomado el dólar del día en que se cargó.
+// Va después de responder, y si falla no pasa nada: la calculadora ya tiene su respuesta.
+// ============================================================
+try {
+    if (is_file(__DIR__ . '/api/_dolar.php')) {
+        require_once __DIR__ . '/api/_dolar.php';
+        bs_dolar_anotar(bs_dolar_hoy(), $compra, $venta, 'visto');
+    }
+} catch (Throwable $e) {
+    @error_log('dolar del dia: ' . $e->getMessage());
+}

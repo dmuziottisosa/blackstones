@@ -34,7 +34,7 @@
 //   { "contratos": [ {
 //       "fila": 12, "fecha": "2026-10-15", "cliente": "...", "telefono": "...",
 //       "direccion": "...", "vendedor": "Diego", "procedencia": "Alberdi",
-//       "nro": "0042", "contrato_paralelo": "0815", "material": "...",
+//       "nro": "0042", "material": "...",
 //       "medidas": "...", "total_ars": 0, "total_usd": 0,
 //       "factura": "si|no|cf|", "muebles": "si|no|", "bacha": "nuestra|cliente|no|",
 //       "bacha_modelo": "...", "nota": "...",
@@ -130,7 +130,6 @@ foreach ($plan['contratos'] as $i => $o) {
         'medidas'   => $txt('medidas', 300),
         'vendedor'  => $txt('vendedor', 60),
         'procedencia' => bs_contrato_procedencia($txt('procedencia', 80)), // la planilla puede traer un nombre de antes ("Alberdi viejo")
-        'contrato_paralelo' => $txt('contrato_paralelo', 80),
         'nro'       => '',
         'fecha'     => (string)($o['fecha'] ?? ''),
         'factura'   => in_array($o['factura'] ?? '', ['si', 'no', 'cf'], true) ? $o['factura'] : '',
@@ -363,7 +362,7 @@ foreach ($fichas as $k => $x) {
         if ($h) $l['aviso'][] = 'En la planilla hay un nombre parecido en la ' . implode(', la ', array_slice($h, 0, 3)) . (count($h) > 3 ? ' y ' . (count($h) - 3) . ' más' : '') . ', pero no coincide el teléfono, la dirección ni la seña: no se usa';
         $l['fila'] = [
             'fila' => 0, 'cliente' => $x['nombre'], 'telefono' => bs_contrato_tel($x['celular']), 'direccion' => $x['direccion'],
-            'material' => $x['material'], 'medidas' => '', 'vendedor' => '', 'procedencia' => '', 'contrato_paralelo' => '',
+            'material' => $x['material'], 'medidas' => '', 'vendedor' => '', 'procedencia' => '',
             'nro' => $x['manual'] ? '' : $x['cliente_nro'] . ($x['sub'] > 1 ? '-' . $x['sub'] : ''),
             'fecha' => $x['medicion'] !== '' ? $x['medicion'] : date('Y-m-d'),
             'factura' => '', 'muebles' => '', 'bacha' => $x['bacha'], 'bacha_modelo' => $x['bacha'] === 'nuestra' ? $x['bacha_modelo'] : '',
@@ -488,7 +487,7 @@ try {
             // 'creado' escalonado: a igual fecha, la lista respeta el orden de la planilla
             'creado' => date('c', $base + intval($f['fila'])), 'actualizado' => $ahora,
             'fecha' => $f['fecha'], 'cliente' => $f['cliente'], 'telefono' => $f['telefono'], 'direccion' => $f['direccion'],
-            'vendedor' => $f['vendedor'], 'procedencia' => $f['procedencia'], 'contrato' => '', 'contrato_paralelo' => $f['contrato_paralelo'],
+            'vendedor' => $f['vendedor'], 'procedencia' => $f['procedencia'], 'contrato' => '',
             'nro' => $f['nro'], 'material' => $f['material'], 'medidas' => $f['medidas'],
             'factura' => $f['factura'], 'muebles' => $f['muebles'], 'bacha' => $f['bacha'], 'bacha_modelo' => $f['bacha_modelo'],
             'medicion' => '', 'total_usd' => $f['total_usd'], 'total_ars' => $f['total_ars'],

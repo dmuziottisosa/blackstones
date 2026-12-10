@@ -14,7 +14,6 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 | Campo | Notas |
 |---|---|
 | Contrato (N° de la calculadora) | Es la columna "contrato" de la planilla del equipo ("0042 - calcu"): el N° del presupuesto. No es obligatorio, pero debería estar: sin N° el renglón muestra "Sin N°" en ámbar |
-| Ctto paralelo | El número del contrato paralelo, como en la planilla. En la lista se ve debajo del N° |
 | Fecha del contrato | Define en qué mes aparece |
 | Vendedor | Lista cerrada (dueño, 16/11/2026): Laura, Sol, Diego, Jose, Lara, Dioge. Se edita en `$BS_CONTRATO_VENDEDORES`, en `_contratos.php` |
 | Procedencia | Lista cerrada de dos opciones (dueño, 20/11/2026): **Alberdi** y **Publicidad/Página**. Hasta ese día eran cinco; ver "Procedencia: dos opciones y un filtro", más abajo. Se edita en `$BS_CONTRATO_PROCEDENCIAS` |
@@ -39,7 +38,7 @@ Criterio del dueño (16/11/2026): **no es un tablero de indicadores, es un centr
 - **Un mes por vez**, según la fecha del contrato, con flechas. El buscador busca en todos los meses. **El teléfono se encuentra como venga (dueño, 20/11/2026):** pegado de WhatsApp ("+54 9 11 5555-1234"), con el 9 adelante ("9 11 5555-1234"), con 0 y 15 ("011 15 5555-1234"), todo junto ("1155551234") o sin la característica ("5555-1234"). A medio escribir ya va mostrando, y con solo el prefijo ("+54 9") no esconde nada. Un N° corto se sigue buscando como texto. Antes no reconocía el 9 suelto adelante ("9 11 …") ni el 0 con el 15.
 - **Franja de resumen**, en un renglón: contratos (y cuántos están completos), contratado, cobrado, por cobrar del mes, y por cobrar de todos los meses.
 - **Filtros** con su cantidad: Todos, Con saldo, Pagados, Sin cargar al tablero, Sin verificar, Sin N°, Completos.
-- **Columnas:** Fecha, Contrato (el N° y debajo el ctto paralelo), Cliente (debajo: vendedor y procedencia), Material (debajo: medidas), Total, Cobrado, Saldo, Factura, Muebles, Pileta, Tablero y Notas. Fecha y Cliente ordenan la planilla al tocarlas.
+- **Columnas:** Fecha, Contrato (el N°), Cliente (debajo: vendedor y procedencia), Material (debajo: medidas), Total, Cobrado, Saldo, Factura, Muebles, Pileta, Tablero y Notas. Fecha y Cliente ordenan la planilla al tocarlas.
 - **Pie con la suma** de lo que se está viendo, debajo de Total, Cobrado y Saldo.
 - **Un número no contradice a otro:** resumen, filtros y pie cuentan los mismos renglones. Los de prueba cuentan mientras existan, y el cartel lo dice.
 - En pantallas medianas se ocultan primero Notas (queda un punto ámbar al lado del nombre) y después Factura / Muebles / Pileta; todo sigue en la ficha. Por debajo de 1100 px cada contrato es una tarjeta.
@@ -63,9 +62,9 @@ El presupuesto dura **180 días** en la pestaña Presupuestos y después se borr
 Decisión del dueño (16/11/2026). Los contratos se hacen en pesos y muchas veces se cobra en dólares. Sin cotización, el saldo quedaba partido ("debe pesos" y "a favor dólares").
 
 - Un cobro (seña o pago) se descuenta del total de **su misma moneda**. Si ahí no queda saldo, o el contrato no tiene total en esa moneda, se descuenta del otro y **pide la cotización del dólar**.
-- El campo viene con el **dólar del día** (`/calculadora/dolar.php`, el mismo que usa la calculadora) y se puede cambiar. Cada cobro guarda la suya: `cotizacion` y `aplica` (de qué total se descuenta).
+- El campo viene con el **dólar del día** (`/calculadora/dolar.php`, el mismo que usa la calculadora) y se puede cambiar. Cada cobro guarda la suya: `cotizacion` y `aplica` (de qué total se descuenta). **Desde el 10/12/2026 "Dólar del día" es el oficial venta del día de la seña, y un pago ya no pide cotización: va al dólar del contrato, que es el de la seña.** Ver "El dólar del contrato es el de la seña", más abajo.
 - En la lista de pagos queda a la vista: "Efectivo · a $ 1.580 = $ 790.000 · USD 500". **Cobrado** muestra lo que entró de verdad (USD 500); **Saldo**, lo que falta ya convertido.
-- **Porcentaje de la seña:** debajo de la seña dice qué parte del total es. Lo habitual es 50%, o 75% si no hay muebles; si queda por debajo se pone en ámbar. Informa, no bloquea (el dueño: "no podemos confiar ciegamente").
+- **El porcentaje de la seña ya no se dice (dueño, 10/12/2026).** Hasta ese día, debajo de la seña decía "La seña es el 34% del total. Lo habitual: 50%, o 75% si no hay muebles", en ámbar si quedaba por debajo. "Quitamos estos mensajes de la seña; no nos interesa, la seña es la seña. Lo que sí marcamos como siempre cuando hay discrepancia." El aviso de la seña que no coincide con el tablero sigue.
 - La seña que llega del tablero no trae cotización: el contrato conserva la que tenga anotada para esa moneda.
 - **A una seña en dólares se le puede anotar siempre la cotización (dueño, 8/12/2026).** "Si la seña es en dólares debería poder añadir la cotización del dólar." Con la seña en dólares el campo está aunque la cuenta no lo necesite: ahí es opcional, viene vacío (no propone el dólar del día) y al escribirla dice a cuánto equivale ("USD 500 = $ 782.500. Queda anotada con la seña"). No cambia el saldo ni lo cobrado. Se lee después en la ventana de solo mirar ("USD 500 · dólar a $ 1.565") y sale en el cierre del mes. → "Lo que sobra de un cobro va al otro total", al final.
 - **Lo que un cobro pasa del total de su moneda se descuenta del otro (8/12/2026).** En un contrato con total en dólares y en pesos, una seña en pesos más grande que el total en pesos ya no deja plata "a favor": cubre los pesos y lo que sobra se descuenta de los dólares, con la cotización del cobro. → "Lo que sobra de un cobro va al otro total", al final.
@@ -184,7 +183,6 @@ Una ficha cargada a mano dice "Sin N°". Si está enlazada con un contrato que t
 - **No muda la ficha a ningún presupuesto.** Es solo el número que se muestra: sirve aunque ese presupuesto ya no exista en la calculadora. Atar la ficha al presupuesto real sigue siendo "Editar obra" en el tablero.
 - **Y al revés: si en el tablero le cambian el N° a la ficha ("Editar obra"), el contrato la sigue.** Queda enlazado con la ficha nueva y toma ese N°; no se toca nada más del contrato. Antes el contrato quedaba apuntando a una ficha que ya no existía. Lo hace la acción `mudar_enlazado` de `contratos.php`, que llama la página del tablero después de mudar la ficha; solo actúa si la ficha vieja ya no está y la nueva sí.
 - **Una ficha que viene de un presupuesto no lo lleva:** ya tiene su número.
-- El contrato paralelo ("ctto") no se pasa; es un dato solo del contrato.
 - Cómo está hecho: la página de Relación-Contrato llama a `tablero.php` con la acción `nro_contrato` (`pasarNros()`), y el número queda guardado en la ficha. El tablero y el calendario no leen nada de contratos: si Relación-Contrato se borra, las fichas conservan el último número que tenían.
 
 ## Enlazados: qué comparten el contrato y la ficha (17 y 18/11/2026)
@@ -196,7 +194,7 @@ La idea del dueño: una vez enlazados, que se aproveche al máximo lo que cada l
   - Se hace al cargar en Por medir, al enlazar y cada vez que alguien que puede editar contratos abre Relación-Contrato.
   - Como la ficha de un presupuesto comparte el cliente con ese presupuesto, el dato también queda en la pestaña Presupuestos.
   - Cómo está hecho: `pasarNombres()` llama a `tablero-editar.php`. El tablero no lee nada de contratos.
-- **Dentro del contrato se ve lo del tablero.** La ventana del contrato (también la de solo mirar) muestra etapa, medición (coordinada o hecha, y quién midió), cuándo vence la entrega, el turno de instalación con el equipo, la nota del tablero, las fotos y planos de la ficha y, plegado, el **historial del tablero** con sus tildes y fechas. Es solo lectura y sale de lo que el tablero ya manda (`tableroHtml()`): no se guarda nada en el contrato.
+- **Dentro del contrato se ve lo del tablero.** La ventana del contrato (también la de solo mirar) muestra etapa, medición (coordinada o hecha, y quién midió), cuándo vence la entrega, el turno de instalación con el equipo, la nota del tablero, las fotos y planos de la ficha y, plegado, el **historial del tablero** con sus tildes y fechas. Es solo lectura y sale de lo que el tablero ya manda (`tableroHtml()`): no se guarda nada en el contrato. Desde el 10/12/2026 el historial se ve también en el contrato de una obra archivada (ver "Otros cambios del 10/12/2026").
 - **Las fotos y planos de la ficha se ven en el contrato (25/11/2026).** El dueño: "en Relación-Contrato también debe sincronizarse: foto plano, foto bacha, foto entrega. O sea, lo debo poder ver en la ficha de Relación-Contrato también." Hasta ese día el contrato solo decía cuántos archivos había.
   - **Tres renglones, con los nombres del tablero y en este orden: Plano, Foto de la bacha, Foto de entrega.** Cada foto, en miniatura; un plano en PDF es un cuadro "PDF" y un link de Drive, un cuadro "Drive" (los dos abren en otra pestaña). Un tipo sin archivos no ocupa renglón.
   - **Tocar una miniatura abre la foto entera**, en una capa encima de la ventana del contrato: lo que se estaba escribiendo en el contrato queda como estaba. Dice qué es, cuál de cuántas y qué día se subió; con las flechas (o las del teclado) se pasa a la siguiente, y "Abrir en grande" la abre en otra pestaña. Se cierra con la cruz, con Escape o tocando afuera, y el contrato sigue abierto.
@@ -456,7 +454,7 @@ El dueño, sobre un contrato con total en dólares y en pesos y una seña en pes
 
 - **La regla.** Cada cobro, en el orden en que se cargó (primero la seña), cubre primero lo que falta en **su moneda**. Lo que sobra se descuenta del **otro total**, convertido con la cotización de ese cobro, hasta cubrirlo. Recién lo que pasa de los dos totales queda "a favor", en la moneda en que se cobró.
 - **El ejemplo.** USD 800 + $ 200.000, seña de $ 500.000 a $ 1.500: $ 200.000 cubren los pesos y $ 300.000 pasan a dólares (USD 200). Saldo: USD 600. Cobrado sigue diciendo lo que entró de verdad: $ 500.000.
-- **Cuándo pide la cotización.** La seña, cuando pasa del total de su moneda y el contrato tiene total en la otra. Un pago nuevo, cuando pasa de lo que falta en su moneda y todavía se debe la otra. El campo aparece solo, con el dólar del día propuesto, y al lado dice la cuenta: "$ 300.000 pasan del total en pesos y se descuentan de los dólares: USD 200". Sin la cotización no deja guardar la seña ni agregar el pago.
+- **Cuándo pide la cotización.** La seña, cuando pasa del total de su moneda y el contrato tiene total en la otra. Un pago nuevo, cuando pasa de lo que falta en su moneda y todavía se debe la otra (desde el 10/12/2026 el pago no la pide si el contrato tiene su dólar: va con el de la seña). El campo aparece solo, con el dólar del día propuesto, y al lado dice la cuenta: "$ 300.000 pasan del total en pesos y se descuentan de los dólares: USD 200". Sin la cotización no deja guardar la seña ni agregar el pago.
 - **No se guarda cuánto fue a cada total.** Se guarda la cotización en el cobro (`cotizacion`, con `aplica` en su misma moneda) y el reparto se calcula cada vez. Si el total cambia después de la medición, el reparto se acomoda solo; si la seña deja de pasar, el campo desaparece y se guarda sin cotización.
 - **"Sin cotización".** Un cobro que pasa de su moneda y no tiene cotización no se convierte: no hay con qué. Mientras se deba la otra moneda, esa plata ya no se dice "a favor": la planilla muestra los montos y, debajo, "sin cotización" en ámbar; la ventana y la exportación dicen "$ 300.000 sin cotización". Así quedan los contratos cargados antes de este cambio y las señas que llegan solas del tablero. Se resuelve abriendo el contrato: pide la cotización de la seña y propone la del día.
 - **Un pago ya cargado** no tiene dónde ponerle la cotización. Si es un pago el que quedó así (por ejemplo, porque después bajó el total en pesos), el pago dice "sin cotización" y debajo se explica: se borra y se carga de nuevo, que ahí la pide.
@@ -468,7 +466,7 @@ El dueño, sobre un contrato con total en dólares y en pesos y una seña en pes
   - Donde la seña lleva cotización hay dos botones y el campo con el número: **"Dólar del día · 1.645"** (el automático: dice cuánto es y lo pone) y **"Manual"** (se escribe). Escribir en el campo ya es Manual. Se guarda el número, no el modo: un contrato guardado se abre con su número, como Manual.
   - **Con la seña en dólares el campo está siempre.** Si la cuenta la necesita (el contrato está solo en pesos, o la seña pasa del total en dólares), es obligatoria. Si no, queda anotada con la seña ("USD 500 = $ 822.500. Queda anotada con la seña"), no cambia el saldo, y se lee en la ventana de solo mirar ("USD 500 · dólar a $ 1.645") y en el cierre del mes.
   - **Cuándo se toma sola la del día:** cuando la cuenta la necesita y no hay ninguna (así se resuelve el contrato que decía "a favor": se abre, ya está puesta, se guarda), y cuando en esa ventana se carga o se cambia una seña en dólares. A una seña en dólares ya guardada sin cotización no se le pone sola: quedaría anotado el dólar de hoy en una seña de otro día.
-  - El dólar del día es el de hoy, el mismo de la calculadora (`/calculadora/dolar.php`). El sistema no guarda el dólar de cada día: para una seña de otra fecha, la cotización se pone a mano.
+  - El dólar del día era el de hoy, el mismo de la calculadora (`/calculadora/dolar.php`), y el sistema no guardaba el de cada día. **Cambió el 10/12/2026:** es el oficial venta del día de la seña, y el sistema sabe el de cada fecha. Ver "El dólar del contrato es el de la seña".
   - Si la seña que llevaba cotización deja de necesitarla y pasa a pesos, la que se había tomado sola se va con el campo. Si más adelante el total en dólares baja de la seña, la cotización anotada es la que convierte lo que sobra.
   - Los pagos no cambiaron: un pago pide la cotización solo cuando la cuenta la necesita, y viene con la del día.
 - **La seña en dólares del tablero trae su cotización (mismo día).** La ventana de la seña del tablero, con USD, tiene los mismos dos caminos (ver `tablero-obras.md`). La cotización viaja con la seña al contrato: si el contrato está solo en pesos, la seña ya puede pasar sola y se descuenta de los pesos; si tiene total en dólares, queda anotada y sirve para lo que pase de ese total. Sin cotización, todo sigue como antes (`bs_contrato_traer()`).
@@ -537,7 +535,7 @@ Dueño: "Debe estar seleccionado como default el dólar automático del día en 
 - **La ventana recuerda cómo se eligió.** Hasta ese día se guardaba solo el número, y al volver a abrir el contrato siempre aparecía elegido "Manual", aunque se hubiera tomado el dólar del día. Ahora se guarda también de dónde salió (`cot_auto`), en el contrato y en la ficha del tablero, y viaja con la seña de uno a otro.
 - **"Dólar del día" de una seña guardada es el de su día, no el de hoy.** Si hoy el dólar es otro, la seña sigue con el número de aquel día, y guardar el contrato no se lo cambia. Para tomar el de hoy se elige "Manual" y después "Dólar del día".
 - **A una seña de otro día que no tiene cotización no se le pone la de hoy:** no es el dólar de su día. El campo queda vacío para escribirla.
-- **Las cotizaciones guardadas antes de este cambio** no dicen de dónde salieron: abren en "Dólar del día", con su número. No cambia ningún número.
+- **Las cotizaciones guardadas antes de este cambio** no dicen de dónde salieron. Abrían en "Dólar del día", con su número; el dueño encontró así dos señas del mismo día con dos números ("¿cómo el mismo día tiene 2 USD diferente?"). **Desde el 10/12/2026 lo decide el oficial de ese día:** el mismo número es "Dólar del día"; otro número es "Manual". No cambia ningún número.
 - En el tablero, la ventana de la seña ya arrancaba en "Dólar del día".
 
 ## La pesificación del total: por ahora, solo la cuenta (9/12/2026)
@@ -550,4 +548,42 @@ Dueño: "El día que se seña, y el cambio del día USD, es el cambio con el cua
 - **El servidor anota el dólar del día sin que nadie lo pida** (`sena.dolar_dia`): cuando se guarda una seña con fecha de hoy, toma el dólar oficial de hoy, el mismo que usa la calculadora (lo lee de lo que `dolar.php` dejó guardado; no sale a buscarlo). Sirve para la seña en pesos de un contrato que también tiene dólares, a la que la ventana no le pide cotización. No sale del servidor.
 - **Cuando no se puede saber,** la función lo dice: el contrato no tiene seña, o la seña es de otro día y no tiene cotización (el sistema no guarda el dólar de cada fecha).
 - Qué hacer con eso lo define el dueño: no mostrarlo ni usarlo en ninguna cuenta sin preguntarle.
+- **El 10/12/2026 el dueño dijo qué hacer con ese dólar:** es el dólar del contrato. Con él se cargan los pagos y Control dice los pesos de un cobro en dólares (sección siguiente). **El total pesificado sigue sin mostrarse en ninguna pantalla.**
+
+## El dólar del contrato es el de la seña (10/12/2026)
+
+**Qué encontró el dueño.** Dos señas con fecha 2/11, las dos en dólares, que decían "Dólar del día · 1.565" y "Dólar del día · 1.575". "¿Cómo el mismo día tiene 2 USD diferente? ¿Es una diferencia intradía? ¿O tenemos otro problema?" Era otro problema: el sistema tomaba el dólar del día en que la seña se **cargaba**, no el del día de la seña. El oficial venta fue 1.565 el 2/11 y 1.575 el 16 y el 17/11: la segunda seña se había cargado uno de esos días, con la fecha 2/11 puesta a mano. Y la ventana le ponía el cartel "Dólar del día" a cualquier cotización guardada.
+
+**Las reglas, con sus palabras:**
+
+- "El que tomamos es oficial dólar venta." Es el de DolarHoy, el mismo de la calculadora. No el blue.
+- "Cuando agregamos la seña, esa es la cotización de dólar que se congela." Lo guardado no se mueve con los días.
+- "Cuando se registra un pago de no tipo seña, acá podríamos pensar que la fecha de ese pago toma el dólar de la fecha del pago. Pero no: todo toma el dólar de la fecha de la seña. En contrato donde aplica, por supuesto."
+- "Ya no se pide cotización del dólar para ese pago, sino que ya el dólar que se guardó cuando se puso la seña y su fecha, ese es el dólar de cotización del contrato."
+- "Si por alguna razón DolarHoy se cae, etc., en el día el fallback es manual."
+
+**Cómo quedó:**
+
+- **"Dólar del día" es el oficial venta del día de la seña**, aunque se cargue después. Al escribir "Fecha de la seña" el botón dice el de ese día y, si la fecha cambia, cambia con ella. Lo escrito a mano ("Manual") no se toca.
+- **El sistema sabe el dólar de cada día** (`calculadora/api/_dolar.php`). Sale de dos lados: lo que vio ese mismo día (cada vez que `dolar.php` consigue el dólar lo deja anotado en `bs-data/dolar/dias.json`, un renglón por día) y, para un día que no vio, el historial público del oficial (argentinadatos.com; para el 2/11/2026 da 1.515 / 1.565, lo mismo que DolarHoy). Lo visto manda sobre el historial. La ventana lo pide con `dolar-dia.php?fecha=`.
+- **Si de un día no hay dato, no se inventa:** "Dólar del día" queda apagado, la ventana lo dice y la cotización se escribe a mano. No se usa el de otro día.
+- **Una cotización guardada dice lo que es.** "Dólar del día", si es la de su día (el servidor lo deja anotado en `sena.cot_dia`, y solo cuando puede dar fe: la seña es de hoy, o el número es el oficial que tiene anotado de ese día). "Manual", si se escribió a mano o si el número no es el de su día; el botón de al lado ofrece el del día, y con un toque queda corregida.
+- **El dólar del contrato** (`bs_contrato_dolar()` en `_contratos.php`): la cotización de la seña; si no tiene (una seña en pesos no la necesita), el dólar que el servidor anotó el día de la seña; si tampoco, el oficial anotado de ese día. Sin seña, o con la seña de un día sin dato, el contrato no tiene dólar.
+- **Un pago ya no pide cotización.** Si se convierte (entra en una moneda y se descuenta de la otra, o pasa de lo que falta en la suya), va al dólar del contrato. En "Nuevo pago" no hay campo: dice "Dólar del contrato · el de la seña: 1.565 · USD 100 = $ 156.500". El servidor guarda el pago con ese dólar mande lo que mande la página. El campo aparece solo cuando el contrato no tiene dólar; sin seña propone el del día del pago.
+- **Si a la seña se le corrige la cotización, los pagos cargados al dólar del contrato la siguen** (llevan la marca `cot_contrato`). Los pagos cargados antes de este cambio, con su propia cotización, no llevan la marca y no cambian.
+- **Ningún contrato ya cargado cambia sus números solo.** La seña que quedó con el dólar de otro día se corrige abriéndola: un toque en "Dólar del día" y Guardar.
+- **Control** dice los pesos de cada cobro en dólares, con ese dólar. Ver `reportes.md`, "Ingresos del mes".
+- En el tablero no cambió nada: la seña que se tilda ahí es de hoy y toma el dólar de hoy.
+
+`dolar.php` sigue teniendo su respaldo de antes: si DolarHoy no contesta, lee el mismo oficial de dolarapi.com. Si tampoco, no hay dólar del día y se escribe a mano.
+
+Decision log: `01-strategy/decision-log/2026-12-10-el-dolar-del-contrato-es-el-de-la-sena.md`.
+
+## Otros cambios del 10/12/2026
+
+- **"Ctto paralelo" ya no existe.** "Elimina este concepto de ctto paralelo." Salió de la ventana (el N° de contrato va solo, a todo el ancho), de la planilla, del buscador, del Exportar, del importador y del cierre del mes. El servidor no lo recibe ni lo manda. Lo que un contrato ya tenía anotado no se borró del archivo: queda ahí, sin uso.
+- **El contrato de una obra archivada conserva el "Historial del tablero".** "Veo que los archivados pierden su historial desplegable de tablero, en la ficha de relación-contrato." La ficha sale del tablero al archivarse, pero se guarda un año, como sus fotos: al abrir el contrato, el historial se le pide al servidor (`contratos.php?historia=<id>`) y queda debajo de las fotos, plegado, con todas las etapas; la última, "Por archivar", cierra el día en que se archivó. No viaja en la lista de contratos.
+- **La ventana dice cuándo se cargó el contrato.** "Si bien el contrato oficialmente adquiere la fecha del pago de la seña, no debería perderse cuándo se cargó tampoco." El dato siempre estuvo guardado (`creado`). Se lee al lado de la fecha ("lun 02/11 · cargado el lun 16/11") cuando no es el mismo día.
+
+Decision log: `01-strategy/decision-log/2026-12-10-cuatro-cambios-en-relacion-contrato.md`.
 

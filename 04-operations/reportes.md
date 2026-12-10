@@ -147,8 +147,9 @@ Dueño, con la planilla del contador en la mano: "En tab Control necesitamos hac
   - **Terminaron de pagar en el mes, de otros meses:** de qué mes es cada uno y qué día terminó.
 - **Exportar** baja `blackstones-ingresos-AAAA-MM.csv` (se abre con Excel o se importa en la hoja de Google), con las columnas que pidió el dueño: `FECHA; CLIENTE; TIPO DE COBRO; N° CONTRATO; MONTO; COMO PAGÓ; NOTA`.
   - Un cobro en dólares sale escrito "USD 500": así no se suma con los pesos de la columna.
-  - En NOTA va la nota del pago (si tiene) y, si el cobro tiene cotización, "dólar a 1.645".
+  - En NOTA va la nota del pago (si tiene) y a qué dólar va el cobro. En un cobro en dólares, también sus pesos: "dólar a 1.645 = $ 822.500".
   - El dueño escribió "NRO CLIENTE" en la segunda columna; se puso el nombre del cliente, que es lo que lleva esa columna en la planilla del contador ("CONCEPTO: cliente / cobro"). **Falta que lo confirme.**
+- **Un cobro en dólares dice también sus pesos (dueño, 10/12/2026).** "En Control, por ejemplo [un cliente], me muestras los 200 USD y los 315.000 correspondientes, para ver lo visualizado." Debajo del monto en dólares van los pesos, más chicos, y el renglón dice a qué dólar ("dólar a 1.575"). El dólar es la cotización del cobro o, si no tiene, el dólar del contrato, que es el de su seña ("todo toma el dólar de la fecha de la seña"; `bs_contrato_dolar()` en `_contratos.php`). Si no se sabe (el contrato no tiene seña, o de su día no hay dato), no se muestran pesos. El total de arriba sigue en cada moneda: no se suman los pesos de la cuenta. → `relacion-contrato.md`, "El dólar del contrato es el de la seña"
 - **Las flechas** cambian de mes. Un mes sin cobros lo dice y no deja exportar.
 - **El renglón tiene tres formas, según el lugar que tiene la caja** (no según la pantalla: en una computadora la caja mide lo que su columna, unos 830 px). La página lo mide (`inAncho()` en `reportes.php`) y vuelve a medir si la ventana se achica o la tablet se gira:
   - **Planilla** (720 px o más para los renglones: una computadora, una tablet parada): cinco columnas en un renglón, nombre, qué es, monto, cómo se pagó y tilde.

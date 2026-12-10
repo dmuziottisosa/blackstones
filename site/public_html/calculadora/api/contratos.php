@@ -14,7 +14,7 @@
 //
 // GET  → { ok, hoy, contratos: [ ... ] }   (los más nuevos primero)
 // POST → body JSON con "accion":
-//   crear          { nro, vendedor, fecha, cliente, contrato, contrato_paralelo, procedencia,
+//   crear          { nro, vendedor, fecha, cliente, contrato, procedencia,
 //                    material, medidas, total_usd, total_ars, sena_monto, sena_moneda, sena_fecha,
 //                    direccion, telefono, factura, muebles, bacha, bacha_modelo, medicion, nota }
 //                  (son los campos de la planilla del dueño, 16/11/2026; "pileta" es bacha)
@@ -32,6 +32,9 @@
 // GET ?verificar=0042 → { ok, presup }  (¿existe ese N° en Presupuestos? solo informa)
 // GET ?enlace=0042-1  → { ok, contrato }  (el contrato enlazado con esa ficha del tablero, o null)
 // GET ?papelera=1     → { ok, dias, contratos }  (los borrados que todavía se pueden recuperar)
+// GET ?historia=<id>  → { ok, historia, archivada }  (el historial del tablero de la obra ARCHIVADA de ese contrato;
+//                       el de una ficha viva lo manda el tablero. Dueño, 10/12/2026: "veo que los archivados pierden
+//                       su historial desplegable de tablero, en la ficha de relación-contrato")
 //   restaurar          { id }                         (saca un contrato de la papelera)
 //   restaurar_enlazado { cliente_nro, sub }           (ídem, por la ficha con la que estaba enlazado)
 //   mudar_enlazado { de:{cliente_nro,sub}, a:{cliente_nro,sub} }  (el tablero avisa que la ficha cambió de N°: el contrato la sigue y toma ese N°)
@@ -112,7 +115,8 @@ function bs_contrato_campos($body) {
     $c['nota'] = $nota;
     $c['vendedor']  = bs_contrato_texto($body, 'vendedor', 60, 'Vendedor');
     $c['contrato']  = bs_contrato_texto($body, 'contrato', 80, 'Contrato');
-    $c['contrato_paralelo'] = bs_contrato_texto($body, 'contrato_paralelo', 80, 'Contrato paralelo');
+    // "Ctto paralelo" ya no existe (dueño, 10/12/2026: "elimina este concepto de ctto paralelo"): no se recibe ni se
+    // manda a ninguna pantalla. Lo que un contrato ya tenía anotado no se borra del archivo: queda ahí, sin uso.
     $c['procedencia'] = bs_contrato_procedencia(bs_contrato_texto($body, 'procedencia', 80, 'Procedencia')); // una opción vieja (pestaña sin recargar) entra con su nombre nuevo
     $c['medidas']   = bs_contrato_texto($body, 'medidas', 300, 'Medidas');
     $v = (string)($body['factura'] ?? '');
@@ -227,8 +231,24 @@ function bs_contrato_sena_completar($nueva, $vieja) {
     }
     if (!isset($nueva['nota']) && trim((string)($v['nota'] ?? '')) !== '') $nueva['nota'] = (string)$v['nota'];
     // Si la cotización es la misma que tenía y el pedido no dice de dónde salió, sigue siendo lo que era (automática o a mano).
-    if (!array_key_exists('cot_auto', $nueva) && isset($v['cot_auto']) && floatval($nueva['cotizacion'] ?? 0) > 0
-        && abs(floatval($v['cotizacion'] ?? 0) - floatval($nueva['cotizacion'])) < 0.005) $nueva['cot_auto'] = !empty($v['cot_auto']);
+    $bs_cot = round(floatval($nueva['cotizacion'] ?? 0), 2);
+    $bs_misma_cot = $bs_cot > 0 && abs(floatval($v['cotizacion'] ?? 0) - $bs_cot) < 0.005;
+    $bs_lo_dice = array_key_exists('cot_auto', $nueva);
+    if (!$bs_lo_dice && isset($v['cot_auto']) && $bs_misma_cot) $nueva['cot_auto'] = !empty($v['cot_auto']);
+    // DE QUÉ DÍA ES LA COTIZACIÓN (dueño, 10/12/2026: dos señas del 2/11 decían "Dólar del día · 1.565" y "· 1.575";
+    // la segunda había tomado el dólar del día en que se cargó). "Dólar del día" es el oficial venta del día de la
+    // seña, y cot_dia lo deja dicho: es ese día solo si el servidor puede dar fe. Da fe cuando la seña es de hoy (se
+    // tomó hoy), cuando ya la tenía anotada así y no cambiaron ni el número ni el día, o cuando el número es el
+    // oficial venta que tiene anotado de ese día (_dolar.php; acá no se sale a buscarlo). Si no puede, cot_dia no
+    // se escribe y la ventana del contrato lo decide al abrir, comparando con el dólar de ese día: una pestaña
+    // vieja que mande el dólar de hoy para una seña de otro día no queda anotada como "la de su día".
+    unset($nueva['cot_dia']);
+    if ($bs_cot > 0 && !empty($nueva['cot_auto'])) {
+        $bs_f = (string)$nueva['fecha'];
+        $bs_ya = $bs_misma_cot && (string)($v['cot_dia'] ?? '') === $bs_f && (string)($v['fecha'] ?? '') === $bs_f;
+        $bs_d = (!$bs_ya && $bs_f !== date('Y-m-d') && function_exists('bs_dolar_de')) ? bs_dolar_de($bs_f, false) : null;
+        if ($bs_ya || $bs_f === date('Y-m-d') || ($bs_d && abs($bs_d['venta'] - $bs_cot) < 0.005)) $nueva['cot_dia'] = $bs_f;
+    }
     $d = round(floatval($v['dolar_dia'] ?? 0), 2);
     if ($d > 0 && (string)($v['fecha'] ?? '') === (string)$nueva['fecha']) $nueva['dolar_dia'] = $d;
     elseif ((string)$nueva['fecha'] === date('Y-m-d') && ($d = bs_dolar_del_dia()) > 0) $nueva['dolar_dia'] = $d;
@@ -252,7 +272,6 @@ function bs_contrato_salida($c) {
         'fecha'        => (string)($c['fecha'] ?? substr((string)($c['creado'] ?? ''), 0, 10)),
         'vendedor'     => (string)($c['vendedor'] ?? ''),
         'contrato'     => (string)($c['contrato'] ?? ''),
-        'contrato_paralelo' => (string)($c['contrato_paralelo'] ?? ''),
         'procedencia'  => (string)($c['procedencia'] ?? ''),
         'medidas'      => (string)($c['medidas'] ?? ''),
         'factura'      => (string)($c['factura'] ?? ''),
@@ -269,8 +288,10 @@ function bs_contrato_salida($c) {
         'total_usd'    => floatval($c['total_usd'] ?? 0),
         'total_ars'    => floatval($c['total_ars'] ?? 0),
         // sin 'dolar_dia': el dólar del día de la seña es solo una cuenta del servidor, no se le manda a ninguna pantalla
-        'sena'         => (is_array($c['sena'] ?? null) && floatval($c['sena']['monto'] ?? 0) > 0) ? array_diff_key($c['sena'], ['dolar_dia' => 1]) : null,
+        'sena'         => bs_contrato_sena_salida($c['sena'] ?? null),
         'pagos'        => array_values(is_array($c['pagos'] ?? null) ? $c['pagos'] : []),
+        // El dólar del contrato: el de su seña (dueño, 10/12/2026). 0 si no se sabe. Con él se convierten los pagos.
+        'dolar'        => bs_contrato_dolar($c),
         'nota'         => (string)($c['nota'] ?? ''),
         'prueba'       => !empty($c['prueba']),
         'enlace'       => is_array($c['enlace'] ?? null) ? $c['enlace'] : null,
@@ -287,11 +308,24 @@ function bs_contrato_salida($c) {
     $s['traer'] = $s['ficha'] === 'viva' && bs_contrato_traer($c, bs_contrato_obra($c['enlace']))[1];
     // Sin permiso para ver la plata, los montos no salen del servidor.
     if (!auth_puede('contratos_plata')) {
-        $s['total_usd'] = 0; $s['total_ars'] = 0; $s['sena'] = null; $s['pagos'] = [];
+        $s['total_usd'] = 0; $s['total_ars'] = 0; $s['sena'] = null; $s['pagos'] = []; $s['dolar'] = 0;
         $s['nota'] = auth_tapar_plata($s['nota']); // la nota es texto libre: se le tapan los montos
         if (is_array($s['presup'])) { $s['presup']['total_usd'] = 0; $s['presup']['total_ars'] = 0; }
     }
     return $s;
+}
+
+/**
+ * La seña como sale del servidor: sin 'dolar_dia' (es solo una cuenta del servidor) y diciendo de qué día es su
+ * cotización (cot_dia) cuando se sabe. Las guardadas el 9 y el 10/12/2026 con "Dólar del día" todavía no anotaban
+ * cot_dia: si ese día el servidor anotó el dólar de la seña y es el mismo número, la cotización es la de su día.
+ * No se escribe nada: es solo cómo se muestra.
+ */
+function bs_contrato_sena_salida($s) {
+    if (!is_array($s) || !(floatval($s['monto'] ?? 0) > 0)) return null;
+    $cot = round(floatval($s['cotizacion'] ?? 0), 2);
+    if ($cot > 0 && !empty($s['cot_auto']) && empty($s['cot_dia']) && abs(round(floatval($s['dolar_dia'] ?? 0), 2) - $cot) < 0.005) $s['cot_dia'] = (string)($s['fecha'] ?? '');
+    return array_diff_key($s, ['dolar_dia' => 1]);
 }
 
 /**
@@ -333,11 +367,13 @@ function bs_contrato_presup($nro) {
  * Dónde está hoy la ficha con la que el contrato está enlazado. Solo lee clientes/NNNN.json.
  * 'viva' (en el tablero) · 'archivada' (entregada) · 'papelera' · 'no_existe' (borrada, o le cambiaron el N°).
  */
-function bs_contrato_ficha_estado($enlace) {
+function bs_contrato_ficha_estado($enlace, &$cot = null) {
+    $cot = null; // la cotización de esa ficha en clientes/NNNN.json, para quien la necesite (el historial de una archivada)
     if (!is_array($enlace)) return '';
     $cli = bs_read_json(BS_CLIENTES_DIR . '/' . str_pad((string)intval($enlace['cliente_nro'] ?? 0), 4, '0', STR_PAD_LEFT) . '.json');
     foreach ((array)(is_array($cli) ? ($cli['cotizaciones'] ?? []) : []) as $x) {
         if (intval($x['sub'] ?? 0) !== intval($enlace['sub'] ?? 0)) continue;
+        $cot = $x;
         $e = (string)($x['estado'] ?? '');
         if ($e === 'aprobado') return 'viva';
         if ($e === 'entregado') return 'archivada';
@@ -367,6 +403,36 @@ function bs_contrato_adjuntos($enlace, $estado) {
             'at' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $at) ? $at : ''];
     }
     return $out;
+}
+
+/**
+ * El historial del tablero de la obra ARCHIVADA de un contrato (dueño, 10/12/2026: "veo que los archivados pierden
+ * su historial desplegable de tablero, en la ficha de relación-contrato"). Con la ficha viva el historial lo manda
+ * el tablero y la ventana del contrato lo muestra; al archivarse, la ficha sale del tablero y se perdía de vista,
+ * aunque sigue guardada un año (como sus fotos, que sí se veían). Es el mismo historial, armado por la misma
+ * función del tablero (bs_tablero_historia), con la última etapa cerrada el día en que se archivó.
+ * Solo lee, y solo para quien puede ver el tablero; el monto de la seña sale únicamente a quien puede verlo.
+ * Devuelve [historia, día en que se archivó]. No va en la lista de contratos: se pide al abrir el contrato
+ * (GET ?historia=<id>), porque con cientos de archivadas la lista pesaría de más.
+ */
+function bs_contrato_historia($enlace) {
+    $cot = null;
+    if (bs_contrato_ficha_estado($enlace, $cot) !== 'archivada' || !is_array($cot)) return [[], ''];
+    if (!function_exists('bs_tablero_historia') || !auth_puede('tablero')) return [[], ''];
+    $obra = bs_contrato_obra($enlace);
+    if (!is_array($obra)) return [[], ''];
+    $at = strtotime((string)($cot['entregado_at'] ?? ''));
+    $dia = $at ? date('Y-m-d', $at) : '';
+    $obra = array_merge(bs_tablero_obra_vacia(), $obra);
+    list($historia) = bs_tablero_historia($obra, bs_tablero_aprobado_at($cot), $dia);
+    // lo que la ventana muestra: la etapa, sus tildes con fecha, cuándo salió y cuántos días estuvo
+    $out = [];
+    foreach ($historia as $et) {
+        $items = [];
+        foreach ((array)($et['items'] ?? []) as $x) $items[] = ['txt' => (string)($x['txt'] ?? ''), 'fecha' => (string)($x['fecha'] ?? '')];
+        $out[] = ['etapa' => (string)($et['etapa'] ?? ''), 'items' => $items, 'salio' => (string)($et['salio'] ?? ''), 'dias' => $et['dias'] ?? null];
+    }
+    return [$out, $dia];
 }
 
 /** El contrato enlazado con esa ficha del tablero: su clave en el archivo, o null. */
@@ -488,6 +554,7 @@ function bs_contrato_traer($c, $obra) {
                         'aplica' => $s_cot > 0 ? ($cruza ? $otra : $s['moneda']) : ($con_cot ? (string)($vieja['aplica'] ?? $s['moneda']) : $s['moneda']),
                     ] + (($s_cot > 0 && isset($s['cot_auto'])) ? ['cot_auto' => $s['cot_auto']] : []), $vieja); // el tablero no sabe cómo se pagó: queda lo que el contrato tenía anotado
                     $info['sena'] = 'copiada';
+                    bs_contrato_pagos_al_dolar($c); // los pagos cargados al dólar del contrato siguen a la seña
                     // El día de la seña marca el día del contrato (dueño, 9/12/2026): la seña que llega tildada
                     // desde el tablero le pone su fecha al contrato.
                     bs_contrato_fecha_de_sena($c);
@@ -596,6 +663,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'archivo' => bs_contrato_archivo($c) !== null,
         ]]);
     }
+    if (isset($_GET['historia'])) {
+        $hid = (string)$_GET['historia'];
+        if (!bs_contrato_id_ok($hid) || !isset($d['contratos'][$hid])) bs_error('Ese contrato no existe.', 404);
+        list($bs_h, $bs_dia) = bs_contrato_historia($d['contratos'][$hid]['enlace'] ?? null);
+        bs_ok(['historia' => $bs_h, 'archivada' => $bs_dia]);
+    }
     if (isset($_GET['papelera'])) {
         bs_require_permiso('contratos_editar');
         $pap = [];
@@ -655,7 +728,22 @@ if ($accion === 'pago') {
         'medio'  => bs_contrato_medio($medio),
         'nota'   => bs_contrato_texto($body, 'nota', 200, 'Nota del pago'),
     ];
-    $pago = array_merge($pago, bs_contrato_cambio($pago['moneda'], $body['cotizacion'] ?? '', $body['aplica'] ?? '', 'Pago'));
+    // EL PAGO TOMA EL DÓLAR DEL CONTRATO (dueño, 10/12/2026: "ya no se pide cotización del dólar para ese pago, sino
+    // que ya el dólar que se guardó cuando se puso la seña y su fecha, ese es el dólar de cotización del contrato").
+    // Si el pago se convierte (entra en una moneda y se descuenta de la otra, o pasa de lo que falta en la suya) y
+    // el contrato tiene su dólar, va con ese, mande lo que mande el pedido: una pestaña vieja no puede cargarlo con
+    // el dólar de hoy. Queda marcado (cot_contrato) para seguir a la seña si después se le corrige la cotización.
+    // Sin dólar del contrato (no hay seña, o de su día no hay dato), la cotización es la que se escribe, como antes.
+    $bs_cot = $body['cotizacion'] ?? '';
+    $bs_ap = (string)($body['aplica'] ?? '');
+    $bs_convierte = ($bs_ap === 'USD' || $bs_ap === 'ARS') && $bs_ap !== $pago['moneda'];
+    $bs_lleva = $bs_convierte || (is_numeric($bs_cot) && floatval($bs_cot) > 0);
+    if ($bs_lleva && bs_contrato_id_ok($id)) {
+        $bs_pre_d = bs_contratos_leer();
+        $bs_dc = isset($bs_pre_d['contratos'][$id]) ? bs_contrato_dolar($bs_pre_d['contratos'][$id]) : 0.0;
+        if ($bs_dc > 0) { $bs_cot = $bs_dc; $pago['cot_contrato'] = true; }
+    }
+    $pago = array_merge($pago, bs_contrato_cambio($pago['moneda'], $bs_cot, $bs_ap, 'Pago'));
 }
 
 // Enlazar con una ficha del tablero. "crear" también puede traer el enlace: es el contrato que
@@ -709,17 +797,17 @@ try {
         $hoy = date('Y-m-d');
         $pruebas = [
             ['cliente' => 'PRUEBA · Cocina en L', 'telefono' => '11 5550-0001', 'direccion' => 'Calle de prueba 123, CABA', 'nro' => '',
-             'fecha' => $hoy, 'vendedor' => $BS_CONTRATO_VENDEDORES[0], 'contrato' => '', 'contrato_paralelo' => '', 'procedencia' => $BS_CONTRATO_PROCEDENCIAS[1], 'medidas' => '2,40 x 0,62 + 1,60 x 0,62', 'factura' => 'si', 'muebles' => 'si',
+             'fecha' => $hoy, 'vendedor' => $BS_CONTRATO_VENDEDORES[0], 'contrato' => '', 'procedencia' => $BS_CONTRATO_PROCEDENCIAS[1], 'medidas' => '2,40 x 0,62 + 1,60 x 0,62', 'factura' => 'si', 'muebles' => 'si',
              'material' => 'Granito Nacional · Negro Boreal', 'bacha' => 'nuestra', 'bacha_modelo' => '403-E',
              'medicion' => date('Y-m-d', strtotime('+3 days')), 'total_usd' => 1200, 'total_ars' => 0,
              'sena' => ['monto' => 500, 'moneda' => 'USD', 'fecha' => $hoy], 'pagos' => [], 'nota' => 'Renglón de prueba: se puede borrar.'],
             ['cliente' => 'PRUEBA · Baño doble', 'telefono' => '11 5550-0002', 'direccion' => 'Calle de prueba 456, Lanús', 'nro' => '',
-             'fecha' => $hoy, 'vendedor' => $BS_CONTRATO_VENDEDORES[1], 'contrato' => '', 'contrato_paralelo' => '', 'procedencia' => $BS_CONTRATO_PROCEDENCIAS[0], 'medidas' => '1,20 x 0,50', 'factura' => 'no', 'muebles' => 'no',
+             'fecha' => $hoy, 'vendedor' => $BS_CONTRATO_VENDEDORES[1], 'contrato' => '', 'procedencia' => $BS_CONTRATO_PROCEDENCIAS[0], 'medidas' => '1,20 x 0,50', 'factura' => 'no', 'muebles' => 'no',
              'material' => 'Purastone · Blanco Paloma (N y J)', 'bacha' => 'cliente', 'bacha_modelo' => '',
              'medicion' => '', 'total_usd' => 0, 'total_ars' => 850000,
              'sena' => null, 'pagos' => [], 'nota' => 'Renglón de prueba: sin seña y sin medición coordinada.'],
             ['cliente' => 'PRUEBA · Isla y mesada', 'telefono' => '11 5550-0003', 'direccion' => 'Calle de prueba 789, Quilmes', 'nro' => '',
-             'fecha' => $hoy, 'vendedor' => $BS_CONTRATO_VENDEDORES[2], 'contrato' => '', 'contrato_paralelo' => '', 'procedencia' => $BS_CONTRATO_PROCEDENCIAS[1], 'medidas' => 'Isla 1,80 x 0,90 + mesada 3,10 x 0,62', 'factura' => '', 'muebles' => 'si',
+             'fecha' => $hoy, 'vendedor' => $BS_CONTRATO_VENDEDORES[2], 'contrato' => '', 'procedencia' => $BS_CONTRATO_PROCEDENCIAS[1], 'medidas' => 'Isla 1,80 x 0,90 + mesada 3,10 x 0,62', 'factura' => '', 'muebles' => 'si',
              'material' => 'Silestone · Blanco Zeus', 'bacha' => 'no', 'bacha_modelo' => '',
              'medicion' => date('Y-m-d', strtotime('+7 days')), 'total_usd' => 2100, 'total_ars' => 300000,
              'sena' => ['monto' => 300000, 'moneda' => 'ARS', 'fecha' => $hoy],
@@ -884,6 +972,7 @@ try {
                     && (string)($bs_sa['fecha'] ?? '') === (string)$c['sena']['fecha'];
                 if (!$bs_misma || (string)($bs_antes['fecha'] ?? '') !== (string)$c['fecha']) bs_contrato_fecha_de_sena($c);
                 $c['sena'] = bs_contrato_sena_completar($c['sena'], $bs_sa); // lo que conserva de la que tenía, y el dólar de su día
+                bs_contrato_pagos_al_dolar($c); // los pagos cargados al dólar del contrato siguen a la seña
             }
         } elseif ($accion === 'sena') {
             // El tablero no sabe de cotizaciones: si la seña llega de ahí sin cambio de moneda,
@@ -900,6 +989,7 @@ try {
             }
             $c['sena'] = bs_contrato_sena_completar($sena_nueva, $vieja);
             bs_contrato_fecha_de_sena($c); // el día de la seña marca el día del contrato
+            bs_contrato_pagos_al_dolar($c); // los pagos cargados al dólar del contrato siguen a la seña
         } elseif ($accion === 'pago') {
             if (!is_array($c['pagos'] ?? null)) $c['pagos'] = [];
             if (count($c['pagos']) >= 200) bs_contratos_salir($fp, 'Demasiados pagos en un mismo contrato.');

@@ -199,7 +199,6 @@ button{font-family:inherit;color:inherit}
 .c-fec small{display:block;font-size:11px;font-weight:500;color:var(--text3);text-transform:capitalize}
 .c-nro{font-weight:600;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .c-nro .falta{font-size:11.5px;color:var(--amb)}
-.c-nro small{display:block;font-size:11px;font-weight:500;color:var(--text3)}
 .f-nom{font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* De Publicidad/Página: el nombre va resaltado, con un fondo suave detrás, como con un resaltador (dueño, 6/12/2026).
    Pidió "un distintivo a la izquierda de su nombre, algo sutil"; el rombo gris de la primera entrega no lo convenció
@@ -416,6 +415,7 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .pista .lnk[hidden]{display:none}
 .pista.baja{color:var(--amb);font-weight:600}
 .pista[hidden]{display:none}
+#pCot[hidden]{display:none} /* el pago que va al dólar del contrato no pide cotización: el campo no está */
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 /* Tres campos en un renglón: monto, selector y fecha (la seña y "Nuevo pago", que quedan a plomo uno con otro).
    La columna del medio tiene que mostrar entera su opción más larga, "Punto de venta" (dueño, 8/12/2026): con las
@@ -850,11 +850,27 @@ function tableroHtml(k,c){
   let h='<ul class="lista-c">'+li('Etapa',ETAPAS[k.etapa]||k.etapa)+li('Medición',med)
     +li('Entrega',k.limite&&k.etapa!=='archivar'?(venc?'Plazo vencido el '+fch(k.limite):'Vence el '+fch(k.limite)):'')
     +li(k.retira?'Retiro':'Instalación',inst)+li('Nota del tablero',k.nota)+'</ul>'+fotosHtml(c);
-  if((k.historia||[]).length){
-    h+='<details class="t-hist"><summary>Historial del tablero</summary>'+k.historia.map(et=>'<div class="e"><b>'+esc(et.etapa)+'</b>'+(et.salio?' · salió el '+esc(fch(et.salio)):'')+(et.dias!=null?' · estuvo '+(et.dias===0?'menos de un día':(et.dias===1?'1 día':et.dias+' días')):'')+'</div>'
-      +(et.items.length?et.items.map(x=>'<div class="i"><span>'+esc(x.txt)+'</span><span>'+(x.fecha?esc(fch(x.fecha)):'—')+'</span></div>').join(''):'<div class="i"><span>Sin tildes cargados</span><span></span></div>')).join('')+'</details>';
-  }
-  return h;
+  return h+histHtml(k.historia);
+}
+// El historial del tablero, plegado: por etapa, qué se tildó y cuándo. El de una ficha viva lo manda el tablero; el
+// de una obra archivada lo manda contratos.php cuando se abre su contrato (pedirHistArch).
+function histHtml(l){
+  if(!(l||[]).length)return '';
+  return '<details class="t-hist"><summary>Historial del tablero</summary>'+l.map(et=>'<div class="e"><b>'+esc(et.etapa)+'</b>'+(et.salio?' · salió el '+esc(fch(et.salio)):'')+(et.dias!=null?' · estuvo '+(et.dias===0?'menos de un día':(et.dias===1?'1 día':et.dias+' días')):'')+'</div>'
+      +((et.items||[]).length?et.items.map(x=>'<div class="i"><span>'+esc(x.txt)+'</span><span>'+(x.fecha?esc(fch(x.fecha)):'—')+'</span></div>').join(''):'<div class="i"><span>Sin tildes cargados</span><span></span></div>')).join('')+'</details>';
+}
+// El historial de una obra ARCHIVADA (dueño, 10/12/2026: "veo que los archivados pierden su historial desplegable de
+// tablero, en la ficha de relación-contrato"). La ficha ya no está en el tablero, pero sigue guardada un año, como
+// sus fotos: al abrir el contrato se le pide el historial al servidor y queda debajo de las fotos, plegado, igual
+// que el de una ficha viva, con la última etapa cerrada el día en que se archivó. Si no hay nada que mostrar, o no
+// se pudo traer, no aparece nada. No va en la lista de contratos: con cientos de archivadas pesaría de más.
+const histArchHueco=c=>c.ficha==='archivada'?'<div data-hist-arch="'+esc(c.id)+'"></div>':'';
+function pedirHistArch(c){
+  if(!c||c.ficha!=='archivada'||!c.enlace||!TABLERO_OK)return;
+  pedir(API+'?historia='+encodeURIComponent(c.id)).then(j=>{
+    const e=document.querySelector('#modal [data-hist-arch="'+c.id+'"]');
+    if(e)e.innerHTML=histHtml(j.historia);
+  }).catch(()=>{});
 }
 // Las fotos y planos de la ficha, a la vista en el contrato (dueño, 25/11/2026: "foto plano, foto bacha, foto
 // entrega: lo debo poder ver en la ficha de Relación-Contrato también"). Solo mirar: se suben, se giran y se
@@ -981,6 +997,34 @@ function destino(moneda,tot,sal){
 // El dólar del día, el mismo que usa la calculadora: es solo el valor que se propone; se puede cambiar.
 let DOLAR=0;
 fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DOLAR=Math.round(+j.venta||0);if(F)pintarPagos();else if(document.querySelector('#lista .fila')&&!document.querySelector('.menu'))dibujar();}).catch(()=>{});
+// EL DÓLAR DE CADA DÍA (dueño, 10/12/2026). "Dólar del día" es el oficial venta DEL DÍA DE LA SEÑA, aunque se cargue
+// después, y los pagos del contrato toman ese mismo dólar. Encontró dos señas del 2/11 con "Dólar del día · 1.565" y "· 1.575": "¿cómo el mismo día
+// tiene 2 USD diferente? ¿Es una diferencia intradía? ¿O tenemos otro problema?". Era otro problema: la segunda había
+// tomado el dólar del día en que se cargó (el del 16 o el 17/11), con la fecha 2/11 puesta a mano.
+// El de hoy es DOLAR. El de un día que ya pasó se le pide al servidor (dolar-dia.php), que lo tiene anotado de ese
+// día o lo trae del historial del oficial. dolarDe(fecha) devuelve el número; 0 si de ese día no hay dato (la
+// cotización se escribe a mano: no se usa el de otro día); null mientras se está pidiendo.
+const API_DOLAR='/calculadora/api/dolar-dia.php',DOLAR_DE={};
+function dolarDe(f){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f||'')||!HOY||f>HOY)return 0;
+  if(f===HOY)return DOLAR||null;
+  const d=DOLAR_DE[f];
+  if(d&&(d.p||d.v>0||Date.now()-d.t<30000))return d.p?null:d.v; // lo que no se pudo traer se vuelve a pedir a los 30 segundos
+  DOLAR_DE[f]={p:fetch(API_DOLAR+'?fecha='+f,{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(j=>Math.round(+(j&&j.ok&&j.venta)||0)).catch(()=>0)
+    .then(v=>{DOLAR_DE[f]={v:v,t:Date.now()};if(F)pintarPagos();})};
+  return null;
+}
+// El día de la seña que dice la ventana (sin fecha, el del contrato; si tampoco, hoy): es el día de su dólar.
+function fechaSena(){const a=$('fSenF'),b=$('fFecha');return (a&&a.value)||(b&&b.value)||HOY;}
+// Si a la seña se le cambia el día, "Dólar del día" pasa a ser el de ese día: el número que tenía era el del día
+// anterior. Si vuelve al día con el que abrió, vuelve el número que tenía anotado. Lo escrito a mano no se toca.
+function senaCambioDia(){
+  const c=$('fSenC');
+  if(!c||c.dataset.ver||c.dataset.modo!=='dia')return; // sin decidir todavía, lo decide pintarPagos con el día nuevo
+  const a=F&&F.senaAbre;
+  if(a&&a.fija&&fechaSena()===a.fecha)c.dataset.fija=a.fija;
+  else{delete c.dataset.fija;c.value='';}
+}
 // Lo que un cobro dice de su cotización: si fue entero a la otra moneda, " · a $ 1.575 = USD 346,50"; si solo pasó
 // lo que sobraba de su total (d, de cuentas().det), " · $ 300.000 a $ 1.500 = USD 200"; si está anotada y no
 // convierte nada (una seña en dólares que se descuenta de los dólares), " · dólar a $ 1.500".
@@ -1242,7 +1286,7 @@ function exportarCSV(){
   const kd=c=>cardDe(c),V=c=>ver(c),N=c=>cuentas(c,ver(c));
   const sn=v=>v==='si'?'SI':(v==='no'?'NO':(v==='cf'?'Consumidor final':''));
   const cols=[
-    ['Fecha',c=>dia(c.fecha)],['N° de contrato',c=>c.nro],['Ctto paralelo',c=>c.contrato_paralelo],
+    ['Fecha',c=>dia(c.fecha)],['N° de contrato',c=>c.nro],
     ['Nombre y apellido',c=>V(c).cliente],['Teléfono',c=>telLindo(V(c).telefono)],['Dirección',c=>V(c).direccion],
     ['Vendedor',c=>c.vendedor],['Procedencia',c=>c.procedencia],['Material',c=>V(c).material],['Medidas',c=>c.medidas]
   ].concat(!PLATA?[]:[
@@ -1310,7 +1354,7 @@ function dibujar(){
     if(!buscando)return (c.fecha||'').slice(0,7)===mes;
     const v=ver(c);
     if(qTel&&telCoincide(qTel,v.telefono))return true; // el teléfono, pegado como venga: con +54, con el 9, con el 15 o todo junto
-    return llano([v.cliente,c.nro,keyDe(c),v.material,c.vendedor,c.procedencia,v.telefono,v.direccion,c.contrato,c.contrato_paralelo,c.nota].join(' ')).indexOf(t)>=0;
+    return llano([v.cliente,c.nro,keyDe(c),v.material,c.vendedor,c.procedencia,v.telefono,v.direccion,c.contrato,c.nota].join(' ')).indexOf(t)>=0;
   });
   // Procedencia: las dos de la lista van siempre (aunque en el mes haya cero), para poder dejar el filtro puesto
   // y pasar de un mes a otro. Después, si quedó algún contrato con otro texto, ese texto; y los que no tienen.
@@ -1376,7 +1420,7 @@ function dibujar(){
     // Ordenada por fecha, la planilla va por día: la fecha se escribe en el primer contrato del día y no se repite.
     const porDia=orden==='fecha',mismoDia=porDia&&idx>0&&lista[idx-1].fecha===c.fecha;
     // debajo del nombre: en la planilla, el teléfono y quién vendió; en tarjeta se suman N°, fecha y procedencia
-    const sub='<span class="solo-t">'+(c.nro?'N° '+esc(c.nro):'<span class="falta">Sin N°</span>')+(c.contrato_paralelo?' · ctto '+esc(c.contrato_paralelo):'')+(fecha?' · '+esc(fch(c.fecha)):'')+([v.telefono,c.vendedor,c.procedencia].some(Boolean)?' · ':'')+'</span>'
+    const sub='<span class="solo-t">'+(c.nro?'N° '+esc(c.nro):'<span class="falta">Sin N°</span>')+(fecha?' · '+esc(fch(c.fecha)):'')+([v.telefono,c.vendedor,c.procedencia].some(Boolean)?' · ':'')+'</span>'
       +[v.telefono?(waLink(v.telefono)?'<a class="tel" href="'+esc(waLink(v.telefono))+'" target="_blank" rel="noopener" aria-label="Abrir WhatsApp con '+esc(telLindo(v.telefono))+'">'+esc(telLindo(v.telefono))+'</a>':esc(telLindo(v.telefono))):'',esc(c.vendedor)].filter(Boolean).join(' · ')
       +(c.procedencia?'<span class="solo-t">'+([v.telefono,c.vendedor].some(Boolean)?' · ':'')+esc(c.procedencia)+'</span>':'');
     // En la planilla todos los montos van con la misma precisión: redondeados al peso. El centavo exacto está en la ventana.
@@ -1405,7 +1449,7 @@ function dibujar(){
     const obra=[c.factura?'Factura <b>'+(c.factura==='si'?'sí':(c.factura==='cf'?'cons. final':'no'))+'</b>':'',c.muebles?'Muebles <b>'+(c.muebles==='si'?'sí':'no')+'</b>':'',v.bacha?'Pileta <b>'+esc(PIL[v.bacha].toLowerCase())+'</b>':''].filter(Boolean).join(' · ');
     return '<div class="fila'+(k?' enlazada':'')+(porDia&&!mismoDia?' dia':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Abrir el contrato de '+esc(v.cliente)+'">'
       +'<div class="c-fec">'+(mismoDia?'':esc(fecha)+(dt?'<small>'+DIAS[dt.getDay()]+'</small>':''))+'</div>'
-      +'<div class="c-nro">'+(c.nro?esc(c.nro)+(c.presup&&!c.presup.existe?'<span class="duda" title="Ese N° no está en Presupuestos: o está mal escrito, o ya se borró (los presupuestos duran 180 días).'+(c.archivo?' El contrato conserva el presupuesto adjunto.':'')+'">?</span>':''):'<span class="falta">Sin N°</span>')+(c.contrato_paralelo?'<small>ctto '+esc(c.contrato_paralelo)+'</small>':'')+'</div>'
+      +'<div class="c-nro">'+(c.nro?esc(c.nro)+(c.presup&&!c.presup.existe?'<span class="duda" title="Ese N° no está en Presupuestos: o está mal escrito, o ya se borró (los presupuestos duran 180 días).'+(c.archivo?' El contrato conserva el presupuesto adjunto.':'')+'">?</span>':''):'<span class="falta">Sin N°</span>')+'</div>'
       +'<div class="c-cli"><div class="f-nom'+(c.procedencia===PROC_PUB?' de-pub':'')+'">'+(c.procedencia===PROC_PUB?'<span class="pub" title="Procedencia: '+esc(PROC_PUB)+'">'+esc(v.cliente)+'</span>':esc(v.cliente))+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
       +'<div class="c-mat"><div class="f-mat">'+(esc(v.material)||'<span style="color:var(--text3)">Sin material</span>')+'</div>'+(c.retira==='si'?'<div class="f-sub">Retira</div>':'')+'</div>'
       +'<div class="c-tab"><div class="tab">'+tab+'</div></div>'
@@ -1448,17 +1492,21 @@ const opcHtml=(campo,ops,val,fijo)=>'<div class="opc" data-opc="'+campo+'">'+ops
 // Lista cerrada. Si el contrato tiene un valor que ya no está en la lista, se conserva como una opción más.
 const selHtml=(id,ops,val)=>'<select id="'+id+'"><option value="">Sin asignar</option>'+ops.concat(val&&ops.indexOf(val)<0?[val]:[]).map(o=>'<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
 
+// Cuándo se cargó el contrato en el sistema (dueño, 10/12/2026: "si bien el contrato oficialmente adquiere la fecha
+// del pago de la seña, no debería perderse cuándo se cargó tampoco"). El dato siempre estuvo guardado ("creado") y no
+// lo pisa nada; ahora se lee en la ventana, al lado de la fecha, cuando no es el mismo día (lo normal no se repite).
+const cargadoTxt=c=>{const d=String(c.creado||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d!==c.fecha?'cargado el '+esc(fch(d)):'';};
 // Solo mirar: los datos del contrato sin formulario y sin plata.
 function verFicha(c){
   const v=ver(c),k=cardDe(c);
   const fila=(t,x)=>x?'<span>'+t+'</span><div>'+x+'</div>':'';
   const wa=waLink(v.telefono);
   let h='<div class="m-cab"><div><h3>'+esc(v.cliente)+(c.archivo?'<span class="ver">'+ICO_VER+'Verificado</span>':'')+'</h3>'
-    +'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>'
+    +'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),cargadoTxt(c),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>'
     +'<div class="m-chk">'+[[!!c.nro,'N° de contrato'],[!!c.archivo,'Presupuesto adjunto'],[!!c.enlace,'Enlazado con el tablero']].map(x=>'<span class="'+(x[0]?'si':'')+'">'+x[1]+'</span>').join('')+'</div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'</div>';
-  else if(c.enlace&&TABLERO_OK)h+='<div class="nota-t'+(FUERA[c.ficha]?'':' rota')+'"><span class="enl roto">'+ICO_ENL+(FUERA[c.ficha]?FUERA[c.ficha][0]:'Esta ficha no existe en el tablero')+'</span>'+(FUERA[c.ficha]?'<br>'+FUERA[c.ficha][1]+fotosHtml(c):'')+'</div>';
+  else if(c.enlace&&TABLERO_OK)h+='<div class="nota-t'+(FUERA[c.ficha]?'':' rota')+'"><span class="enl roto">'+ICO_ENL+(FUERA[c.ficha]?FUERA[c.ficha][0]:'Esta ficha no existe en el tablero')+'</span>'+(FUERA[c.ficha]?'<br>'+FUERA[c.ficha][1]+fotosHtml(c)+histArchHueco(c):'')+'</div>';
   if(PLATA){
     const n=cuentas(c,v),s=saldoTxt(n),l=o=>partes(o).map(esc).join('<br>')||'—';
     h+='<div class="m-res"><div><div class="t">Total</div><b>'+l(n.tot)+'</b></div><div><div class="t">Cobrado</div><b>'+l(n.pag)+'</b></div><div><div class="t">Saldo</div><b class="'+s.cls+'">'+s.l.map(esc).join('<br>')+'</b></div></div>';
@@ -1474,7 +1522,6 @@ function verFicha(c){
     +fila('Pileta',v.bacha?esc(bachaTxt(v)):'')
     +fila('Factura',c.factura?(c.factura==='si'?'Sí':(c.factura==='cf'?'Consumidor final':'No')):'')
     +fila('Muebles',c.muebles?(c.muebles==='si'?'Colocados':'Sin colocar'):'')
-    +fila('Ctto paralelo',esc(c.contrato_paralelo))
     +fila('Vendedor',esc(c.vendedor))
     +fila('Procedencia',esc(c.procedencia))
     +fila('Medición',!c.enlace&&c.medicion?esc(fch(c.medicion)):'')
@@ -1483,6 +1530,7 @@ function verFicha(c){
     +'</div>';
   h+='<div class="btns"><button type="button" class="ok" data-cerrar>Cerrar</button></div>';
   abrirModal(h,false,false);
+  pedirHistArch(c);
 }
 function abrirFicha(id){
   const c=id?CONTRATOS.find(x=>x.id===id):null;
@@ -1502,15 +1550,19 @@ function abrirFicha(id){
      modelos:{}, // el modelo escrito para cada pileta (nuestra / del cliente), mientras la ventana está abierta
      fechaAntes:c?String(c.fecha||''):'', // la fecha con la que el contrato está guardado: si al guardar va a ser otra, se avisa
      senaMedio:c&&c.sena?(c.sena.medio||''):'', // cómo se pagó la seña (efectivo, transferencia, punto_venta, o sin anotar)
+     // el dólar del contrato que tiene el servidor (el de la seña) y de qué día es esa seña: vale mientras la seña siga siendo de ese día
+     dolarCto:c?+(c.dolar||0):0,dolarCtoDia:c&&c.sena?String(c.sena.fecha||''):'',
+     // el día y el "Dólar del día" con los que abre la seña: si le cambian el día y vuelve, vuelve ese número
+     senaAbre:c&&c.sena&&c.sena.cotizacion&&c.sena.cot_auto===true&&c.sena.cot_dia&&c.sena.cot_dia===c.sena.fecha?{fecha:c.sena.fecha,fija:String(c.sena.cotizacion)}:null,
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
   const val=x=>esc(x==null?'':x);
-  let h='<div class="m-cab"><div><h3>'+(c?esc(v.cliente):'Nuevo contrato')+'<span class="ver" id="hVer" hidden>'+ICO_VER+'Verificado</span></h3>'+(c?'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>':'')+'<div class="m-chk" id="mChk"></div></div>'
+  let h='<div class="m-cab"><div><h3>'+(c?esc(v.cliente):'Nuevo contrato')+'<span class="ver" id="hVer" hidden>'+ICO_VER+'Verificado</span></h3>'+(c?'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),cargadoTxt(c),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>':'')+'<div class="m-chk" id="mChk"></div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   h+='<div class="m-res"><div><div class="t">Total</div><b id="rTot"></b></div><div><div class="t">Cobrado</div><b id="rCob"></b></div><div><div class="t">Saldo</div><b id="rSal"></b></div></div>';
   if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'<div class="t-pie">Cliente, teléfono y dirección se cambian desde el tablero. El material y la pileta se pueden cambiar también acá: pasan a la ficha y el cambio queda anotado en su nota.</div></div>';
   else if(c&&c.enlace&&TABLERO_OK){
-    if(FUERA[c.ficha])h+='<div class="nota-t"><span class="enl roto">'+ICO_ENL+FUERA[c.ficha][0]+'</span><br>'+FUERA[c.ficha][1]+fotosHtml(c)+'</div>';
+    if(FUERA[c.ficha])h+='<div class="nota-t"><span class="enl roto">'+ICO_ENL+FUERA[c.ficha][0]+'</span><br>'+FUERA[c.ficha][1]+fotosHtml(c)+histArchHueco(c)+'</div>';
     else h+='<div class="nota-t rota"><span class="enl roto">'+ICO_ENL+'Esta ficha no existe en el tablero</span><br>El contrato está enlazado con '+esc(fichaIda(c))+' que ya no está: se borró o le cambiaron el N° de presupuesto. <button type="button" class="lnk" data-desenlazar="'+esc(c.id)+'">Desenlazar</button></div>';
   }
   h+='<label class="campo notas">Notas<textarea id="fNota" rows="4" maxlength="4000" placeholder="Acá van los detalles: qué se acordó, aclaraciones de medidas, forma de pago, lo que haya que acordarse.">'+val(c&&c.nota)+'</textarea></label>';
@@ -1525,8 +1577,8 @@ function abrirFicha(id){
     +'<div class="dos"><div class="campo junto"><span>Se retira <i>· el cliente pasa a buscar la mesada</i></span>'+opcHtml('retira',[['si','Sí'],['no','No']],F.retira)+'</div>'
     +'<label class="campo'+(F.retira==='si'?' oculto':'')+'" id="cDir">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"'+ro+'></label></div>';
   h+='<h4>Contrato</h4>'
-    +'<div class="dos"><label class="campo">Contrato <i>· N° de la calculadora</i><input id="fNro" value="'+val(c&&c.nro)+'" placeholder="0042" inputmode="numeric" autocomplete="off"></label>'
-    +'<label class="campo">Ctto paralelo<input id="fCttoP" value="'+val(c&&c.contrato_paralelo)+'" placeholder="0815" autocomplete="off"></label></div>'
+    // "Ctto paralelo" ya no existe (dueño, 10/12/2026: "elimina este concepto de ctto paralelo"): el N° va solo, a todo el ancho.
+    +'<label class="campo">Contrato <i>· N° de la calculadora</i><input id="fNro" value="'+val(c&&c.nro)+'" placeholder="0042" inputmode="numeric" autocomplete="off"></label>'
     +'<div class="pres"><div><span class="t">Enlace con Presupuestos</span><div class="lin" id="pEst"></div></div><div><span class="t">Presupuesto adjunto</span><div class="lin" id="pArch"></div></div></div>'
     +'<input type="file" id="fArchivo" accept=".pdf,.xlsx,.xls,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>'
     // Con seña, esta fecha no se escribe: es la de la seña (atarFecha). Sin seña se pone a mano, como siempre.
@@ -1549,19 +1601,20 @@ function abrirFicha(id){
     +'<div class="campo" id="cSenComo" hidden>Cómo se pagó la seña'+opcHtml('senaMedio',[['efectivo','Efectivo'],['transferencia','Transferencia'],['punto_venta','Punto de venta']],F.senaMedio)+'</div>'
     +'<div class="campo cot" id="cSenC" hidden><label for="fSenC">Cotización del dólar para la seña</label> <i id="fSenCI"></i>'
       +'<div class="cot-f"><div class="modos" role="group" aria-label="De dónde sale la cotización de la seña"><button type="button" id="fSenCD" data-cot-modo="dia" aria-pressed="false">Dólar del día</button><button type="button" id="fSenCM" data-cot-modo="manual" aria-pressed="false">Manual</button></div>'
-      // Una cotización ya guardada abre como se eligió: "Dólar del día" (lo que viene por defecto: dueño, 9/12/2026) o
-      // "Manual" si se escribió a mano. La de "Dólar del día" queda fija en el número de aquel día (data-fija): es el
-      // dólar del día de la seña, no el de hoy. Las guardadas antes de ese día no dicen de dónde salieron: abren en
-      // "Dólar del día", con su número.
-      +'<input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'"'+(v.sena&&v.sena.cotizacion?(v.sena.cot_auto===false?' data-modo="manual"':' data-modo="dia" data-fija="'+esc(v.sena.cotizacion)+'"'):'')+' inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
-    +'<div class="pista" id="fSenP" hidden></div>'
+      // Una cotización ya guardada abre diciendo lo que es (dueño, 10/12/2026: dos señas del 2/11 decían "Dólar del
+      // día · 1.565" y "· 1.575"; la segunda era el dólar del día en que se había cargado). "Manual", si se escribió
+      // a mano. "Dólar del día", si es la de su día: lo dice el servidor (cot_dia es el día de la seña) y queda fija
+      // en ese número (data-fija). Si no se sabe de qué día es (las guardadas antes de ese día no lo anotaban), lo
+      // decide el oficial de ese día cuando llega (data-ver, en pintarPagos): el mismo número es "Dólar del día";
+      // otro número es "Manual", y el botón de al lado ofrece el del día.
+      +'<input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'"'+(v.sena&&v.sena.cotizacion?(v.sena.cot_auto===false?' data-modo="manual"':(v.sena.cot_auto===true&&v.sena.cot_dia&&v.sena.cot_dia===v.sena.fecha?' data-modo="dia" data-fija="'+esc(v.sena.cotizacion)+'"':' data-ver="1"')):'')+' inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
     +(dif?'<div class="nota-t sena-d"><b>La seña no coincide con el tablero.</b> '+esc(dif.txt)+' '+esc(senaPorQue(c,dif))+'</div>':'')
     +(F.empujarSena?'<div class="nota-t">Al guardar, la seña queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.</div>':'');
   if(c)h+='<div id="fPagos"></div>'
     +'<div class="tres"><label class="campo">Nuevo pago<input id="pMonto" inputmode="decimal" placeholder="Monto" autocomplete="off"></label>'
     +'<label class="campo">Cómo<select id="pComo"><option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option><option value="punto_venta|ARS">Punto de venta</option></select></label>'
     +'<label class="campo">Fecha<input id="pFecha" type="date" value="'+val(HOY)+'"></label></div>'
-    +'<label class="campo cot" id="cPagC" hidden>Cotización del dólar para este pago <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
+    +'<label class="campo cot" id="cPagC" hidden><span id="pCotT">Cotización del dólar para este pago</span> <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
     +'<div style="margin-top:10px"><button type="button" class="btn chico" data-pago>Agregar pago</button></div>';
   h+='<h4>Obra</h4>'
     +'<div class="dos"><div class="campo">Factura'+opcHtml('factura',[['si','Sí'],['no','No'],['cf','Cons. final']],F.factura)+'</div>'
@@ -1575,6 +1628,7 @@ function abrirFicha(id){
   // (atarFecha). Va ahí porque es lo que va a hacer "Guardar", y queda a la vista con la ventana en cualquier lugar.
   h+='<div class="m-err" id="mErr" hidden></div><div class="m-pie"><div class="pista baja" id="fFechaP" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div></div>';
   abrirModal(h,false,true);
+  pedirHistArch(c);
   pintarPagos();
   atarFecha(false);
   crecerNota();
@@ -1640,13 +1694,17 @@ function datosForm(){
   // debería poder añadir la cotización del dólar"): queda anotada con la seña.
   const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},sm=g('fSenM')||'ARS',sen=num(g('fSen')),ap=destino(sm,tot,tot);
   const senaPasa=sen>0&&ap===sm&&pasaDeSuMoneda(sen,sm,tot,tot);
-  return {nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
-    contrato:F.contrato||'',contrato_paralelo:g('fCttoP'),material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
+  const o={nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
+    contrato:F.contrato||'',material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
     sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),sena_medio:sen>0?(F.senaMedio||''):'',
     sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa||sm==='USD')?(num(g('fSenC'))||''):'',
     sena_cot_modo:$('fSenC')&&$('fSenC').dataset.modo==='dia'?'dia':'manual', // de dónde salió la cotización: se guarda con ella
     factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
+  // Si todavía no se sabe qué es la cotización guardada (se está pidiendo el dólar de su día), no se dice de dónde
+  // salió: el servidor conserva lo que tenía anotado.
+  if($('fSenC')&&$('fSenC').dataset.ver)delete o.sena_cot_modo;
+  return o;
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
 // Presupuestos) y con el PDF o Excel adjunto. Solo el archivo adjunto lo deja VERIFICADO.
@@ -1736,15 +1794,27 @@ function pintarPagos(){
   const opcS=d.sena_monto>0&&sm==='USD'&&!conCambio,campoC=$('fSenC'),seVe=conCambio||opcS;
   $('cSenC').hidden=!seVe;
   if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';delete campoC.dataset.fija;} // el que se tomó solo se va con el campo
+  // EL DÓLAR DEL DÍA ES EL DEL DÍA DE LA SEÑA (dueño, 10/12/2026), no el del día en que se carga: el oficial venta de
+  // la fecha que dice "Fecha de la seña". dd: ese número; 0 si de ese día no hay dato; null si se está pidiendo.
+  const fechaS=fechaSena(),dd=seVe?dolarDe(fechaS):0;
+  // Una cotización guardada que no dice de qué día es: es "Dólar del día" si es el oficial de ese día y, si no,
+  // "Manual". Mientras no se sabe, ninguno de los dos botones queda marcado.
+  if(campoC.dataset.ver&&seVe&&dd!==null){
+    if(dd>0&&Math.abs(dd-num(campoC.value))<0.5){campoC.dataset.modo='dia';campoC.dataset.fija=String(num(campoC.value));F.senaAbre={fecha:fechaS,fija:campoC.dataset.fija};}
+    else campoC.dataset.modo='manual';
+    delete campoC.dataset.ver;
+  }
   // "Dólar del día" viene elegido por defecto (dueño, 9/12/2026: "debe estar seleccionado como default el dólar
   // automático del día en la seña"): cuando la cuenta lo necesita, cuando en esta ventana se carga o se cambia la
-  // seña, y cuando la seña es de hoy. A una seña de otro día que no tiene cotización no se le pone el dólar de hoy:
-  // no es el de su día.
-  const senaHoy=!!$('fSenF')&&$('fSenF').value===HOY;
-  if(seVe&&!campoC.dataset.modo&&!campoC.value&&DOLAR&&(conCambio||F.senaTocada||senaHoy))campoC.dataset.modo='dia';
-  // El dólar del día de la seña: el que la seña ya tiene anotado de aquel día (fija) o, si se está cargando, el de hoy.
-  const delDia=+campoC.dataset.fija||DOLAR;
-  if(campoC.dataset.modo==='dia'&&delDia)campoC.value=enCampo(delDia);
+  // seña, y cuando la seña es de hoy. A una seña de otro día que no tiene cotización y no la necesita no se le
+  // agrega nada sola.
+  const senaHoy=fechaS===HOY;
+  if(seVe&&!campoC.dataset.modo&&!campoC.dataset.ver&&!campoC.value&&dd>0&&(conCambio||F.senaTocada||senaHoy))campoC.dataset.modo='dia';
+  // De un día sin dato no hay "Dólar del día": queda sin elegir y la cotización se escribe a mano.
+  if(campoC.dataset.modo==='dia'&&!campoC.dataset.fija&&dd===0){campoC.dataset.modo='';campoC.value='';}
+  // El número de "Dólar del día": el que la seña ya tiene anotado como el de su día (fija) o el oficial de ese día.
+  const delDia=+campoC.dataset.fija||(dd>0?dd:0);
+  if(campoC.dataset.modo==='dia')campoC.value=delDia?enCampo(delDia):'';
   $('fSenCD').textContent='Dólar del día'+(delDia?' · '+enCampo(delDia):'');$('fSenCD').disabled=!delDia;
   [['fSenCD','dia'],['fSenCM','manual']].forEach(([id,m])=>{const on=campoC.dataset.modo===m;$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on);});
   const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio||opcS?num(campoC.value):0}:null;
@@ -1754,22 +1824,16 @@ function pintarPagos(){
     :pasaS
     ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
     :(sena&&cruza&&sena.cotizacion?'· '+plata(sena.monto,sm)+' = '+plata(aOtra(sena.monto,sm,sena.cotizacion),sena.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
+  // Si la cuenta necesita la cotización y de ese día no hay dato del oficial, se dice: va a mano (no se usa el de otro día).
+  if(conCambio&&dd===0&&!num(campoC.value))$('fSenCI').textContent+=(fechaS>HOY?' · el '+fch(fechaS)+' todavía no llegó':' · del '+fch(fechaS)+' no hay dato del oficial')+': escribila a mano';
   cobros.forEach(x=>{p[x.moneda]+=x.monto;});
   const sal={USD:r(rep.falta.USD),ARS:r(rep.falta.ARS)},s=saldoTxt({tot:tot,sal:sal});
   const pon=(id,l,cls)=>{$(id).className=l.length?cls:'nada';$(id).innerHTML=l.length?l.map(esc).join('<br>'):'—';};
   pon('rTot',partes(tot),'');pon('rCob',partes({USD:r(p.USD),ARS:r(p.ARS)}),'');
   $('rSal').className=s.cls;$('rSal').innerHTML=s.l.map(esc).join('<br>');
-  // Qué parte del total es la seña. Lo habitual es 50%, o 75% si no hay muebles; es un dato para mirar, no una regla.
-  const ps=$('fSenP');
-  if(sena){
-    // Si la seña cubre su total y parte del otro, se mide contra los dos, sumados con su cotización (sin
-    // cotización todavía no hay cuenta que hacer). Si no, contra el total del que se descuenta, como siempre.
-    const ap={USD:0,ARS:0};aplicar(ap,sena);
-    const m=ap.USD>0?'USD':'ARS',esp=F.muebles==='no'?75:50;
-    const pct=pasaS?(sena.cotizacion>0?sena.monto/(tot[sm]+aOtra(tot[otraDe(sm)],otraDe(sm),sena.cotizacion))*100:null):(tot[m]>0?ap[m]/tot[m]*100:null);
-    ps.hidden=pct===null;
-    if(pct!==null){ps.textContent='La seña es el '+NF.format(Math.round(pct))+'% del total. Lo habitual: 50%, o 75% si no hay muebles.';ps.classList.toggle('baja',pct<esp-0.5);}
-  }else ps.hidden=true;
+  // El renglón "La seña es el 34% del total. Lo habitual: 50%, o 75% si no hay muebles" ya no está (dueño, 10/12/2026:
+  // "quitamos estos mensajes de la seña; no nos interesa, la seña es la seña. Lo que sí marcamos como siempre cuando
+  // hay discrepancia"). El aviso de la seña que no coincide con el tablero sigue (senaDif).
   // el pago nuevo: ¿hace falta cotización?
   if($('pComo')){
     // Igual que la seña: pide la cotización si entra en una moneda y se descuenta de la otra (cruza), o si pasa de lo
@@ -1777,17 +1841,40 @@ function pintarPagos(){
     // repartir() con la cotización.
     const pm=$('pComo').value.split('|')[1],dst=destino(pm,tot,sal),pmon=num($('pMonto').value),cruzaP=dst!==pm,pasaP=!cruzaP&&pasaDeSuMoneda(pmon,pm,tot,sal),cc=cruzaP||pasaP;
     $('cPagC').hidden=!cc;$('cPagC').dataset.aplica=dst;
-    if(cc&&!$('pCot').value&&DOLAR&&document.activeElement!==$('pCot'))$('pCot').value=enCampo(DOLAR);
+    // EL PAGO NO PIDE COTIZACIÓN: VA AL DÓLAR DEL CONTRATO, QUE ES EL DE LA SEÑA (dueño, 10/12/2026: "cuando se registra
+    // un pago de no tipo seña, acá podríamos pensar que la fecha de ese pago toma el dólar de la fecha del pago. Pero
+    // no: todo toma el dólar de la fecha de la seña. En contrato donde aplica, por supuesto". Y después: "ya no se
+    // pide cotización del dólar para ese pago, sino que ya el dólar que se guardó cuando se puso la seña y su fecha,
+    // ese es el dólar de cotización del contrato").
+    // dc: ese dólar. Es la cotización que la seña tiene puesta en esta ventana; si no tiene (una seña en pesos no la
+    // necesita), el que el servidor tiene para el contrato mientras la seña siga siendo del mismo día, o el oficial
+    // venta de ese día. Con dc el campo no aparece: se dice a cuánto va, y el servidor guarda el pago con el dólar
+    // del contrato mande lo que mande la página (contratos.php, "pago"). Sin dc (el contrato no tiene seña, o de su
+    // día no hay dato) la cotización se escribe, como antes; sin seña se propone la del día del pago.
+    const pC=$('pCot');
+    const dc=sena?(sena.cotizacion>0?sena.cotizacion:(F.dolarCto>0&&fechaS===F.dolarCtoDia?F.dolarCto:dolarDe(fechaS))):0;
+    const alCto=cc&&dc>0,esperando=cc&&!!sena&&dc===null;
+    $('pCotT').textContent=alCto||esperando?'Dólar del contrato':'Cotización del dólar para este pago';
+    pC.hidden=alCto||esperando;
+    if(alCto){pC.value=enCampo(dc);pC.dataset.auto='sena';}
+    else if(esperando){pC.value='';pC.dataset.auto='sena';}
+    else if(cc&&document.activeElement!==pC&&(!pC.value||pC.dataset.auto)){
+      const dp=sena?0:dolarDe($('pFecha').value||HOY);
+      if(dp>0){pC.value=enCampo(dp);pC.dataset.auto='pago';}
+      else if(pC.dataset.auto){pC.value='';delete pC.dataset.auto;}
+    }
+    if(!cc&&pC.dataset.auto){pC.value='';delete pC.dataset.auto;} // la que se puso sola se va con el campo
+    const deDonde=alCto?'· el de la seña: '+enCampo(dc)+' ':(esperando?'· un momento… ':(cc&&pC.dataset.auto==='pago'&&pC.value?'· la del día del pago ':''));
     const pc=num($('pCot').value);
     if(pasaP){
       const dP=pc?repartir(tot,cobros.concat([{monto:pmon,moneda:pm,aplica:pm,cotizacion:pc}])).det[cobros.length]:null;
-      $('pCotI').textContent=dP&&dP.pasa>0.004?'· '+junto(dP.pasa,pm)+' pasan de lo que falta en '+enLetras(pm)+' y se descuentan de los '+enLetras(otraDe(pm))+': '+junto(dP.en,otraDe(pm)):'· pasa de lo que falta en '+enLetras(pm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(pm));
-    }else $('pCotI').textContent=cc&&pmon&&pc?'· '+plata(pmon,pm)+' = '+plata(aOtra(pmon,pm,pc),dst):'· '+(pm==='USD'?'entra en dólares y se descuenta de los pesos':'entra en pesos y se descuenta de los dólares');
+      $('pCotI').textContent=deDonde+(dP&&dP.pasa>0.004?'· '+junto(dP.pasa,pm)+' pasan de lo que falta en '+enLetras(pm)+' y se descuentan de los '+enLetras(otraDe(pm))+': '+junto(dP.en,otraDe(pm)):'· pasa de lo que falta en '+enLetras(pm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(pm)));
+    }else $('pCotI').textContent=deDonde+(cc&&pmon&&pc?'· '+plata(pmon,pm)+' = '+plata(aOtra(pmon,pm,pc),dst):'· '+(pm==='USD'?'entra en dólares y se descuenta de los pesos':'entra en pesos y se descuenta de los dólares'));
   }
   const d0=sena?1:0; // en rep.det la seña va primero
   if($('fPagos'))$('fPagos').innerHTML='<div class="pagos">'+(F.pagos.length?F.pagos.map((x,i)=>'<div class="pago"><span class="q"><b>'+esc(fch(x.fecha))+'</b> · '+(MEDIO[x.medio]||'Cobro')+esc(cambioTxt(x,rep.det[d0+i]))+(x.nota?' · '+esc(x.nota):'')+'</span><span class="m">'+plata(x.monto,x.moneda)+'</span><button type="button" data-borrar-pago="'+esc(x.id)+'"  aria-label="Borrar este pago">×</button></div>').join(''):'<div class="nada">Sin pagos cargados, aparte de la seña.</div>')+'</div>'
     // Un pago ya cargado no tiene dónde ponerle la cotización: se dice cómo resolverlo (al cargarlo de nuevo, la pide).
-    +(F.pagos.some((x,i)=>rep.det[d0+i].sin)?'<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, borralo y cargalo de nuevo: al cargarlo pide la cotización.</div>':'');
+    +(F.pagos.some((x,i)=>rep.det[d0+i].sin)?'<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, borralo y cargalo de nuevo: al cargarlo va con el dólar del contrato.</div>':'');
 }
 async function guardar(){
   const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key;
@@ -1922,7 +2009,7 @@ async function desenlazar(id){
   if(c&&k){
     const v=ver(c);
     await pedir(API,{accion:'editar',id:c.id,nro:c.nro,fecha:c.fecha,cliente:v.cliente,telefono:telLindo(v.telefono),direccion:v.direccion,vendedor:c.vendedor,procedencia:c.procedencia,
-      contrato:c.contrato,contrato_paralelo:c.contrato_paralelo,material:v.material,medidas:c.medidas,total_usd:c.total_usd,total_ars:c.total_ars,
+      contrato:c.contrato,material:v.material,medidas:c.medidas,total_usd:c.total_usd,total_ars:c.total_ars,
       sena_monto:v.sena?v.sena.monto:0,sena_moneda:v.sena?v.sena.moneda:'ARS',sena_fecha:v.sena?v.sena.fecha:'',sena_cotizacion:(v.sena&&v.sena.cotizacion)||'',sena_aplica:(v.sena&&v.sena.aplica)||'',
       // (cómo se pagó la seña no viaja: el servidor conserva el que el contrato ya tiene)
       factura:c.factura,muebles:c.muebles,bacha:v.bacha,bacha_modelo:conModelo(v.bacha)?v.bacha_modelo:'',medicion:c.medicion,nota:c.nota}).catch(()=>{});
@@ -2116,13 +2203,13 @@ document.addEventListener('click',ev=>{
   if(t.closest('[data-elegir-archivo]')){$('fArchivo').click();return;}
   if(t.closest('[data-quitar-archivo]')&&F){if(F.archivoNuevo)F.archivoNuevo=null;else F.quitarArchivo=true;$('fArchivo').value='';pintarPres();return;}
   if((b=t.closest('[data-cot-modo]'))&&F){
-    // Los dos caminos de la cotización de la seña. "Dólar del día" pone el de hoy; "Manual" deja escribirla.
-    const campo=$('fSenC'),modo=b.dataset.cotModo;
+    // Los dos caminos de la cotización de la seña. "Dólar del día" pone el oficial del día de la seña; "Manual" deja escribirla.
+    const campo=$('fSenC'),modo=b.dataset.cotModo,dd=dolarDe(fechaSena());
     if(modo===campo.dataset.modo){if(modo==='manual'){campo.focus();campo.select();}return;} // el que ya está elegido no cambia nada
-    if(modo==='dia'&&!DOLAR)return;
+    if(modo==='dia'&&!(dd>0))return;
     campo.dataset.modo=modo;
-    delete campo.dataset.fija; // al elegir de nuevo "Dólar del día" se toma el de hoy; en "Manual" manda lo que se escriba
-    if(modo==='dia')campo.value=enCampo(DOLAR);
+    delete campo.dataset.fija;delete campo.dataset.ver; // al elegir "Dólar del día" se toma el del día de la seña; en "Manual" manda lo que se escriba
+    if(modo==='dia')campo.value=enCampo(dd);
     pintarPagos();
     if(modo==='manual'){campo.focus();campo.select();}
     return;
@@ -2137,7 +2224,7 @@ document.addEventListener('click',ev=>{
       await pedir(API,Object.assign({accion:'pago',id:F.id,monto:m,moneda:como[1],medio:como[0],fecha:$('pFecha').value},conCambio?{cotizacion:cot,aplica:$('cPagC').dataset.aplica}:{}));
       const a=await pedir(API);CONTRATOS=a.contratos;
       const c=CONTRATOS.find(x=>x.id===F.id);if(c)F.pagos=(c.pagos||[]).slice();
-      $('pMonto').value='';$('pCot').value='';pintarPagos();dibujar();
+      $('pMonto').value='';$('pCot').value='';delete $('pCot').dataset.auto;pintarPagos();dibujar();
       b.disabled=false;b.textContent='Agregar pago';
     });
     return;
@@ -2164,7 +2251,6 @@ document.addEventListener('click',ev=>{
       $('cModelo').hidden=!conModelo(F.bacha);$('fModeloI').hidden=F.bacha!=='cliente';
     }
     if(campo==='retira')$('cDir').classList.toggle('oculto',F.retira==='si'); // si se retira, la dirección no hace falta
-    if(campo==='muebles')pintarPagos(); // el porcentaje habitual de seña depende de si hay muebles
     return;
   }
   if(t===$('modalBg')&&!protegida){cerrarModal();return;}
@@ -2189,10 +2275,13 @@ $('modal').addEventListener('input',ev=>{
   if(id==='fNota'){crecerNota();return;}
   if(id==='fNro'){buscarNro();return;}
   if(MONTOS[id])conMiles(ev.target,ev);
-  if(id==='fSenC'){ev.target.dataset.modo='manual';delete ev.target.dataset.fija;} // lo que escribe la persona es Manual, también si lo deja vacío
+  if(id==='fSenC'){ev.target.dataset.modo='manual';delete ev.target.dataset.fija;delete ev.target.dataset.ver;} // lo que escribe la persona es Manual, también si lo deja vacío
+  if(id==='pCot')delete ev.target.dataset.auto; // la cotización del pago que escribe la persona ya no sigue a la fecha
   if(F&&(id==='fSen'||id==='fSenM'))F.senaTocada=true; // en esta ventana se está cargando o cambiando la seña
-  if(F&&(MONTOS[id]||id==='fSenM'))pintarPagos();
-  if(F&&(id==='fSen'||id==='fSenF'))atarFecha(id==='fSen'); // con seña, la fecha del contrato es la de la seña
+  // con seña, la fecha del contrato es la de la seña. Va antes de pintar: el dólar del día es el de esa fecha
+  if(F&&(id==='fSen'||id==='fSenF'))atarFecha(id==='fSen');
+  if(F&&id==='fSenF')senaCambioDia();
+  if(F&&(MONTOS[id]||id==='fSenM'||id==='fSenF'||id==='pFecha'))pintarPagos();
 });
 // La tecla de decimal del teclado numérico escribe la coma de los centavos (el punto lo pone el campo, para los miles).
 $('modal').addEventListener('keydown',ev=>{
@@ -2207,8 +2296,8 @@ $('filtros').addEventListener('change',ev=>{if(ev.target.id==='fEtapa'){fEtapa=e
 $('expB').addEventListener('click',exportarCSV);
 $('modal').addEventListener('change',ev=>{
   if(F&&ev.target.id==='fSenM')F.senaTocada=true;
-  if(F&&(ev.target.id==='fSenM'||ev.target.id==='pComo'))pintarPagos();
-  if(F&&ev.target.id==='fSenF')atarFecha(false);
+  if(F&&ev.target.id==='fSenF'){atarFecha(false);senaCambioDia();}
+  if(F&&['fSenM','pComo','fSenF','pFecha'].indexOf(ev.target.id)>=0)pintarPagos();
   if(ev.target.id==='fTel')pintarTel(true);
   if(F&&ev.target.id==='fArchivo'){
     const f=ev.target.files[0];

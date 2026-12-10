@@ -227,6 +227,7 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 .in-f .c span{display:block;font-size:12.5px;color:var(--text3)}
 .in-f .t{color:var(--text2)}
 .in-f .m{justify-self:end;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap} /* contra el borde derecho de su columna: un monto más largo que la columna crece hacia la izquierda y sigue terminando donde los demás */
+.in-f .m small{display:block;font-size:12.5px;font-weight:500;color:var(--text3)} /* los pesos de un cobro en dólares: la cuenta, debajo de lo que entró */
 .in-f .k{color:var(--text2)}
 .in-f .falta,.in-f .d.cambio{color:var(--amb);font-weight:600}
 .in-f .a{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer;align-self:center}
@@ -593,12 +594,18 @@ function inFila(r){
   const an=!!r.anotado,cuando=an&&r.anotado.at?inCorta(r.anotado.at)+(r.anotado.por?' · '+escI(r.anotado.por):''):'';
   const det=[];
   if(r.cambio)det.push('<div class="d cambio">Cambió después de anotarse: estaba anotado '+escI(inPlata(r.cambio.monto,r.cambio.moneda))+(r.cambio.fecha?' el '+escI(inCorta(r.cambio.fecha)):'')+(r.cambio.como?' ('+escI(r.cambio.como)+')':'')+'. Corregilo en la planilla y volvé a tildarlo.</div>');
-  const extra=[r.nota,r.cotizacion>0?'dólar a '+inNum(r.cotizacion):''].filter(Boolean).join(' · ');
+  // a qué dólar va el cobro: su cotización o, si es en dólares y no tiene, el dólar del contrato (el de la seña)
+  const extra=[r.nota,r.dolar>0?'dólar a '+inNum(r.dolar):''].filter(Boolean).join(' · ');
+  // Un cobro en dólares dice también sus pesos (dueño, 10/12/2026: "en Control, por ejemplo [un cliente], me
+  // muestras los 200 USD y los 315.000 correspondientes, para ver lo visualizado"). Van debajo del monto, más
+  // chicos: lo que entró son los dólares; los pesos son la cuenta, con el dólar que dice el renglón ("dólar a
+  // 1.575"), que es el del contrato: "todo toma el dólar de la fecha de la seña". Si no se sabe, no hay cuenta.
+  const enPesos=r.moneda==='USD'&&r.dolar>0?inPlata(r.monto*r.dolar,'ARS'):'';
   if(extra)det.push('<div class="d">'+escI(extra)+'</div>');
   return '<div class="in-f'+(an?' an':'')+'">'
     +'<div class="c"><a href="'+escI(inCto(r.contrato))+'">'+escI(r.cliente||'Sin nombre')+'</a><span>'+(r.nro?'N° '+escI(r.nro):'Sin N° de contrato')+'</span></div>'
     +'<div class="t">'+escI(IN_TIPO[r.tipo]||r.tipo)+(r.publicidad?'\u00a0· publicidad':'')+'</div>'
-    +'<div class="m">'+escI(inPlata(r.monto,r.moneda))+'</div>'
+    +'<div class="m">'+escI(inPlata(r.monto,r.moneda))+(enPesos?'<small>'+escI(enPesos)+'</small>':'')+'</div>'
     +'<div class="k">'+(r.como?escI(r.como):'<span class="falta">Falta cómo se pagó</span>')+'</div>'
     +'<label class="a"><input type="checkbox" data-in="'+escI(r.contrato)+'" data-cobro="'+escI(r.cobro)+'"'+(an?' checked':'')+'><span>Anotado'+(cuando?'<small>'+cuando+'</small>':'')+'</span></label>'
     +det.join('')+'</div>';

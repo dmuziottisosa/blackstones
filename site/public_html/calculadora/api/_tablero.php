@@ -743,8 +743,13 @@ function bs_tablero_sena_fecha($obra) {
  *   historia → por etapa anterior: sus tildes cumplidos con fecha y dato, y el día en que salió de ahí
  *   hitos    → lo más importante, para ver de un vistazo en la ficha (Medido, Cortado, Corte aprobado…)
  * Las fechas de tildes existen desde que se guardan (tildes_at); lo anterior figura sin fecha.
+ *
+ * $cierre: el día en que la obra se archivó. Una obra archivada ya salió también de su última etapa, así que con
+ * $cierre el historial la incluye, cerrada ese día (dueño, 10/12/2026: "veo que los archivados pierden su historial
+ * desplegable de tablero, en la ficha de relación-contrato"). Sin $cierre es el de una ficha viva, como siempre:
+ * las etapas anteriores a la que está.
  */
-function bs_tablero_historia($obra, $inicio = '') {
+function bs_tablero_historia($obra, $inicio = '', $cierre = '') {
     global $BS_ETAPAS, $BS_ETAPA_IDS, $BS_TILDES_PERSONAS, $BS_TILDES_APROBACION;
     $historia = []; $hitos = [];
     $obra = bs_tablero_normalizar($obra); // con "Plazo de entrega" calculado
@@ -752,8 +757,11 @@ function bs_tablero_historia($obra, $inicio = '') {
     if ($actual === false) return [$historia, $hitos];
     $tildes_at = is_array($obra['tildes_at'] ?? null) ? $obra['tildes_at'] : [];
     $estuvo = bs_tablero_dias_por_etapa($obra, $inicio);
+    $cierre = substr((string)$cierre, 0, 10);
+    if (!bs_tablero_fecha_valida($cierre)) $cierre = '';
+    $hasta = $cierre !== '' ? $actual + 1 : $actual;
 
-    for ($i = 0; $i < $actual; $i++) {
+    for ($i = 0; $i < $hasta; $i++) {
         $eid = $BS_ETAPA_IDS[$i];
         $def = bs_tablero_etapa($eid, $obra); // la de esa ficha: una que se retira tiene otros tildes
         $boton = (string)($def['boton'] ?? '');
@@ -800,7 +808,14 @@ function bs_tablero_historia($obra, $inicio = '') {
                 : null;
         }
         // 'dias': cuántos días estuvo en esa etapa (null si no se sabe: entró antes de que se anotaran los pases).
-        $historia[] = ['id' => $eid, 'etapa' => $def['titulo'], 'items' => $items, 'salio' => bs_tablero_fecha_valida($salio) ? $salio : '', 'dias' => $estuvo[$eid] ?? null, 'turno' => $turno];
+        $dias = $estuvo[$eid] ?? null;
+        // La etapa en la que quedó una obra archivada: salió el día en que se archivó, y estuvo desde que entró.
+        if ($i === $actual) {
+            $salio = $cierre; $turno = null;
+            $entro = substr((string)($obra['desde'] ?? ''), 0, 10);
+            if (bs_tablero_fecha_valida($entro)) $dias = ($dias ?? 0) + bs_tablero_dias_entre($entro, $cierre);
+        }
+        $historia[] = ['id' => $eid, 'etapa' => $def['titulo'], 'items' => $items, 'salio' => bs_tablero_fecha_valida($salio) ? $salio : '', 'dias' => $dias, 'turno' => $turno];
     }
     return [$historia, $hitos];
 }

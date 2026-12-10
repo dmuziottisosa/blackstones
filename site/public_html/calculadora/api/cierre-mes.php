@@ -292,11 +292,11 @@ foreach ($contratos as $id => $c) {
     $pg = ['USD' => 0.0, 'ARS' => 0.0]; $det = [];
     foreach (array_merge(is_array($c['sena'] ?? null) ? [['s' => 1] + $c['sena']] : [], (array)($c['pagos'] ?? [])) as $p) { $mo = ($p['moneda'] ?? '') === 'USD' ? 'USD' : 'ARS'; $pg[$mo] += floatval($p['monto'] ?? 0); $det[] = (isset($p['s']) ? 'Seña ' : 'Pago ') . $dia($p['fecha'] ?? '') . ' ' . $plata(floatval($p['monto'] ?? 0), $mo) . (!empty($p['cotizacion']) ? ' (cotiz. ' . $p['cotizacion'] . ')' : ''); }
     $e = is_array($c['enlace'] ?? null) ? $c['enlace']['cliente_nro'] . '-' . intval($c['enlace']['sub'] ?? 0) : '';
-    $c_filas[] = [$dia($c['fecha'] ?? ''), (string)($c['nro'] ?? ''), (string)($c['contrato_paralelo'] ?? ''), (string)($c['cliente'] ?? ''), (string)($c['telefono'] ?? ''), (string)($c['direccion'] ?? ''), (string)($c['vendedor'] ?? ''), (string)($c['procedencia'] ?? ''), (string)($c['material'] ?? ''), (string)($c['medidas'] ?? ''),
+    $c_filas[] = [$dia($c['fecha'] ?? ''), (string)($c['nro'] ?? ''), (string)($c['cliente'] ?? ''), (string)($c['telefono'] ?? ''), (string)($c['direccion'] ?? ''), (string)($c['vendedor'] ?? ''), (string)($c['procedencia'] ?? ''), (string)($c['material'] ?? ''), (string)($c['medidas'] ?? ''),
         $num(floatval($c['total_usd'] ?? 0)), $num(floatval($c['total_ars'] ?? 0)), $num($pg['USD']), $num($pg['ARS']), implode(' | ', $det), (string)($c['factura'] ?? ''), (string)($c['muebles'] ?? ''), (($c['retira'] ?? '') === 'si') ? 'SI' : '', bs_contrato_archivo($c) ? 'SI' : 'NO', $e, (string)($c['nota'] ?? '')];
 }
 usort($c_filas, function ($a, $b) { return strcmp(implode('', array_reverse(explode('/', $b[0]))), implode('', array_reverse(explode('/', $a[0])))); });
-$c_csv = $csv(['Fecha', 'N° de contrato', 'Ctto paralelo', 'Nombre y apellido', 'Teléfono', 'Dirección', 'Vendedor', 'Procedencia', 'Material', 'Medidas', 'Total USD', 'Total $', 'Cobrado USD', 'Cobrado $', 'Seña y pagos', 'Factura', 'Muebles', 'Se retira', 'Presupuesto adjunto', 'Ficha enlazada (número interno)', 'Notas'], $c_filas);
+$c_csv = $csv(['Fecha', 'N° de contrato', 'Nombre y apellido', 'Teléfono', 'Dirección', 'Vendedor', 'Procedencia', 'Material', 'Medidas', 'Total USD', 'Total $', 'Cobrado USD', 'Cobrado $', 'Seña y pagos', 'Factura', 'Muebles', 'Se retira', 'Presupuesto adjunto', 'Ficha enlazada (número interno)', 'Notas'], $c_filas);
 
 // ---------- las hojas: una por obra ----------
 // Cada obra tiene que entrar en UNA hoja (dueño, 8/12/2026: "cada hoja es un cliente/obra"). Por eso los datos van
@@ -379,7 +379,7 @@ $hoja = function ($fi, $modo, $n = 0, $de = 0) use ($h, $dia, $plata, $turno, $q
         . $tabla([['Teléfono', $fi['celular']], ['Material', $fi['material']], ['Dirección', $fi['direccion'], true], ['Turno', $turno($fi)], ['Medido el', $dia($fi['medido'])],
             ['Seña (tablero)', $fi['sena']], ['Bacha', trim($fi['bacha'] . ' ' . $fi['bacha_modelo'])], ['Mide', $fi['mide']], ['Corta', $fi['corta']], ['Fabrica', $fi['fabrica']], ['Instala', $fi['instala']], ['Nota', $fi['nota'], true]]);
     if ($c) {
-        $o .= '<h3>Contrato</h3>' . $tabla([['N° de contrato', (string)($c['nro'] ?? '')], ['Fecha', $dia($c['fecha'] ?? '')], ['Ctto paralelo', (string)($c['contrato_paralelo'] ?? '')],
+        $o .= '<h3>Contrato</h3>' . $tabla([['N° de contrato', (string)($c['nro'] ?? '')], ['Fecha', $dia($c['fecha'] ?? '')],
             ['Total', trim($plata(floatval($c['total_usd'] ?? 0), 'USD') . ' ' . $plata(floatval($c['total_ars'] ?? 0), 'ARS'))], ['Cobrado', trim($plata($fi['pagado']['USD'], 'USD') . ' ' . $plata($fi['pagado']['ARS'], 'ARS'))],
             ['Medidas', (string)($c['medidas'] ?? ''), true], ['Notas', (string)($c['nota'] ?? ''), true]]);
     } else $o .= '<p class="sub">Sin contrato enlazado.</p>';
