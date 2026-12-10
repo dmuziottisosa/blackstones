@@ -3,11 +3,14 @@
 // /presupuestos/reportes.php — Control (solo administradores). Hasta el 18/11/2026 se llamó "Reportes":
 // el archivo y el permiso conservan ese nombre para no romper links; lo que se ve dice "Control".
 // ============================================================
-// Recordatorios, el cierre del mes (dueño, 18/11/2026), el respaldo de las últimas 24 horas (dueño,
-// 19/11/2026) y el registro de acciones.
+// Recordatorios, los ingresos del mes (dueño, 9/12/2026), el cierre de un mes para la carpeta física (dueño,
+// 8/12/2026), el respaldo de las últimas 24 horas (dueño, 19/11/2026) y el registro de acciones.
 // Acceso: sesión de auth_check.php + permiso 'reportes' (solo administradores; ver AUTH_PERMISOS).
-// El cierre lo arma calculadora/api/cierre-mes.php; las copias se toman solas (api/_copias.php) y
+// Las hojas del cierre las arma calculadora/api/cierre-mes.php; las copias se toman solas (api/_copias.php) y
 // desde acá se vuelve a una (api/copias.php).
+// Hasta el 10/12/2026 la caja del cierre tenía además "Cierre del mes": bajar todo en un archivo. El dueño la sacó
+// de la pantalla ("queda redundante y desaturamos Control"). cierre-mes.php todavía sabe armar ese archivo; acá no
+// hay botón que lo pida.
 // ============================================================
 
 require_once __DIR__ . '/../calculadora/auth_check.php';
@@ -88,13 +91,12 @@ button{font-family:inherit;color:inherit}
 
 .wrap{max-width:1480px;margin:0 auto;padding:20px 20px 60px}
 .wrap{max-width:1240px}
-/* Control (dueño, 18/11/2026): a la izquierda, el 70 %, los recordatorios; a la derecha, el 30 %, el cierre del mes.
+/* Control (dueño, 18/11/2026): a la izquierda, el 70 %, los recordatorios; a la derecha, el 30 %, el cierre del mes
+   (desde el 10/12/2026, solo la parte que se imprime para la carpeta física) y el respaldo.
    Debajo de los recordatorios, en la misma columna, los ingresos del mes (dueño, 9/12/2026). */
 .ctl{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:18px;align-items:start}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}}
 .ctl .caja h2{font-size:20px}
-.ctl .ci-ops label{flex-wrap:wrap}
-.ctl .ci-ops small{flex-basis:100%;padding-left:27px;margin-top:-6px}
 .rec-vacio{padding:18px 0 6px;color:var(--text2);font-size:14px}
 .rec{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:15px 0;border-top:1px solid var(--border-soft)}
 .rec:first-child{border-top:0;padding-top:6px}
@@ -139,25 +141,18 @@ button{font-family:inherit;color:inherit}
 @media(max-width:560px){.rg-f{grid-template-columns:46px minmax(0,1fr)}.rg-f .q{grid-column:2}.rg-f .d{grid-column:2}}
 .msg{font-size:13.5px;font-weight:600}.msg.ok{color:var(--gr)}
 .ci-estado{font-size:14px;font-weight:600;margin-bottom:12px}
-/* El color dice una sola cosa (8/12/2026): ámbar, ese cierre todavía no se bajó; verde, ya se bajó. */
+/* El color dice una sola cosa (8/12/2026): ámbar, ese cierre ya se puede imprimir y todavía no se imprimió; verde, ya se mandó a imprimir. */
 .ci-estado.si{color:var(--gr)}
 .ci-estado.falta{color:var(--amb)}
-.ci-prox{font-size:13px;color:var(--text2);margin:-6px 0 12px}
 /* El cierre impreso de un mes, para la carpeta física (dueño, 8/12/2026): se elige el mes y dice qué le falta. */
-/* Los dos botones de la caja (Descargar e Imprimir) miden lo mismo: todo el ancho en la columna angosta, 320 px donde sobra lugar. */
+/* El botón de la caja: todo el ancho en la columna angosta, 320 px donde sobra lugar. */
 #cajaCierre .acc .btn{min-width:min(100%,320px);min-height:44px}
-.ci-imp{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
-.ci-imp h3{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.3;margin-bottom:6px}
 .ci-mes{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;font-weight:700}
 .ci-mes select{flex:1;min-width:0;min-height:44px;padding:9px 10px;font:inherit;font-weight:600;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px}
 .ci-faltan{list-style:none;margin:-4px 0 4px;padding:0;max-height:238px;overflow:auto;font-size:13.5px;line-height:1.5;color:var(--text2)}
 .ci-faltan li{padding:5px 0;border-bottom:1px solid var(--border-soft)}
 .ci-faltan a{color:var(--text);font-weight:600;text-decoration:none;border-bottom:1px solid var(--border)}
 .ci-faltan a:hover{border-bottom-color:var(--text)}
-.ci-ops{display:flex;flex-direction:column;gap:9px}
-.ci-ops label{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
-.ci-ops input{width:18px;height:18px;flex-shrink:0}
-.ci-ops small{color:var(--text3);font-size:12.5px}
 /* Respaldo: copias de las últimas 24 horas (dueño, 19/11/2026). Una por hora en que algo cambió; desde acá se vuelve a una. */
 .co-estado{font-size:14px;font-weight:600;margin-bottom:6px;line-height:1.45}
 .co-estado.mal{color:var(--red)}
@@ -330,25 +325,12 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
     </div>
     <div class="ctl-der">
     <div class="caja" id="cajaCierre">
-      <h2>Cierre del mes</h2>
-      <p class="sub">El último día del mes se baja todo en un archivo, para guardar fuera del sistema: una <b>carpeta por cliente</b> y la <b>foto completa del sistema</b>. Si ese día no se bajó, o después se corrigió algo, se baja durante el mes siguiente.</p>
-      <div id="ciEstado" class="ci-estado">Cargando…</div>
-      <div id="ciProx" class="ci-prox" hidden></div>
-      <div class="ci-ops" id="ciOps">
-        <label><input type="checkbox" checked disabled> Fichas, contratos y presupuestos adjuntos <small id="ciBase"></small></label>
-        <label><input type="checkbox" id="ciPlanos" checked> Planos <small id="ciPlanosN"></small></label>
-        <label><input type="checkbox" id="ciEntregas" checked> Fotos de entrega <small id="ciEntregasN"></small></label>
-        <label><input type="checkbox" id="ciBachas" checked> Fotos de bacha <small id="ciBachasN"></small></label>
-      </div>
-      <div class="acc"><button class="btn pri" type="button" id="ciBajar" disabled>Descargar</button><span class="msg" id="ciMsg"></span></div>
-      <div class="ci-imp" id="ciImp" hidden>
-        <h3>Para la carpeta física</h3>
-        <p class="sub">El cierre de un mes se imprime cuando todos los contratos de ese mes están <b>pagados y archivados</b>: una hoja por cliente, con sus planos y sus fotos.</p>
-        <label class="ci-mes"><span>Mes</span><select id="ciMes"></select></label>
-        <div id="ciImpEstado" class="ci-estado"></div>
-        <ul id="ciFaltan" class="ci-faltan" hidden></ul>
-        <div class="acc"><button class="btn pri" type="button" id="ciImprimir" disabled>Imprimir</button><span class="msg" id="ciImpMsg"></span></div>
-      </div>
+      <h2>Para la carpeta física</h2>
+      <p class="sub">El cierre de un mes se imprime cuando todos los contratos de ese mes están <b>pagados y archivados</b>: una hoja por cliente, con sus planos y sus fotos.</p>
+      <label class="ci-mes" id="ciMesL"><span>Mes</span><select id="ciMes"></select></label>
+      <div id="ciImpEstado" class="ci-estado">Cargando…</div>
+      <ul id="ciFaltan" class="ci-faltan" hidden></ul>
+      <div class="acc" id="ciImpAcc"><button class="btn pri" type="button" id="ciImprimir" disabled>Imprimir</button><span class="msg" id="ciImpMsg"></span></div>
     </div>
     <div class="caja" id="cajaCopias">
       <h2>Respaldo</h2>
@@ -378,51 +360,38 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
 
 <script>
 const $=id=>document.getElementById(id);
-// ---------- Cierre del mes (dueño, 18/11/2026) ----------
-// Son dos cosas. EL ARCHIVO: el último día del mes se baja el cierre de ese mes; cualquier otro día, el del mes
-// pasado, las veces que haga falta (dueño, 8/12/2026: "ya rectifiqué noviembre, pero no me dio chance de descargar").
-// LA CARPETA FÍSICA: el cierre de un mes se imprime, una hoja por cliente/obra, cuando todos los contratos de ese
-// mes están pagados y archivados (dueño, mismo día: "un mes debería poder imprimirse el cierre, para guardado de
-// carpeta física, cuando todo ese mes esté pagado y archivado"). Qué toca, cuándo se hizo y qué le falta a cada mes
-// lo dice el servidor (cierre-mes.php), que además es el que no deja imprimir un mes incompleto.
+// ---------- El cierre de un mes, para la carpeta física (dueño, 8/12/2026) ----------
+// El cierre de un mes se imprime, una hoja por cliente/obra, cuando todos los contratos de ese mes están pagados y
+// archivados ("un mes debería poder imprimirse el cierre, para guardado de carpeta física, cuando todo ese mes esté
+// pagado y archivado"). Qué le falta a cada mes lo dice el servidor (cierre-mes.php), que además es el que no deja
+// imprimir un mes incompleto.
+// Hasta el 10/12/2026 esta caja tenía arriba otra parte, "Cierre del mes", que bajaba todo en un archivo. El dueño la
+// sacó de la pantalla: "queda redundante y desaturamos Control". El servidor todavía sabe armar ese archivo
+// (cierre-mes.php?bajar=1) y no se le tocó nada; acá no hay botón que lo pida.
 const API_CIERRE='/calculadora/api/cierre-mes.php';
 const ddmm=iso=>iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
-let ciHecho=null;  // cuándo se bajó el cierre que toca hoy y cuándo se imprimió cada mes, según la última consulta
+let ciHecho=null;  // cuándo se mandó a imprimir cada mes, según la última consulta
 let ciMeses=[],ciMesSel=null,ciHoy='';
 async function cargarCierre(){
   try{
     const r=await fetch(API_CIERRE,{credentials:'same-origin'}),j=await r.json();
     if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo consultar');
-    const cu=(n,una,varias)=>n+' '+(n===1?una:varias);
-    const bj=j.bajado||'',cuando=bj?(bj.slice(0,10)===j.hoy?'hoy':'el '+ddmm(bj))+' a las '+bj.slice(11,16):'';
     ciMeses=Array.isArray(j.meses)?j.meses:[];ciHoy=j.hoy;
-    ciHecho=bj+'|'+ciMeses.map(m=>m.id+'='+m.impreso).join(',');
-    // El color dice una sola cosa: ámbar, falta hacerlo; verde, ya se hizo.
-    $('ciEstado').className='ci-estado'+(!j.habilitado?'':bj?' si':' falta');
-    $('ciEstado').textContent=!j.habilitado?'Se habilita el '+ddmm(j.cierre)+', último día de '+j.mes+'.'
-      :bj?'El cierre de '+j.mes+' se bajó '+cuando+'. Se puede volver a descargar'+(j.atrasado?': sale con el sistema como está hoy.':'.')
-      :j.atrasado?'El cierre de '+j.mes+' no se bajó. Se puede descargar ahora: sale con el sistema como está hoy.'
-      :'Hoy es el último día de '+j.mes+': se puede descargar.';
-    $('ciProx').hidden=!(j.atrasado&&j.mes_hoy);
-    $('ciProx').textContent=j.atrasado&&j.mes_hoy?'El de '+j.mes_hoy+' se baja desde el '+ddmm(j.cierre)+'.':'';
-    $('ciBase').textContent='· '+cu(j.fichas,'obra','obras')+' en el tablero'+(j.archivadas_mes?', '+cu(j.archivadas_mes,'archivada','archivadas')+(j.desde?' desde el cierre anterior ('+ddmm(j.desde)+')':''):'')+', '+cu(j.contratos,'contrato','contratos')+', '+cu(j.presupuestos,'presupuesto adjunto','presupuestos adjuntos')+(j.mb.base?' ('+j.mb.base+' MB)':'');
-    [['ciPlanosN',j.planos,j.mb.planos],['ciEntregasN',j.entregas,j.mb.entregas],['ciBachasN',j.bachas,j.mb.bachas]].forEach(x=>{$(x[0]).textContent='· '+cu(x[1],'archivo','archivos')+(x[2]?' ('+x[2]+' MB)':'');});
-    $('ciBajar').disabled=!j.habilitado;
-    $('ciBajar').textContent=j.habilitado?'Descargar el cierre de '+j.mes:'Descargar';
-    // La carpeta física: los meses con contratos. Se propone el más viejo que ya está completo y sin imprimir; si
-    // no hay ninguno, el del cierre que toca hoy. Lo que la persona eligió no se le cambia.
-    $('ciImp').hidden=!ciMeses.length;
-    if(ciMeses.length){
-      if(!ciMeses.some(m=>m.id===ciMesSel)){
-        const listos=ciMeses.filter(m=>m.listos===m.contratos&&!m.impreso);
-        ciMesSel=listos.length?listos[listos.length-1].id:(ciMeses.some(m=>m.id===j.mes_id)?j.mes_id:ciMeses[0].id);
-      }
-      const sel=$('ciMes');sel.textContent='';
-      ciMeses.forEach(m=>{const o=document.createElement('option'),f=m.contratos-m.listos;o.value=m.id;
-        o.textContent=m.txt.charAt(0).toUpperCase()+m.txt.slice(1)+' · '+(f?(f===1?'falta 1':'faltan '+f)+' de '+m.contratos:m.impreso?'impreso':'completo, sin imprimir');sel.appendChild(o);});
-      sel.value=ciMesSel;pintarMes();
+    ciHecho=ciMeses.map(m=>m.id+'='+m.impreso).join(',');
+    // Sin contratos no hay mes que cerrar: se dice, y no se muestran ni el selector ni el botón.
+    $('ciMesL').hidden=$('ciImpAcc').hidden=!ciMeses.length;
+    if(!ciMeses.length){$('ciImpEstado').className='ci-estado';$('ciImpEstado').textContent='Todavía no hay ningún mes con contratos.';$('ciFaltan').hidden=true;return;}
+    // Los meses con contratos. Se propone el más viejo que ya está completo y sin imprimir; si no hay ninguno, el
+    // mes pasado (el último día del mes, ese mes). Lo que la persona eligió no se le cambia.
+    if(!ciMeses.some(m=>m.id===ciMesSel)){
+      const listos=ciMeses.filter(m=>m.listos===m.contratos&&!m.impreso);
+      ciMesSel=listos.length?listos[listos.length-1].id:(ciMeses.some(m=>m.id===j.mes_id)?j.mes_id:ciMeses[0].id);
     }
-  }catch(e){$('ciEstado').className='ci-estado';$('ciEstado').textContent=e.message;}
+    const sel=$('ciMes');sel.textContent='';
+    ciMeses.forEach(m=>{const o=document.createElement('option'),f=m.contratos-m.listos;o.value=m.id;
+      o.textContent=m.txt.charAt(0).toUpperCase()+m.txt.slice(1)+' · '+(f?(f===1?'falta 1':'faltan '+f)+' de '+m.contratos:m.impreso?'impreso':'completo, sin imprimir');sel.appendChild(o);});
+    sel.value=ciMesSel;pintarMes();
+  }catch(e){$('ciImpEstado').className='ci-estado';$('ciImpEstado').textContent=e.message;}
 }
 // El mes elegido: si está completo, se puede imprimir; si no, cuáles faltan y por qué (cada uno abre su contrato).
 function pintarMes(){
@@ -440,23 +409,17 @@ function pintarMes(){
   $('ciImprimir').textContent='Imprimir el cierre de '+m.txt;
 }
 $('ciMes').addEventListener('change',()=>{ciMesSel=$('ciMes').value;$('ciImpMsg').textContent='';pintarMes();});
-// Cuando la copia sale, el renglón pasa a decirlo: se vuelve a consultar hasta que cambia.
+// Cuando las hojas se mandan a imprimir, el renglón pasa a decirlo: se vuelve a consultar hasta que cambia.
 let ciEspera=null;
 function ciSeguir(){
   const antes=ciHecho;let n=0;
   clearInterval(ciEspera);
   ciEspera=setInterval(async()=>{
     n++;await cargarCierre();
-    if(n===3){$('ciMsg').textContent='';$('ciImpMsg').textContent='';}
-    if(ciHecho!==antes||n>=36){clearInterval(ciEspera);$('ciMsg').textContent='';$('ciImpMsg').textContent='';}
+    if(n===3)$('ciImpMsg').textContent='';
+    if(ciHecho!==antes||n>=36){clearInterval(ciEspera);$('ciImpMsg').textContent='';}
   },5000);
 }
-$('ciBajar').addEventListener('click',()=>{
-  const q=['bajar=1'].concat([['planos','ciPlanos'],['entregas','ciEntregas'],['bachas','ciBachas']].filter(x=>$(x[1]).checked).map(x=>x[0]+'=1'));
-  $('ciMsg').className='msg ok';$('ciMsg').textContent='Armando el archivo… puede tardar si hay muchas fotos.';
-  location.href=API_CIERRE+'?'+q.join('&');
-  ciSeguir();
-});
 // Imprimir abre las hojas en otra pestaña, que es la que le habla a la impresora; esta pantalla queda donde está.
 // Van siempre con los planos y las fotos (dueño: "en la hoja por cliente no olvides los planos o imágenes adjuntas").
 $('ciImprimir').addEventListener('click',()=>{

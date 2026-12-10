@@ -2,7 +2,7 @@
 
 > Pestaña creada el 18/11/2026 a pedido del dueño. Está en `/presupuestos/reportes.php` y solo la ven los administradores (permiso `reportes`). Tiene dos cosas: el **cierre del mes** y el **registro de acciones**.
 >
-> **Desde el 18/11/2026 se llama "Control".** El archivo (`reportes.php`), el permiso (`reportes`) y este doc conservan el nombre viejo para no romper links; en pantalla dice Control. Se sumaron los recordatorios y cambió la disposición: recordatorios a la izquierda (70 %), cierre del mes a la derecha (30 %), registro del día abajo. Desde el 9/12/2026, debajo de los recordatorios y en su misma columna van los ingresos del mes.
+> **Desde el 18/11/2026 se llama "Control".** El archivo (`reportes.php`), el permiso (`reportes`) y este doc conservan el nombre viejo para no romper links; en pantalla dice Control. Se sumaron los recordatorios y cambió la disposición: recordatorios a la izquierda (70 %), cierre del mes a la derecha (30 %), registro del día abajo. Desde el 9/12/2026, debajo de los recordatorios y en su misma columna van los ingresos del mes. **Desde el 10/12/2026 la caja de la derecha tiene solo "Para la carpeta física"** (el cierre de un mes, impreso): la parte que bajaba todo en un archivo salió de la pantalla. Ver "Cierre del mes", acá abajo.
 
 ## Regla: se puede borrar entera
 
@@ -18,7 +18,16 @@ Desde el 9/12/2026 hay un archivo más, `site/public_html/calculadora/api/ingres
 
 ## Cierre del mes
 
-La idea del dueño: al final de cada mes se baja todo y se guarda dos veces, **una copia impresa y una digital**.
+> **10/12/2026: el archivo ya no se baja desde la pantalla.** El dueño mandó dos capturas de la caja, primero la parte "Para la carpeta física" y después la parte "Cierre del mes" (la del botón "Descargar"), y escribió: **"En Control a la derecha dejamos solo esto. El segundo adjunto queda redundante y desaturamos Control."**
+>
+> - **Qué quedó en la caja:** solo "Para la carpeta física", que pasó a ser su título: el texto, el mes, qué le falta y el botón de imprimir. Está más abajo, en "El cierre impreso de un mes". Debajo sigue la caja "Respaldo".
+> - **Qué salió de la pantalla:** el título "Cierre del mes", su texto, el renglón que decía si el cierre se había bajado, las opciones de planos y fotos y el botón "Descargar".
+> - **El servidor no se tocó.** `cierre-mes.php` todavía arma el archivo si se le pide (`?bajar=1`); no hay botón que lo pida. Lo que sigue en esta sección y en "El cierre del mes pasado" describe ese archivo y cómo se bajaba: queda como referencia, por si vuelve.
+> - **Lo que cambia con eso.** Ese archivo era la copia de los datos que se guardaba fuera del hosting, en manos del dueño. Sin él quedan el respaldo, que vive en el mismo servidor, y las copias de Hostinger; la carpeta física guarda papel, no datos. Se le dijo al dueño al entregarlo.
+> - **El recordatorio "Bajar el cierre"** (apagado) quedó sin botón al que mandar: no prenderlo sin rehacerlo.
+> - No volver a poner el botón, ni borrar esa parte del servidor, sin preguntarle. → `01-strategy/decision-log/2026-12-10-en-control-queda-solo-la-carpeta-fisica.md`
+
+La idea del dueño (18/11/2026): al final de cada mes se baja todo y se guarda dos veces, **una copia impresa y una digital**.
 
 Desde el 8/12/2026 son dos cosas distintas, y la caja las separa:
 
@@ -78,19 +87,20 @@ El último corrige a los dos primeros: lo que se imprime no es la foto del siste
 
 Un contrato sin ficha en el tablero, o sin total, cuenta como que falta. El servidor no deja imprimir un mes incompleto, tampoco con el link directo (responde 409 y dice cuántos faltan).
 
-**En la pantalla** (parte "Para la carpeta física" de la caja):
+**En la pantalla** (la caja "Para la carpeta física"; desde el 10/12/2026 es lo único que tiene y ese es su título):
 
 - Un selector con los meses que tienen contratos, cada uno con su estado: "faltan 4 de 6", "completo, sin imprimir", "impreso".
 - Propone solo el mes más viejo que ya está completo y sin imprimir. Si no hay ninguno, el del cierre que toca.
 - Si al mes le falta alguno, los nombra con el motivo ("falta cobrar", "en Por instalar", "sin ficha en el tablero", "no tiene el total"). Cada nombre abre su contrato. No muestra montos.
 - En ámbar, que el mes ya se puede imprimir. En verde, cuándo se mandó a imprimir. Sin color, que todavía le falta.
 - El botón "Imprimir el cierre de noviembre de 2026" está apagado hasta que el mes está completo.
+- Si no hay ningún mes con contratos, la caja lo dice ("Todavía no hay ningún mes con contratos.") y no muestra ni el selector ni el botón.
 
 **Qué imprime.** El botón abre las hojas en otra pestaña y la ventana de imprimir aparece sola.
 
 - Una carátula con el índice del mes (hoja, fecha del contrato, N°, nombre, material y día en que se archivó).
 - Una hoja por contrato, en el orden de la fecha del contrato, numeradas ("Hoja 3 de 50").
-- En cada hoja: los datos de la obra, su contrato (total y cobrado), el historial de etapas y sus planos y fotos (plano, entrega y bacha). Siempre con las fotos: no mira los tildes de la descarga.
+- En cada hoja: los datos de la obra, su contrato (total y cobrado), el historial de etapas y sus planos y fotos (plano, entrega y bacha). Siempre con las fotos.
 - **Cada cliente entra en una sola hoja.** Si no entra, la página achica primero las fotos, después la letra y después las fotos otra vez. La hoja mide 190 mm de ancho y se ajusta a 255 mm de alto, así entra igual en A4 y en Carta.
 - **Lo que no es una foto no entra en la hoja:** un plano subido en PDF o un link de Drive. La hoja lo nombra ("se imprime aparte") y la página lo ofrece arriba, en un recuadro que no sale impreso, para abrirlo e imprimirlo desde ahí.
 - Si una foto no carga, la página lo avisa, la saca y manda a imprimir igual.
@@ -109,7 +119,7 @@ No se imprimió en papel: se midió el PDF que el navegador le manda a la impres
 
 Un error que pise datos a mitad de mes (como el cruce de dos clientes del 18/11/2026) no se arregla con el cierre del mes anterior. Para eso está, desde el 19/11/2026, el **respaldo**: una copia por hora, las últimas 25, y se puede volver a cualquiera desde esta misma pantalla. → `respaldo.md`
 
-Al revés también vale: el respaldo vive en el mismo servidor, así que no reemplaza al cierre del mes, que es la copia que se guarda afuera.
+Al revés también vale: el respaldo vive en el mismo servidor, así que no reemplaza a una copia guardada afuera. Esa copia era el archivo del cierre del mes, que desde el 10/12/2026 no tiene botón (ver el recuadro de arriba).
 
 ## Ingresos del mes (9/12/2026)
 

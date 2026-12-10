@@ -12,7 +12,7 @@ No hay que hacer nada para que funcione: no se programa nada en el hosting y nad
 
 ## Cómo se usa
 
-Solo administradores. Pantalla **Control**, caja **Respaldo** (a la derecha, debajo de "Cierre del mes").
+Solo administradores. Pantalla **Control**, caja **Respaldo** (a la derecha, debajo de "Para la carpeta física").
 
 1. La caja dice cuándo fue el último respaldo y cuántos hay guardados. Si un respaldo no se pudo guardar, lo dice en rojo.
 2. **Usar un respaldo** abre la lista, del más nuevo al más viejo. Cada uno dice cuánto se hizo después ("Después: 12 acciones de 3 personas"): eso es lo que se deshace si se vuelve a él.
@@ -49,7 +49,7 @@ Para elegir a qué hora volver, mirar el **Registro de acciones** de Control (ab
 
 ## Lo que NO hace
 
-- **No es una copia fuera del servidor.** Vive en el mismo hosting: si el hosting se cae o se pierde, las copias se van con él. Para eso están el cierre del mes (el ZIP que se baja y se guarda afuera) y las copias de Hostinger.
+- **No es una copia fuera del servidor.** Vive en el mismo hosting: si el hosting se cae o se pierde, las copias se van con él. Para eso estaba el archivo del cierre del mes (el ZIP que se bajaba y se guardaba afuera) y están las copias de Hostinger. Desde el 10/12/2026 ese archivo no tiene botón en Control: el dueño lo sacó de la pantalla ("queda redundante y desaturamos Control"); el servidor todavía lo arma. → `reportes.md`, "Cierre del mes".
 - **No vuelve al minuto.** Vuelve al estado del comienzo de una hora. Lo que se hizo en esa hora después de la copia se deshace con todo lo demás.
 - **No vuelve una sola cosa.** Para recuperar una ficha o un contrato borrado, primero la Papelera (30 días), que no toca nada más.
 - **No guarda más de 25.** Lo anterior se pisa.
