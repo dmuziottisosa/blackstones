@@ -111,6 +111,13 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .solo .aviso{padding:30px 10px}
 /* En el calendario el historial va a la izquierda de la ficha, siempre a la vista: acá adentro no se repite. */
 .solo .c-hist{display:none}
+/* Las notas de la ficha y de su contrato, debajo de la ficha (dueño, 10/12/2026). Un recuadro como el del historial de
+   esa ventana, con sus mismos rótulos chicos en mayúsculas; el texto, del tamaño del de la ficha, un renglón por línea. */
+.solo-notas{margin-top:14px;padding:12px 14px;border:1px solid var(--border-soft);border-radius:var(--radius-sm)}
+.solo-notas .sn-t{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.solo-notas .sn-x{margin-top:5px;font-size:14px;font-weight:500;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.solo-notas .sn-x div+div{margin-top:3px}
+.solo-notas .sn-x+.sn-t{margin-top:14px}
 
 /* === BUSCADOR === */
 .tope{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
@@ -483,13 +490,8 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .c-promesa.entrega{font-size:14px;font-weight:700;color:var(--text);margin-top:10px}
 .c-promesa.entrega.cerca{color:var(--amb)}
 .c-promesa.entrega.vencida{color:var(--red)}
-/* La nota: una cita, con su filete gris. Se lee, pero no compite con los avisos (antes era una caja ámbar).
-   .c-notac es la nota del contrato de esa ficha: la misma cita, debajo de la de la ficha, empezada con
-   "Contrato:" y con sus renglones. Desde el 25/11/2026 las dos se ven así solo en la ventana de la ficha que
-   abre el calendario; en el tablero se leen con "Ver notas" (ver .nt-x, más abajo). */
-.c-nota,.c-notac{white-space:pre-line}
-.c-nota+.c-notac{margin-top:6px}
-.c-nota,.c-notac{margin-top:10px;padding-left:9px;border-left:2px solid color-mix(in srgb,var(--text3) 38%,transparent);color:var(--text2);font-size:12px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+/* La nota ya no va adentro de la ficha en ningún lado: en el tablero se lee con "Ver notas" (25/11/2026; ver .nt-x,
+   más abajo) y en la ventana de la ficha que abre el calendario, debajo de la ficha (10/12/2026; ver .solo-notas). */
 
 .c-checks{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .chk{display:inline-flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;text-align:left}
@@ -965,6 +967,21 @@ function notaCto(c){
 }
 // ¿La ficha tiene algo para leer en "Ver notas"? (su nota, o la de su contrato)
 const hayNotas=c=>!!(String(c.nota||'').trim()||notaCto(c));
+// Las notas en la ventana de la ficha que abre el calendario (dueño, 10/12/2026, con el hueco vacío de debajo de la
+// ficha marcado: "ahí en esa zona, ordenadamente, sería bueno que se pudieran ver las notas de esa ficha/cliente, si
+// las tiene"). Hasta ese día iban adentro de la ficha, como dos citas chicas. Ahora van debajo, en un bloque propio:
+// la nota de la ficha y la de su contrato, cada una con su rótulo (los de "Ver notas") y un renglón por línea. Sin
+// notas no hay bloque. Es solo para leer: la nota de la ficha se sigue escribiendo en "Más". El calendario sigue sin
+// leer nada de contratos: la del contrato la trae esta página, como para "Ver notas".
+function notasSolo(c){
+  const renglones=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>'<div>'+esc(l)+'</div>').join('');
+  const f=renglones(c.nota),nc=renglones(notaCto(c));
+  if(!f&&!nc)return '';
+  return '<div class="solo-notas" id="soloNotas">'
+    +(f?'<div class="sn-t">Nota de la ficha</div><div class="sn-x" id="snFicha">'+f+'</div>':'')
+    +(nc?'<div class="sn-t">Nota del contrato</div><div class="sn-x" id="snCto">'+nc+'</div>':'')
+    +'</div>';
+}
 // Copiar datos de una ficha (dueño, 18/11/2026): tres puntitos arriba a la derecha abren un menú con el N° de
 // presupuesto, el teléfono y la dirección. Tocar uno lo copia tal cual figura. No ocupa lugar en la ficha.
 const ICO_COPIAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
@@ -1758,13 +1775,8 @@ function htmlCard(c){
     // Lo que ya pasó, con su fecha: se ve acá sin tener que volver la ficha atrás.
     if(c.hitos.length)h+='<div class="c-hitos">'+c.hitos.map(x=>'<span>'+esc(x.txt)+(x.fecha?' <b>'+esc(ddmm(x.fecha))+'</b>':'')+'</span>').join('')+'</div>';
   }
-  // Las notas se leen con "Ver notas", en los tres puntitos (dueño, 25/11/2026). Quedan a la vista solo en la ventana
-  // de la ficha que abre el calendario, que no tiene ese menú: ahí, la de la ficha y debajo la de su contrato.
-  if(SOLO){
-    if(c.nota)h+='<div class="c-nota">'+esc(c.nota)+'</div>';
-    const nc=notaCto(c);
-    if(nc)h+='<div class="c-notac">'+esc('Contrato: '+nc)+'</div>';
-  }
+  // Las notas se leen con "Ver notas", en los tres puntitos (dueño, 25/11/2026). En la ventana de la ficha que abre
+  // el calendario, que no tiene ese menú, van debajo de la ficha, en su propio bloque (notasSolo(); dueño, 10/12/2026).
   // Foto de bacha y plano: se suman en Por medir (o desde "Más") y quedan a la vista después.
   h+=htmlAdjuntos(c,abierta===c.key);
 
@@ -1939,6 +1951,7 @@ function dibujar(){
   $('vistaB').innerHTML=(vistaTodas?'Plegar':'Abrir todas')+'<span class="sob"> las fichas</span>';
   ajustarAlto();
   if(SOLO&&!visibles.length)$('board').innerHTML='<div class="aviso">Esta obra ya no está en el tablero.</div>';
+  else if(SOLO)$('board').insertAdjacentHTML('beforeend',notasSolo(visibles[0]));
 }
 
 // Alto de las columnas (computadora): lo que queda de pantalla debajo del encabezado. Así el tablero
@@ -2253,9 +2266,11 @@ wrap.addEventListener('change',ev=>{
   const art=inp.closest('.card'),c=cardDe(art.dataset.key);
   if(!c)return;
   clearTimeout(notaT);notaT=null;
-  const hubo=notaGuardar(inp),cartel=art.querySelector('.c-nota');
-  // nada cambió (en el tablero la ficha ya no tiene el cartel de la nota: alcanza con saber si hubo algo que guardar)
-  if(!hubo&&(!SOLO||(cartel?cartel.textContent:'')===String(c.nota||'')))return;
+  const hubo=notaGuardar(inp);
+  // nada cambió. En la ventana del calendario la nota se lee debajo de la ficha: se mira si ese bloque ya dice lo mismo.
+  const leida=()=>{const b=$('snFicha');return b?[...b.children].map(x=>x.textContent).join('\n'):'';};
+  const escrita=String(c.nota||'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
+  if(!hubo&&(!SOLO||leida()===escrita))return;
   dibujar();
   notaPend.then(()=>{if(libre())cargar();});
 });

@@ -121,3 +121,26 @@ Known unknowns:
 
 - Una tablet con teclado de verdad conectado: también ahí Enter baja de renglón, porque el puntero sigue siendo el dedo. Si molesta, se decide con el dueño.
 
+## 10/12/2026: en la ventana de la ficha del calendario, las notas van debajo de la ficha
+
+**Qué dijo el dueño.** Mandó una captura de la ventana de la ficha que abre el calendario. A la izquierda, el historial, el teléfono y la dirección; a la derecha, la ficha, y debajo un hueco vacío que marcó con un círculo. Escribió: "Ahí en esa zona, cuando se abre la ficha del calendario, ordenadamente, sería bueno que se pudieran ver las notas de esa ficha/cliente, si las tiene."
+
+**Cómo estaba.** En esa ventana las notas ya se veían, pero adentro de la ficha, arriba: dos citas chicas en gris, la de la ficha y debajo "Contrato: ...". En su captura la de la ficha estaba a la vista, en un renglón.
+
+**Qué se hizo.** En el lugar que marcó hay un recuadro, como el del historial de esa ventana: "Nota de la ficha" y "Nota del contrato", cada una con su rótulo y un renglón por línea. Sin notas no hay recuadro. Cambió un solo archivo, `tablero.php`: la ficha de esa ventana es esa página en modo "una ficha".
+
+**El calendario sigue sin leer nada de contratos.** La nota del contrato la trae la página del tablero, como para "Ver notas". `calendario.php` no se tocó.
+
+**Lo que eligió quien lo hizo:**
+
+1. **Que las notas salgan de adentro de la ficha.** Si quedaban en los dos lugares se leían dos veces. La contra: en una ficha larga el recuadro queda más abajo que la cita de antes, que estaba arriba de todo.
+2. **Que "ficha/cliente" sean las dos notas que ya existen:** la de la ficha y la de su contrato. No hay una nota del cliente aparte.
+3. **Los rótulos:** "Nota de la ficha" y "Nota del contrato", los de "Ver notas".
+4. **Un renglón por línea,** sin viñetas ni fechas agregadas. Los renglones que la nota suma sola ("7/12 · Color: ...") ya traen su fecha.
+5. **Que sea solo para leer.** Se escribe donde siempre, en "Más".
+6. **Que en el celular quede al final,** debajo de la ficha: ahí la ventana es una sola columna.
+
+**Knowns.** `calnotas.js`, 18 comprobaciones: con las dos notas, con una sola y sin ninguna; que la ficha ya no las lleva adentro; que el recuadro queda debajo de la ficha, del mismo ancho, a la derecha del historial y arriba de los botones; que se pone al día al escribir la nota en "Más" y se va al borrarla; el texto a 17,7 a 1 y los rótulos a 5,35 a 1 en claro (16,19 y 5,5 en oscuro); tablet y celular. `notacto.js` (67) y `notasalto.js` (48), que miraban las notas adentro de la ficha, se adaptaron. La regresión completa: ver abajo.
+
+**Known unknowns.** Si el dueño quería además conservar la cita arriba de la ficha. Si "ordenadamente" pedía algo más (fecha de cada nota, quién la escribió): el sistema no guarda eso de la nota escrita a mano.
+
