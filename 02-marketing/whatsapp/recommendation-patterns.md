@@ -114,7 +114,7 @@ Negro Brasil para que veas el contraste en obra real?
 - "El mejor material es X" sin contexto del caso
 - Recomendar el más caro por default (rompe confianza)
 - Mensajes de >250 palabras (sobrecarga)
-- "Vení al showroom" antes de mandar la cotización (perdiste el momentum)
+- "Vení al showroom" antes de mandar la cotización (perdiste el momentum). Excepción del dueño, 10/12/2026: al que pide conocer materiales, colores y precios y todavía no pasó medidas ni color, sí se lo invita, y se le cotiza ahí. → `como-cotizamos.md`, "Reglas del dueño"
 
 ---
 

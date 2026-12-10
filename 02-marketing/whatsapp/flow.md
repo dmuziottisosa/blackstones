@@ -409,7 +409,7 @@ Cómo seguimos:
 |---|---|
 | **Cliente pide el catálogo** | **listo** (ver abajo) |
 | Cliente pregunta solo precio sin medidas | pendiente |
-| Cliente quiere venir al showroom | pendiente |
+| Cliente quiere venir al showroom | pendiente. Invitarlo nosotros cuando todavía no eligió material: `como-cotizamos.md`, "Reglas del dueño" (10/12/2026) |
 | Cliente pide muestra física en su casa | pendiente |
 | Cliente compara presupuestos (estamos más caros) | pendiente |
 | Cliente quiere financiar | pendiente |

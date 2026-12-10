@@ -53,6 +53,21 @@ Si todavía no, acá están los modelos y las texturas:
 https://blackstones.com.ar/#colores
 ```
 
+- **El que pide conocer materiales, colores y precios, sin pasar medidas ni color: se lo invita al showroom, y se le cotiza ahí** (10/12/2026: "ofrecele que venga al showroom, así puede ver todos los colores en vivo", "y que le cotizamos in situ"). Lo dijo sobre un cliente de CABA que cambiaba la mesada de su departamento, preguntaba qué opciones había y ofrecía mandar fotos y medidas aproximadas. El mensaje lleva la invitación, la dirección y el horario; que traiga las medidas aproximadas; y, punto por punto y corto, lo que el cliente haya preguntado. El link de los colores va al final, para ir mirando. Lectura de quien escribió esto, sin confirmar: vale para el que está cerca y todavía no eligió material; al que ya pasó medida y color se le sigue mandando el número primero.
+
+```
+¡Hola, buen día! Gracias por escribirnos.
+
+Lo mejor para elegir es que vengas al showroom: ahí ves todos los materiales y colores en vivo y te cotizamos en el momento. Traé las medidas aproximadas de tu cocina y, si tenés, alguna foto.
+
+Estamos en Av. Juan B. Alberdi 3575, CABA. Lunes a viernes de 9 a 17 y sábados de 9 a 13.
+
+[Lo que haya preguntado, punto por punto y corto.]
+
+Si querés ir mirando los colores: https://blackstones.com.ar/#colores
+```
+
+  Lo que se contestó ese día a las preguntas del cliente, armado por quien cotizaba y sin confirmar: que la medición en el domicilio la hace nuestro técnico una vez que confirma el presupuesto, antes de fabricar; que el presupuesto incluye la fabricación a medida y que el flete y la colocación se cotizan aparte, según la zona; y que el retiro de la mesada actual no lo hacemos, porque para medir el mueble tiene que estar despejado.
 - **Se habla amable** (22/11/2026). Una pregunta lleva una entrada suave: "Para tenerlo en cuenta, ¿los muebles ya están colocados y despejados?", no la pregunta seca.
 - **Sin color elegido, sin número.** Si pidió "sinterizado" y nada más, se le manda el catálogo y se le pide que elija (17/10/2026). Si dijo una familia de color ("negro", "blanco y negro"), se cotiza uno concreto de cada una y se dice cuál se eligió.
 - **Granito claro y poroso (Blanco Dallas y parecidos): se cotiza y se avisa que tiende a mancharse.** Un aviso profesional, de dos líneas, sin asustar ni alargar (17/10/2026).
