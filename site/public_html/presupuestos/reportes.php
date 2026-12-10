@@ -280,6 +280,21 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
   .in-f .a input{width:32px;height:32px}
   .in-av .btn{min-height:44px;padding:10px 14px}
 }
+/* === EL CONTRATO, ABIERTO ACÁ MISMO (dueño, 10/12/2026: "desde Control, si doy click en el nombre debería abrir la ficha
+   ahí mismo, no llevarme a Relación") ===
+   Encima de Control va la ventana del contrato: es la de Relación-Contrato, adentro de un marco. Acá se ponen el fondo
+   oscuro, el borde y la sombra, iguales a los de esa ventana en su página (660 px de ancho), y el alto que ella avisa. */
+.cto-bg{position:fixed;inset:0;z-index:950;background:rgba(10,9,7,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.cto-bg[hidden]{display:none}
+.cto-caja{position:relative;width:100%;max-width:660px;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden;visibility:hidden}
+.cto-caja.lista{visibility:visible}
+.cto-caja.foto{position:fixed;inset:0;max-width:none;width:auto;height:auto!important;max-height:none;border:0;border-radius:0;background:transparent;box-shadow:none} /* una foto del contrato, abierta en grande: el marco ocupa toda la pantalla */
+.cto-caja iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;display:block}
+.cto-esp{font-size:14px;font-weight:600;color:#fff;position:absolute}
+.cto-bg.lista .cto-esp{display:none}
+.cto-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:960;max-width:min(520px,calc(100vw - 32px));background:var(--text);color:var(--bg);font-size:14px;font-weight:600;line-height:1.4;padding:12px 16px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg)}
+.cto-aviso[hidden]{display:none}
+@media(max-width:700px){.cto-bg{padding:0}.cto-caja{max-width:none;height:100vh!important;height:100dvh!important;max-height:none;border:0;border-radius:0}}
 </style>
 </head>
 <body>
@@ -359,6 +374,8 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
   </div>
 </div>
 
+<div class="cto-bg" id="ctoBg" hidden><span class="cto-esp" id="ctoEsp">Abriendo el contrato…</span><div class="cto-caja" id="ctoCaja"></div></div>
+<div class="cto-aviso" id="ctoAviso" role="status" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
 // ---------- El cierre de un mes, para la carpeta física (dueño, 8/12/2026) ----------
@@ -721,6 +738,84 @@ setInterval(()=>{if(!document.hidden&&rgHoy&&$('rgDia').value===rgHoy&&rgFilas.l
   const a=document.querySelector('.h-tabs a.active'),n=a&&a.parentElement;
   if(n)n.scrollLeft=Math.max(0,a.offsetLeft-(n.clientWidth-a.offsetWidth)/2);
 })();
+// ============================================================
+// EL CONTRATO, ABIERTO ACÁ MISMO (dueño, 10/12/2026: "desde Control, si doy click en el nombre debería abrir la ficha
+// ahí mismo, no llevarme a Relación"). Todo nombre de Control que lleva a un contrato (los ingresos del mes, los que
+// entraron y los que terminaron de pagar, los cobros sin fecha, los que faltan para el cierre) abre la ventana de ese
+// contrato encima de Control. Es la misma ventana de Relación-Contrato: esa página, adentro de un marco, mostrando
+// solo ese contrato (relacion-contrato.php?contrato=<id>&solo=1). No hay otra ventana ni otras reglas.
+//   - Se cierra con sus propios botones: "Guardar" guarda y cierra; "Cancelar" cierra sin guardar.
+//     Tocar afuera o apretar Escape no la cierra, igual que en su página: así no se pierde lo escrito.
+//   - Mientras está abierta, lo de atrás no se puede tocar ni recorrer con el teclado (inert).
+//   - Al cerrarse avisa (bsContratoCerrado) si se guardó algo: ahí los ingresos y el cierre se vuelven a pedir.
+//   - Mientras está abierta avisa cuánto mide (bsContratoAlto): el marco toma ese alto, hasta lo que da la pantalla.
+//   - Una foto abierta en grande usa toda la pantalla (bsContratoFoto), como en Relación-Contrato.
+//   - El link sigue siendo un link: con Ctrl, con la rueda o "abrir en otra pestaña" va a Relación-Contrato, como antes.
+// Si Relación-Contrato no está, Control no tiene contratos que mostrar ni nombres que tocar.
+// ============================================================
+let ctoDe=null,ctoT=null,ctoAvisoT=null;
+// Con la ventana abierta, el resto de Control queda fuera del teclado y del lector de pantalla; al cerrarla, vuelve.
+function ctoAtras(apagado){for(const e of document.body.children){if(e.id!=='ctoBg'&&e.id!=='ctoAviso'&&e.tagName!=='SCRIPT')e.inert=apagado;}}
+function ctoAviso(t){const e=$('ctoAviso');e.textContent=t;e.hidden=!t;clearTimeout(ctoAvisoT);if(t)ctoAvisoT=setTimeout(()=>{e.hidden=true;},3600);}
+function ctoAbrir(id,desde){
+  ctoDe=desde||null;
+  const caja=$('ctoCaja');
+  $('ctoBg').classList.remove('lista');caja.classList.remove('lista','foto');caja.style.height='';
+  // Un marco nuevo cada vez, que se saca al cerrar. Con un solo marco al que se le cambia la dirección, cada contrato
+  // abierto quedaba como un paso del botón "atrás" del navegador: había que apretarlo varias veces para salir de Control.
+  caja.textContent='';
+  const m=document.createElement('iframe');
+  m.id='ctoMarco';m.title='Contrato';
+  m.onload=()=>{try{
+    const w=m.contentWindow;
+    // Si en lugar del contrato llegó otra página (la de ingresar, porque se venció la sesión), va a toda la pantalla y no adentro del marco.
+    if(w.location.pathname!=='/presupuestos/relacion-contrato.php'){location.href=w.location.href;return;}
+    w.focus();
+  }catch(e){}};
+  m.src='/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(id)+'&solo=1';
+  caja.appendChild(m);
+  $('ctoBg').hidden=false;document.body.style.overflow='hidden';ctoAtras(true);
+  // Si a los 8 segundos la ventana no avisó nada (la página no cargó), se muestra el marco igual: no queda la pantalla tapada sin nada.
+  clearTimeout(ctoT);ctoT=setTimeout(()=>{$('ctoBg').classList.add('lista');$('ctoCaja').classList.add('lista');},8000);
+}
+// La ventana del contrato dice cuánto mide: el marco toma ese alto (más su borde), hasta lo que da la pantalla.
+window.bsContratoAlto=h=>{
+  if($('ctoBg').hidden||!(h>0))return;
+  clearTimeout(ctoT);
+  $('ctoCaja').style.height=Math.ceil(h+2)+'px';
+  $('ctoBg').classList.add('lista');$('ctoCaja').classList.add('lista');
+};
+// Una foto del contrato (un plano, la bacha, la entrega) abierta en grande: el marco pasa a ocupar toda la pantalla,
+// así la foto se ve tan grande como en Relación-Contrato; al cerrarla, vuelve a su tamaño.
+window.bsContratoFoto=si=>{if(!$('ctoBg').hidden)$('ctoCaja').classList.toggle('foto',!!si);};
+// La ventana del contrato se cerró. cambio: se guardó algo. aviso: el último cartel ("Contrato guardado.").
+window.bsContratoCerrado=(cambio,aviso)=>{
+  if($('ctoBg').hidden)return;
+  clearTimeout(ctoT);
+  $('ctoBg').hidden=true;$('ctoCaja').classList.remove('foto');document.body.style.overflow='';ctoAtras(false);
+  // El marco se saca. Un instante después, no ya: este aviso lo está dando la página de adentro, que todavía está corriendo.
+  const viejo=$('ctoMarco');
+  if(viejo){viejo.onload=null;setTimeout(()=>{if(viejo.parentNode)viejo.remove();},0);}
+  // El foco vuelve al nombre que se tocó. Si los ingresos se vuelven a dibujar, ese link ya es otro: se busca el del
+  // mismo contrato en la misma caja.
+  const de=ctoDe,href=de?de.getAttribute('href'):'',caja=de&&de.closest?de.closest('.caja'):null;
+  ctoDe=null;
+  const foco=()=>{
+    const a=de&&document.body.contains(de)?de:(href?(caja&&document.body.contains(caja)?caja:document).querySelector('a[href="'+href+'"]'):null);
+    if(a)a.focus();
+  };
+  foco();
+  if(aviso)ctoAviso(aviso);
+  if(cambio){Promise.resolve(cargarIng()).then(foco,()=>{});cargarCierre();}
+};
+document.addEventListener('click',ev=>{
+  const a=ev.target.closest&&ev.target.closest('a[href]');
+  if(!a||ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+  const m=/^\/presupuestos\/relacion-contrato\.php\?contrato=([^&#]+)$/.exec(a.getAttribute('href')||'');
+  if(!m)return;
+  ev.preventDefault();
+  ctoAbrir(decodeURIComponent(m[1]),a);
+});
 // === THEME TOGGLE (mismo que calc, hub y tablero) ===
 function toggleTheme(){
   const html=document.documentElement;

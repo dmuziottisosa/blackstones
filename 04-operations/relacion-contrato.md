@@ -587,3 +587,14 @@ Decision log: `01-strategy/decision-log/2026-12-10-el-dolar-del-contrato-es-el-d
 
 Decision log: `01-strategy/decision-log/2026-12-10-cuatro-cambios-en-relacion-contrato.md`.
 
+## Un contrato solo, adentro de Control (10/12/2026)
+
+Dueño: "Desde Control, si doy click en el nombre debería abrir la ficha ahí mismo, no llevarme a Relación."
+
+- Control abre esta misma página adentro de un marco, con `?contrato=<id>&solo=1`. Se ve solo la ventana de ese contrato: sin encabezado, ni menú, ni planilla. Es la ventana de siempre, con las mismas reglas.
+- **Solo cambia cuando está adentro de un marco** (`EN_MARCO`). Abierta a mano con esa dirección se ve entera.
+- **Le avisa a la pantalla de afuera** tres cosas: cuánto mide la ventana (`bsContratoAlto`), para que el marco tenga ese alto; que se cerró (`bsContratoCerrado`), con si se guardó algo y el último cartel; y que se abrió o se cerró una foto en grande (`bsContratoFoto`), para que el marco ocupe toda la pantalla mientras tanto. Mientras una acción está en marcha (guardar puede abrir otra ventana, la de enlazar) no avisa que se cerró.
+- **La foto en grande, adentro del marco:** la ventana del contrato se esconde sin tocarla (`con-foto`) y vuelve al cerrar la foto. Lo escrito queda como estaba.
+- Un link de adentro (ir a la ficha del tablero) lleva a toda la pantalla, no al marco. Si se vence la sesión, también.
+- Si Control se borra, acá no cambia nada: sin marco, nada de esto corre.
+

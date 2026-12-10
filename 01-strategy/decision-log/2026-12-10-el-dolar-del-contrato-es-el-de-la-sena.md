@@ -72,10 +72,11 @@ En el tablero no cambió nada: la seña que se tilda ahí es de hoy.
 ## Knowns
 
 - Probado contra los datos de verdad el 10/12/2026: el historial da 1.515 / 1.565 para el 2/11 y 1.525 / 1.575 para el 16/11; `dolar.php` leyó 1.600 / 1.650 de DolarHoy y lo dejó anotado en el día.
-- `dolardia.py`, 72 comprobaciones en el servidor: lo que se anota de cada día, `dolar-dia.php` (quién lo pide, qué contesta, el historial de mentira, las respuestas rotas), de qué día es la cotización de una seña, el dólar del contrato y los pagos.
+- `dolardia.py`, 73 comprobaciones en el servidor: lo que se anota de cada día, `dolar-dia.php` (quién lo pide, qué contesta, el historial de mentira, las respuestas rotas), de qué día es la cotización de una seña, el dólar del contrato y los pagos.
 - `rcdolardia.js`, 44 comprobaciones en pantalla: las dos señas del mismo día como las encontró el dueño, la seña cargada con fecha vieja, el día sin dato, los pagos, tablet y celular.
 - Se adaptaron las pruebas que daban por hecho lo anterior: `rcsenacot.js` (47), `rcreparto.js` (66), `rcmiles.js` (27), `ingresos.js` (97), `ingresos.py` (90), `roles.py` (418).
 - Las pruebas no salen a internet: el historial es un servidor de mentira.
+- **Regresión completa después de entregar (10/12/2026): 89 pruebas, ninguna falla nueva.** 83 dieron igual que antes del cambio; 4 cambiaron solo en cuántas comprobaciones tienen, todas bien (`roles.py` 410 → 418, `rcreparto.js` 67 → 66, `rcsenacot.js` 46 → 47, `ingresos.js` 95 → 97); y las dos nuevas, `dolardia.py` (73) y `rcdolardia.js` (44), pasaron enteras. Las cuatro que fallan igual desde antes son del reloj de las pruebas, no del sistema.
 
 ## Known unknowns
 

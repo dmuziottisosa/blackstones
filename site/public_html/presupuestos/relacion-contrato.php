@@ -22,6 +22,13 @@ header('Content-Type: text/html; charset=UTF-8');
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>BlackStones · Relación-Contrato</title>
+<script>
+// UN CONTRATO SOLO, ADENTRO DE OTRA PANTALLA (dueño, 10/12/2026: "desde Control, si doy click en el nombre debería abrir
+// la ficha ahí mismo, no llevarme a Relación"). Control abre esta misma página en un marco, con ?contrato=<id>&solo=1:
+// se ve solo la ventana de ese contrato, que es la de siempre (misma página, mismas reglas). Se marca acá arriba, antes
+// de dibujar, para que no se vea ni un instante la página entera adentro del marco.
+if(/[?&]solo=1(&|$)/.test(location.search)&&window.parent!==window)document.documentElement.classList.add('en-marco');
+</script>
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon/favicon-96x96.png" />
 <link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="../favicon/apple-touch-icon.png" />
@@ -609,6 +616,17 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
 .lec .nt{white-space:pre-wrap}
 .lec.cob{margin:12px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--border-soft)}
 @media(max-width:560px){.lec{grid-template-columns:minmax(0,1fr);gap:2px 0}.lec>div{margin-bottom:8px}}
+/* === UN CONTRATO SOLO, ADENTRO DE OTRA PANTALLA (Control) ===
+   No hay encabezado, ni menú, ni planilla: solo la ventana. El fondo oscuro, el borde y la sombra los pone la pantalla
+   de afuera, que también le da el alto justo (esta página le avisa cuánto mide la ventana: bsContratoAlto). */
+.en-marco,.en-marco body{background:transparent}
+.en-marco .header,.en-marco .h-tabs,.en-marco .gold-line,.en-marco .wrap{display:none!important}
+.en-marco .modal-bg{background:none;padding:0;align-items:flex-start}
+.en-marco .modal,.en-marco .modal.chica{max-width:none;max-height:100%;border:none;border-radius:0;box-shadow:none}
+.en-marco .modal .m-pie{border-radius:0}
+/* La foto en grande usa toda la pantalla, no solo el marco: Control lo agranda mientras está abierta (bsContratoFoto).
+   La ventana del contrato se esconde mientras tanto, sin tocarla: así no se ve estirada detrás de la foto. */
+.en-marco.con-foto .modal{visibility:hidden}
 </style>
 </head>
 <body class="<?= auth_puede('contratos_plata') ? '' : 'sin-plata' ?> <?= auth_puede('contratos_editar') ? '' : 'solo-ver' ?> <?= auth_puede('contratos_resumen') ? '' : 'sin-resumen' ?>">
@@ -690,15 +708,40 @@ const ICO_MAS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 const ICO_ENL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const llano=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+// UN CONTRATO SOLO, ADENTRO DE OTRA PANTALLA (dueño, 10/12/2026: "desde Control, si doy click en el nombre debería abrir
+// la ficha ahí mismo, no llevarme a Relación"). EN_MARCO: esta página está adentro de un marco de Control y muestra
+// solo la ventana de un contrato. Cuando esa ventana se cierra y no queda otra abierta, se le avisa a la pantalla de
+// afuera (bsContratoCerrado), con dos datos: si mientras tanto se guardó algo (para que se ponga al día) y el último
+// cartel ("Contrato guardado."), que acá adentro no se llegaría a leer. Mientras está abierta se le va diciendo
+// cuánto mide la ventana (bsContratoAlto), para que el marco tenga ese alto y no sobre lugar vacío.
+// Si Control no está, esta página no cambia en nada: sin marco, nada de esto corre.
+const EN_MARCO=document.documentElement.classList.contains('en-marco');
+let marcoCambio=false,marcoEnCurso=0,marcoToast={t:'',at:0},marcoAltoUlt=0;
+function marcoAfuera(f,...a){try{const w=window.parent;if(w&&w!==window&&typeof w[f]==='function')w[f](...a);}catch(e){}}
+function marcoAvisar(){
+  if(!EN_MARCO)return;
+  setTimeout(()=>{
+    if(marcoEnCurso>0||$('modalBg').classList.contains('show'))return; // sigue algo en marcha, o se abrió otra ventana
+    marcoAfuera('bsContratoCerrado',marcoCambio,Date.now()-marcoToast.at<4000?marcoToast.t:'');
+  },80);
+}
+if(EN_MARCO){
+  const b=document.createElement('base');b.target='_top';document.head.appendChild(b); // un link de la ventana lleva a toda la pantalla, no al marco
+  setInterval(()=>{const m=$('modal');if(!m||visor||!$('modalBg').classList.contains('show'))return;const h=m.scrollHeight;if(h!==marcoAltoUlt){marcoAltoUlt=h;marcoAfuera('bsContratoAlto',h);}},200);
+}
+// La foto en grande (un plano, la bacha, la entrega): adentro del marco mediría lo que mide el marco. Se le avisa a la
+// pantalla de afuera, que lo lleva a toda la pantalla mientras la foto está abierta: se ve tan grande como en esta página.
+function marcoFoto(si){if(!EN_MARCO)return;document.documentElement.classList.toggle('con-foto',si);marcoAfuera('bsContratoFoto',si);}
 async function pedir(url,body){
   const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'}:{credentials:'same-origin',cache:'no-store'});
-  if(r.status===401){location.href='/calculadora/login.php';throw new Error('Se venció la sesión.');}
+  if(r.status===401){(EN_MARCO?window.top:window).location.href='/calculadora/login.php';throw new Error('Se venció la sesión.');}
   let j=null;try{j=await r.json();}catch(e){}
   if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo conectar ('+r.status+').');
+  if(body)marcoCambio=true; // se guardó algo: la pantalla de afuera se pone al día cuando esto se cierre
   return j;
 }
 let tT=null;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),3200);}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),3200);marcoToast={t:String(t||''),at:Date.now()};}
 
 // --- plata y fechas ---
 // Los montos: sin decimales si son redondos y, si traen centavos, siempre con dos ("$ 1.250,80", nunca "$ 1.250,8").
@@ -901,7 +944,7 @@ function abrirVisor(cid,id){
   const fotos=[];FOTO_T.forEach(tn=>(c.adjuntos||[]).forEach(a=>{if(a.tipo===tn[0]&&!a.pdf&&!a.link)fotos.push(a);}));
   const i=fotos.findIndex(a=>a.id===id);if(i<0)return;
   visor={c:c,fotos:fotos,i:i,foco:document.activeElement};
-  pintarVisor();$('visorBg').hidden=false;
+  pintarVisor();$('visorBg').hidden=false;marcoFoto(true);
   $('visor').querySelector('[data-visor-cerrar]').focus();
 }
 function pintarVisor(){
@@ -921,7 +964,7 @@ function irVisor(paso){
 }
 function cerrarVisor(){
   if(!visor)return;
-  const f=visor.foco;visor=null;$('visorBg').hidden=true;$('visor').innerHTML='';
+  const f=visor.foco;visor=null;$('visorBg').hidden=true;$('visor').innerHTML='';marcoFoto(false);
   if(f&&document.body.contains(f))f.focus();
 }
 // Cómo se ve un contrato: enlazado y con la ficha en el tablero, lo operativo sale de la ficha.
@@ -1480,12 +1523,14 @@ function abrirModal(html,chica,prot){
   $('modalBg').classList.add('show');
   const f=m.querySelector('[data-foco]');if(f)setTimeout(()=>f.focus(),30);
 }
-function cerrarModal(){$('modalBg').classList.remove('show');$('modal').innerHTML='';F=null;protegida=false;}
+function cerrarModal(){$('modalBg').classList.remove('show');$('modal').innerHTML='';F=null;protegida=false;marcoAltoUlt=0;marcoAvisar();}
 function errModal(t){const e=$('mErr');if(e){e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'nearest'});}}
 async function conBoton(b,fn){
   if(b.disabled)return;
   const t=b.textContent;b.disabled=true;b.textContent='Un momento…';
+  marcoEnCurso++; // adentro del marco: mientras la acción no termina no se avisa que la ventana se cerró (guardar puede abrir otra)
   try{await fn();}catch(e){errModal(e.message);if(document.body.contains(b)){b.disabled=false;b.textContent=t;}}
+  finally{marcoEnCurso--;marcoAvisar();}
 }
 
 const opcHtml=(campo,ops,val,fijo)=>'<div class="opc" data-opc="'+campo+'">'+ops.map(o=>'<button type="button" data-v="'+o[0]+'" class="'+(val===o[0]?'on':'')+'" aria-pressed="'+(val===o[0])+'"'+(fijo?' disabled':'')+'>'+o[1]+'</button>').join('')+'</div>';
@@ -2334,6 +2379,13 @@ pedir(API_COLORES).then(r=>{$('catalogo').innerHTML='<option value="Por definir"
 (async function(){
   await cargar();
   const sp=new URLSearchParams(location.search),id=sp.get('contrato'),fk=/^\d{4,}-\d+$/.test(sp.get('ficha')||'')?sp.get('ficha'):'';
+  if(EN_MARCO){
+    // Adentro de Control: se abre ese contrato y nada más. Si ya no está, se le avisa a la pantalla de afuera, que cierra el marco.
+    const cm=id?CONTRATOS.find(x=>x.id===id):null;
+    if(cm)abrirFicha(cm.id);
+    else marcoAfuera('bsContratoCerrado',false,!$('err').hidden?'No se pudo abrir el contrato: '+$('err').textContent:'Ese contrato ya no está. Puede estar en la papelera.');
+    return;
+  }
   if(!id&&!fk)return;
   history.replaceState(null,'',location.pathname); // que al recargar no se vuelva a abrir solo
   const c=id?CONTRATOS.find(x=>x.id===id):CONTRATOS.find(x=>keyDe(x)===fk);
