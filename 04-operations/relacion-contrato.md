@@ -746,3 +746,31 @@ El recuadro tenía un hueco distinto en cada parte. Se midió de la letra a la r
 - **Cómo se midió:** la versión anterior (la de la pasada de lupa) y la nueva, con el mismo contrato, en computadora, tablet y celular, en claro y en oscuro.
 
 Decision log: `01-strategy/decision-log/2026-12-11-respiros-separaciones-y-orden.md`, "Más tarde ese día".
+
+## Lo cobrado y lo que falta, en el título de "Cobros" (11/12/2026)
+
+El dueño, con una captura de "Plata" de un contrato: "Sección pago de la ficha en tab Relación de contrato: diría poner barra de completitud y faltante en pesos y USD. Primero dejame ver cómo quedaría, luego si confirmado aplicamos." Y enseguida: "Cuidar estética, ese orden que tanto cuidamos, microdetalles."
+
+Se le mostraron tres lugares posibles (en el título de "Cobros", al pie de la lista y debajo de cada total) y eligió el primero: "La opción A captura mejor cómo trabajamos. Un solo contrato puede ser pagado en su totalidad en pesos o en USD, no es que tenemos a nivel Relación-Contrato una cajita para USD y otra para pesos. Por ejemplo 500 USD y 300 pesos: como se dieron 690 USD, aún faltan poner 300 pesos. La opción A es lo más sólido."
+
+**Cómo quedó.** El título de la lista dice "Cobros 58 %" y, a la derecha, "Falta $ 200.000 = USD 129,45". Debajo va una barra verde: lo cobrado de todo el contrato.
+
+- **Una sola barra para todo el contrato,** tenga un total o los dos. No hay una barra por moneda.
+- **Lo que falta se dice entero y en las dos monedas:** primero en la del contrato y, después del "=", lo mismo en la otra, al dólar del contrato (el de la seña). Un contrato en dólares: "Falta USD 190 = $ 300.010". Es la cuenta que hace "Nuevo pago" cuando el cobro entra en la otra moneda, hecha al revés.
+- **Con dólares y pesos en el mismo contrato,** lo que falta de los dos totales se junta con ese dólar: todo en pesos = todo en dólares ("Falta $ 3.062.000 = USD 1.950,32"). Cuánto falta de cada total se sigue leyendo arriba de la ventana, en "Saldo".
+- **El ejemplo del dueño, en la ventana** (con un dólar del contrato de 1.578,95, que es el que hace cerrar sus números: 500 + 190 = 690): un contrato de USD 500 más $ 300.000 del que entraron USD 500 dice "Cobros 72 %" y "Falta $ 300.000 = USD 190"; si entran USD 690, lo que sobra de los dólares cubre los pesos y dice "Cobros 100 %" y "Pagado". No quedan "300 pesos por poner" en una cajita aparte. Con un dólar de 1.579 se lee "= USD 189,99" y, pagado con USD 690, "USD 0,01 a favor": los dólares van al centavo.
+- **Sin dólar del contrato no se convierte nada.** Si el contrato no tiene seña, o del día de su seña no hay dato del oficial, lo que falta va solo en su moneda; si se deben las dos, una más la otra ("Falta USD 500 + $ 300.000"). No se usa el dólar de hoy para decir un monto. La barra, ahí, junta los dos totales con el de hoy, como hacía la de la planilla.
+- **Todo pagado:** la barra entera y "Pagado", en verde. Si se cobró de más, "$ 5.000 a favor".
+- **El porcentaje** dice 100 solo si no falta nada (debiendo un peso dice 99) y, con algo cobrado, nunca dice 0.
+- **Lo que sobra en una moneda sin cotización** para pasarlo a la otra no descuenta, igual que en la cuenta de siempre: lo dicen "Saldo" y el renglón del cobro ("sin cotización").
+- **Los dólares van al centavo.** Cobrado justo ese monto en dólares puede quedar una diferencia de unos pesos, como con cualquier cobro que entra en la otra moneda. Si lo que falta es menos de un centavo de dólar, la otra moneda no se escribe ("Falta $ 6").
+- **No se suma un renglón:** la barra ocupa el lugar de la raya de arriba de la lista. "Plata" crece 9 px en computadora y en tablet. En el celular lo dicho en la otra moneda baja debajo de su monto, y crece 29.
+- **"Falta" termina en la columna de los montos,** donde terminan los montos de cada cobro. La pista de la barra va en el color de las rayas de la lista.
+- **Mientras se le pide al servidor el dólar del día de la seña** (pasa la primera vez que se abre un contrato con una seña vieja en pesos), el lugar de la otra moneda queda guardado sin verse: cuando llega, en el celular la lista no se mueve.
+- **Un contrato sin total** queda con el título de siempre, sin barra. En un contrato nuevo no hay lista de cobros, y tampoco barra.
+- **La barra de cada renglón de la planilla** junta dólares y pesos con el dólar del contrato, como la de la ventana (antes, con el de hoy). En un contrato con una sola moneda no cambia nada.
+- **De paso, en el celular: ningún monto del detalle de un cobro se parte** entre el signo y el número. Se vio al mirar las capturas de la barra: "Efectivo · dólar a $" quedaba arriba y "1.579" abajo, contra la regla de que un monto es una pieza. Ahora el monto baja entero al renglón siguiente (`piezas()`; también en la nota del cobro). No cambia ninguna letra de lo que se lee, ni nada en computadora ni en tablet, donde el detalle va en un solo renglón. Si el monto no entra ni solo en su caja (un celular de 320 px), se parte como antes.
+- **Lo que no cambió:** "Total", "Cobrado" y "Saldo", arriba de la ventana; la cuenta (`repartir()`); el servidor.
+- **Dónde vive:** `cobCuenta()` (la cuenta) y `cobTitulo()` (lo que se dibuja), en `relacion-contrato.php`; el porcentaje sale de `fraccion()`, la misma función de la barra de la planilla.
+
+Decision log, con lo que eligió quien lo hizo y cómo se leyó el ejemplo del dueño: `01-strategy/decision-log/2026-12-11-lo-cobrado-y-lo-que-falta.md`.

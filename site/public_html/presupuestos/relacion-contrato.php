@@ -560,6 +560,27 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .pago button.ed{width:auto;height:30px;padding:0;border-radius:0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text2);text-decoration:underline}
 .pago [data-borrar-pago]{margin-right:-12px}
 .pagos .nada{padding:10px 0;border-bottom:1px solid var(--raya);font-size:13px;color:var(--text3)}
+/* LO COBRADO Y LO QUE FALTA, EN EL TÍTULO DE "COBROS" (dueño, 11/12/2026: "poner barra de completitud y faltante en
+   pesos y USD"; entre tres lugares eligió este: "la opción A captura mejor cómo trabajamos"). El título dice "Cobros
+   58 %" y, a la derecha, lo que falta; debajo va la barra, que ocupa el lugar de la raya de arriba de la lista: no
+   se suma un renglón. Los rótulos son los de siempre (10 px, mayúsculas, gris) y los números van como los montos de
+   la lista (13,5 px, 700). Lo que falta termina en la columna de los montos: los 44 px del botón más los 10 de
+   separación (48 + 10 donde se usa con el dedo, más abajo). Lo mismo dicho en la otra moneda va al lado, más
+   liviano; si no entra en el renglón (el celular), baja debajo de su monto, apoyado en la misma columna y con el
+   mismo paso entre renglones que el día y el detalle de cada cobro (19,6 px).
+   La pista de la barra va en el color de las rayas de la lista, que es la raya que reemplaza. */
+.cob-t.con{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:19px;font-size:13.5px;letter-spacing:0;text-transform:none}
+.cob-r{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.cob-r i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+.cob-r b{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.cob-r .sg{font-weight:500;color:var(--text3)}
+.cob-r.eq b{font-weight:600;color:var(--text2)}
+.cob-r.ok b{color:var(--gr)}
+.cob-r.espera{visibility:hidden}
+.cob-f{flex:1 1 0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 7px;margin-right:54px}
+.avance.cob-b{height:5px;margin-top:7px;border-radius:3px;background:var(--raya)}
+.avance.cob-b i{border-radius:3px}
+.pagos.sinr{margin-top:0;border-top:none}
 /* El recuadro es igual a los otros recuadros de la ventana (".pres", el del enlace con Presupuestos): mismo borde, misma esquina, mismo fondo. */
 .reg{margin-top:16px;padding:0 12px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt)}
 .reg[hidden],.reg-b[hidden],.reg-n[hidden],.reg-q[hidden],.reg .lnk[hidden],.reg .btn[hidden]{display:none}
@@ -666,6 +687,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .pago button.ed{width:auto;min-width:44px;height:44px;text-align:right}
   .reg-b .btn{min-height:44px}
   .pago .ac{flex-basis:48px;min-height:44px}
+  .cob-f{margin-right:58px} /* la columna de los montos: el botón mide 48 */
   .reg .lnk{display:inline-flex;align-items:center;min-height:44px}
   .reg-t{align-items:center;padding-top:6px}
 }
@@ -683,6 +705,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .pago button.ed{width:auto;min-width:44px;height:44px;text-align:right}
   .reg-b .btn{min-height:44px}
   .pago .ac{flex-basis:48px;min-height:44px}
+  .cob-f{margin-right:58px} /* la columna de los montos: el botón mide 48 */
   .reg .lnk{display:inline-flex;align-items:center;min-height:44px}
   .reg-t{align-items:center;padding-top:6px}
   .opc button{padding:12px 6px}
@@ -780,6 +803,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .pago .q{white-space:normal;overflow:visible}
   .pago .q b{display:block}
   .pago .q .sep{display:none}
+  /* Un monto es una pieza también en el detalle de un cobro: "Efectivo · dólar a $ 1.579" se cortaba entre el signo
+     y el número. Ahora el monto baja entero al renglón siguiente; solo si ni solo entra en su caja (un celular de
+     320 px) se parte como antes, en lugar de pisar la columna de los montos. */
+  .pago .q .mo{display:inline-block;max-width:100%}
   /* Los filtros, en el celular, suben desde abajo: una lista para el dedo, con su botón para volver a la planilla. */
   .f-fondo{display:block;position:fixed;inset:0;z-index:840;background:rgba(10,9,7,.5)}
   .f-fondo[hidden]{display:none}
@@ -803,6 +830,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
 .lec>span{color:var(--text3);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
 .lec>div{min-width:0;overflow-wrap:anywhere}
 .lec .nt{white-space:pre-wrap}
+.lec .mo{display:inline-block;max-width:100%} /* un monto es una pieza: baja entero al renglón siguiente */
 .lec.cob{margin:12px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--border-soft)}
 /* La vista de solo lectura (hoy no la ve ningún rol: quien entra a contratos, edita): el recuadro del tablero y el
    resumen quedaban pegados, y el teléfono salía en el azul del navegador. */
@@ -944,6 +972,10 @@ const NF={format:n=>Math.abs(n-Math.round(n))<0.005?NF0.format(Math.round(n)):NF
 const plata=(n,mon)=>(mon==='USD'?'USD ':'$ ')+NF.format(n);
 // Un monto es una pieza: "$ 2.150.000" no se parte entre el signo y el número. Lo que sigue ("a favor") puede bajar.
 const pieza=x=>esc(x).replace(/^((?:USD|\$) [\d.,]+)/,'<span>$1</span>');
+// Y en un texto con varios montos (el detalle de un cobro: " · $ 100.000 a $ 1.552 = USD 64,43", o su nota), cada
+// uno es una pieza: donde el detalle ocupa más de un renglón (el celular), se corta entre uno y otro. No cambia
+// ninguna letra de lo que se lee.
+const piezas=x=>esc(x).replace(/(?:USD|\$) [\d.,]*\d/g,'<span class="mo">$&</span>');
 // En las sumas de la planilla (el resumen de arriba y el pie) los centavos no dicen nada: van redondeadas.
 const plataR=(n,mon)=>(mon==='USD'?'USD ':'$ ')+NF0.format(Math.round(n));
 // "1.250" son mil doscientos cincuenta; "1250,50" lleva coma decimal.
@@ -1291,14 +1323,16 @@ function saldoTxt(n,redondo){
   const sinCot=ms.some(m=>cola(m)===' sin cotización');
   return {cls:ms.some(m=>n.sal[m]>0.004)?'debe':'ok',l:ms.map(m=>p(Math.abs(n.sal[m]),m)+cola(m)),sinCot:sinCot,lm:ms.map(m=>p(Math.abs(n.sal[m]),m)+(cola(m)===' a favor'?cola(m):''))};
 }
-// Qué parte del contrato ya se cobró, de 0 a 1 (null si no hay total). Es solo para la barra: con dólares y pesos
-// en el mismo contrato se suman al dólar del día, que es una aproximación; los números de al lado son los exactos.
-function fraccion(n){
+// Qué parte del contrato ya se cobró, de 0 a 1 (null si no hay total). Es para la barra. Con dólares y pesos en el
+// mismo contrato, los dos totales se juntan con d, el dólar del contrato (el de la seña: no cambia de un día para el
+// otro, y es el dólar con el que el contrato convierte todo; 11/12/2026). Sin d (el contrato no tiene seña, o es la
+// suma de un mes) se juntan al dólar de hoy, que es una aproximación; los números de al lado son los exactos.
+function fraccion(n,d){
   const tu=n.tot.USD||0,ta=n.tot.ARS||0;
   if(!(tu>0||ta>0))return null;
   const su=Math.max(n.sal.USD,0),sa=Math.max(n.sal.ARS,0);
   let f;
-  if(tu>0&&ta>0){if(!(DOLAR>0))return null;f=1-(su*DOLAR+sa)/(tu*DOLAR+ta);}
+  if(tu>0&&ta>0){const j=d>0?d:DOLAR;if(!(j>0))return null;f=1-(su*j+sa)/(tu*j+ta);}
   else f=tu>0?1-su/tu:1-sa/ta;
   return Math.max(0,Math.min(1,f));
 }
@@ -1700,7 +1734,7 @@ function dibujar(){
       +[v.telefono?(waLink(v.telefono)?'<a class="tel" href="'+esc(waLink(v.telefono))+'" target="_blank" rel="noopener" aria-label="Abrir WhatsApp con '+esc(telLindo(v.telefono))+'">'+esc(telLindo(v.telefono))+'</a>':D(esc(telLindo(v.telefono)))):'',c.vendedor?D(esc(c.vendedor)):''].filter(Boolean).join(SEP)
       +(c.procedencia?'<span class="solo-t">'+([v.telefono,c.vendedor].some(Boolean)?SEP:'')+D(esc(c.procedencia))+'</span>':'');
     // En la planilla todos los montos van con la misma precisión: redondeados al peso. El centavo exacto está en la ventana.
-    const tot=partesR(n.tot),pag=partesR(n.pag),sinTotal=!n.tot.USD&&!n.tot.ARS,fr=fraccion(n);
+    const tot=partesR(n.tot),pag=partesR(n.pag),sinTotal=!n.tot.USD&&!n.tot.ARS,fr=fraccion(n,+c.dolar||0); // con el dólar del contrato, como la barra de la ventana
     let tab;
     const sd=senaDif(c);
     const fp=fichaPara(c),kn=fp?fp.k:null; // su obra ya está en el tablero (mismo N° o mismo teléfono): se enlaza, no se carga de nuevo
@@ -1872,7 +1906,7 @@ function verFicha(c){
     const n=cuentas(c,v),s=saldoTxt(n),l=o=>partes(o).map(pieza).join('<br>')||'—';
     h+='<div class="m-res"><div><div class="t">Total</div><b>'+l(n.tot)+'</b></div><div><div class="t">Cobrado</div><b>'+l(n.pag)+'</b></div><div><div class="t">Saldo</div><b class="'+s.cls+'">'+s.l.map(pieza).join('<br>')+'</b></div></div>';
     const cobros=(c.sena?[Object.assign({sena:true},c.sena)]:[]).concat(c.pagos||[]);
-    if(cobros.length)h+='<div class="lec cob">'+cobros.map((x,i)=>'<span>'+(x.sena?'Seña':'Pago')+(x.fecha?' · '+esc(fch(x.fecha)):'')+'</span><div>'+esc(plata(x.monto,x.moneda))+(x.medio?' · '+esc((MEDIO[x.medio]||x.medio).toLowerCase()):'')+esc(cambioTxt(x,n.det[i]))+(x.nota?' · '+esc(x.nota):'')+'</div>').join('')+'</div>';
+    if(cobros.length)h+='<div class="lec cob">'+cobros.map((x,i)=>'<span>'+(x.sena?'Seña':'Pago')+(x.fecha?' · '+esc(fch(x.fecha)):'')+'</span><div>'+piezas(plata(x.monto,x.moneda))+(x.medio?' · '+esc((MEDIO[x.medio]||x.medio).toLowerCase()):'')+piezas(cambioTxt(x,n.det[i]))+(x.nota?' · '+piezas(x.nota):'')+'</div>').join('')+'</div>';
   }
   h+='<div class="lec">'
     +fila('Teléfono',v.telefono?(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(telLindo(v.telefono))+'</a>':esc(telLindo(v.telefono))):'')
@@ -2306,6 +2340,55 @@ function pintarTel(acomodar){
 }
 // La caja de notas crece con lo que se escribe (hasta un tope, después se desplaza por dentro).
 function crecerNota(){const t=$('fNota');if(!t)return;t.style.height='auto';t.style.height=Math.min(320,Math.max(104,t.scrollHeight+2))+'px';}
+// LO COBRADO Y LO QUE FALTA, EN EL TÍTULO DE "COBROS" (dueño, 11/12/2026). Pidió "barra de completitud y faltante en
+// pesos y USD" en la plata del contrato; vio tres lugares posibles y eligió el título de la lista: "la opción A
+// captura mejor cómo trabajamos. Un solo contrato puede ser pagado en su totalidad en pesos o en USD, no es que
+// tenemos a nivel Relación-Contrato una cajita para USD y otra para pesos".
+// Por eso es UNA barra para todo el contrato, y lo que falta se dice entero y en las dos monedas: primero en la del
+// contrato y, al lado, lo mismo en la otra, al dólar del contrato ("Falta $ 200.000 = USD 129,45"). Es la cuenta que
+// hace "Nuevo pago" cuando el cobro entra en la otra moneda, hecha al revés. Los dólares van al centavo: cobrado
+// justo ese monto en dólares puede quedar una diferencia de unos pesos, como con cualquier cobro en la otra moneda.
+//   - Con dólares y pesos en el mismo contrato, lo que falta de los dos totales se junta con ese dólar: todo en
+//     pesos = todo en dólares. Cuánto falta de cada total se sigue leyendo arriba, en "Saldo".
+//   - Sin dólar del contrato (no tiene seña, o de su día no hay dato) no se convierte nada: lo que falta va en su
+//     moneda y, si se deben las dos, una más la otra ("USD 500 + $ 300.000"). La barra, ahí, junta con el dólar de
+//     hoy, como la de la planilla.
+//   - Lo que sobra en una moneda sin cotización para pasarlo a la otra no descuenta: lo dicen "Saldo" y el renglón
+//     del cobro ("sin cotización"), como siempre.
+//   - El porcentaje dice 100 solo si no falta nada (debiendo un peso dice 99); con algo cobrado nunca dice 0.
+//   - Lo dicho en la otra moneda no se escribe si es menos de un centavo ("Falta $ 6", sin "= USD 0").
+// dc: el dólar del contrato (el de la seña); 0 si no tiene; null mientras se le está pidiendo al servidor. Mientras
+// se pide, el lugar de lo dicho en la otra moneda queda guardado, sin verse, con el dólar de hoy: así, cuando llega,
+// en el celular no salta nada.
+const cobPc=(fr,debe)=>!debe?100:Math.max(fr>0?1:0,Math.min(99,Math.round(fr*100)));
+// Devuelve null si el contrato no tiene total. fr: de 0 a 1 (null si no se puede decir) · pc: el porcentaje que se
+// escribe · debe: falta algo · falta: [[monto, moneda]] (dos, solo sin dólar del contrato y debiendo las dos) ·
+// eq: [monto, moneda], lo mismo en la otra moneda · espera: ese número todavía no es el del contrato (no se muestra) ·
+// favor: [[monto, moneda]], lo que sobró cuando no falta nada.
+function cobCuenta(tot,sal,dc){
+  if(!(tot.USD>0||tot.ARS>0))return null;
+  const r=x=>Math.round(x*100)/100,d=dc>0?dc:0,fu=Math.max(sal.USD,0),fa=Math.max(sal.ARS,0),du=fu>0.004,da=fa>0.004;
+  const debe=du||da,fr=debe?fraccion({tot:tot,sal:sal},d):1,k={fr:fr,pc:fr===null?null:cobPc(fr,debe),debe:debe,falta:[],eq:null,espera:false,favor:[]};
+  if(!k.debe){k.favor=['USD','ARS'].filter(m=>sal[m]<-0.004).map(m=>[-sal[m],m]);return k;}
+  if(du&&da&&!d){k.falta=[[fu,'USD'],[fa,'ARS']];return k;}
+  const soloU=du&&!da; // se deben solo dólares: primero los dólares. Si no (pesos, o las dos monedas): primero los pesos
+  k.falta=[soloU?[fu,'USD']:[r(fa+fu*d),'ARS']];
+  const de=d||(dc===null&&DOLAR>0?DOLAR:0);
+  const eq=de>0?(soloU?r(fu*de):r(fu+fa/de)):0;
+  if(eq>=0.01){k.eq=[eq,soloU?'ARS':'USD'];k.espera=!d;}
+  return k;
+}
+function cobTitulo(k){
+  const par=(rot,v,cls,sg)=>'<span class="cob-r'+(cls?' '+cls:'')+'"'+(cls==='eq espera'?' aria-hidden="true"':'')+'>'+(rot?'<i>'+rot+'</i>':'')+(sg?'<span class="sg">'+sg+'</span>':'')+'<b>'+esc(v)+'</b></span>';
+  let der;
+  if(k.debe){
+    der=par('Falta',plata(k.falta[0][0],k.falta[0][1]));
+    if(k.falta[1])der+=par('',plata(k.falta[1][0],k.falta[1][1]),'','+');
+    if(k.eq)der+=par('',plata(k.eq[0],k.eq[1]),'eq'+(k.espera?' espera':''),'=');
+  }else der=par('',k.favor.length?k.favor.map(x=>plata(x[0],x[1])).join(' + ')+' a favor':'Pagado','ok');
+  return '<div class="cob-t con">'+par('Cobros',k.pc===null?'':k.pc+'\u00a0%')+'<span class="cob-f">'+der+'</span></div>'
+    +(k.fr===null?'':'<div class="avance cob-b" role="img" aria-label="Cobrado '+k.pc+' %"><i style="width:'+(k.fr>0?Math.max(2,k.pc):0)+'%"></i></div>');
+}
 // La plata de la ventana: la cuenta, los cobros registrados y el recuadro para registrar. Se recalcula con lo que
 // está escrito, sin guardar.
 function pintarPagos(){
@@ -2392,6 +2475,12 @@ function pintarPagos(){
   // un contrato que ya existe no cuenta hasta que se registra, igual que el pago que todavía no se agregó.
   const sena=nuevo?B:(S?{monto:S.monto,moneda:S.moneda,aplica:pideS.aplica,cotizacion:pideS.cambio||S.moneda==='USD'?S.cotizacion:0}:null);
   const fechaS=nuevo?fechaSena():(S?(S.fecha||g('fFecha')||HOY):'');
+  // dc: EL DÓLAR DEL CONTRATO, que es el de la seña (dueño, 10/12/2026). Es la cotización que la seña tiene anotada;
+  // si no tiene (una seña en pesos no la necesita), el que el servidor tiene para el contrato mientras la seña siga
+  // siendo del mismo día, o el oficial venta de ese día. 0: el contrato no tiene (sin seña, o de su día no hay dato);
+  // null: se está pidiendo. Lo usan "Nuevo pago" (punto 4) y el título de "Cobros" (punto 5). En un contrato nuevo
+  // ninguno de los dos está: no se pide.
+  const dc=sena&&!nuevo?(sena.cotizacion>0?sena.cotizacion:(F.dolarCto>0&&fechaS===F.dolarCtoDia?F.dolarCto:dolarDe(fechaS))):0;
   const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros);
   cobros.forEach(x=>{p[x.moneda]+=x.monto;});
   const sal={USD:r(rep.falta.USD),ARS:r(rep.falta.ARS)},s=saldoTxt({tot:tot,sal:sal});
@@ -2415,13 +2504,11 @@ function pintarPagos(){
     // no: todo toma el dólar de la fecha de la seña. En contrato donde aplica, por supuesto". Y después: "ya no se
     // pide cotización del dólar para ese pago, sino que ya el dólar que se guardó cuando se puso la seña y su fecha,
     // ese es el dólar de cotización del contrato").
-    // dc: ese dólar. Es la cotización que la seña tiene anotada; si no tiene (una seña en pesos no la necesita), el
-    // que el servidor tiene para el contrato mientras la seña siga siendo del mismo día, o el oficial venta de ese
-    // día. Con dc el campo no aparece: se dice a cuánto va, y el servidor guarda el pago con el dólar del contrato
-    // mande lo que mande la página (contratos.php, "pago"). Sin dc (el contrato no tiene seña, o de su día no hay
-    // dato) la cotización se escribe, como antes; sin seña se propone la del día del pago.
+    // dc: ese dólar (se calculó arriba, con la cuenta). Con dc el campo no aparece: se dice a cuánto va, y el
+    // servidor guarda el pago con el dólar del contrato mande lo que mande la página (contratos.php, "pago"). Sin dc
+    // (el contrato no tiene seña, o de su día no hay dato) la cotización se escribe, como antes; sin seña se propone
+    // la del día del pago.
     const pC=$('pCot');
-    const dc=sena?(sena.cotizacion>0?sena.cotizacion:(F.dolarCto>0&&fechaS===F.dolarCtoDia?F.dolarCto:dolarDe(fechaS))):0;
     const alCto=cc&&dc>0,esperando=cc&&!!sena&&dc===null;
     $('pCotT').textContent=alCto||esperando?'Dólar del contrato':'Cotización del dólar para este pago';
     pC.hidden=alCto||esperando;
@@ -2451,11 +2538,14 @@ function pintarPagos(){
     const fila=(tp,cuando,det,m,ac)=>'<div class="pago"><span class="tp">'+tp+'</span><span class="q"><b>'+cuando+'</b><span class="sep"> · </span><span class="det">'+det+'</span></span><span class="m">'+m+'</span><span class="ac">'+ac+'</span></div>';
     const filas=[];
     // la seña que no tiene anotado cómo se pagó lo dice, en ámbar: es lo mismo que marca Control ("Falta cómo se pagó")
-    if(S)filas.push(fila('Seña',esc(fch(S.fecha)),(S.medio?MEDIO[S.medio]:'<i class="falta">falta cómo se pagó</i>')+esc(cambioTxt(sena,rep.det[0])),plata(S.monto,S.moneda),
+    if(S)filas.push(fila('Seña',esc(fch(S.fecha)),(S.medio?MEDIO[S.medio]:'<i class="falta">falta cómo se pagó</i>')+piezas(cambioTxt(sena,rep.det[0])),plata(S.monto,S.moneda),
       reg==='sena'?'':'<button type="button" class="ed" data-sena-editar>Editar</button>'));
-    F.pagos.forEach((x,i)=>filas.push(fila('Pago',esc(fch(x.fecha)),(MEDIO[x.medio]||'Cobro')+esc(cambioTxt(x,rep.det[d0+i]))+(x.nota?' · '+esc(x.nota):''),plata(x.monto,x.moneda),
+    F.pagos.forEach((x,i)=>filas.push(fila('Pago',esc(fch(x.fecha)),(MEDIO[x.medio]||'Cobro')+piezas(cambioTxt(x,rep.det[d0+i]))+(x.nota?' · '+piezas(x.nota):''),plata(x.monto,x.moneda),
       '<button type="button" data-borrar-pago="'+esc(x.id)+'" aria-label="Borrar este pago">×</button>')));
-    h='<div class="cob-t">Cobros</div><div class="pagos">'+(filas.length?filas.join(''):'<div class="nada">Todavía no hay cobros registrados.</div>')+'</div>';
+    // El título dice cuánto va cobrado y cuánto falta; su barra ocupa el lugar de la raya de arriba de la lista.
+    // Un contrato sin total no tiene de qué decirlo: queda el título solo, como antes.
+    const kc=cobCuenta(tot,sal,dc);
+    h=(kc?cobTitulo(kc):'<div class="cob-t">Cobros</div>')+'<div class="pagos'+(kc&&kc.fr!==null?' sinr':'')+'">'+(filas.length?filas.join(''):'<div class="nada">Todavía no hay cobros registrados.</div>')+'</div>';
     if(S&&S.auto)h+='<div class="pista baja" id="fSenAuto">'+(pideS.pasa?'La seña pasa del total en '+enLetras(S.moneda)+': lo que sobra se descuenta de los '+enLetras(otraDe(S.moneda))+' con el dólar de su día':'La seña se cobró en '+enLetras(S.moneda)+' y el contrato está en '+enLetras(otraDe(S.moneda))+': va con el dólar de su día')+', '+enCampo(S.cotizacion)+'. Queda guardado con "Guardar".</div>';
     else if(S&&faltaS&&reg!=='sena')h+='<div class="pista baja" id="fSenSin">La seña necesita la cotización del dólar y del '+esc(fch(S.fecha))+' no hay dato del oficial: tocá "Editar" y escribila.</div>';
     // Un pago ya cargado no tiene dónde ponerle la cotización: se dice cómo resolverlo (al cargarlo de nuevo, va con la del contrato).
