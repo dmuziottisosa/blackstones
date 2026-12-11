@@ -624,7 +624,7 @@ Dueño, sobre "Plata", adentro de la ventana del contrato: "Pensaba reorganizar 
 **Cómo quedó "Plata", de arriba abajo:**
 
 1. **Los dos totales** (dólares y pesos).
-2. **"Cobros":** lo que ya está registrado, un renglón por cobro. Primero la seña ("Seña · mar 01/12 · Transferencia · $ 490.000") con "Editar"; después cada pago, con su ×. Sin cobros dice "Todavía no hay cobros registrados."
+2. **"Cobros":** lo que ya está registrado, un renglón por cobro. Primero la seña ("Seña · mar 01/12 · Transferencia · $ 490.000") con "Editar"; después cada pago, con su ×. Sin cobros dice "Todavía no hay cobros registrados." **Desde el 11/12/2026 los cobros van en una caja, la seña se edita con un lápiz y cada pago se borra con una cruz** (ver "Plata: la caja de cobros, con el diseño del dueño", al final). Donde acá abajo dice "Editar", es ese lápiz.
 3. **Un recuadro para registrar lo que sigue,** un formulario por vez: "Seña" mientras el contrato no tiene ningún cobro y, con la seña registrada, "Nuevo pago". No hay "otra seña".
 
 - **"Registrar seña" la guarda en el momento,** como "Agregar pago". La ventana sigue abierta y el recuadro pasa a "Nuevo pago". Es la misma acción del servidor por la que llega la seña que se tilda en el tablero (`contratos.php`, `sena`): el servidor no cambió.
@@ -637,7 +637,7 @@ Dueño, sobre "Plata", adentro de la ventana del contrato: "Pensaba reorganizar 
 - **"Guardar" no guarda si quedó algo escrito sin registrar,** y dice qué: una seña escrita sin registrar, una seña a medio corregir o un pago escrito sin agregar. Hasta ese día, el monto de un pago escrito y no agregado se perdía sin aviso.
 - **Si al cambiar los totales la seña registrada pasa a necesitar la cotización y no la tiene,** toma el dólar de su día, lo dice debajo de los cobros y queda guardado con "Guardar". Si de ese día no hay dato del oficial, no se inventa: pide tocar "Editar" y escribirla.
 - **Lo escrito en el recuadro no cuenta como cobrado** hasta que se registra: arriba, "Cobrado" y "Saldo" se mueven recién ahí. En un contrato nuevo sí cuenta lo escrito, porque se va a registrar con el contrato.
-- **En el celular** el renglón de cada cobro va en dos líneas: el día arriba y cómo se pagó abajo.
+- **En el celular** el renglón de cada cobro va en dos líneas: el día arriba y cómo se pagó abajo. Desde el 11/12/2026, arriba van también qué es y el monto.
 - **Las reglas de la seña no cambiaron:** su día marca el día del contrato, pasa sola desde el tablero, lo que sobra va al otro total, el dólar del contrato es el de la seña.
 - **Lo demás de la ventana guarda lo mismo que antes.** Se comprobó contra la página publicada: trece casos (cambiar todos los campos, material y pileta de un contrato enlazado, "Se retira", el plazo, un contrato nuevo con y sin seña, agregar y borrar un pago, borrar el contrato, guardar sin tocar nada un contrato de antes con las fechas distintas), partiendo de los mismos datos. Queda guardado lo mismo en el contrato, en la ficha y en la papelera, con los mismos pedidos al servidor y en el mismo orden.
 - Dónde vive: en `relacion-contrato.php`, `senaDe()`, `abrirSena()`, `registrarSena()`, `quitarSena()`, `trasSena()` y `pintarPagos()`.
@@ -674,7 +674,7 @@ No cambió qué se ve ni qué hace cada cosa: cambió dónde apoya y cuánto air
 **En la ventana del contrato**
 
 - **Las secciones (Cliente, Contrato, Plata, Obra):** el título lleva su raya al costado, en el mismo renglón, y todo el aire va arriba: 30 px, el doble de lo que separa un campo del siguiente. Antes la raya iba sola en su renglón, con casi el mismo aire arriba (24) que abajo (18), y no se leía de qué sección era. Separa más y gasta menos: con todo lo de esta pasada, la ventana del ejemplo mide 47 px menos de alto en computadora y 60 menos en el celular. Contra la publicada, sumando el pulido del 10/12: de 2.270 px a 2.226 en computadora, de 2.309 a 2.276 en la tablet y de 3.415 a 3.098 en el celular.
-- **Las cajas son todas iguales:** la de Total, Cobrado y Saldo, la del tablero, la de Presupuestos y la de registrar un cobro tienen el mismo borde, la misma esquina (6 px, la de los campos) y 12 px de aire a los costados. Antes una tenía la esquina más redonda, la del tablero no tenía borde y cada una tenía su aire (14, 12 y 14 px).
+- **Las cajas son todas iguales:** la de Total, Cobrado y Saldo, la del tablero, la de Presupuestos y la de registrar un cobro tienen el mismo borde, la misma esquina (6 px, la de los campos) y 12 px de aire a los costados. Antes una tenía la esquina más redonda, la del tablero no tenía borde y cada una tenía su aire (14, 12 y 14 px). **Más tarde ese día, las dos cajas de "Plata" (los cobros y el recuadro para registrar) pasaron a las medidas del diseño del dueño:** esquina de 10 px y 20 px de aire (16 en el celular). Las otras tres siguen como dice acá.
 - **Todo lo que está adentro de un borde empieza a escribir en la misma línea,** sea un campo o una caja: a 13 px de su borde (1 de borde y 12 de aire). Lo que está afuera (los rótulos y los títulos de sección) empieza en el borde del contenido. Son dos líneas verticales y nada más. Lo que va adentro de una caja (el formulario de "Nuevo pago", por ejemplo) tiene su propia sangría.
 - **El pie lleva una raya arriba, de borde a borde.** Queda fijo abajo mientras la ventana se desliza: lo que pasa por debajo se corta en una línea y no en el aire.
 - **Entre las dos columnas, 16 px** (eran 12): el doble de lo que separa dos botones de una misma opción. "Factura" y "Muebles colocados", lado a lado, se leían como una sola fila de cinco botones.
@@ -749,6 +749,8 @@ Decision log: `01-strategy/decision-log/2026-12-11-respiros-separaciones-y-orden
 
 ## Lo cobrado y lo que falta, en el título de "Cobros" (11/12/2026)
 
+> **Más tarde ese día cambió la forma, no la cuenta.** El dueño trajo su propio diseño y lo que decía el título pasó al resumen de la caja de cobros (sección siguiente). Todo lo que esta sección dice de la cuenta sigue valiendo: una sola barra, lo que falta en las dos monedas al dólar del contrato, nada convertido sin ese dólar, el porcentaje. Lo que ya no vale es dónde va cada cosa (el título "Cobros 58 %", la barra de 5 px en el lugar de la raya, los 9 px que crecía "Plata") y el nombre de la función que dibuja (`cobTitulo()` pasó a ser `cobResumen()`).
+
 El dueño, con una captura de "Plata" de un contrato: "Sección pago de la ficha en tab Relación de contrato: diría poner barra de completitud y faltante en pesos y USD. Primero dejame ver cómo quedaría, luego si confirmado aplicamos." Y enseguida: "Cuidar estética, ese orden que tanto cuidamos, microdetalles."
 
 Se le mostraron tres lugares posibles (en el título de "Cobros", al pie de la lista y debajo de cada total) y eligió el primero: "La opción A captura mejor cómo trabajamos. Un solo contrato puede ser pagado en su totalidad en pesos o en USD, no es que tenemos a nivel Relación-Contrato una cajita para USD y otra para pesos. Por ejemplo 500 USD y 300 pesos: como se dieron 690 USD, aún faltan poner 300 pesos. La opción A es lo más sólido."
@@ -774,3 +776,59 @@ Se le mostraron tres lugares posibles (en el título de "Cobros", al pie de la l
 - **Dónde vive:** `cobCuenta()` (la cuenta) y `cobTitulo()` (lo que se dibuja), en `relacion-contrato.php`; el porcentaje sale de `fraccion()`, la misma función de la barra de la planilla.
 
 Decision log, con lo que eligió quien lo hizo y cómo se leyó el ejemplo del dueño: `01-strategy/decision-log/2026-12-11-lo-cobrado-y-lo-que-falta.md`.
+
+## "Plata": la caja de cobros, con el diseño del dueño (11/12/2026)
+
+El dueño, al ver publicada la barra en el título de "Cobros": "La estética no está mal, pero barra y registros de seña/pago están amuñuñados." Pidió propuestas en páginas de prueba, apartó finalistas y al final trajo un archivo propio, con dos capturas: "Creo que esto es lo que quiero. Pulir micro micro detalles. Pero es esto." Y: "Procesarlo y adaptarlo."
+
+**La secuencia no cambió** ("como está actualmente me parece legible y espectacular; lo que hay que trabajar son las visualidades"): los dos totales, los cobros y el recuadro para registrar. Tampoco cambió ninguna cuenta, ni lo que hace cada botón, ni el servidor.
+
+**La caja de cobros**
+
+- **Arriba, el resumen, en dos columnas espejadas.** A la izquierda, "Cobrado": el porcentaje en grande y, debajo, la plata. A la derecha, "Falta": lo que falta en grande y, debajo, lo mismo en la otra moneda, al dólar del contrato ("= USD 1.576,92"). Una escribe desde la izquierda y la otra termina en el borde derecho, donde terminan los botones de la lista.
+- **La barra va debajo del resumen, de borde a borde:** es la raya que lo separa de la lista. Mide 6 px. Sigue siendo una sola barra para todo el contrato.
+- **Un renglón por cobro, con cinco columnas que miden lo mismo en todos:** qué es ("Seña", "Pago"), el día, el detalle (cómo se pagó, la cotización, la nota), el monto y el botón.
+- **La seña lleva un lápiz y cada pago una cruz.** Son dos botones iguales, de 36 px. El lápiz abre el recuadro con la seña registrada (lo que antes hacía "Editar"); la cruz borra el pago.
+- **"Falta cómo se pagó"** va en una pastilla ámbar, al principio del detalle de la seña.
+- **Con todo pagado,** la derecha dice "Saldo" y "Pagado", en verde, y debajo "Sin nada pendiente" (o "$ 8.575 a favor"). La barra, entera.
+
+**Qué dice "Cobrado" en plata** (lo demás del resumen es lo que decía el título: ver la sección anterior)
+
+- **Con un solo total,** lo que ya está cubierto, en la moneda del contrato. Un contrato en dólares con la seña en pesos dice "USD 750".
+- **Con dólares y pesos,** todo junto en pesos, al dólar del contrato: "Cobrado 56 % · $ 3.084.000" y "Falta $ 2.460.000 = USD 1.576,92". Así lo dibujó el dueño.
+- **Con dólares y pesos y sin dólar del contrato,** no se convierte nada: lo cubierto de cada total, uno más el otro ("USD 1.500 + $ 400.000").
+- **Con todo cobrado en un contrato con dólares y pesos,** los dos totales como son ("USD 2.400 + $ 1.800.000"). El total pesificado no se muestra (regla del 9/12/2026).
+- **Sin total** no hay porcentaje ni barra: "Cobrado" dice lo que entró y la derecha, "Saldo · Sin total". En lugar de la barra queda una raya.
+
+**El recuadro para registrar**
+
+- **El título, los tres campos (Monto, Cómo, Fecha) y un pie:** la aclaración a la izquierda y el botón a la derecha. Los tres campos miden lo mismo.
+- **"Nuevo pago", cuando el pago va al dólar del contrato, lo dice en el pie:** "Dólar del contrato: $ 1.600, el de la seña. USD 100 = $ 160.000." El renglón que antes lo decía arriba del botón ya no se muestra. Sin dólar del contrato sigue apareciendo el campo de la cotización.
+- **El pie de la seña, como el pie de la ventana:** "Quitar la seña" a la izquierda; "Cancelar" y "Guardar seña" a la derecha.
+- **Donde la ventana decía 'tocá "Editar"', dice "el lápiz de la seña".**
+
+**En el celular**
+
+- **Los dos totales van lado a lado.**
+- **Cada cobro va en dos renglones:** arriba, qué es, el día y el monto; abajo, el detalle, a todo el ancho. El botón, a la derecha, a la altura de los dos.
+- **Los días arrancan todos en la misma línea.** Si en algún cobro el día no entra al lado de "Seña" o "Pago" (un celular de 320 px, o uno de 360 con un cobro de diez millones), baja debajo en todos: los renglones quedan iguales (`pagAjustar()`).
+- **Si "Cobrado" y "Falta" no entran lado a lado,** tres pasos, y se queda con el primero que alcanza: los dos números grandes se achican juntos (hasta 16 px); cada monto va en su renglón; "Falta" baja debajo de "Cobrado" (`cobAjustar()`).
+- **Los tres campos del recuadro van uno debajo del otro,** como siempre en el celular.
+- **El lápiz y la cruz miden 36 px y se tocan en 44.**
+
+**Las medidas** (se midieron de la letra, no del renglón)
+
+- **Las dos cajas de "Plata":** borde de 1 px, esquina de 10 y 20 px de aire por los cuatro lados (16 en el celular). Entre una y otra, y entre los totales y la primera, 24 px (20 en el celular). Son las únicas cajas de la ventana que no llevan esquina de 6 y 12 px de aire: es el diseño del dueño.
+- **Los campos son los de toda la ventana** (45 px; 46 en tablet y celular).
+- **Los renglones miden 60 px en computadora y tablet** y 66 en el celular (82 en uno de 320 px, donde el día baja), lleven o no la pastilla. Miden más solo cuando el detalle no entra en un renglón (una nota larga, o la pastilla más una conversión).
+- **Lo que separa:** entre un cobro y otro, una raya de 1,71 a 1 en claro y 1,88 en oscuro (la de las listas). El borde de las cajas, 1,34 y 1,26, que es el borde de todos los campos.
+- **Todo el texto llega a 4,5 a 1,** en claro y en oscuro; el lápiz y la cruz, a 3 a 1 o más.
+- **Cuánto mide "Plata":** más que antes en la computadora y en la tablet, y casi lo mismo en el celular. Con la seña y dos pagos: en la computadora, 681 px (la publicada medía 524: 157 más); en la tablet, 683 (572: 111 más); en el celular, 838 (871: 33 menos). Con solo la seña: 559 (426), 561 (446) y 704 (716). La ventana entera, con la seña y dos pagos, pasa de 2.108 a 2.265 px en la computadora. Lo que suma es el aire del diseño: el resumen en lugar de un título, los renglones de 60 px y las cajas con 20 px de aire. Se le dijo al dueño al entregarlo.
+
+**Lo que no cambió por una letra:** lo que dice cada cobro (qué es, el día, el detalle y el monto). Se comparó contra la página publicada, con diecinueve casos en siete anchos. De paso, en el celular ya no se parte ningún monto del detalle, ni en uno de 320 px: el detalle tiene ahora todo el ancho.
+
+**Dónde vive.** Todo en `relacion-contrato.php`: los estilos, en el bloque "PLATA: la caja de cobros y el recuadro para registrar"; la cuenta, en `cobCuenta()`; lo que se dibuja, en `cobResumen()` y `pintarPagos()`; lo que se acomoda cuando algo no entra, en `cobAjustar()` y `pagAjustar()`.
+
+**No se pudo probar en Safari ni en Firefox** (acá solo hay Chromium).
+
+Decision log, con las veinticinco cosas que se adaptaron del archivo del dueño y eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-plata-con-el-diseno-del-dueno.md`.
