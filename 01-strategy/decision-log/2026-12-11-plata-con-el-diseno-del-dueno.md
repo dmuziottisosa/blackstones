@@ -2,7 +2,7 @@
 
 **Fecha:** 11/12/2026
 **Quién decide:** el dueño
-**Estado:** hecho, en dos pasadas el mismo día. El diseño es del dueño: lo trajo en un archivo propio ("creo que esto es lo que quiero; pulir micro micro detalles, pero es esto"). Se pasó a la ventana real del contrato y se adaptó a lo que el sistema ya tiene. Al verlo publicado dijo que la sección había quedado desproporcionada contra el resto de la ficha; la segunda pasada dejó la forma como la dibujó y llevó todas las medidas a las de la ventana (ver "Más tarde ese día: la escala es la de la ventana"). Cada cosa que se adaptó la eligió quien lo hizo: están numeradas y esperan su respuesta.
+**Estado:** hecho, en dos pasadas el mismo día. El diseño es del dueño: lo trajo en un archivo propio ("creo que esto es lo que quiero; pulir micro micro detalles, pero es esto"). Se pasó a la ventana real del contrato y se adaptó a lo que el sistema ya tiene. Al verlo publicado dijo que la sección había quedado desproporcionada contra el resto de la ficha; la segunda pasada dejó la forma como la dibujó y llevó todas las medidas a las de la ventana (ver "Más tarde ese día: la escala es la de la ventana"). **Al ver publicada la segunda pasada la confirmó: "el diseño quedó como lo pedí".** Cada cosa que se adaptó la eligió quien lo hizo y está numerada: él aprobó el resultado entero, no cada punto (ver "Qué dijo al verla publicada", al final).
 
 ## Qué dijo el dueño
 
@@ -207,3 +207,15 @@ Sobre el sistema corriendo en un banco de pruebas, con contratos inventados, en 
 - **Si cada medida es la que él hubiera elegido.** Las que más se ven: los números del resumen en la letra de los títulos y de 18 (27), los renglones de 44 (30), los botones del recuadro de 33 (36) y, en el celular, los botones a la derecha (37).
 - **Si "proporcional al resto de la ficha" era esto.** Se leyó como "cada cosa mide lo que su par en la ventana". Si quería otra cosa (por ejemplo, su escala pero más chica en todo), lo va a decir al verla.
 - **No se probó en Safari ni en Firefox,** ni con los contratos reales, ni en un teléfono de verdad.
+
+### Qué dijo al verla publicada
+
+El mismo 11/12/2026, con la segunda pasada ya subida: **"El diseño quedó como lo pedí."**
+
+- **Qué alcanza esa confirmación.** Al entregarla se le nombraron cuatro de las diecinueve medidas, "por si querés corregirlo": los números del resumen en la letra de los títulos, de 18 (27); los renglones de 44 (30); el botón del recuadro de 33 (36); y, en el celular, el botón a la derecha (37). No pidió ningún cambio. Las otras quince no se le nombraron una por una: lo que aprobó es el resultado que vio en su pantalla. **No cambiar la escala ni la forma de "Plata" sin preguntarle.**
+- **Lo que queda contestado de "Lo que no se sabe":** que "proporcional al resto de la ficha" era esto, y que las medidas que más se ven son las que quería.
+- **Lo que sigue sin saberse:** el celular (su captura es de la computadora), Safari y Firefox.
+
+Con ese mensaje mandó la captura del resumen de un contrato suyo y preguntó: "¿Esto tiene sentido? Explicame si la matemática cierra." Era un contrato con el total solo en dólares y la seña en dólares, con su cotización. Se armó el mismo caso en el banco de pruebas y la ventana dice lo mismo, letra por letra. **La cuenta cierra:** el porcentaje es lo cubierto sobre el total, redondeado; lo que falta es el total menos lo cubierto; y lo que va después del "=" es lo que falta por el dólar del contrato, que es el de la seña. Los números de su contrato no se copian acá.
+
+Y preguntó si se podía describir su manera de ver el diseño ("¿puedes captar mi esencia?"). Se le contestó en el chat, con sus propias frases; no se escribió en el repo: es una lectura de quien lo hizo y falta que él diga si lo representa.
