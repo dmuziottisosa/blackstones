@@ -21,7 +21,7 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 | Material | Sugiere del catálogo de la calculadora ("Marca · Color") |
 | Medidas | Texto libre |
 | Total del contrato | En dólares y/o en pesos, por separado |
-| Seña recibida | Monto, moneda y fecha. Si se cobró en una moneda y el contrato está en la otra, o si pasa del total de su moneda y el contrato tiene también total en la otra (8/12/2026), lleva la cotización del dólar (ver abajo). Si es en dólares, la cotización se le puede anotar siempre (8/12/2026). Debajo dice qué porcentaje del total es |
+| Seña | Monto, cómo se pagó (que dice también la moneda) y fecha. Desde el 10/12/2026 se registra con su botón, como un pago, y queda como el primer renglón de "Cobros" (ver "La seña se registra, como un pago"). Si se cobró en una moneda y el contrato está en la otra, o si pasa del total de su moneda y el contrato tiene también total en la otra (8/12/2026), lleva la cotización del dólar (ver abajo). Si es en dólares, la cotización se le puede anotar siempre (8/12/2026). El porcentaje del total ya no se dice (10/12/2026) |
 | Pagos | Fecha, monto y cómo: efectivo en pesos, efectivo en dólares, transferencia o punto de venta (8/12/2026). Con cotización cuando hace falta |
 | Saldo pendiente | Se calcula solo: total menos seña menos pagos, ya convertidos. "Cobrado" muestra lo que entró de verdad, en cada moneda |
 | Factura | Sí / No / Cons. final (o sin marcar) |
@@ -36,8 +36,8 @@ Los definió el dueño (16/11/2026), sobre la planilla que ya usaba:
 Criterio del dueño (16/11/2026): **no es un tablero de indicadores, es un centro de control de contratos y clientes. Lectura clara, control preciso.** Por eso la pantalla es una planilla, con columnas fijas y números alineados; nada decorativo.
 
 - **Un mes por vez**, según la fecha del contrato, con flechas. El buscador busca en todos los meses. **El teléfono se encuentra como venga (dueño, 20/11/2026):** pegado de WhatsApp ("+54 9 11 5555-1234"), con el 9 adelante ("9 11 5555-1234"), con 0 y 15 ("011 15 5555-1234"), todo junto ("1155551234") o sin la característica ("5555-1234"). A medio escribir ya va mostrando, y con solo el prefijo ("+54 9") no esconde nada. Un N° corto se sigue buscando como texto. Antes no reconocía el 9 suelto adelante ("9 11 …") ni el 0 con el 15.
-- **Franja de resumen**, en un renglón: contratos (y cuántos están completos), contratado, cobrado, por cobrar del mes, y por cobrar de todos los meses.
-- **Filtros** con su cantidad: Todos, Con saldo, Pagados, Sin cargar al tablero, Sin verificar, Sin N°, Completos.
+- **Franja de resumen**, en un renglón: contratos (y cuántos están completos), contratado, cobrado, por cobrar del mes, y por cobrar de todos los meses. Desde el 11/12/2026 ningún monto queda cortado: si no entra, los números se achican apenas o cada monto va en su renglón (ver "La pasada de lupa").
+- **Filtros** con su cantidad: Todos, Con saldo, Pagados, Sin cargar al tablero, Sin verificar, Sin N°, Completos. Desde el 10/12/2026 están adentro de un solo botón, "Filtros" (ver "Los filtros, en un solo botón").
 - **Columnas:** Fecha, Contrato (el N°), Cliente (debajo: vendedor y procedencia), Material (debajo: medidas), Total, Cobrado, Saldo, Factura, Muebles, Pileta, Tablero y Notas. Fecha y Cliente ordenan la planilla al tocarlas.
 - **Pie con la suma** de lo que se está viendo, debajo de Total, Cobrado y Saldo.
 - **Un número no contradice a otro:** resumen, filtros y pie cuentan los mismos renglones. Los de prueba cuentan mientras existan, y el cartel lo dice.
@@ -262,7 +262,7 @@ Detalle y casos: `01-strategy/decision-log/2026-11-19-la-sena-y-la-nota-pasan-al
 
 ## Filtrar por etapa y ver las que no tienen turno (18/11/2026)
 
-- **Selector "Etapa"**, al final de los filtros: deja solo los contratos cuya obra está en esa etapa del tablero, o los que todavía no están cargados. Ofrece solo las etapas que hay en el mes, con su cantidad.
+- **Selector "Etapa"**, al final de los filtros: deja solo los contratos cuya obra está en esa etapa del tablero, o los que todavía no están cargados. Ofrece solo las etapas que hay en el mes, con su cantidad. Desde el 10/12/2026 es la columna "Etapa" del panel de "Filtros".
 - **Filtro "Sin turno":** obras en Por medir sin día de medición, y obras en Por instalar sin día o sin hora de instalación.
 - **Se combinan:** "Por instalar" + "Sin turno" muestra las instalaciones que falta agendar. Los números de los demás filtros acompañan a la etapa elegida.
 
@@ -282,7 +282,7 @@ El dueño: "Procedencia: ponemos 2 opciones, Alberdi y Publicidad/Página", y "e
   | Publicación/Alberdi | Publicidad/Página |
 
 - **No se reescribió ningún contrato.** Lo guardado con un nombre de antes se traduce al leerlo, y queda guardado con el nombre nuevo la próxima vez que ese contrato se guarde por cualquier motivo. La tabla está en un solo lugar: `$BS_CONTRATO_PROCEDENCIAS_ANTES` y `bs_contrato_procedencia()` en `_contratos.php`. Si alguna vez hay que deshacerlo, se cambia ahí.
-- **Selector "Procedencia"**, al lado del de "Etapa": Alberdi, Publicidad/Página y, si hay, "Sin procedencia" (los contratos que no la tienen puesta), cada una con cuántos contratos hay en el mes. Las dos opciones van siempre, aunque en el mes haya cero: así el filtro queda puesto al pasar de un mes a otro.
+- **Selector "Procedencia"**, al lado del de "Etapa": Alberdi, Publicidad/Página y, si hay, "Sin procedencia" (los contratos que no la tienen puesta), cada una con cuántos contratos hay en el mes. Las dos opciones van siempre, aunque en el mes haya cero: así el filtro queda puesto al pasar de un mes a otro. Desde el 10/12/2026 es la columna "Procedencia" del panel de "Filtros".
 - **Se combina con los demás filtros**, igual que la etapa: los números de los otros filtros cuentan dentro de la procedencia elegida.
 - **La suma de abajo es la de lo filtrado**, y el pie lo dice: "9 contratos · Alberdi". El resumen de arriba, hasta el 6/12/2026, seguía siendo el del mes entero; desde ese día sigue a la procedencia (el punto que viene).
 - **Los totales de arriba siguen a la procedencia (dueño, 6/12/2026).** "Cuando filtre por procedencia deben también filtrarse los totales y los debes, arriba y a lo último." Con una procedencia elegida, la franja de arriba es la de esa procedencia: los contratos y cuántos están completos, lo contratado, lo cobrado con su porcentaje, lo que falta cobrar en el mes y lo que falta cobrar en todos los meses. Un renglón arriba de las cajas lo dice ("Procedencia: Alberdi"), para que una suma filtrada no pase por la del mes entero; las cajas no cambian de ancho. Los otros filtros (Con saldo, la etapa…) no cambian la franja: arriba se lee el mes, y lo que queda en la lista lo suma el pie, que ya decía la procedencia. Si se pasa a un mes donde la opción elegida no existe ("Sin procedencia" en un mes donde todos la tienen), el filtro se suelta y arriba vuelve el mes entero.
@@ -475,7 +475,7 @@ El dueño, sobre un contrato con total en dólares y en pesos y una seña en pes
 
 El dueño: "Cuando cargo el nro de la seña, no puedo ver la separación tipo 1.000 10.000 100.000 1.000.000." (La ventana de la seña del tablero ya lo hacía; la del contrato, no.)
 
-- **Dónde:** los seis campos de plata de la ventana del contrato: Total en dólares, Total en pesos, Seña recibida, las dos cotizaciones y el monto de Nuevo pago.
+- **Dónde:** los seis campos de plata de la ventana del contrato: Total en dólares, Total en pesos, Seña recibida, las dos cotizaciones y el monto de Nuevo pago. Desde el 10/12/2026 el monto de la seña se escribe en su recuadro ("Seña" o "Editar la seña"); son los mismos seis campos.
 - **Cómo:** a medida que se teclea, el campo pone los puntos: 1, 10, 100, 1.000, 10.000, 100.000, 1.000.000. Los centavos van con coma, hasta dos. El cursor queda donde estaba, también escribiendo o borrando en el medio.
 - **El punto lo pone el campo.** Un punto tecleado a mano no cuenta: "570.000" queda 570.000 y "1.5" queda 15 (los centavos son con coma, y se ve en el momento). La tecla de decimal del teclado numérico escribe la coma.
 - **Un monto pegado, o puesto entero, se lee como siempre:** "570000", "570.000", "1250.50" y "$ 1.234.567,8" valen lo mismo que antes, y entran ya con sus puntos.
@@ -485,7 +485,7 @@ El dueño: "Cuando cargo el nro de la seña, no puedo ver la separación tipo 1.
 
 Dueño: "El día de la seña es el que marca el día del contrato." Y, cuando se le contó cómo iba a quedar: "¿Si no tiene seña qué pasa?" El porqué y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-09-el-dia-de-la-sena-marca-el-dia-del-contrato.md`.
 
-- **Con seña, la fecha del contrato es la de la seña.** En la ventana, "Fecha del contrato" dice al lado "· la marca la seña", muestra el día de la seña y no se escribe: para cambiarla se cambia "Fecha de la seña", y la del contrato la sigue.
+- **Con seña, la fecha del contrato es la de la seña.** En la ventana, "Fecha del contrato" dice al lado "· la marca la seña", muestra el día de la seña y no se escribe: para cambiarla se cambia "Fecha de la seña", y la del contrato la sigue. Desde el 10/12/2026 la fecha de la seña se cambia con "Editar", en el renglón de la seña.
 - **Sin seña no cambia nada:** la fecha del contrato se pone a mano, como siempre. El día que se le carga la seña, pasa a ser el de la seña.
 - **Qué día toma una seña a la que no se le pone fecha:** en un contrato nuevo, el del contrato (son el mismo día); en uno que ya existía, hoy, que es cuando se la está cargando. La ventana lo muestra antes de guardar.
 - **Corregir el monto no mueve el día**, ni de la seña ni del contrato.
@@ -493,7 +493,7 @@ Dueño: "El día de la seña es el que marca el día del contrato." Y, cuando se
 - **El contrato que se crea desde una ficha** ("Obras en el tablero sin contrato") nace con el día de la seña de la ficha, no con el de hoy.
 - **Como el mes de un contrato es el de su fecha,** un contrato que recibe la seña en otro mes pasa a ese mes: en la planilla, en los totales y en el cierre impreso (`reportes.md`).
 - **Los contratos ya cargados no se mueven solos.** Uno que quedó con las dos fechas distintas sigue igual hasta que alguien lo abre y lo guarda desde su ventana, le cambia la seña o le toca la fecha. No lo mueven un pago, desenlazarlo, ni que se abra la página.
-- **El aviso va en el pie de la ventana, arriba de "Guardar":** "Al guardar, el contrato pasa del lun 09/11 al lun 30/11, que es el día de la seña. Si la seña fue otro día, cambiá «Fecha de la seña»." En ámbar (pide una acción). Sale cuando el contrato va a cambiar de fecha: al abrir uno de antes, o al cambiarle el día a la seña. Está en el pie porque es lo que va a hacer "Guardar" y se ve con la ventana en cualquier lugar. Después de guardar, el cartel lo repite y la lista queda en el mes nuevo.
+- **El aviso va en el pie de la ventana, arriba de "Guardar":** "Al guardar, el contrato pasa del lun 09/11 al lun 30/11, que es el día de la seña. Si la seña fue otro día, corregila con «Editar»." En ámbar (pide una acción). Sale cuando el contrato va a cambiar de fecha: al abrir uno de antes, o al cambiarle el día a la seña. Está en el pie porque es lo que va a hacer "Guardar" y se ve con la ventana en cualquier lugar. Después de guardar, el cartel lo repite y la lista queda en el mes nuevo. (Hasta el 10/12/2026 terminaba "cambiá «Fecha de la seña»", que era un campo de la ventana.) Si lo que va a mover la fecha es la seña que se está por registrar, lo avisa el recuadro de la seña, arriba de su botón.
 - **Por qué no se alinearon todos de una:** hasta hoy una seña cargada sin fecha quedaba con el día en que se cargaba, que puede no ser el día en que se cobró. Moverlos solos habría cambiado de mes contratos con una fecha que nadie miró.
 - **Dónde está:** `bs_contrato_fecha_de_sena()` en `_contratos.php` es la regla; la llaman `crear`, `editar`, `sena` y `bs_contrato_traer()` en `contratos.php`. En la página, `atarFecha()`. La carga de la planilla (`contratos-importar.php`) no cambió: respeta las dos fechas como vienen.
 
@@ -520,9 +520,9 @@ Dueño: "Tanto en calendario como ficha relación de contrato debo poder definir
 
 Dueño: "La seña recibida debo marcar si fue efectivo, efectivo USD, transferencia, punto de venta. Los que no lo tienen no importa." Hasta ese día la seña no decía cómo había entrado; los pagos, sí.
 
-- Debajo de la seña, cuando hay un monto, aparece **"Cómo se pagó la seña"** con tres botones: Efectivo, Transferencia y Punto de venta. Son los medios de "Nuevo pago". La moneda la dice el campo de al lado: "Efectivo" con "Dólares" es "Efectivo USD".
-- **En dólares solo hay efectivo,** igual que en los pagos: los otros dos se apagan y, si uno estaba marcado, se desmarca.
-- **No es obligatorio.** Tocar de nuevo el marcado lo deja sin marcar. La seña que no lo tiene figura como "Falta cómo se pagó" en los ingresos del mes, en Control (`reportes.md`).
+- **Desde el 10/12/2026 se elige en el "Cómo" del recuadro de la seña:** un desplegable con los cuatro de "Nuevo pago" (Efectivo $, Efectivo USD, Transferencia y Punto de venta), que dice el medio y la moneda de una vez. Hasta ese día eran tres botones ("Cómo se pagó la seña") debajo de la seña, y la moneda iba en un campo aparte.
+- **En dólares solo hay efectivo,** igual que en los pagos: la única opción en dólares es "Efectivo USD".
+- **No es obligatorio.** El desplegable abre en "Elegir…" y la seña se registra igual. La que queda así lo dice en su renglón de Cobros, en ámbar ("falta cómo se pagó"), y figura como "Falta cómo se pagó" en los ingresos del mes, en Control (`reportes.md`). Una seña que ya lo tiene anotado no ofrece dejarlo en blanco: se cambia por otro.
 - **La seña que llega del tablero no lo trae** (el tablero no pregunta cómo se pagó): el contrato conserva el que tenía anotado, si es la misma moneda.
 - Un guardado que no sabe de este dato (una pestaña vieja, "Desenlazar") no se lo saca a la seña. De paso se arregló que guardar un contrato le borraba a la seña la nota que traía de la planilla.
 - Se guarda en la seña como `medio`, con la misma lista cerrada de los pagos (`bs_contrato_medio()`).
@@ -598,3 +598,104 @@ Dueño: "Desde Control, si doy click en el nombre debería abrir la ficha ahí m
 - Un link de adentro (ir a la ficha del tablero) lleva a toda la pantalla, no al marco. Si se vence la sesión, también.
 - Si Control se borra, acá no cambia nada: sin marco, nada de esto corre.
 
+## Los filtros, en un solo botón (10/12/2026)
+
+Dueño, sobre la parte de arriba de la pantalla: "Podemos repensar la estética y organización de esta parte. Quiero algo menos saturado. Prefiero que los filtros estén en algo desplegable o algo moderno que se te ocurra. La idea no es quitar información sino trabajar en una estética hermosa, simple, ordenada, organizada y que no abrume."
+
+- **Antes:** una fila de hasta nueve botones, cada uno con su cantidad, y al final dos desplegables (Etapa y Procedencia). Todo a la vista siempre, se usara o no.
+- **Ahora hay un botón, "Filtros".** Abre un panel con tres columnas: **Mostrar** (Todos, Con saldo, Pagados, Completos y, después de una raya, lo que falta: Sin cargar al tablero, Sin verificar, Sin N°, Sin turno, Seña distinta), **Etapa** y **Procedencia**. Son las mismas opciones, con las mismas cantidades al lado. La cantidad de lo que falta va en ámbar, como antes; una opción sin contratos queda apagada.
+- **Elegir no cierra el panel.** Se pueden combinar las tres columnas y la planilla cambia con cada toque.
+- **Lo que está puesto queda a la vista, al lado del botón:** una pastilla oscura por filtro ("Con saldo", "Por instalar", "Alberdi"), con su ×. Tocarla saca ese filtro y nada más. Al lado dice cuántos quedan ("7 de 17"). Con dos o más aparece "Quitar filtros".
+- **Se cierra** con el mismo botón, con Escape o tocando afuera. El toque de afuera sigue su camino: si fue sobre un contrato, lo abre.
+- **Con el teclado:** flecha arriba y abajo pasan de una opción a otra; izquierda y derecha, de columna; Inicio y Fin van a la primera y a la última.
+- **En el celular** el panel sube desde abajo, de lado a lado, con el fondo oscurecido, y tiene un botón "Ver N contratos" que lo cierra. Cada opción mide 44 px o más.
+- **Qué filtra cada cosa no cambió.** Tampoco las cantidades, lo que queda puesto al pasar de mes, lo que baja "Exportar" ni que los totales de arriba sigan solo a la procedencia. Se comprobó contra la página publicada, puesta al lado: 840 combinaciones de filtro, etapa y procedencia (tres meses, la búsqueda, el Operador y el celular), con los mismos contratos, en el mismo orden, los mismos totales, el mismo pie y las mismas cantidades.
+- **La franja de totales no se tocó.** La primera versión sacaba las cinco cajas y ponía los números en un renglón. El dueño la frenó antes de verla terminada: "Cuidado, esto no es estética. Si es así preferiría la forma anterior con la actualización de la estética de los filtros." Las cajas volvieron como estaban. No cambiarles la forma sin preguntarle.
+- Dónde vive: en `relacion-contrato.php`, el dibujo en `dibujar()` (busca "LOS FILTROS") y abrir y cerrar en `abrirFiltros()`. El servidor no cambió.
+
+Decision log: `01-strategy/decision-log/2026-12-10-los-filtros-en-un-boton-y-el-pulido-de-la-ventana.md`.
+
+## La seña se registra, como un pago (10/12/2026)
+
+Dueño, sobre "Plata", adentro de la ventana del contrato: "Pensaba reorganizar mejor esta sección. Queremos algo claro, que no confunda. Estético. Organizado. Pensaba hacer de la seña algo que se guarda y se registra tipo el agregamiento de pago, no algo como que se pone y se deja así. Por definición de seña es una sola y al principio. Así que no agregaría el agregar otra seña. Eso ya le corresponde a nuevo pago."
+
+**Cómo estaba.** La seña eran tres campos (Seña recibida, Moneda, Fecha de la seña) y tres botones ("Cómo se pagó la seña") que se guardaban con el "Guardar" de toda la ventana. Debajo, los pagos, que sí se cargaban con su botón. Dos cosas iguales, la plata que entra, se cargaban de dos maneras.
+
+**Cómo quedó "Plata", de arriba abajo:**
+
+1. **Los dos totales** (dólares y pesos).
+2. **"Cobros":** lo que ya está registrado, un renglón por cobro. Primero la seña ("Seña · mar 01/12 · Transferencia · $ 490.000") con "Editar"; después cada pago, con su ×. Sin cobros dice "Todavía no hay cobros registrados."
+3. **Un recuadro para registrar lo que sigue,** un formulario por vez: "Seña" mientras el contrato no tiene ningún cobro y, con la seña registrada, "Nuevo pago". No hay "otra seña".
+
+- **"Registrar seña" la guarda en el momento,** como "Agregar pago". La ventana sigue abierta y el recuadro pasa a "Nuevo pago". Es la misma acción del servidor por la que llega la seña que se tilda en el tablero (`contratos.php`, `sena`): el servidor no cambió.
+- **El recuadro de la seña tiene los tres campos de "Nuevo pago":** Monto, Cómo y Fecha. "Cómo" dice el medio y la moneda de una vez (Efectivo $, Efectivo USD, Transferencia, Punto de venta). Sigue sin ser obligatorio (ver "Cómo se pagó la seña").
+- **"Editar"** abre ese mismo recuadro con la seña registrada: "Guardar seña", "Cancelar" y, a la derecha, "Quitar la seña", que pide confirmar ahí mismo ("Sí, quitar la seña" / "No, dejarla"). Quitarla no toca los pagos ni la fecha del contrato.
+- **La cotización es la de siempre:** aparece cuando la cuenta la necesita, o con la seña en dólares; "Dólar del día" es el oficial venta del día de la seña y "Manual" el que se escribe.
+- **Lo que va a pasar al tocar el botón se dice antes,** arriba del botón: si el contrato cambia de día ("Al registrar la seña, el contrato pasa del lun 09/11 al lun 30/11, que es el día de la seña") y si la ficha, que está en Por medir sin su seña, queda tildada también en el tablero.
+- **En un contrato nuevo** todavía no hay dónde guardarla: el recuadro dice "Se registra al guardar el contrato", no tiene botón y la seña viaja con "Guardar".
+- **Un contrato sin seña puede tener pagos:** el link de la derecha del recuadro pasa de un formulario al otro ("Cargar un pago sin seña" / "Registrar la seña").
+- **"Guardar" no guarda si quedó algo escrito sin registrar,** y dice qué: una seña escrita sin registrar, una seña a medio corregir o un pago escrito sin agregar. Hasta ese día, el monto de un pago escrito y no agregado se perdía sin aviso.
+- **Si al cambiar los totales la seña registrada pasa a necesitar la cotización y no la tiene,** toma el dólar de su día, lo dice debajo de los cobros y queda guardado con "Guardar". Si de ese día no hay dato del oficial, no se inventa: pide tocar "Editar" y escribirla.
+- **Lo escrito en el recuadro no cuenta como cobrado** hasta que se registra: arriba, "Cobrado" y "Saldo" se mueven recién ahí. En un contrato nuevo sí cuenta lo escrito, porque se va a registrar con el contrato.
+- **En el celular** el renglón de cada cobro va en dos líneas: el día arriba y cómo se pagó abajo.
+- **Las reglas de la seña no cambiaron:** su día marca el día del contrato, pasa sola desde el tablero, lo que sobra va al otro total, el dólar del contrato es el de la seña.
+- **Lo demás de la ventana guarda lo mismo que antes.** Se comprobó contra la página publicada: trece casos (cambiar todos los campos, material y pileta de un contrato enlazado, "Se retira", el plazo, un contrato nuevo con y sin seña, agregar y borrar un pago, borrar el contrato, guardar sin tocar nada un contrato de antes con las fechas distintas), partiendo de los mismos datos. Queda guardado lo mismo en el contrato, en la ficha y en la papelera, con los mismos pedidos al servidor y en el mismo orden.
+- Dónde vive: en `relacion-contrato.php`, `senaDe()`, `abrirSena()`, `registrarSena()`, `quitarSena()`, `trasSena()` y `pintarPagos()`.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-10-la-sena-se-registra-como-un-pago.md`.
+
+## Los microdetalles de la ventana del contrato (10/12/2026)
+
+Dueño: "Trabajá en los microdetalles estéticos y de diseño de las fichas del cliente, aprovechando." Se repasó la ventana entera, midiendo, no solo "Plata".
+
+- **Todos los campos y botones de opción miden lo mismo:** 45 px (46 en tablet y celular). Los botones de Factura, Muebles y Pileta medían 40, cinco menos que el campo de al lado.
+- **El texto empieza en el mismo lugar en los tres tipos de campo:** a 14 px del borde. El desplegable empezaba a 18 y la fecha a 15. Medido en los píxeles de la captura, en computadora, tablet y celular.
+- **Los desplegables llevan su propia flecha,** a 13 px del borde, igual en todos. La del navegador quedaba pegada al borde y cambiaba de un navegador a otro.
+- **El texto de ejemplo de un campo vacío se lee:** va en el gris de la casa (`--text3`), a 4,5:1 o más. Era el gris del navegador: 4,0:1 en oscuro, y el de Notas, 3,6:1.
+- **Las rayas que separan se ven:** entre secciones, en el recuadro del tablero, en el de Presupuestos, entre cobros y en el panel de los filtros usan `--raya` (1,71:1 en claro, 1,88:1 en oscuro). La de las secciones medía 1,19:1. Desde el 11/12/2026 la raya de cada sección va al costado de su título (ver "La pasada de lupa").
+- **Lo que está a la derecha termina en el mismo borde:** la × de borrar un pago quedaba 12,5 px adentro del borde donde terminan "Editar" y los montos.
+- **El pie:** "Borrar contrato" apoya en el borde del contenido (estaba 10 px adentro) y los tres botones miden lo mismo; en tablet y celular, 44 px (medían 43). En un celular de 390 px entran en un renglón. Desde el 11/12/2026 lleva una raya arriba, de borde a borde.
+- **Arriba, en el celular:** el nombre y la etapa van en un renglón; "N° · fecha · cargado el" no se parte por la mitad de un dato; los tres tildes ocupan dos renglones en lugar de tres.
+- **La pastilla de la etapa** mide lo que mide su texto (tenía un ancho mínimo que la dejaba descentrada).
+- **En oscuro,** el calendario que abre el navegador sale oscuro.
+- **Un solo aro de foco** para todo lo que se toca (botones, links, el "Historial").
+- **Lo que no se tocó, a propósito:** las dos formas de botón (pastilla para una acción, rectángulo para una opción), el borde de los campos y el triángulo del "Historial".
+- **Cómo se midió:** diez pantallas (cuatro anchos de computadora, tablet parada y acostada, dos celulares, y oscuro en computadora y celular), 308 comprobaciones; cada renglón de campos, en siete anchos; el contraste de cada texto, en claro y oscuro.
+- **No se pudo probar en Safari ni en Firefox** (acá solo hay Chromium). La flecha propia del desplegable es estándar. El ajuste de la fecha es propio de Chrome y Safari: en Firefox ese campo queda como lo dibuja Firefox.
+
+Decision log: `01-strategy/decision-log/2026-12-10-los-filtros-en-un-boton-y-el-pulido-de-la-ventana.md`.
+
+## La pasada de lupa: respiros, separaciones y orden (11/12/2026)
+
+Dueño, al ver las imágenes del pulido: "Eso: trabajá en los microdetalles, orden visual máximo, estética hermosa, cuidada hasta el último detalle, claridad, toques mínimos, secciones claras." "Respiros, separaciones, orden visual confortable." "Hacé todo ese repaso a nivel Relación de Contrato y ficha." Y sobre la ventana: "Mejorar estética de separación de secciones dentro de la ficha, sin hacerlo exageradamente, sin hacer una ficha infinita tampoco. Cuidar ese orden y confort visual que el ojo humano pide."
+
+No cambió qué se ve ni qué hace cada cosa: cambió dónde apoya y cuánto aire tiene. Todo medido.
+
+**En la ventana del contrato**
+
+- **Las secciones (Cliente, Contrato, Plata, Obra):** el título lleva su raya al costado, en el mismo renglón, y todo el aire va arriba: 30 px, el doble de lo que separa un campo del siguiente. Antes la raya iba sola en su renglón, con casi el mismo aire arriba (24) que abajo (18), y no se leía de qué sección era. Separa más y gasta menos: con todo lo de esta pasada, la ventana del ejemplo mide 47 px menos de alto en computadora y 60 menos en el celular. Contra la publicada, sumando el pulido del 10/12: de 2.270 px a 2.226 en computadora, de 2.309 a 2.276 en la tablet y de 3.415 a 3.098 en el celular.
+- **Las cajas son todas iguales:** la de Total, Cobrado y Saldo, la del tablero, la de Presupuestos y la de registrar un cobro tienen el mismo borde, la misma esquina (6 px, la de los campos) y 12 px de aire a los costados. Antes una tenía la esquina más redonda, la del tablero no tenía borde y cada una tenía su aire (14, 12 y 14 px).
+- **Todo lo que está adentro de un borde empieza a escribir en la misma línea,** sea un campo o una caja: a 13 px de su borde (1 de borde y 12 de aire). Lo que está afuera (los rótulos y los títulos de sección) empieza en el borde del contenido. Son dos líneas verticales y nada más. Lo que va adentro de una caja (el formulario de "Nuevo pago", por ejemplo) tiene su propia sangría.
+- **El pie lleva una raya arriba, de borde a borde.** Queda fijo abajo mientras la ventana se desliza: lo que pasa por debajo se corta en una línea y no en el aire.
+- **Entre las dos columnas, 16 px** (eran 12): el doble de lo que separa dos botones de una misma opción. "Factura" y "Muebles colocados", lado a lado, se leían como una sola fila de cinco botones.
+- **Los rótulos chicos en mayúsculas tienen todos el mismo espaciado entre letras.** Había dos (0,07 y 0,09).
+- **En el celular, Total, Cobrado y Saldo entran enteros en su caja.** Un total de un millón o más se partía: "$" arriba y el número abajo. Ahora un monto es una pieza; si no entra, los tres números se achican juntos, de a medio punto, hasta que entra (nunca menos de 12 px). Lo hace `resAjustar()`.
+
+**En la página**
+
+- **Los cinco números de arriba apoyan en la misma línea.** El de "todos los meses", que es más chico, quedaba 3 px más arriba. El tercer renglón de "Contratos" y el de "Cobrado" diferían en 4 px.
+- **Las cajas de los números empiezan a escribir donde empieza la planilla** (16 px adentro del borde; eran 18 y 16). En una pantalla de 1100 a 1199 px la planilla tiene 14 px de aire, y las cajas la siguen. La forma de las cajas no se tocó.
+- **Los totales de arriba entran enteros en su caja, en cualquier pantalla.** En una notebook (de 1100 a 1300 px de ancho), en un mes con dólares y pesos, el monto se cortaba con puntos suspensivos: "USD 9.900 + $ 5.160.0…". Un número cortado se lee como otro número. Ahora, si alguno no entra, los números del mes se achican juntos, de a medio punto, hasta 2,5 px menos (de 19 a 16,5); si ni así entran, vuelven a su tamaño y cada monto va en su renglón ("USD 9.900 +" y debajo "$ 5.160.000"), con el tercer renglón de las cajas apoyado en la misma línea. Lo hace `totAjustar()`, que también deja el número de todos los meses apoyado en la línea de los otros, midiendo. Ya pasaba en la versión publicada; lo encontró la prueba de esta pasada.
+- **Más aire arriba, parejo:** 22 px hasta el mes, 18 hasta los números y 16 antes y después de "Filtros" (eran 20, 16, 12 y 12).
+- **Entre "Saldo" y "Factura", 10 px más.** El saldo termina a la derecha de su columna y "Factura" empieza a la izquierda de la suya: se leían pegados ("$ 530.000 Sí").
+- **En el celular, cada monto de arriba queda entero** ("USD 366 +" y abajo "$ 14.582.268"; antes "USD 366 + $" y abajo el número). El número de todos los meses ya no es más grande que los del mes (medía 16 px contra 14,5: un estilo le ganaba al otro). Y "Exportar" y "+ Nuevo contrato" comparten un renglón, de borde a borde (antes "Exportar" quedaba solo, a la derecha).
+- **En las tarjetas (tablet y celular):** la raya de adentro se ve (medía 1,19:1; ahora es `--raya`); el renglón de debajo del nombre, si no entra, baja un dato entero (antes se cortaba: "Public…"); "Sin N°" va en ámbar, como en la planilla.
+- **En la tablet, las dos tarjetas de un renglón miden lo mismo.** Antes cada una medía lo suyo y debajo de la más corta quedaba un hueco.
+
+**La vista de solo lectura del contrato** (hoy no la ve ningún rol: quien entra a contratos, edita): el recuadro del tablero y el resumen quedaban pegados, sin aire, y el teléfono salía en el azul del navegador. Se corrigió por si un día se usa.
+
+**Cómo se midió.** Las líneas de base, con una sonda en el texto. Las cajas, los rótulos y el aire entre bloques, con un programa que los lee de la página. Con eso se armó una prueba nueva, que mide todo lo de esta pasada en doce tamaños (seis de computadora, tablet parada y acostada, dos celulares, y oscuro en computadora y celular). Después, todas las pruebas de nuevo (los números están en el decision log).
+
+**No se pudo probar en Safari ni en Firefox** (acá solo hay Chromium).
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-respiros-separaciones-y-orden.md`.

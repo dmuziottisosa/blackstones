@@ -92,10 +92,10 @@ button{font-family:inherit;color:inherit}
   .header .h-right{gap:8px}
 }
 
-.wrap{max-width:1640px;margin:0 auto;padding:20px 20px 60px}
+.wrap{max-width:1640px;margin:0 auto;padding:22px 20px 60px}
 
 /* === ARRIBA: el mes, el buscador y el alta === */
-.barra{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin-bottom:16px}
+.barra{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin-bottom:18px}
 .mes{display:flex;align-items:center;gap:6px}
 .mes h2{font-family:'Fraunces',serif;font-size:24px;font-weight:600;min-width:214px;text-align:center}
 .mes button{height:36px;min-width:36px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:16px;font-weight:700;color:var(--text2);cursor:pointer}
@@ -112,14 +112,26 @@ button{font-family:inherit;color:inherit}
 .btn:disabled{opacity:.6;cursor:default}
 
 /* === RESUMEN DEL MES: una sola franja, para leer de corrido === */
-.res{display:flex;flex-wrap:wrap;margin-bottom:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);overflow:hidden}
+.res{display:flex;flex-wrap:wrap;margin-bottom:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);overflow:hidden}
 .res[hidden]{display:none}
-.res>div{flex:1 1 150px;min-width:0;padding:12px 18px 13px;border-left:1px solid var(--border-soft)}
+.res>div{flex:1 1 150px;min-width:0;padding:12px 16px 13px;border-left:1px solid var(--border-soft)}
 .res>div:first-child{flex:0 1 150px;border-left:none}
 .res .t{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
 .res .v{margin-top:3px;font-family:'Fraunces',serif;font-size:19px;font-weight:600;letter-spacing:-.005em;color:var(--text);font-variant-numeric:lining-nums tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res .v.nada{color:var(--text3);font-weight:500}
 .res .v i{margin:0 3px;font-family:'Manrope',sans-serif;font-size:14px;font-style:normal;font-weight:500;color:var(--text3)} /* el "+" entre dólares y pesos */
+/* Cada monto es una pieza: si la caja es angosta (el celular) se corta entre un monto y el otro, y los dos empiezan
+   en el mismo margen. Antes "USD 366 + $" quedaba arriba y "14.582.268" abajo, con el signo separado de su número. */
+.res .v span{white-space:nowrap}
+/* Ni achicando entran (totAjustar): cada monto va en su renglón, entero, y las cajas del mes guardan lugar para dos
+   renglones, así el tercero (los completos, el medidor) sigue apoyando en la misma línea en todas. */
+@media(min-width:1100px){
+  .res.parte .v{white-space:normal;min-height:2.6em}
+  .res.parte .v span{display:block}
+  .res.parte .v small{margin-top:32.7px} /* 8 px + un renglón del número (19 px × 1,3) */
+  .res.parte .tod .v{min-height:0}
+  .res.parte .tod .v span{display:inline}
+}
 /* EL COLOR EN LA PLATA (barrido de diseño, 19/11/2026): verde, lo que ya entró; lo que falta cobrar va en tinta
    y en negrita. Deber un saldo es lo normal de un contrato en curso, no un error: el rojo queda para lo que está mal. */
 .res .cobr .v{color:var(--gr)}
@@ -127,32 +139,62 @@ button{font-family:inherit;color:inherit}
 .res .debe.cero .v{color:var(--gr)}
 .res .tod{flex:1.2 1 190px;background:var(--card-alt)}
 .res .tod .v{font-size:16px;color:var(--text2)}
+/* Los cinco números apoyan en la misma línea. El de "todos los meses" es más chico (16 px contra 19) y quedaba 3 px
+   más arriba que los otros cuatro; lo mismo el tercer renglón de "Contratos" y el de "Cobrado", que diferían en 4 px.
+   Solo en la planilla: en tablet y celular esa caja va sola en su renglón. Medido con una sonda en la línea de base. */
+@media(min-width:1100px){.res .tod .v{margin-top:6px}}
 /* Con una procedencia elegida, los números de la franja son los de esa procedencia: lo dice este renglón, arriba de las
    cajas y a todo el ancho. Mismo rótulo chico que los de las cajas, con el nombre en tinta. */
-.res-pr{order:-1;flex:1 1 100%;margin:0;padding:8px 18px 7px;border-bottom:1px solid var(--border-soft);font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+.res-pr{order:-1;flex:1 1 100%;margin:0;padding:8px 16px 7px;border-bottom:1px solid var(--border-soft);font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
 .res-pr b{font-weight:800;color:var(--text)}
 
-/* === FILTROS: qué mirar. Apagados, todos iguales; prendido, relleno. === */
-.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+/* === FILTROS: un botón que abre todas las opciones (dueño, 10/12/2026: "quiero algo menos saturado; prefiero que
+   los filtros estén en algo desplegable o algo moderno que se te ocurra; la idea no es quitar información"). Antes
+   eran diez controles en fila, siempre a la vista (ocho pastillas y dos listas). Ahora:
+     - el botón "Filtros" abre un panel con las tres cosas por las que se filtra (qué mostrar, la etapa y la
+       procedencia), cada opción con su cantidad, como antes; se combinan igual que antes;
+     - lo que está puesto queda a la vista al lado del botón, en oscuro, y se saca con un toque;
+     - sin filtros puestos no hay nada prendido: lo normal no se dice.
+   El encabezado y las cajas de los números NO cambiaron: la primera versión los rehacía (los números sin cajas) y el
+   dueño, al verla: "esto no es estética; preferiría la forma anterior con la actualización de la estética de los
+   filtros". No volver a sacar las cajas sin preguntarle. === */
+.filtros{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:16px}
 .filtros[hidden]{display:none}
-.filtros button{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap}
-.filtros button i{font-style:normal;font-weight:800;color:var(--text3);font-variant-numeric:tabular-nums}
-/* Un filtro sin nada adentro se apaga: sigue ahí, pero no pide que lo miren. */
-.filtros button.cero:not(.on){color:var(--text3);font-weight:500}
-.filtros button.cero:not(.on) i{font-weight:600}
-.filtros button.falta:not(.on):not(.cero) i{color:var(--amb)}
-/* Entre "cómo están de plata" y "qué falta completar": una raya fina. */
-.filtros .sep{align-self:center;flex:0 0 1px;height:18px;margin:0 4px;background:var(--border)}
-.filtros button.on{background:var(--dk);border-color:var(--dk);color:var(--cr)}
-.filtros button.on i{color:var(--gd)}
-.filtros select{padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-family:inherit;font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer}
-.filtros select.on{background:var(--dk);border-color:var(--dk);color:var(--cr)}
-[data-theme="dark"] .filtros button.on{background:var(--gd);border-color:var(--gd);color:#1A1816}
-[data-theme="dark"] .filtros button.on i{color:#1A1816}
+.f-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 15px 0 13px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:13.5px;font-weight:700;color:var(--text);cursor:pointer;white-space:nowrap}
+.f-btn svg{width:15px;height:15px;color:var(--text2)}
+.f-btn[aria-expanded="true"]{border-color:var(--gd);box-shadow:0 0 0 3px var(--gd-soft)}
+/* Los filtros puestos: una pastilla oscura cada uno; tocarla lo saca (la cruz lo dice). */
+.f-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px 0 14px;border:1px solid var(--dk);border-radius:999px;background:var(--dk);font-size:13px;font-weight:600;color:var(--cr);cursor:pointer;white-space:nowrap}
+.f-chip span{font-size:17px;font-weight:400;line-height:1;color:var(--gd)}
+[data-theme="dark"] .f-chip{background:var(--gd);border-color:var(--gd);color:#1A1816}
+[data-theme="dark"] .f-chip span{color:#1A1816}
+.f-n{margin-left:4px;font-size:13px;font-weight:500;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.f-quitar{min-height:36px;padding:0 8px;border:none;background:none;font-size:13px;font-weight:600;color:var(--text2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+/* El panel: tres columnas, una por cosa que se filtra. En el celular sube desde abajo (ver más abajo). */
+.f-fondo{display:none}
+.f-panel{position:absolute;left:0;top:calc(100% + 8px);z-index:60;display:grid;grid-template-columns:repeat(3,auto);gap:0 6px;padding:14px 10px 10px;border:1px solid var(--border);border-radius:14px;background:var(--card);box-shadow:var(--shadow-lg);width:max-content;max-width:calc(100vw - 24px)}
+.f-panel[hidden]{display:none}
+.f-col{display:flex;flex-direction:column;gap:1px;min-width:196px}
+.f-t{padding:0 12px 7px 34px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+.f-op{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-height:34px;padding:0 12px 0 34px;border:none;border-radius:8px;background:none;font-size:13.5px;font-weight:600;color:var(--text);text-align:left;cursor:pointer;white-space:nowrap}
+.f-op i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--text3);font-variant-numeric:tabular-nums}
+/* Una opción sin nada adentro se apaga: sigue ahí, pero no pide que la miren. */
+.f-op.cero:not(.on){font-weight:500;color:var(--text3)}
+.f-op.cero:not(.on) i{font-weight:600}
+/* Lo que falta completar, con algo adentro: el número en ámbar (pide una acción). */
+.f-op.falta:not(.on):not(.cero) i{color:var(--amb)}
+/* La elegida: una tilde y un fondo suave. Lo oscuro queda para las pastillas de afuera, que son lo que está filtrando. */
+.f-op.on{background:var(--card-alt);font-weight:700}
+.f-op.on::before{content:'';position:absolute;left:13px;top:50%;width:10px;height:5px;margin-top:-5px;border-left:2px solid var(--text);border-bottom:2px solid var(--text);transform:rotate(-45deg)}
+/* Entre "cómo están" y "qué les falta": una raya fina, como la que tenían en la fila. */
+.f-raya{height:1px;margin:6px 12px 6px 34px;background:var(--raya)}
+.f-pie{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px;padding:8px 6px 0 12px;border-top:1px solid var(--raya)}
+.f-pie[hidden]{display:none}
+.f-pie .f-listo{display:none}
 
-.aviso-p{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:8px 14px;border:1px dashed var(--amb);border-radius:var(--radius);background:var(--amb-soft);color:var(--amb);font-size:13px;font-weight:600}
+.aviso-p{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding:8px 16px;border:1px dashed var(--amb);border-radius:var(--radius);background:var(--amb-soft);color:var(--amb);font-size:13px;font-weight:600}
 .aviso-p[hidden]{display:none}
-.aviso-s{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--text2);font-size:13px}
+.aviso-s{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--text2);font-size:13px}
 .aviso-s b{color:var(--text)}
 .aviso-s .btn{margin-left:auto}
 .aviso-s[hidden]{display:none}
@@ -161,18 +203,18 @@ button{font-family:inherit;color:inherit}
 .m-chk span::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;border:1.5px solid var(--amb);vertical-align:1px}
 .m-chk span.si{color:var(--text3);font-weight:500}
 .m-chk span.si::before{background:var(--gr);border-color:var(--gr)}
-.res .v small{display:block;margin-top:5px;font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--text3)}
+.res .v small{display:block;margin-top:8px;font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--text3)}
 /* Cuánto de lo contratado ya entró: una barra, para verlo sin leer (20/11/2026). La misma barra va en cada renglón.
    Se llama ".avance" y no ".barra": ".barra" es la franja de arriba, con el mes, el buscador y los botones. */
 .avance{height:4px;margin-top:6px;border-radius:2px;background:var(--border);overflow:hidden}
 .avance i{display:block;height:100%;border-radius:2px;background:var(--gr)}
-.res .medidor{display:flex;align-items:center;gap:9px;margin-top:8px}
+.res .medidor{display:flex;align-items:center;gap:9px;margin-top:7px}
 .res .medidor .avance{flex:1;max-width:220px;height:5px;margin:0;border-radius:3px}
 .res .medidor span{font-size:11.5px;font-weight:700;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .aviso-p .btn{margin-left:auto;border-color:var(--amb);color:var(--amb);background:transparent}
 
 /* === PLANILLA: un renglón por contrato, columnas fijas, números alineados === */
-.lista{--cols:66px 66px minmax(0,1.5fr) minmax(0,1.2fr) 178px 104px 104px 110px 52px 54px 60px minmax(0,1fr) 30px;--sangria:96px;--franja-alto:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.lista{--cols:66px 66px minmax(0,1.5fr) minmax(0,1.2fr) 178px 104px 104px 110px 62px 54px 60px minmax(0,1fr) 30px;--sangria:96px;--franja-alto:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
 /* Todas las celdas de un renglón apoyan su primer renglón en la misma línea (baseline): el ojo lee derecho.
    Antes cada celda se centraba por su cuenta y, con celdas de uno y de dos renglones, la lectura zigzagueaba. */
 .fila,.cab,.pie{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:baseline;padding:9px 16px}
@@ -183,6 +225,11 @@ button{font-family:inherit;color:inherit}
 .cab button.on{color:var(--text)}
 .cab .der,.fila .der,.pie .der{text-align:right}
 .cab .cen,.fila .cen{text-align:center}
+/* Entre la plata y los sí/no va un respiro: el saldo termina a la derecha de su columna y "Factura" empieza a la
+   izquierda de la suya, y con la misma separación que las demás columnas (14 px) se leían pegados ("$ 530.000 Sí",
+   "SALDO FACTURA"). Son 10 px más, que salen del nombre y del material. Sin plata a la vista no hace falta. */
+.der+.c-sn,.der+.h-sn{padding-left:10px}
+.sin-plata .der+.c-sn,.sin-plata .der+.h-sn{padding-left:0}
 .fila{padding-top:12px;padding-bottom:11px;cursor:pointer;min-width:0;font-size:13.5px;color:var(--text2);transition:background .12s}
 /* Separar se tiene que ver (dueño, 20/11/2026: "no se nota la separación de una fila de otra, menos los días").
    Medido: la raya entre contratos tenía 1,2 a 1 de contraste y la del día 1,3 a 1; casi lo mismo, y casi nada.
@@ -220,6 +267,8 @@ button{font-family:inherit;color:inherit}
 .pub{margin-left:-6px;padding:2px 6px;border-radius:4px;background:var(--pub)}
 .f-sub{font-size:11.5px;color:var(--text3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .f-sub .tel{color:var(--text2);font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.f-sub .d,.f-sub .tel{white-space:nowrap} /* cada dato es una pieza: el renglón se corta entre un dato y otro */
+.f-sub .falta{color:var(--amb);font-weight:600} /* "Sin N°" pide una acción: en ámbar, como en la planilla */
 .f-mat{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text2);font-weight:500;line-height:1.35}
 /* Total y cobrado, en gris; el saldo es el número que se viene a buscar: en tinta y en negrita. */
 .plata{min-height:1.35em;font-weight:500;color:var(--text2);font-variant-numeric:tabular-nums;line-height:1.35}
@@ -253,7 +302,7 @@ a.etapa{transition:background .12s}
 .etapa.rota{--et:var(--red);background:var(--red-soft);color:var(--red)}
 .tab [data-desenlazar]{margin-top:6px}
 .tab small.sena-d{color:var(--amb);font-weight:700}
-.nota-t.sena-d{background:var(--amb-soft);color:var(--amb)}
+.nota-t.sena-d{border-color:color-mix(in srgb,var(--amb) 28%,var(--amb-soft));background:var(--amb-soft);color:var(--amb)}
 .nota-t.sena-d b{font-weight:800}
 .tab small{margin-top:5px;padding-left:2px;font-size:11.5px;line-height:1.35;color:var(--text3);max-width:100%;overflow-wrap:anywhere}
 .tab small.rojo,.tab small b.rojo{color:var(--red);font-weight:700}
@@ -307,8 +356,8 @@ a.etapa{transition:background .12s}
 .m-cab h3 .ver svg{width:19px;height:19px}
 .c-nro .duda{margin-left:4px;color:var(--amb);font-weight:800;cursor:help}
 /* El presupuesto del contrato: el N° lo enlaza con Presupuestos; el archivo lo verifica. */
-.pres{margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt);font-size:13px;color:var(--text2);line-height:1.5}
-.pres>div+div{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.pres{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt);font-size:13px;color:var(--text2);line-height:1.5}
+.pres>div+div{margin-top:10px;padding-top:10px;border-top:1px solid var(--raya)}
 .pres .t{display:block;margin-bottom:3px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
 .pres b{color:var(--text);font-weight:700;overflow-wrap:anywhere}
 .pres a{color:var(--text);font-weight:700}
@@ -318,7 +367,7 @@ a.etapa{transition:background .12s}
 .pres .lnk{padding:0;border:none;background:none;font:inherit;font-weight:700;color:var(--red);cursor:pointer}
 .pres .btn.chico{background:var(--card)}
 /* Distintivo: este contrato ya está enlazado con el tablero (y por eso también con el calendario). */
-.enl{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.enl{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
 .enl svg{width:12px;height:12px;flex-shrink:0}
 a.enl{text-decoration:none}
 .nota-t a.enl{color:var(--text2);font-weight:800}
@@ -328,7 +377,7 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .nota-t .lista-c li:last-child{border-bottom:none}
 .nota-t .lista-c li span{flex-basis:104px}
 /* Las fotos y planos de la ficha del tablero, a la vista en el contrato (dueño, 25/11/2026). Solo mirar. */
-.t-fotos{margin-top:6px;padding-top:3px;border-top:1px solid var(--border-soft)}
+.t-fotos{padding-top:3px;border-top:1px solid var(--raya)}
 .tf{display:flex;gap:10px;padding:6px 0}
 .tf>span{flex:0 0 104px;padding-top:3px;color:var(--text3);font-size:12px;font-weight:700}
 .tf>div{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
@@ -337,7 +386,7 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .nota-t a.ft{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--text2);text-decoration:none}
 @media(hover:hover){.ft:hover{border-color:var(--text3)}}
 @media(max-width:520px){.tf{flex-direction:column;gap:5px}.tf>span{flex-basis:auto;padding-top:0}}
-.t-hist{margin-top:6px;border-top:1px solid var(--border-soft);padding-top:8px}
+.t-hist{border-top:1px solid var(--raya);padding-top:8px}
 .t-hist summary{cursor:pointer;font-weight:700;color:var(--text);font-size:12.5px}
 .t-hist .e{margin-top:9px;color:var(--text)}
 .t-hist .i{display:flex;justify-content:space-between;gap:12px;padding:3px 0 3px 10px;font-size:12px}
@@ -355,7 +404,7 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .vacio{padding:48px 20px;text-align:center;color:var(--text2);font-size:14.5px;line-height:1.6}
 .vacio h2{font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--text);margin-bottom:6px}
 .vacio .btns-v{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.error{padding:14px 16px;border-radius:var(--radius);background:var(--red-soft);color:var(--red);font-weight:600;margin-bottom:12px}
+.error{padding:14px 16px;border-radius:var(--radius);background:var(--red-soft);color:var(--red);font-weight:600;margin-bottom:16px}
 .error[hidden]{display:none}
 
 /* === VENTANA === */
@@ -382,26 +431,61 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .m-cab>div{flex:1;min-width:0}
 .m-cab h3{margin-bottom:2px}
 .m-sub{font-size:12.5px;color:var(--text3)}
-.m-cab .etapa{margin-top:3px;flex-shrink:0}
+.m-sub span{white-space:nowrap} /* si el renglón no entra, se corta entre un dato y otro, no en el medio de "cargado el jue 10/12" */
+.m-cab .etapa{margin-top:3px;flex-shrink:0;min-width:0}
 /* Total, cobrado y saldo: siempre arriba, se recalculan mientras se escribe */
-.m-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--border);border-radius:var(--radius);background:var(--border);overflow:hidden}
-.m-res>div{min-width:0;padding:11px 14px 12px;background:var(--card-alt)}
+/* LAS CAJAS DE LA VENTANA SON TODAS IGUALES (pasada del 11/12/2026): mismo borde, misma esquina (la de los campos) y
+   12 px de aire a los costados, que es también el aire de adentro de un campo. Así todo lo que está adentro de un
+   borde, sea un campo o una caja, empieza a escribir en la misma línea vertical. Antes esta caja tenía la esquina
+   más redonda, la del tablero no tenía borde y cada una tenía su aire: 14, 12 y 14 px. */
+.m-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--border);overflow:hidden}
+.m-res>div{min-width:0;padding:11px 12px 12px;background:var(--card-alt)}
 .m-res .t{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
 .m-res b{display:block;margin-top:5px;font-family:'Fraunces',serif;font-size:18px;font-weight:600;line-height:1.3;color:var(--text);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:anywhere}
 .m-res b.nada{color:var(--text3)}
 .m-res b.debe{color:var(--text)}
 .m-res b.ok{color:var(--gr)}
+/* Un monto es una pieza: "$ 2.150.000" no se parte entre el signo y el número (en el celular pasaba con todo total
+   de un millón o más). Si no entra en su caja, los tres números se achican juntos hasta que entra: resAjustar().
+   Si ni así, se parte como antes (.parte). */
+.m-res b span{white-space:nowrap}
+.m-res.parte b span{white-space:normal}
 /* Notas: acá van los detalles del contrato. Un campo como los demás, más alto (antes era una caja ámbar). */
-.campo.notas textarea{min-height:104px;padding:12px 14px;font-size:14.5px;line-height:1.55;resize:vertical}
-.campo.notas textarea::placeholder{color:var(--text3);opacity:.8}
+.campo.notas textarea{min-height:104px;padding:12px;font-size:14.5px;line-height:1.55;resize:vertical}
+/* El texto de ejemplo de un campo también es texto y también se mide: el navegador le ponía un gris neutro, fuera de
+   la paleta, que sobre el fondo oscuro daba 4,0 a 1, y el de "Notas" iba al 80 % (3,6 a 1). Va en el gris cálido del
+   sistema y en letra más fina que lo escrito, para que no se lea como un dato cargado. */
+input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weight:400}
 .modal .bajada{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:14px}
-.modal h4{margin:24px 0 0;padding-top:18px;border-top:1px solid var(--border-soft);font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--text)}
+/* LAS SECCIONES DE LA VENTANA (dueño, 11/12/2026: "mejorar estética de separación de secciones dentro de la ficha,
+   sin hacerlo exageradamente, sin hacer una ficha infinita tampoco; cuidar ese orden y confort visual que el ojo
+   humano pide"). El título de cada sección lleva su raya al costado, en el mismo renglón, y todo el aire va arriba
+   (30 px, el doble de lo que separa un campo del siguiente): el ojo encuentra el título en el margen y la raya le
+   dice hasta dónde llega el corte. Antes la raya iba sola en su renglón, con casi el mismo aire arriba (24) que
+   abajo (18), y no se leía de quién era; además gastaba un renglón por sección. Así separa más y la ventana mide
+   menos (unos 13 px menos por sección). La raya es la misma de la planilla (--raya): lo que separa se tiene que
+   ver (regla del 20/11/2026; la primera medía 1,19 a 1). */
+.modal h4{display:flex;align-items:center;gap:14px;margin:30px 0 0;font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.3;color:var(--text)}
+.modal h4::after{content:'';flex:1;height:1px;background:var(--raya)}
 .campo{display:block;margin-top:14px;font-size:12px;font-weight:700;color:var(--text2)}
 .campo i{font-style:normal;font-weight:500;color:var(--text3)}
 .campo i a{color:var(--gr);font-weight:700;text-decoration:none}
 .campo i[hidden]{display:none}
 .campo input,.campo select,.campo textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-family:inherit;font-size:15px;font-weight:500;outline:none}
 .campo textarea{resize:vertical;min-height:64px;line-height:1.45}
+/* Un campo de texto, un desplegable y una fecha miden lo mismo. Sin esto el navegador les da 43 y 45 px, y lado a lado
+   (Monto, Cómo y Fecha, en el recuadro de la plata) el borde de abajo no coincidía. Los botones de opción (Factura,
+   Muebles, Pileta) miden lo mismo que los campos: antes eran 5 px más bajos, salvo los de "Se retira". */
+.campo input,.campo select{min-height:45px}
+/* Los desplegables se dibujan como los campos: el navegador les corría el texto 4 px a la derecha y les ponía su
+   propia flecha, distinta en cada equipo. La flecha va en el color de los rótulos. */
+.campo select{-webkit-appearance:none;appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%235A4A35' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:11px auto}
+[data-theme="dark"] .campo select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23C4B596' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Las fechas: el texto empieza donde empieza el de los demás campos, y en oscuro el ícono del calendario se ve (era negro sobre negro). */
+.campo input[type=date]::-webkit-datetime-edit,.campo input[type=date]::-webkit-datetime-edit-fields-wrapper{padding:0}
+.campo input[type=date]::-webkit-datetime-edit{margin-left:-1px} /* cada parte de la fecha (día, mes, año) trae 1 px propio */
+[data-theme="dark"] .campo input[type=date]{color-scheme:dark}
+.campo input[type=date]::-webkit-calendar-picker-indicator{opacity:.7;cursor:pointer} /* el ícono, con el peso de la flecha de los desplegables */
 .campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--gd);box-shadow:0 0 0 3px var(--gd-soft)}
 .campo input[readonly]{background:var(--card-alt);color:var(--text2)}
 .campo[hidden]{display:none}
@@ -423,14 +507,16 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .pista.baja{color:var(--amb);font-weight:600}
 .pista[hidden]{display:none}
 #pCot[hidden]{display:none} /* el pago que va al dólar del contrato no pide cotización: el campo no está */
-.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+/* Entre las dos columnas, 16 px: el doble de lo que separa dos botones de una misma opción (8). Con 12 px, "Factura"
+   y "Muebles colocados", lado a lado, se leían como una sola fila de cinco botones. */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
 /* Tres campos en un renglón: monto, selector y fecha (la seña y "Nuevo pago", que quedan a plomo uno con otro).
    La columna del medio tiene que mostrar entera su opción más larga, "Punto de venta" (dueño, 8/12/2026): con las
    proporciones de antes (1,4 / 0,9 / 1,2) el selector medía 150 px y el texto pedía 152 (159 en tablet, con la letra
    de 16 px), y la última letra quedaba debajo de la flecha. Medido en trece anchos: ahora sobran 19 px o más. */
-.tres{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:0 12px}
+.tres{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:0 16px}
 .opc{display:flex;gap:8px;margin-top:6px}
-.opc button,.modos button{flex:1;padding:10px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer}
+.opc button,.modos button{flex:1;min-height:45px;padding:10px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13.5px;font-weight:600;color:var(--text2);cursor:pointer}
 .opc button.on,.modos button.on{background:var(--dk);border-color:var(--dk);color:var(--cr)}
 [data-theme="dark"] .opc button.on,[data-theme="dark"] .modos button.on{background:var(--gd);border-color:var(--gd);color:#1A1816}
 .opc button:disabled,.modos button:disabled{cursor:default;opacity:.75}
@@ -441,31 +527,63 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
 .cot-f .modos{display:flex;gap:8px;flex:0 0 auto}
 .cot-f .modos button{flex:0 0 auto;padding:10px 14px;white-space:nowrap;font-family:inherit}
 .campo.cot .cot-f input{flex:0 1 220px;width:auto;min-width:120px;margin-top:0}
-@media(max-width:639px){.cot-f .modos{flex:1 1 100%}.cot-f .modos button{flex:1 1 0;min-height:44px}.campo.cot .cot-f input{flex:1 1 100%;max-width:none}}
-.nota-t{margin-top:14px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--card-alt);font-size:12.5px;color:var(--text2);line-height:1.5}
+@media(max-width:639px){.cot-f .modos{flex:1 1 100%}.cot-f .modos button{flex:1 1 0}.campo.cot .cot-f input{flex:1 1 100%;max-width:none}}
+.nota-t{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt);font-size:12.5px;color:var(--text2);line-height:1.5}
 .nota-t a{color:var(--text);font-weight:700}
 .nota-t[hidden]{display:none}
-.pagos{margin-top:10px}
-.pago{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-soft);font-size:13.5px}
+/* === PLATA: los cobros registrados y el recuadro para registrar (10/12/2026) ===
+   Dueño: "queremos algo claro, que no confunda; estético; organizado. Pensaba hacer de la seña algo que se guarda y se
+   registra tipo el agregamiento de pago, no algo como que se pone y se deja así". Tres partes: los totales, "Cobros"
+   (un renglón por cobro, la seña primero) y un solo recuadro para registrar lo que sigue. El recuadro lleva el fondo
+   suave para leerse como una cosa aparte de los campos del contrato: lo de adentro se guarda con su propio botón.
+   En "Cobros" las cuatro columnas (qué es, cuándo y cómo, cuánto, y el botón) miden lo mismo en todos los renglones:
+   los montos quedan uno debajo del otro. */
+.cob-t{margin-top:20px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+/* Lo que separa se tiene que ver (regla del 20/11/2026): entre cobros va la misma raya que entre contratos en la planilla. */
+.pagos{margin-top:6px;border-top:1px solid var(--raya)}
+.pago{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--raya);font-size:13.5px}
 .pago .q{flex:1;min-width:0;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pago .q b{color:var(--text);font-weight:700}
 .pago .m{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pago button{width:30px;height:30px;border:none;border-radius:50%;background:transparent;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;flex-shrink:0}
-.pagos .nada{padding:8px 0;font-size:13px;color:var(--text3)}
+.pago .tp{flex:0 0 40px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+.pago .ac{flex:0 0 44px;display:flex;justify-content:flex-end;align-items:center;min-height:30px} /* el alto del botón, también cuando no hay botón: los renglones miden lo mismo */
+.pago .falta{font-style:normal;font-weight:600;color:var(--amb)}
+.pago button.ed{width:auto;height:30px;padding:0;border-radius:0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text2);text-decoration:underline}
+.pago [data-borrar-pago]{margin-right:-12px}
+.pagos .nada{padding:10px 0;border-bottom:1px solid var(--raya);font-size:13px;color:var(--text3)}
+/* El recuadro es igual a los otros recuadros de la ventana (".pres", el del enlace con Presupuestos): mismo borde, misma esquina, mismo fondo. */
+.reg{margin-top:16px;padding:0 12px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt)}
+.reg[hidden],.reg-b[hidden],.reg-n[hidden],.reg-q[hidden],.reg .lnk[hidden],.reg .btn[hidden]{display:none}
+.reg-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:13px}
+.reg-t b{font-size:13.5px;font-weight:800;color:var(--text)}
+.reg-n{font-size:12.5px;color:var(--text3);text-align:right}
+.reg .lnk{background:none;border:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--text2);text-decoration:underline;cursor:pointer}
+.reg .lnk.pel{color:var(--red)}
+.reg .lnk:disabled{opacity:.6;cursor:default}
+.reg-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
+.reg-b .btn{background:var(--card)}
+.reg-b .btn.pri{background:var(--dk)}
+[data-theme="dark"] .reg-b .btn.pri{background:var(--gd)}
+.reg-b .btn:disabled{opacity:.6;cursor:default}
+.reg-q{display:inline-flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
 .lista-c{margin:4px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--text2);line-height:1.5}
-.lista-c li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-soft)}
+.lista-c li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--raya)}
 .lista-c li span{flex:0 0 118px;color:var(--text3);font-size:12px;font-weight:700}
 .lista-c li b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere;white-space:pre-line} /* la nota del tablero se lee con sus renglones (los automáticos van uno debajo del otro) */
-.modal .btns{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));padding:14px var(--mp) var(--mp);border-radius:0 0 var(--radius) var(--radius)}
+.modal .btns{display:flex;align-items:center;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));padding:14px var(--mp) var(--mp);border-radius:0 0 var(--radius) var(--radius)}
 .modal .btns button{padding:9px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card)}
 /* El pie de la ventana del contrato: los botones con un aviso arriba. Es el pie el que queda fijo, no los botones. */
-.modal .m-pie{position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));padding:0 var(--mp);border-radius:0 0 var(--radius) var(--radius)}
-.modal .m-pie .btns{position:static;margin:0;padding:14px 0 var(--mp);background:none;border-radius:0}
+/* El pie queda fijo abajo mientras la ventana se desliza: lleva su raya arriba, de borde a borde, para que lo que pasa
+   por debajo se corte en una línea y no en el aire (pasada del 11/12/2026). Las rayas de las secciones no llegan a
+   los bordes; esta sí: es el marco de la ventana, no una sección. */
+.modal .m-pie{position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:24px calc(-1*var(--mp)) calc(-1*var(--mp));padding:0 var(--mp);border-top:1px solid var(--raya);border-radius:0 0 var(--radius) var(--radius)}
+.modal .m-pie .btns{position:static;margin:0;padding:16px 0 20px;background:none;border-radius:0}
 .modal .m-pie .pista{margin:0;padding-top:12px;line-height:1.45}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
 [data-theme="dark"] .modal .btns .ok{background:var(--gd);color:#1A1816;border-color:var(--gd)}
 .modal .btns .ok.peligro,[data-theme="dark"] .modal .btns .ok.peligro{background:var(--red);border-color:var(--red);color:#fff}
-.modal .btns .izq{margin-right:auto;border-color:transparent;color:var(--red);padding-left:4px;padding-right:4px}
+.modal .btns .izq{margin-right:auto;margin-left:-5px;border-color:transparent;color:var(--red);padding-left:4px;padding-right:4px;text-align:left} /* -5: "Borrar contrato" empieza donde empieza todo lo demás */
 .modal .btns .izq-n{margin-right:auto}
 .modal .btns button:disabled{opacity:.6;cursor:default}
 /* pre-line: un aviso del servidor puede traer renglones (dos teléfonos, uno debajo del otro, para compararlos
@@ -480,13 +598,18 @@ a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
   .mas:hover{background:var(--card-alt);color:var(--text)}
   .menu button:not(:disabled):hover{background:var(--card-alt)}
   .menu .pel:hover{background:var(--red-soft)}
-  .btn:hover,.mes button:not(:disabled):hover,.filtros button:not(.on):hover{border-color:var(--gd)}
+  .btn:hover,.mes button:not(:disabled):hover,.f-btn:hover{border-color:var(--gd)}
+  .f-op:not(.on):hover{background:var(--card-alt);color:var(--text)}
+  .f-quitar:hover{color:var(--text)}
   .cab button:hover{color:var(--text)}
   .f-sub .tel:hover{color:var(--gr);text-decoration:underline}
   .pago button:hover{background:var(--red-soft);color:var(--red)}
+  .pago button.ed:hover{background:none;color:var(--text)}
+  .reg .lnk:hover{color:var(--text)}
+  .reg .lnk.pel:hover{color:var(--red)}
 }
 a,button,.toggle{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.opc button:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible,.fila:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
 @media(max-width:1099px),(pointer:coarse){
   .toggle{width:54px;height:30px}
   .toggle::after{top:3px}
@@ -499,36 +622,54 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .h-tabs{padding:0 8px;scrollbar-width:none}
   .h-tabs::-webkit-scrollbar{display:none}
   .h-tabs a{padding:12px 12px}
-  .wrap{padding:12px max(12px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .wrap{padding:16px max(12px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
   .modal{--mp:20px}
   .campo input,.campo select,.campo textarea,.buscar input{font-size:16px}
-  .modal .btns button{padding:11px 18px;font-size:14px}
+  .campo input,.campo select{min-height:46px}
+  .modal .btns button{min-height:44px;padding:11px 18px;font-size:14px}
   .btn{padding:12px 18px}
   .btn.chico{padding:10px 14px;font-size:13px}
   .mes button{height:42px;min-width:42px}
+  .f-btn,.f-chip,.f-quitar{min-height:44px}
+  .f-op{min-height:44px;font-size:14.5px}
   .opc button{padding:12px 6px}
+  .opc button,.modos button{min-height:46px}
   .pista .lnk{padding:13px 0;display:inline-block} /* 44 px de alto para el dedo */
   .pago button{width:40px;height:40px}
+  .pago [data-borrar-pago]{margin-right:-17px}
+  .pago button.ed{width:auto;min-width:44px;height:44px;text-align:right}
+  .reg-b .btn{min-height:44px}
+  .pago .ac{flex-basis:48px;min-height:44px}
+  .reg .lnk{display:inline-flex;align-items:center;min-height:44px}
+  .reg-t{align-items:center;padding-top:6px}
 }
 /* Tablet acostada (auditoría del 18/11/2026): es ancha como una compu, así que no le tocan las reglas de arriba,
    pero se usa con el dedo. Mismos tamaños que en la tablet parada, sin cambiar la planilla. */
 @media(min-width:1100px) and (pointer:coarse){
-  .filtros button{padding:10px 14px;font-size:13px}
-  .filtros select{padding:10px 12px;font-size:16px}
+  .f-btn,.f-chip,.f-quitar{min-height:44px}
+  .f-op{min-height:44px;font-size:14.5px}
   .btn{padding:12px 18px}
   .btn.chico,.tab .btn.chico{padding:10px 14px;font-size:13px}
   .mas{width:40px;height:40px}
   .mes button{height:42px;min-width:42px}
   .pago button{width:40px;height:40px}
+  .pago [data-borrar-pago]{margin-right:-17px}
+  .pago button.ed{width:auto;min-width:44px;height:44px;text-align:right}
+  .reg-b .btn{min-height:44px}
+  .pago .ac{flex-basis:48px;min-height:44px}
+  .reg .lnk{display:inline-flex;align-items:center;min-height:44px}
+  .reg-t{align-items:center;padding-top:6px}
   .opc button{padding:12px 6px}
+  .opc button,.modos button{min-height:46px}
   .pista .lnk{padding:13px 0;display:inline-block} /* 44 px de alto para el dedo */
   .campo input,.campo select,.campo textarea,.buscar input{font-size:16px}
-  .modal .btns button{padding:11px 18px;font-size:14px}
+  .campo input,.campo select{min-height:46px}
+  .modal .btns button{min-height:44px;padding:11px 18px;font-size:14px}
 }
 /* Pantallas medianas: primero se va la columna de notas (queda un punto al lado del nombre),
    después factura / muebles / pileta. Todo sigue estando en la ficha. */
 @media(max-width:1519px){
-  .lista{--cols:66px 66px minmax(0,1.5fr) minmax(0,1.2fr) 178px 104px 104px 110px 52px 54px 60px 30px}
+  .lista{--cols:66px 66px minmax(0,1.5fr) minmax(0,1.2fr) 178px 104px 104px 110px 62px 54px 60px 30px}
   .c-not,.cab .h-not{display:none}
   .nota-i{display:inline-block;width:6px;height:6px;margin-left:7px;border-radius:50%;background:var(--text3);vertical-align:middle}
 }
@@ -541,6 +682,7 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .fila,.cab,.pie{gap:0 12px;padding-left:14px;padding-right:14px}
   .lista{--sangria:88px}
 }
+@media(min-width:1100px) and (max-width:1199px){.res>div,.res-pr{padding-left:14px;padding-right:14px}} /* los totales siguen a la planilla, que a ese ancho tiene 14 px de aire: escriben en la misma línea */
 /* Tablet y celular: cada contrato es una tarjeta, con el rótulo al lado de cada dato. */
 @media(max-width:1099px){
   .acc{flex:1 1 100%;margin-left:0}
@@ -551,10 +693,13 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .res>div:nth-child(odd){border-left:none}
   .res .tod{flex:1 1 100%;border-left:none}
   .res .v{white-space:normal;overflow-wrap:anywhere}
+  .res.parte .v span{white-space:normal} /* un monto más ancho que su caja ni achicado: se parte antes que quedar tapado */
   .cab,.pie{display:none}
-  .lista{background:none;border:none;box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  /* En la tablet van de a dos: las dos tarjetas de un renglón miden lo mismo (antes cada una medía lo suyo y debajo de
+     la más corta quedaba un hueco). Lo de adentro queda arriba: el alto de más es aire al final de la tarjeta. */
+  .lista{background:none;border:none;box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
   .lista>.vacio{grid-column:1/-1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
-  .fila{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;align-items:start;min-height:0;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .fila{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;align-items:start;align-content:start;min-height:0;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
   .fila>.c-fec,.fila>.c-nro,.fila>.c-sn,.fila>.c-not{display:none}
   .fila{position:relative}
   .fila>.c-mas{position:absolute;top:8px;right:8px}
@@ -565,16 +710,16 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .nota-i{display:none}
   .fila>.c-cli,.fila>.c-mat,.fila>.c-tab,.f-nota,.fila>.c-obra{grid-column:1/-1}
   .f-nom{font-size:15.5px}
-  .f-sub{font-size:12.5px;margin-top:3px}
+  .f-sub{font-size:12.5px;margin-top:3px;white-space:normal;line-height:1.5} /* si no entra, baja un dato entero al renglón siguiente (antes se cortaba: "Public…") */
   .f-mat{font-size:14px}
   .plata{font-size:14.5px}
   .plata span{white-space:normal}
   .fila .der{text-align:left;min-width:0}
-  .rot{display:block;margin-bottom:2px;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)}
+  .rot{display:block;margin-bottom:2px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
   .c-obra{font-size:12.5px;color:var(--text3)}
   .c-obra b{font-weight:700;color:var(--text2)}
   .f-nota{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-left:9px;border-left:2px solid color-mix(in srgb,var(--text3) 38%,transparent);color:var(--text2);font-size:12.5px;font-weight:500;line-height:1.45}
-  .c-tab{padding-top:12px;border-top:1px solid var(--border-soft)}
+  .c-tab{padding-top:12px;border-top:1px solid var(--raya)} /* lo que separa se tiene que ver: medía 1,19 a 1 */
   .tab{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .tab .btn.chico{padding:10px 14px;font-size:13px}
   .etapa{min-width:0;padding:6px 13px 6px 11px;font-size:13px}
@@ -583,9 +728,6 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .fila .avance{max-width:120px}
   .res .medidor{flex-wrap:wrap;gap:5px 9px}
   .res .medidor .avance{flex:1 1 100%;max-width:none}
-  .filtros{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px;scrollbar-width:none}
-  .filtros::-webkit-scrollbar{display:none}
-  .filtros button{flex-shrink:0;padding:9px 14px;font-size:13px}
 }
 @media(min-width:1100px){.c-obra{display:none}}
 @media(max-width:639px){
@@ -593,14 +735,35 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
   .mes h2{flex:1;min-width:0;font-size:21px}
   .lista{grid-template-columns:minmax(0,1fr)}
   .acc{flex-wrap:wrap}
-  .acc .btn.pri{flex:1 1 100%}
+  .acc .btn{flex:1 1 auto} /* Exportar y "+ Nuevo contrato" comparten el renglón y llegan a los dos bordes (antes Exportar quedaba solo, a la derecha) */
   .buscar{flex-basis:100%}
-  .res>div{padding:9px 14px 10px}
-  .res .v{font-size:14.5px}
-  .res-pr{padding:7px 14px 6px}
+  .res>div{padding:10px 16px 11px}
+  .res .v,.res .tod .v{font-size:14.5px} /* el de todos los meses quedaba en 16 px: más grande que los del mes */
+  .res-pr{padding:7px 16px 6px}
+  /* La cabecera de la ventana: el nombre y la etapa arriba; el renglón del N° y los tres controles, debajo y a todo
+     el ancho (antes quedaban apretados al lado de la etapa: el renglón se partía y los controles iban uno por renglón). */
+  .m-cab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+  .m-cab>div{display:contents}
+  .m-cab h3{grid-column:1;grid-row:1}
+  .m-cab .etapa{grid-column:2;grid-row:1}
+  .m-cab .m-sub,.m-cab .m-chk{grid-column:1/-1}
+  /* El pie: con 14 px a los costados los tres botones entran en un renglón en un celular de 390 px ("Borrar contrato" bajaba a dos). */
+  .modal .btns{gap:8px}
+  .modal .btns button{padding-left:14px;padding-right:14px}
+  .modal .btns .izq{padding-left:4px;padding-right:4px}
+  .pago .q{white-space:normal;overflow:visible}
+  .pago .q b{display:block}
+  .pago .q .sep{display:none}
+  /* Los filtros, en el celular, suben desde abajo: una lista para el dedo, con su botón para volver a la planilla. */
+  .f-fondo{display:block;position:fixed;inset:0;z-index:840;background:rgba(10,9,7,.5)}
+  .f-fondo[hidden]{display:none}
+  .f-panel{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:850;grid-template-columns:minmax(0,1fr);gap:16px 0;width:auto;max-width:none;max-height:82vh;overflow-y:auto;overscroll-behavior:contain;padding:18px 10px 0;border-width:1px 0 0;border-radius:18px 18px 0 0}
+  .f-col{min-width:0}
+  .f-pie,.f-pie[hidden]{display:flex;position:sticky;bottom:0;justify-content:space-between;margin:0 -10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card)}
+  .f-pie .f-listo{display:inline-flex;margin-left:auto}
   .dos,.tres{grid-template-columns:minmax(0,1fr)}
   .m-res b{font-size:15.5px}
-  .m-res>div{padding:10px 10px 11px}
+  .m-res>div{padding:10px 4px 11px 12px} /* a la izquierda, el aire de las demás cajas; a la derecha alcanza con la raya */
 }
 /* Sin permiso para ver la plata: no hay columnas de montos ni resumen. */
 .sin-plata .lista{--cols:66px 66px minmax(0,1.5fr) minmax(0,1.2fr) 178px 52px 54px 60px minmax(0,1fr) 30px}
@@ -615,6 +778,10 @@ a:focus-visible,.toggle:focus-visible,.btn:focus-visible,.fila:focus-visible,.op
 .lec>div{min-width:0;overflow-wrap:anywhere}
 .lec .nt{white-space:pre-wrap}
 .lec.cob{margin:12px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--border-soft)}
+/* La vista de solo lectura (hoy no la ve ningún rol: quien entra a contratos, edita): el recuadro del tablero y el
+   resumen quedaban pegados, y el teléfono salía en el azul del navegador. */
+.nota-t+.m-res{margin-top:14px}
+.lec a{color:var(--text);font-weight:700}
 @media(max-width:560px){.lec{grid-template-columns:minmax(0,1fr);gap:2px 0}.lec>div{margin-bottom:8px}}
 /* === UN CONTRATO SOLO, ADENTRO DE OTRA PANTALLA (Control) ===
    No hay encabezado, ni menú, ni planilla: solo la ventana. El fondo oscuro, el borde y la sombra los pone la pantalla
@@ -704,6 +871,7 @@ const mesTxt=m=>MESES[+m.slice(5,7)-1].replace(/^./,x=>x.toUpperCase())+' '+m.sl
 // Sello de verificado: una roseta con tilde.
 const ICO_VER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.5 1.9 3.1-.4 1.2 2.9 2.9 1.2-.4 3.1 1.9 2.5-1.9 2.5.4 3.1-2.9 1.2-1.2 2.9-3.1-.4-2.5 1.9-2.5-1.9-3.1.4-1.2-2.9-2.9-1.2.4-3.1L.8 12.8l1.9-2.5-.4-3.1 2.9-1.2 1.2-2.9 3.1.4z"/><path class="tilde" d="M7.9 12.6l2.8 2.8 5.5-5.9"/></svg>';
 const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const ICO_FIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>';
 const ICO_MAS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
 const ICO_ENL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -748,6 +916,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 const NF0=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0}),NF2=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const NF={format:n=>Math.abs(n-Math.round(n))<0.005?NF0.format(Math.round(n)):NF2.format(n)};
 const plata=(n,mon)=>(mon==='USD'?'USD ':'$ ')+NF.format(n);
+// Un monto es una pieza: "$ 2.150.000" no se parte entre el signo y el número. Lo que sigue ("a favor") puede bajar.
+const pieza=x=>esc(x).replace(/^((?:USD|\$) [\d.,]+)/,'<span>$1</span>');
 // En las sumas de la planilla (el resumen de arriba y el pie) los centavos no dicen nada: van redondeadas.
 const plataR=(n,mon)=>(mon==='USD'?'USD ':'$ ')+NF0.format(Math.round(n));
 // "1.250" son mil doscientos cincuenta; "1250,50" lleva coma decimal.
@@ -767,6 +937,7 @@ const enCampo=n=>n?NF.format(n):'';
 // Un valor que entra entero (pegado, o puesto por un programa) se lee como siempre, con num(): "1250.50" sigue
 // siendo mil doscientos cincuenta con cincuenta.
 const MONTOS={fTotU:1,fTotA:1,fSen:1,fSenC:1,pMonto:1,pCot:1};
+const SENA_ED={fSen:1,fSenComo:1,fSenF:1,fSenC:1}; // los campos del recuadro de la seña
 function conMiles(inp,ev){
   const v=inp.value,tipo=ev&&ev.inputType;
   // entero: no viene de una tecla, o lo que entró de una vez es todo lo que hay en el campo (autocompletado, dictado)
@@ -1057,7 +1228,7 @@ function dolarDe(f){
     .then(v=>{DOLAR_DE[f]={v:v,t:Date.now()};if(F)pintarPagos();})};
   return null;
 }
-// El día de la seña que dice la ventana (sin fecha, el del contrato; si tampoco, hoy): es el día de su dólar.
+// El día de la seña que dice el recuadro (sin fecha, el del contrato; si tampoco, hoy): es el día de su dólar.
 function fechaSena(){const a=$('fSenF'),b=$('fFecha');return (a&&a.value)||(b&&b.value)||HOY;}
 // Si a la seña se le cambia el día, "Dólar del día" pasa a ser el de ese día: el número que tenía era el del día
 // anterior. Si vuelve al día con el que abrió, vuelve el número que tenía anotado. Lo escrito a mano no se toca.
@@ -1361,6 +1532,7 @@ function exportarCSV(){
 }
 // La etapa del tablero como filtro de la planilla: '' = todas, 'sin' = los que no están cargados en el tablero.
 let fEtapa='';
+let fAbierto=false; // el panel de los filtros, abierto o cerrado
 const etapaOk=c=>{if(!fEtapa)return true;const k=cardDe(c);return fEtapa==='sin'?!c.enlace:(!!k&&k.etapa===fEtapa);};
 // De dónde llegó el cliente (dueño, 20/11/2026: "filtrar por lo que es Publicidad/Página y lo que es Alberdi").
 // Se elige aparte, como la etapa, y se combina con los demás filtros. 'sin' = contratos sin procedencia puesta.
@@ -1416,7 +1588,7 @@ function dibujar(){
   // (order), para no correr la cuenta de las cajas que usan los estilos (:first-child, :nth-child).
   const base=delMes.filter(procOk),s=sumar(base),todo=sumar(CONTRATOS.filter(procOk)),hayDeuda=partes(s.deb).length>0;
   const prCartel=!fProc?'':'<p class="res-pr">'+(fProc==='sin'?'<b>Sin procedencia</b>':'Procedencia: <b>'+esc(fProc)+'</b>')+'</p>';
-  const linea=o=>partesR(o).join(' <i>+</i> ');
+  const linea=o=>{const p=partesR(o);return p.map((x,i)=>'<span>'+x+(i<p.length-1?' <i>+</i>':'')+'</span>').join(' ');}; // cada monto, una pieza que no se parte
   const fMes=fraccion({tot:s.tot,sal:s.deb}); // de lo contratado en el mes, cuánto entró
   $('res').hidden=false;
   $('res').innerHTML='<div><div class="t">Contratos</div><div class="v">'+base.length+(base.length?'<small>'+base.filter(completo).length+' de '+base.length+' completos</small>':'')+'</div></div>'
@@ -1425,22 +1597,49 @@ function dibujar(){
     +'<div class="debe'+(hayDeuda?'':' cero')+'"><div class="t">Por cobrar</div><div class="v'+(hayDeuda||base.length?'':' nada')+'">'+(linea(s.deb)||(base.length?'Nada':'—'))+'</div></div>'
     +(buscando?'':'<div class="tod"><div class="t">Por cobrar, todos los meses</div><div class="v">'+(linea(todo.deb)||'Nada')+'</div></div>'))
     +prCartel;
+  totAjustar();
   if(!FILTROS.some(f=>f[0]===filtro))filtro='todos';
   $('filtros').hidden=!delMes.length;
+  if(!delMes.length)fAbierto=false;
   // La etapa se elige aparte y se combina con el filtro de al lado ("Por instalar" + "Sin turno", por ejemplo).
   const porEt={};delMes.forEach(c=>{const k=cardDe(c),e=k?k.etapa:(c.enlace?'':'sin');if(e)porEt[e]=(porEt[e]||0)+1;});
   if(fEtapa&&!porEt[fEtapa])fEtapa='';
   const opsEt=TABLERO_OK?Object.keys(ETAPAS).filter(e=>porEt[e]).map(e=>[e,ETAPAS[e]]).concat(porEt.sin?[['sin','Sin cargar al tablero']]:[]):[];
-  let raya=false;
-  $('filtros').innerHTML=FILTROS.filter(f=>(!f[3]||delMes.some(f[2])||filtro===f[0])&&(f[0]!=='sinturno'||TABLERO_OK)).map(f=>{
-    const n=delMes.filter(etapaOk).filter(procOk).filter(f[2]).length,sep=!raya&&FILTROS_FALTA.indexOf(f[0])>=0?'<span class="sep" aria-hidden="true"></span>':'';
-    if(sep)raya=true;
-    return sep+'<button type="button" data-filtro="'+f[0]+'" class="'+(filtro===f[0]?'on':'')+(n?'':' cero')+(FILTROS_FALTA.indexOf(f[0])>=0?' falta':'')+'" aria-pressed="'+(filtro===f[0])+'">'+f[1]+' <i>'+n+'</i></button>';
-  }).join('')
-    +(opsEt.length?'<select id="fEtapa" class="'+(fEtapa?'on':'')+'" aria-label="Filtrar por etapa del tablero"><option value="">Etapa: todas</option>'+opsEt.map(o=>'<option value="'+esc(o[0])+'"'+(fEtapa===o[0]?' selected':'')+'>'+esc(o[1])+' · '+porEt[o[0]]+'</option>').join('')+'</select>':'')
-    +(opsPr.length?'<select id="fProced" class="'+(fProc?'on':'')+'" aria-label="Filtrar por procedencia"><option value="">Procedencia: todas</option>'+opsPr.map(o=>'<option value="'+esc(o[0])+'"'+(fProc===o[0]?' selected':'')+'>'+esc(o[1])+' · '+(porPr[o[0]]||0)+'</option>').join('')+'</select>':'');
-
+  // LOS FILTROS (10/12/2026): un botón que abre el panel, y al lado lo que está puesto. Son las mismas tres cosas de
+  // antes (qué mostrar, la etapa y la procedencia), con las mismas cantidades; se combinan igual.
   const fx=FILTROS.find(f=>f[0]===filtro)[2];
+  const nLista=delMes.filter(etapaOk).filter(procOk).filter(fx).length;
+  const puestos=[]; // [qué, cómo se llama]
+  if(filtro!=='todos')puestos.push(['filtro',FILTROS.find(f=>f[0]===filtro)[1]]);
+  if(fEtapa)puestos.push(['etapa',(opsEt.find(o=>o[0]===fEtapa)||[0,fEtapa])[1]]);
+  if(fProc)puestos.push(['proc',(opsPr.find(o=>o[0]===fProc)||[0,fProc])[1]]);
+  const op=(attr,val,txt,n,on,cls)=>'<button type="button" class="f-op'+(on?' on':'')+(n===0?' cero':'')+(cls||'')+'" '+attr+'="'+esc(val)+'" data-k="'+attr.slice(5)+':'+esc(val)+'" aria-pressed="'+on+'"><span>'+esc(txt)+'</span>'+(n==null?'':'<i>'+n+'</i>')+'</button>';
+  let raya=false;
+  const colMostrar=FILTROS.filter(f=>(!f[3]||delMes.some(f[2])||filtro===f[0])&&(f[0]!=='sinturno'||TABLERO_OK)).map(f=>{
+    const n=delMes.filter(etapaOk).filter(procOk).filter(f[2]).length,falta=FILTROS_FALTA.indexOf(f[0])>=0,sep=!raya&&falta?'<div class="f-raya" aria-hidden="true"></div>':'';
+    if(sep)raya=true;
+    return sep+op('data-filtro',f[0],f[1],n,filtro===f[0],falta?' falta':'');
+  }).join('');
+  // Lo que tenía el foco adentro de los filtros lo conserva al redibujar (se redibuja con cada opción que se toca).
+  const fAct=document.activeElement,fK=fAct&&$('filtros').contains(fAct)?fAct.dataset.k:null,fSc=$('fPanel')?$('fPanel').scrollTop:0;
+  $('filtros').innerHTML='<button type="button" class="f-btn" id="fBtn" data-k="b" aria-haspopup="true" aria-expanded="'+fAbierto+'" aria-controls="fPanel">'+ICO_FIL+'Filtros</button>'
+    +puestos.map(x=>'<button type="button" class="f-chip" data-quitar="'+x[0]+'" data-k="q:'+x[0]+'" aria-label="Quitar el filtro '+esc(x[1])+'">'+esc(x[1])+'<span aria-hidden="true">×</span></button>').join('')
+    +(puestos.length?'<span class="f-n">'+nLista+' de '+delMes.length+'</span>':'')
+    +(puestos.length>1?'<button type="button" class="f-quitar" data-quitar="todo" data-k="q:todo">Quitar filtros</button>':'')
+    +'<div class="f-fondo" data-f-cerrar'+(fAbierto?'':' hidden')+'></div>'
+    +'<div class="f-panel" id="fPanel" role="group" aria-label="Filtros"'+(fAbierto?'':' hidden')+'>'
+      +'<div class="f-col"><div class="f-t">Mostrar</div>'+colMostrar+'</div>'
+      +(opsEt.length?'<div class="f-col"><div class="f-t">Etapa</div>'+op('data-fetapa','','Todas',null,!fEtapa)+opsEt.map(o=>op('data-fetapa',o[0],o[1],porEt[o[0]],fEtapa===o[0])).join('')+'</div>':'')
+      +(opsPr.length?'<div class="f-col"><div class="f-t">Procedencia</div>'+op('data-fproc','','Todas',null,!fProc)+opsPr.map(o=>op('data-fproc',o[0],o[1],porPr[o[0]]||0,fProc===o[0])).join('')+'</div>':'')
+      +'<div class="f-pie"'+(puestos.length?'':' hidden')+'>'+(puestos.length?'<button type="button" class="f-quitar" data-quitar="todo" data-k="x">Quitar filtros</button>':'')
+        +'<button type="button" class="btn pri f-listo" data-f-cerrar data-k="l">Ver '+nLista+(nLista===1?' contrato':' contratos')+'</button></div>'
+    +'</div>';
+  if(fK||fAbierto){
+    const el=(fK&&[...$('filtros').querySelectorAll('[data-k]')].find(x=>x.dataset.k===fK))||(fK?(fAbierto?$('fPanel').querySelector('.f-op.on'):$('fBtn')):null);
+    if(el)el.focus({preventScroll:true});
+    if($('fPanel'))$('fPanel').scrollTop=fSc;
+  }
+
   const dir=ordenAsc?1:-1;
   const lista=EN_PANTALLA=delMes.filter(etapaOk).filter(procOk).filter(fx).sort((a,b)=>{
     if(orden==='cliente'){const x=llano(ver(a).cliente),y=llano(ver(b).cliente);if(x!==y)return (x<y?-1:1)*dir;}
@@ -1463,9 +1662,12 @@ function dibujar(){
     // Ordenada por fecha, la planilla va por día: la fecha se escribe en el primer contrato del día y no se repite.
     const porDia=orden==='fecha',mismoDia=porDia&&idx>0&&lista[idx-1].fecha===c.fecha;
     // debajo del nombre: en la planilla, el teléfono y quién vendió; en tarjeta se suman N°, fecha y procedencia
-    const sub='<span class="solo-t">'+(c.nro?'N° '+esc(c.nro):'<span class="falta">Sin N°</span>')+(fecha?' · '+esc(fch(c.fecha)):'')+([v.telefono,c.vendedor,c.procedencia].some(Boolean)?' · ':'')+'</span>'
-      +[v.telefono?(waLink(v.telefono)?'<a class="tel" href="'+esc(waLink(v.telefono))+'" target="_blank" rel="noopener" aria-label="Abrir WhatsApp con '+esc(telLindo(v.telefono))+'">'+esc(telLindo(v.telefono))+'</a>':esc(telLindo(v.telefono))):'',esc(c.vendedor)].filter(Boolean).join(' · ')
-      +(c.procedencia?'<span class="solo-t">'+([v.telefono,c.vendedor].some(Boolean)?' · ':'')+esc(c.procedencia)+'</span>':'');
+    // Cada dato es una pieza que no se parte (D) y el punto que los separa queda pegado al dato de antes (SEP): en la
+    // tarjeta, si el renglón no entra, baja un dato entero. Antes el renglón se cortaba con puntos suspensivos ("Public…").
+    const D=x=>'<span class="d">'+x+'</span>',SEP='&nbsp;· ';
+    const sub='<span class="solo-t">'+D(c.nro?'N° '+esc(c.nro):'<span class="falta">Sin N°</span>')+(fecha?SEP+D(esc(fch(c.fecha))):'')+([v.telefono,c.vendedor,c.procedencia].some(Boolean)?SEP:'')+'</span>'
+      +[v.telefono?(waLink(v.telefono)?'<a class="tel" href="'+esc(waLink(v.telefono))+'" target="_blank" rel="noopener" aria-label="Abrir WhatsApp con '+esc(telLindo(v.telefono))+'">'+esc(telLindo(v.telefono))+'</a>':D(esc(telLindo(v.telefono)))):'',c.vendedor?D(esc(c.vendedor)):''].filter(Boolean).join(SEP)
+      +(c.procedencia?'<span class="solo-t">'+([v.telefono,c.vendedor].some(Boolean)?SEP:'')+D(esc(c.procedencia))+'</span>':'');
     // En la planilla todos los montos van con la misma precisión: redondeados al peso. El centavo exacto está en la ventana.
     const tot=partesR(n.tot),pag=partesR(n.pag),sinTotal=!n.tot.USD&&!n.tot.ARS,fr=fraccion(n);
     let tab;
@@ -1493,7 +1695,7 @@ function dibujar(){
     return '<div class="fila'+(k?' enlazada':'')+(porDia&&!mismoDia?' dia':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Abrir el contrato de '+esc(v.cliente)+'">'
       +'<div class="c-fec">'+(mismoDia?'':esc(fecha)+(dt?'<small>'+DIAS[dt.getDay()]+'</small>':''))+'</div>'
       +'<div class="c-nro">'+(c.nro?esc(c.nro)+(c.presup&&!c.presup.existe?'<span class="duda" title="Ese N° no está en Presupuestos: o está mal escrito, o ya se borró (los presupuestos duran 180 días).'+(c.archivo?' El contrato conserva el presupuesto adjunto.':'')+'">?</span>':''):'<span class="falta">Sin N°</span>')+'</div>'
-      +'<div class="c-cli"><div class="f-nom'+(c.procedencia===PROC_PUB?' de-pub':'')+'">'+(c.procedencia===PROC_PUB?'<span class="pub" title="Procedencia: '+esc(PROC_PUB)+'">'+esc(v.cliente)+'</span>':esc(v.cliente))+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
+      +'<div class="c-cli"><div class="f-nom'+(c.procedencia===PROC_PUB?' de-pub':'')+'">'+(c.procedencia===PROC_PUB?'<span class="pub" title="Procedencia: '+esc(PROC_PUB)+'">'+esc(v.cliente)+'</span>':esc(v.cliente))+(c.archivo?'<span class="ver" title="Verificado: tiene adjunto el presupuesto ('+esc(c.archivo.ext.toUpperCase())+')">'+ICO_VER+'</span>':'')+(c.prueba?'<span class="prueba-t">PRUEBA</span>':'')+(nota?'<span class="nota-i" title="'+esc(nota)+'"></span>':'')+'</div>'+(sub.replace(/<[^>]+>|&nbsp;/g,'').trim()?'<div class="f-sub">'+sub+'</div>':'')+'</div>'
       +'<div class="c-mat"><div class="f-mat">'+(esc(v.material)||'<span style="color:var(--text3)">Sin material</span>')+'</div>'+(c.retira==='si'?'<div class="f-sub">Retira</div>':'')+'</div>'
       +'<div class="c-tab"><div class="tab">'+tab+'</div></div>'
       // la plata: sin total se dice una vez, en su columna; lo que no hay queda en blanco (antes, una raya en cada celda)
@@ -1514,6 +1716,19 @@ function dibujar(){
   }
   $('lista').innerHTML=h;
 }
+// El panel de los filtros. Se abre con su botón y se cierra con el mismo botón, con Escape, tocando afuera o, en el
+// celular, con "Ver N contratos". Elegir una opción no lo cierra: se pueden combinar varias y la planilla cambia sola.
+function abrirFiltros(si,foco){
+  if(si===fAbierto)return;
+  fAbierto=si;
+  const b=$('fBtn'),pn=$('fPanel');
+  if(!b||!pn){fAbierto=false;return;}
+  b.setAttribute('aria-expanded',si);
+  pn.hidden=!si;
+  const fo=$('filtros').querySelector('.f-fondo');if(fo)fo.hidden=!si;
+  if(si){const o=pn.querySelector('.f-op.on')||pn.querySelector('.f-op');if(o)o.focus({preventScroll:true});}
+  else if(foco)b.focus({preventScroll:true});
+}
 function moverMes(n){const d=new Date(+mes.slice(0,4),+mes.slice(5,7)-1+n,1);mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');dibujar();}
 
 // --- ventanas ---
@@ -1524,6 +1739,49 @@ function abrirModal(html,chica,prot){
   const f=m.querySelector('[data-foco]');if(f)setTimeout(()=>f.focus(),30);
 }
 function cerrarModal(){$('modalBg').classList.remove('show');$('modal').innerHTML='';F=null;protegida=false;marcoAltoUlt=0;marcoAvisar();}
+// Total, cobrado y saldo, arriba de la ventana: cada monto entra entero en su caja. En el celular las cajas son
+// angostas (unos 100 px) y un total de un millón o más se partía: "$" arriba y el número abajo. Si alguno no entra,
+// los tres se achican juntos, de a medio punto, hasta que entra (nunca menos de 12 px); si ni así, se parten como
+// antes, en su tamaño. Corre cada vez que cambia la cuenta y cuando cambia el ancho de la pantalla.
+function resAjustar(){
+  const m=document.querySelector('#modal .m-res');if(!m)return;
+  const bs=[...m.querySelectorAll('b')];
+  m.classList.remove('parte');bs.forEach(b=>{b.style.fontSize='';});
+  if(!bs.length||!bs[0].getClientRects().length)return;
+  const pasa=()=>bs.some(b=>[...b.querySelectorAll('span')].some(x=>x.getBoundingClientRect().width>b.clientWidth+0.5));
+  let t=parseFloat(getComputedStyle(bs[0]).fontSize)||18;
+  while(pasa()&&t>12){t=Math.max(12,t-0.5);bs.forEach(b=>{b.style.fontSize=t+'px';});}
+  if(pasa()){bs.forEach(b=>{b.style.fontSize='';});m.classList.add('parte');}
+}
+window.addEventListener('resize',resAjustar);
+// Los números de arriba de la página entran enteros en su caja. En una computadora angosta (de 1100 a 1300 px), en un
+// mes con dólares y pesos, el monto se cortaba con puntos suspensivos ("$ 5.160.0…"), y un número cortado se lee
+// como otro número. Si alguno no entra, los del mes se achican juntos, de a medio punto, hasta 2,5 px menos (de 19 a
+// 16,5); el de todos los meses, por su cuenta, hasta 2 px menos. Si ni así entran, vuelven a su tamaño y cada monto va
+// en su renglón (.res.parte). Al final, el número de todos los meses (más chico) se apoya en la línea de los otros,
+// midiendo: con los del mes achicados, el margen fijo del CSS lo dejaba más abajo. Corre cada vez que se dibujan los
+// totales, cuando cambia el ancho de la pantalla y cuando termina de cargar la letra.
+function totAjustar(){
+  const r=$('res');if(!r)return;
+  const vs=[...r.querySelectorAll('.v')],tv=r.querySelector('.tod .v');
+  r.classList.remove('parte');vs.forEach(v=>{v.style.fontSize='';});if(tv)tv.style.marginTop='';
+  if(!vs.length||!vs[0].getClientRects().length)return;
+  const pasa=v=>{const f=v.getBoundingClientRect().right+0.5;return v.scrollWidth>v.clientWidth+1||[...v.querySelectorAll('span')].some(x=>x.getBoundingClientRect().right>f);};
+  for(const [g,baja] of [[vs.filter(v=>v!==tv),2.5],[tv?[tv]:[],2]]){
+    if(!g.some(pasa))continue;
+    let t=parseFloat(getComputedStyle(g[0]).fontSize)||19;const piso=t-baja;
+    while(g.some(pasa)&&t>piso){t=Math.max(piso,t-0.5);g.forEach(v=>{v.style.fontSize=t+'px';});}
+  }
+  if(vs.some(pasa)){vs.forEach(v=>{v.style.fontSize='';});r.classList.add('parte');}
+  // la línea de base: una sonda sin tamaño al principio del número dice dónde apoya
+  const apoya=e=>{const x=document.createElement('span');x.style.cssText='display:inline-block;width:0;height:0';e.insertBefore(x,e.firstChild);const y=x.getBoundingClientRect().bottom;x.remove();return y;};
+  if(tv&&vs[0]!==tv&&Math.abs(tv.parentElement.getBoundingClientRect().top-vs[0].parentElement.getBoundingClientRect().top)<1){
+    const d=apoya(vs[0])-apoya(tv);
+    if(Math.abs(d)>0.2)tv.style.marginTop=(parseFloat(getComputedStyle(tv).marginTop)+d)+'px';
+  }
+}
+window.addEventListener('resize',totAjustar);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{totAjustar();resAjustar();});
 function errModal(t){const e=$('mErr');if(e){e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'nearest'});}}
 async function conBoton(b,fn){
   if(b.disabled)return;
@@ -1533,6 +1791,21 @@ async function conBoton(b,fn){
   finally{marcoEnCurso--;marcoAvisar();}
 }
 
+// Lo mismo para los botones del recuadro de la plata ("Registrar seña", "Agregar pago"): el error se lee ahí, al lado
+// del botón que se tocó, y no en el pie de la ventana, que es de "Guardar".
+function regError(t){const e=$('regErr');if(e){e.textContent=t||'';e.hidden=!t;if(t)e.scrollIntoView({block:'nearest'});}}
+async function conBotonReg(b,fn){
+  if(b.disabled)return;
+  const t=b.textContent;b.disabled=true;b.textContent='Un momento…';
+  marcoEnCurso++;
+  regError('');
+  try{await fn();}catch(e){regError(e.message);}
+  finally{
+    if(document.body.contains(b)){b.disabled=false;if(b.textContent==='Un momento…')b.textContent=t;}
+    if(F)pintarPagos(); // el texto del botón lo pone pintarPagos según cómo quedó (no lo toca mientras está apagado)
+    marcoEnCurso--;marcoAvisar();
+  }
+}
 const opcHtml=(campo,ops,val,fijo)=>'<div class="opc" data-opc="'+campo+'">'+ops.map(o=>'<button type="button" data-v="'+o[0]+'" class="'+(val===o[0]?'on':'')+'" aria-pressed="'+(val===o[0])+'"'+(fijo?' disabled':'')+'>'+o[1]+'</button>').join('')+'</div>';
 // Lista cerrada. Si el contrato tiene un valor que ya no está en la lista, se conserva como una opción más.
 const selHtml=(id,ops,val)=>'<select id="'+id+'"><option value="">Sin asignar</option>'+ops.concat(val&&ops.indexOf(val)<0?[val]:[]).map(o=>'<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
@@ -1540,6 +1813,8 @@ const selHtml=(id,ops,val)=>'<select id="'+id+'"><option value="">Sin asignar</o
 // Cuándo se cargó el contrato en el sistema (dueño, 10/12/2026: "si bien el contrato oficialmente adquiere la fecha
 // del pago de la seña, no debería perderse cuándo se cargó tampoco"). El dato siempre estuvo guardado ("creado") y no
 // lo pisa nada; ahora se lee en la ventana, al lado de la fecha, cuando no es el mismo día (lo normal no se repite).
+// El renglón de debajo del nombre, en la ventana del contrato: N°, fecha y cuándo se cargó.
+const subCab=c=>[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),cargadoTxt(c),c.prueba?'de prueba':''].filter(Boolean).map(x=>'<span>'+x+'</span>').join(' · ');
 const cargadoTxt=c=>{const d=String(c.creado||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d!==c.fecha?'cargado el '+esc(fch(d)):'';};
 // Solo mirar: los datos del contrato sin formulario y sin plata.
 function verFicha(c){
@@ -1547,14 +1822,14 @@ function verFicha(c){
   const fila=(t,x)=>x?'<span>'+t+'</span><div>'+x+'</div>':'';
   const wa=waLink(v.telefono);
   let h='<div class="m-cab"><div><h3>'+esc(v.cliente)+(c.archivo?'<span class="ver">'+ICO_VER+'Verificado</span>':'')+'</h3>'
-    +'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),cargadoTxt(c),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>'
+    +'<div class="m-sub">'+subCab(c)+'</div>'
     +'<div class="m-chk">'+[[!!c.nro,'N° de contrato'],[!!c.archivo,'Presupuesto adjunto'],[!!c.enlace,'Enlazado con el tablero']].map(x=>'<span class="'+(x[0]?'si':'')+'">'+x[1]+'</span>').join('')+'</div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'</div>';
   else if(c.enlace&&TABLERO_OK)h+='<div class="nota-t'+(FUERA[c.ficha]?'':' rota')+'"><span class="enl roto">'+ICO_ENL+(FUERA[c.ficha]?FUERA[c.ficha][0]:'Esta ficha no existe en el tablero')+'</span>'+(FUERA[c.ficha]?'<br>'+FUERA[c.ficha][1]+fotosHtml(c)+histArchHueco(c):'')+'</div>';
   if(PLATA){
-    const n=cuentas(c,v),s=saldoTxt(n),l=o=>partes(o).map(esc).join('<br>')||'—';
-    h+='<div class="m-res"><div><div class="t">Total</div><b>'+l(n.tot)+'</b></div><div><div class="t">Cobrado</div><b>'+l(n.pag)+'</b></div><div><div class="t">Saldo</div><b class="'+s.cls+'">'+s.l.map(esc).join('<br>')+'</b></div></div>';
+    const n=cuentas(c,v),s=saldoTxt(n),l=o=>partes(o).map(pieza).join('<br>')||'—';
+    h+='<div class="m-res"><div><div class="t">Total</div><b>'+l(n.tot)+'</b></div><div><div class="t">Cobrado</div><b>'+l(n.pag)+'</b></div><div><div class="t">Saldo</div><b class="'+s.cls+'">'+s.l.map(pieza).join('<br>')+'</b></div></div>';
     const cobros=(c.sena?[Object.assign({sena:true},c.sena)]:[]).concat(c.pagos||[]);
     if(cobros.length)h+='<div class="lec cob">'+cobros.map((x,i)=>'<span>'+(x.sena?'Seña':'Pago')+(x.fecha?' · '+esc(fch(x.fecha)):'')+'</span><div>'+esc(plata(x.monto,x.moneda))+(x.medio?' · '+esc((MEDIO[x.medio]||x.medio).toLowerCase()):'')+esc(cambioTxt(x,n.det[i]))+(x.nota?' · '+esc(x.nota):'')+'</div>').join('')+'</div>';
   }
@@ -1575,6 +1850,7 @@ function verFicha(c){
     +'</div>';
   h+='<div class="btns"><button type="button" class="ok" data-cerrar>Cerrar</button></div>';
   abrirModal(h,false,false);
+  resAjustar();
   pedirHistArch(c);
 }
 function abrirFicha(id){
@@ -1588,21 +1864,23 @@ function abrirFicha(id){
   // que se agregue una nota append automática"): al guardar viajan a la ficha, que sigue siendo donde viven, y el
   // servidor le agrega solo un renglón a su nota ("7/12 · Color: A → B"). Ver guardar() y _tablero.php.
   const fijo=!!k,ro=fijo?' readonly':'';
-  const dif=c?senaDif(c):null;
   F={id:c?c.id:'',factura:c?c.factura:'',muebles:c?c.muebles:'',retira:c?(c.retira||''):'',bacha:c?v.bacha:'',pagos:c?(c.pagos||[]).slice():[],fijo:fijo,
      // con qué material y qué pileta abre la ventana: a la ficha viaja solo lo que la persona cambió acá
      abre:{material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():'',plazo:k&&EDITA?plazoDe(k).valor:null},
      modelos:{}, // el modelo escrito para cada pileta (nuestra / del cliente), mientras la ventana está abierta
      fechaAntes:c?String(c.fecha||''):'', // la fecha con la que el contrato está guardado: si al guardar va a ser otra, se avisa
-     senaMedio:c&&c.sena?(c.sena.medio||''):'', // cómo se pagó la seña (efectivo, transferencia, punto_venta, o sin anotar)
+     // LA SEÑA SE REGISTRA, COMO UN PAGO (dueño, 10/12/2026). sena: la seña registrada del contrato (null si no tiene);
+     // reg: qué formulario muestra el recuadro de abajo de "Cobros" ('sena', 'pago' o ninguno). Ver senaDe() y pintarPagos().
+     sena:senaDe(c?c.sena:null),reg:'',
      // el dólar del contrato que tiene el servidor (el de la seña) y de qué día es esa seña: vale mientras la seña siga siendo de ese día
      dolarCto:c?+(c.dolar||0):0,dolarCtoDia:c&&c.sena?String(c.sena.fecha||''):'',
-     // el día y el "Dólar del día" con los que abre la seña: si le cambian el día y vuelve, vuelve ese número
-     senaAbre:c&&c.sena&&c.sena.cotizacion&&c.sena.cot_auto===true&&c.sena.cot_dia&&c.sena.cot_dia===c.sena.fecha?{fecha:c.sena.fecha,fija:String(c.sena.cotizacion)}:null,
+     // el día y el "Dólar del día" con los que abre el recuadro de la seña (abrirSena): si le cambian el día y vuelve, vuelve ese número
+     senaAbre:null,
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
+  F.reg=regInicial();
   const val=x=>esc(x==null?'':x);
-  let h='<div class="m-cab"><div><h3>'+(c?esc(v.cliente):'Nuevo contrato')+'<span class="ver" id="hVer" hidden>'+ICO_VER+'Verificado</span></h3>'+(c?'<div class="m-sub">'+[c.nro?'N° '+esc(c.nro):'Sin N° de contrato',esc(fch(c.fecha)),cargadoTxt(c),c.prueba?'de prueba':''].filter(Boolean).join(' · ')+'</div>':'')+'<div class="m-chk" id="mChk"></div></div>'
+  let h='<div class="m-cab"><div><h3>'+(c?esc(v.cliente):'Nuevo contrato')+'<span class="ver" id="hVer" hidden>'+ICO_VER+'Verificado</span></h3>'+(c?'<div class="m-sub" id="mSub">'+subCab(c)+'</div>':'')+'<div class="m-chk" id="mChk"></div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   h+='<div class="m-res"><div><div class="t">Total</div><b id="rTot"></b></div><div><div class="t">Cobrado</div><b id="rCob"></b></div><div><div class="t">Saldo</div><b id="rSal"></b></div></div>';
   if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'<div class="t-pie">Cliente, teléfono y dirección se cambian desde el tablero. El material y la pileta se pueden cambiar también acá: pasan a la ficha y el cambio queda anotado en su nota.</div></div>';
@@ -1633,34 +1911,53 @@ function abrirFicha(id){
     +'<label class="campo">Material<input id="fMat" value="'+val(v.material)+'" list="catalogo" autocomplete="off" placeholder="Color, o Por definir"></label></div>'
     +'<label class="campo">Medidas<input id="fMed" value="'+val(c&&c.medidas)+'" placeholder="2,40 x 0,62 + isla 1,80 x 0,90" autocomplete="off"></label>'
     ;
+  // PLATA (rehecha el 10/12/2026). Dueño: "queremos algo claro, que no confunda; estético; organizado. Pensaba hacer de
+  // la seña algo que se guarda y se registra tipo el agregamiento de pago, no algo como que se pone y se deja así. Por
+  // definición de seña es una sola y al principio, así que no agregaría el agregar otra seña: eso ya le corresponde
+  // a nuevo pago". Hasta ese día había dos renglones de campos parecidos (los de la seña, que se guardaban con
+  // "Guardar", y los de "Nuevo pago", que tiene su botón). Ahora son tres partes, de arriba abajo:
+  //   1. los totales del contrato;
+  //   2. "Cobros": lo que ya está registrado, un renglón por cobro, con la seña primero;
+  //   3. un solo recuadro para registrar lo que sigue: la seña si todavía no tiene y, después, solo "Nuevo pago".
+  // La seña registrada se cambia con "Editar", que abre ese mismo recuadro. Ver senaDe() y pintarPagos().
   h+='<h4>Plata</h4>'
     +'<div class="dos"><label class="campo">Total en dólares<input id="fTotU" value="'+enCampo(c&&c.total_usd)+'" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
     +'<label class="campo">Total en pesos<input id="fTotA" value="'+enCampo(c&&c.total_ars)+'" inputmode="decimal" placeholder="0" autocomplete="off"></label></div>'
-    +'<div class="tres"><label class="campo">Seña recibida<input id="fSen" value="'+enCampo(v.sena&&v.sena.monto)+'" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
-    +'<label class="campo">Moneda<select id="fSenM"><option value="ARS"'+(v.sena&&v.sena.moneda==='USD'?'':' selected')+'>Pesos</option><option value="USD"'+(v.sena&&v.sena.moneda==='USD'?' selected':'')+'>Dólares</option></select></label>'
-    +'<label class="campo">Fecha de la seña<input id="fSenF" type="date" value="'+val((v.sena&&v.sena.fecha)||'')+'"></label></div>'
-    // Cómo se pagó la seña (dueño, 9/12/2026: "la seña recibida debo marcar si fue efectivo, efectivo USD, transferencia,
-    // punto de venta"). Son los mismos medios de "Nuevo pago"; la moneda ya la dice el campo de al lado, así que
-    // "Efectivo" con "Dólares" es "Efectivo USD". En dólares solo hay efectivo, como en los pagos. Se ve cuando hay seña.
-    // No es obligatorio: la seña que no lo tiene figura como "falta cómo se pagó" en los ingresos del mes, en Control.
-    +'<div class="campo" id="cSenComo" hidden>Cómo se pagó la seña'+opcHtml('senaMedio',[['efectivo','Efectivo'],['transferencia','Transferencia'],['punto_venta','Punto de venta']],F.senaMedio)+'</div>'
-    +'<div class="campo cot" id="cSenC" hidden><label for="fSenC">Cotización del dólar para la seña</label> <i id="fSenCI"></i>'
-      +'<div class="cot-f"><div class="modos" role="group" aria-label="De dónde sale la cotización de la seña"><button type="button" id="fSenCD" data-cot-modo="dia" aria-pressed="false">Dólar del día</button><button type="button" id="fSenCM" data-cot-modo="manual" aria-pressed="false">Manual</button></div>'
-      // Una cotización ya guardada abre diciendo lo que es (dueño, 10/12/2026: dos señas del 2/11 decían "Dólar del
-      // día · 1.565" y "· 1.575"; la segunda era el dólar del día en que se había cargado). "Manual", si se escribió
-      // a mano. "Dólar del día", si es la de su día: lo dice el servidor (cot_dia es el día de la seña) y queda fija
-      // en ese número (data-fija). Si no se sabe de qué día es (las guardadas antes de ese día no lo anotaban), lo
-      // decide el oficial de ese día cuando llega (data-ver, en pintarPagos): el mismo número es "Dólar del día";
-      // otro número es "Manual", y el botón de al lado ofrece el del día.
-      +'<input id="fSenC" value="'+enCampo(v.sena&&v.sena.cotizacion)+'"'+(v.sena&&v.sena.cotizacion?(v.sena.cot_auto===false?' data-modo="manual"':(v.sena.cot_auto===true&&v.sena.cot_dia&&v.sena.cot_dia===v.sena.fecha?' data-modo="dia" data-fija="'+esc(v.sena.cotizacion)+'"':' data-ver="1"')):'')+' inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
-    +(dif?'<div class="nota-t sena-d"><b>La seña no coincide con el tablero.</b> '+esc(dif.txt)+' '+esc(senaPorQue(c,dif))+'</div>':'')
-    +(F.empujarSena?'<div class="nota-t">Al guardar, la seña queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.</div>':'');
-  if(c)h+='<div id="fPagos"></div>'
-    +'<div class="tres"><label class="campo">Nuevo pago<input id="pMonto" inputmode="decimal" placeholder="Monto" autocomplete="off"></label>'
-    +'<label class="campo">Cómo<select id="pComo"><option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option><option value="punto_venta|ARS">Punto de venta</option></select></label>'
-    +'<label class="campo">Fecha<input id="pFecha" type="date" value="'+val(HOY)+'"></label></div>'
-    +'<label class="campo cot" id="cPagC" hidden><span id="pCotT">Cotización del dólar para este pago</span> <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
-    +'<div style="margin-top:10px"><button type="button" class="btn chico" data-pago>Agregar pago</button></div>';
+    +'<div id="fCobros"></div>'
+    +'<div class="nota-t sena-d" id="fSenDif" hidden></div>'
+    +'<div class="nota-t" id="fEmp" hidden>Al guardar, la seña queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.</div>'
+    +'<div class="reg" id="fReg" hidden>'
+      +'<div class="reg-t"><b id="regT"></b><span class="reg-n" id="regN" hidden>Se registra al guardar el contrato</span><button type="button" class="lnk" id="regOtro" data-reg-otro hidden></button></div>'
+      // La seña: mismos tres campos que "Nuevo pago". La moneda va con el "Cómo" (en dólares solo hay efectivo).
+      +'<div id="regS" hidden>'
+        +'<div class="tres"><label class="campo">Monto<input id="fSen" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
+        +'<label class="campo">Cómo<select id="fSenComo"></select></label>'
+        +'<label class="campo">Fecha<input id="fSenF" type="date"></label></div>'
+        +'<div class="campo cot" id="cSenC" hidden><label for="fSenC">Cotización del dólar para la seña</label> <i id="fSenCI"></i>'
+          +'<div class="cot-f"><div class="modos" role="group" aria-label="De dónde sale la cotización de la seña"><button type="button" id="fSenCD" data-cot-modo="dia" aria-pressed="false">Dólar del día</button><button type="button" id="fSenCM" data-cot-modo="manual" aria-pressed="false">Manual</button></div>'
+          // Una cotización ya guardada abre diciendo lo que es (dueño, 10/12/2026: dos señas del 2/11 decían "Dólar del
+          // día · 1.565" y "· 1.575"; la segunda era el dólar del día en que se había cargado). "Manual", si se escribió
+          // a mano. "Dólar del día", si es la de su día: lo dice el servidor (cot_dia es el día de la seña) y queda fija
+          // en ese número (data-fija). Si no se sabe de qué día es (las guardadas antes de ese día no lo anotaban), lo
+          // decide el oficial de ese día cuando llega (data-ver, en pintarPagos): el mismo número es "Dólar del día";
+          // otro número es "Manual", y el botón de al lado ofrece el del día. El campo lo carga abrirSena(), con senaDe().
+          +'<input id="fSenC" inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
+        +'<div class="pista baja" id="fSenP" hidden></div>'
+        +'<div class="pista" id="fSenT" hidden></div>'
+        +'<div class="reg-b" id="regSB"><button type="button" class="btn chico pri" id="fSenOk" data-sena-ok>Registrar seña</button>'
+          +'<button type="button" class="btn chico" id="fSenNo" data-sena-cancelar hidden>Cancelar</button>'
+          +'<span class="reg-q" id="fSenQC" hidden><button type="button" class="lnk pel" id="fSenQ" data-sena-quitar>Quitar la seña</button><button type="button" class="lnk" id="fSenQN" data-sena-quitar-no hidden>No, dejarla</button></span></div>'
+      +'</div>'
+      // El pago: solo en un contrato ya guardado (se guarda en el momento, con su botón).
+      +(c?'<div id="regP" hidden>'
+        +'<div class="tres"><label class="campo">Monto<input id="pMonto" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
+        +'<label class="campo">Cómo<select id="pComo"><option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option><option value="punto_venta|ARS">Punto de venta</option></select></label>'
+        +'<label class="campo">Fecha<input id="pFecha" type="date" value="'+val(HOY)+'"></label></div>'
+        +'<label class="campo cot" id="cPagC" hidden><span id="pCotT">Cotización del dólar para este pago</span> <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
+        +'<div class="reg-b"><button type="button" class="btn chico pri" data-pago>Agregar pago</button></div>'
+      +'</div>':'')
+      +'<div class="m-err" id="regErr" hidden></div>'
+    +'</div>';
   h+='<h4>Obra</h4>'
     +'<div class="dos"><div class="campo">Factura'+opcHtml('factura',[['si','Sí'],['no','No'],['cf','Cons. final']],F.factura)+'</div>'
     +'<div class="campo">Muebles colocados'+opcHtml('muebles',[['si','Sí'],['no','No']],F.muebles)+'</div></div>'
@@ -1674,8 +1971,8 @@ function abrirFicha(id){
   h+='<div class="m-err" id="mErr" hidden></div><div class="m-pie"><div class="pista baja" id="fFechaP" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div></div>';
   abrirModal(h,false,true);
   pedirHistArch(c);
-  pintarPagos();
-  atarFecha(false);
+  if(F.reg==='sena')abrirSena();else pintarPagos();
+  atarFecha();
   crecerNota();
   pintarTel(false);
   pintarPres();
@@ -1688,25 +1985,173 @@ function abrirFicha(id){
     ver();
   }
 }
+// ===================== LA SEÑA SE REGISTRA, COMO UN PAGO (dueño, 10/12/2026) =====================
+// "Pensaba hacer de la seña algo que se guarda y se registra tipo el agregamiento de pago, no algo como que se pone y
+// se deja así. Por definición de seña es una sola y al principio, así que no agregaría el agregar otra seña: eso ya
+// le corresponde a nuevo pago."
+// Hasta ese día la seña eran tres campos de la ventana, que se guardaban con "Guardar" junto con todo lo demás, al
+// lado de los de "Nuevo pago", que sí tenían su botón. Ahora, en un contrato que ya existe:
+//   - la seña registrada es un renglón de "Cobros", el primero. F.sena la tiene como está guardada;
+//   - se registra en el recuadro de abajo, con su botón ("Registrar seña"), y se guarda en el momento, igual que un
+//     pago (contratos.php, accion "sena": la misma por la que llega la seña del tablero);
+//   - con la seña registrada el recuadro pasa a ser "Nuevo pago": no hay "otra seña";
+//   - se corrige con "Editar" (el mismo recuadro, con "Guardar seña" y "Cancelar"), y ahí mismo se quita.
+// En un contrato nuevo todavía no hay dónde guardarla: se escribe en el recuadro y queda registrada cuando el
+// contrato se guarda, con "Guardar".
+// Las reglas de la seña no cambiaron: su día marca el día del contrato, la cotización tiene sus dos caminos ("Dólar
+// del día", que es el oficial venta del día de la seña, y "Manual") y cómo se pagó sigue sin ser obligatorio.
+
+// La seña registrada, como la usa la ventana. modo: de dónde salió su cotización ('dia' o 'manual'); fija: el número
+// que tiene anotado como el de su día (lo dice el servidor: cot_dia es el día de la seña); ver: guardada sin decir de
+// qué día es (las de antes del 10/12/2026): lo decide el oficial de ese día cuando el recuadro se abre. auto: la
+// cotización la tomó esta ventana sola, porque la cuenta la necesita (pintarPagos); todavía no está guardada.
+function senaDe(s){
+  if(!s||!(+s.monto>0))return null;
+  const cot=+s.cotizacion>0?+s.cotizacion:0,fecha=String(s.fecha||'');
+  const o={monto:+s.monto,moneda:s.moneda==='USD'?'USD':'ARS',fecha:fecha,medio:MEDIO[s.medio]?s.medio:'',cotizacion:cot,modo:'',fija:0,ver:false,auto:false};
+  if(cot){
+    if(s.cot_auto===false)o.modo='manual';
+    else if(s.cot_auto===true&&s.cot_dia&&s.cot_dia===fecha){o.modo='dia';o.fija=cot;}
+    else o.ver=true;
+  }
+  return o;
+}
+// Qué formulario muestra el recuadro: la seña mientras el contrato no tiene ningún cobro; después, "Nuevo pago".
+const regInicial=()=>F.id&&(F.sena||F.pagos.length)?'pago':'sena';
+// Lo que una seña le pide a la cuenta: de qué total se descuenta (aplica) y si necesita la cotización, porque se
+// cobró en una moneda y el contrato está en la otra (cruza) o porque pasa del total de su moneda y el contrato tiene
+// también total en la otra (pasa): lo que sobra se descuenta de esa.
+function senaPide(s,tot){
+  const m=s.moneda==='USD'?'USD':'ARS',ap=destino(m,tot,tot),cruza=s.monto>0&&ap!==m,pasa=s.monto>0&&!cruza&&pasaDeSuMoneda(s.monto,m,tot,tot);
+  return {aplica:ap,cruza:cruza,pasa:pasa,cambio:cruza||pasa};
+}
+// El "Cómo" del recuadro de la seña dice dos cosas, igual que el de "Nuevo pago": el medio y la moneda.
+function senaComo(){const p=($('fSenComo')?$('fSenComo').value:'').split('|');return {medio:p[0]||'',moneda:p[1]==='USD'?'USD':'ARS'};}
+// La seña como está escrita en el recuadro (null si no tiene monto, o si el recuadro está en otra cosa).
+function senaBorrador(){
+  if(!F||F.reg!=='sena'||!$('fSen'))return null;
+  const monto=num($('fSen').value);
+  if(!(monto>0))return null;
+  const como=senaComo(),c=$('fSenC');
+  return {monto:monto,moneda:como.moneda,fecha:$('fSenF').value,medio:como.medio,cotizacion:num(c.value),modo:c.dataset.modo||'',fija:+c.dataset.fija||0,ver:!!c.dataset.ver,auto:false};
+}
+// La seña que cuenta en la ventana y la que viaja con "Guardar": la registrada. En un contrato nuevo, la escrita.
+const senaVale=()=>F?(F.id?F.sena:senaBorrador()):null;
+// Abre el recuadro de la seña: vacío, para registrarla, o con la seña registrada, para corregirla ("Editar").
+function abrirSena(){
+  const s=F.id?F.sena:null,c=$('fSenC'),sel=$('fSenComo');
+  F.reg='sena';F.senaTocada=false;F.senaEdTocada=false;F.senaFTocada=false;F.senaQuitar=false;
+  // "Cómo": los cuatro de "Nuevo pago". Arriba, sin elegir: en una seña nueva dice "Elegir…" (no es obligatorio: la que
+  // queda así figura "falta cómo se pagó"); en una registrada que no lo tiene anotado, queda como está.
+  sel.innerHTML=(s&&s.medio?'':'<option value="|'+(s?s.moneda:'ARS')+'">'+(s?(s.moneda==='USD'?'Dólares · sin anotar':'Sin anotar'):'Elegir…')+'</option>')
+    +'<option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option><option value="punto_venta|ARS">Punto de venta</option>';
+  sel.value=(s?s.medio:'')+'|'+(s?s.moneda:'ARS');
+  $('fSen').value=s?enCampo(s.monto):'';
+  // el día: el de la seña registrada. Una que se carga ahora en un contrato que ya existía es de hoy; en un contrato
+  // nuevo es del día del contrato (son el mismo) y lo sigue mientras no se le escriba otro.
+  $('fSenF').value=s?s.fecha:(F.id?HOY:($('fFecha').value||HOY));
+  c.value=s&&s.cotizacion?enCampo(s.cotizacion):'';
+  c.dataset.modo='';delete c.dataset.fija;delete c.dataset.ver;
+  if(s&&s.cotizacion){
+    if(s.ver)c.dataset.ver='1';
+    else{c.dataset.modo=s.modo;if(s.modo==='dia'&&s.fija)c.dataset.fija=String(s.fija);}
+  }
+  // el día y el "Dólar del día" con los que abre: si le cambian el día y vuelve, vuelve ese número (senaCambioDia)
+  F.senaAbre=s&&s.modo==='dia'&&s.fija?{fecha:s.fecha,fija:String(s.fija)}:null;
+  regError('');
+  pintarPagos();
+}
+// "Cancelar": la seña queda como estaba registrada y el recuadro vuelve a "Nuevo pago".
+function cerrarSena(){F.reg=regInicial();F.senaTocada=false;F.senaEdTocada=false;F.senaQuitar=false;regError('');pintarPagos();}
+// "Registrar seña" y "Guardar seña": la seña del recuadro pasa a ser la del contrato, en el momento.
+async function registrarSena(){
+  const g=id=>$(id).value.trim(),tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))};
+  const como=senaComo(),monto=num(g('fSen')),fecha=g('fSenF'),campo=$('fSenC'),pesos=como.moneda!=='USD';
+  if(!(monto>0))throw new Error('Cargá el monto de la seña.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha))throw new Error('Poné la fecha de la seña.');
+  const pide=senaPide({monto:monto,moneda:como.moneda},tot),cot=pide.cambio||!pesos?num(campo.value):0;
+  if(pide.cambio&&!cot)throw new Error(senaFaltaCot(pide,como.moneda));
+  const c=CONTRATOS.find(x=>x.id===F.id);
+  if(!c)throw new Error('Ese contrato ya no está. Actualizá la página.');
+  // De qué total se descuenta, para el servidor: se mira con los totales como están GUARDADOS, no con los escritos en
+  // esta ventana, que todavía no se guardaron (si la ventana se cierra con "Cancelar", la seña queda bien contra el
+  // contrato que quedó). Cuando el contrato se guarda viaja de nuevo, con los totales nuevos (datosForm).
+  const guard={USD:+c.total_usd||0,ARS:+c.total_ars||0};
+  let ap=destino(como.moneda,guard,guard);
+  if(ap!==como.moneda&&!cot)ap=como.moneda;
+  // aplica viaja siempre: sin él, el servidor conserva la cotización que la seña tenía (es el camino del tablero).
+  const cuerpo={accion:'sena',id:F.id,monto:monto,moneda:como.moneda,fecha:fecha,medio:como.medio,aplica:ap,cotizacion:cot||''};
+  // de dónde salió la cotización: se guarda con ella. Si todavía no se sabe qué es la guardada (se está pidiendo el
+  // dólar de su día), no se dice: el servidor conserva lo que tenía anotado.
+  if(cot&&!campo.dataset.ver)cuerpo.cot_modo=campo.dataset.modo==='dia'?'dia':'manual';
+  const era=!!F.sena;
+  await pedir(API,cuerpo);
+  await trasSena(era?'Seña guardada.':'Seña registrada.',{monto:monto,moneda:como.moneda,fecha:fecha});
+}
+async function quitarSena(){
+  await pedir(API,{accion:'sena',id:F.id,monto:0,aplica:'ARS'});
+  await trasSena('Seña quitada.',null);
+}
+const senaFaltaCot=(pide,moneda)=>{
+  const pesos=moneda!=='USD';
+  return pide.pasa
+    ?'Poné la cotización del dólar de la seña: pasa del total en '+(pesos?'pesos':'dólares')+' y lo que sobra se descuenta de los '+(pesos?'dólares':'pesos')+'.'
+    :'Poné la cotización del dólar de la seña: se cobró en '+(pesos?'pesos':'dólares')+' y el contrato está en '+(pesos?'dólares':'pesos')+'.';
+};
+// Después de registrar, corregir o quitar la seña: la ventana sigue abierta y se pone al día con lo que guardó el
+// servidor (la seña, la fecha del contrato, que es la de la seña, y el dólar del contrato). s: la seña que se
+// guardó (null si se quitó).
+async function trasSena(msj,s){
+  const id=F.id,fa=F.fechaAntes,key=F.key;
+  let aviso='';
+  // La ficha está en Por medir y no tiene la seña: queda tildada también allá ("Trajo la seña"), con su día.
+  if(s&&F.empujarSena&&key){
+    const p=key.split('-');
+    try{await pedir(API_T,{cliente_nro:p[0],sub:+p[1],accion:'check',clave:'sena',valor:true,monto:s.monto,moneda:s.moneda,fecha:s.fecha,solo_si_vacia:true});F.empujarSena=false;}
+    catch(e){aviso=' No se pudo tildar en el tablero: '+e.message;}
+  }
+  // la planilla de atrás sigue al contrato, que pasó al mes de su seña (como al guardar)
+  if(s&&!EN_MARCO&&!llano(q).trim()&&/^\d{4}-\d{2}/.test(s.fecha))mes=s.fecha.slice(0,7);
+  await cargar();
+  if(!F||F.id!==id)return;
+  if(!$('err').hidden)throw new Error('Quedó guardado, pero no se pudo volver a leer el contrato. Cerrá la ventana y abrilo de nuevo.');
+  const c=CONTRATOS.find(x=>x.id===id);
+  if(!c){cerrarModal();return;}
+  F.sena=senaDe(c.sena);F.pagos=(c.pagos||[]).slice();
+  F.dolarCto=+(c.dolar||0);F.dolarCtoDia=c.sena?String(c.sena.fecha||''):'';
+  const paso=!!F.sena&&!!fa&&c.fecha!==fa;
+  if(F.sena){F.fechaAntes=String(c.fecha||'');$('fFecha').value=c.fecha;}
+  if($('mSub'))$('mSub').innerHTML=subCab(c);
+  F.senaTocada=false;F.senaEdTocada=false;F.senaQuitar=false;
+  F.reg=regInicial();
+  if(F.reg==='sena')abrirSena();else pintarPagos();
+  atarFecha();
+  toast(msj+(paso?' El contrato pasó al '+fch(c.fecha)+', el día de la seña.':'')+aviso);
+}
 // EL DÍA DE LA SEÑA ES EL QUE MARCA EL DÍA DEL CONTRATO (dueño, 9/12/2026). Con seña, "Fecha del contrato" no se
-// escribe: muestra la de la seña y la sigue; para cambiarla se cambia "Fecha de la seña". Sin seña se pone a mano,
+// escribe: muestra la de la seña y la sigue; para cambiarla se cambia el día de la seña. Sin seña se pone a mano,
 // como siempre. La regla la aplica el servidor (bs_contrato_fecha_de_sena); acá se ve antes de guardar.
-//   - Al escribir el monto de una seña que no tenía día: en un contrato nuevo es del día del contrato (son el
-//     mismo); en uno que ya existía es de hoy, que es cuando se la está cargando.
+//   - En un contrato nuevo la seña es del día del contrato (son el mismo). En uno que ya existía, la seña que se
+//     registra es de hoy, que es cuando se la está cargando (abrirSena); la fecha del contrato cambia recién cuando
+//     la seña se registra, y el recuadro lo avisa antes (pintarPagos).
 //   - Un contrato ya cargado con las dos fechas distintas no se movió solo: al abrirlo acá se avisa, en ámbar y
 //     en el pie de la ventana (arriba de "Guardar", que es quien lo va a hacer), que al guardar pasa al día de la
-//     seña, y que si la seña fue otro día se corrige esa. El mismo aviso sale si acá se le cambia el día a la seña.
+//     seña, y que si la seña fue otro día se corrige esa.
 function atarFecha(porMonto){
   const f=$('fFecha'),sf=$('fSenF');
   if(!F||!f||!sf)return;
-  const con=num($('fSen').value)>0;
-  if(con&&porMonto&&!sf.value)sf.value=F.id?HOY:(f.value||HOY);
-  if(con&&sf.value)f.value=sf.value;
+  let con=!!F.sena,dia=con?F.sena.fecha:'';
+  if(!F.id){ // contrato nuevo: la seña es la que está escrita
+    con=num($('fSen').value)>0;
+    if(con&&porMonto&&!sf.value)sf.value=f.value||HOY;
+    dia=con?sf.value:'';
+  }
+  if(con&&dia)f.value=dia;
   f.readOnly=con;
   $('fFechaI').hidden=!con;
   const a=F.fechaAntes,cambia=con&&!!a&&!!f.value&&f.value!==a,p=$('fFechaP');
   p.hidden=!cambia;
-  if(cambia)p.textContent='Al guardar, el contrato pasa del '+fch(a)+' al '+fch(f.value)+', que es el día de la seña. Si la seña fue otro día, cambiá "Fecha de la seña".';
+  if(cambia)p.textContent='Al guardar, el contrato pasa del '+fch(a)+' al '+fch(f.value)+', que es el día de la seña. Si la seña fue otro día, corregila con "Editar".';
 }
 // El plazo de entrega de la ficha, también desde el contrato (dueño, 9/12/2026: "tanto en calendario como ficha
 // relación de contrato debo poder definir el plazo de entrega, sincronizado con el tablero"). No es un dato del
@@ -1733,22 +2178,23 @@ function plazoCampo(k){
 }
 function datosForm(){
   const g=id=>$(id)?$(id).value.trim():'';
-  // La seña: a qué total va y si lleva cotización. La lleva si se cobró en una moneda y el contrato está en la otra,
-  // o si pasa del total de su moneda y el contrato tiene también total en la otra (lo que sobra se descuenta de esa).
-  // Y una seña en dólares la puede llevar siempre, si se la escriben (dueño, 8/12/2026: "si la seña es en dólares
-  // debería poder añadir la cotización del dólar"): queda anotada con la seña.
-  const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},sm=g('fSenM')||'ARS',sen=num(g('fSen')),ap=destino(sm,tot,tot);
-  const senaPasa=sen>0&&ap===sm&&pasaDeSuMoneda(sen,sm,tot,tot);
+  // LA SEÑA QUE VIAJA CON "GUARDAR" es la registrada (senaVale): lo que esté escrito en el recuadro y no se registró
+  // no viaja. En un contrato nuevo, que todavía no tiene dónde registrarla, viaja la escrita.
+  // A qué total va y si lleva cotización: la lleva si se cobró en una moneda y el contrato está en la otra, o si pasa
+  // del total de su moneda y el contrato tiene también total en la otra (lo que sobra se descuenta de esa). Y una
+  // seña en dólares la puede llevar siempre (dueño, 8/12/2026: "si la seña es en dólares debería poder añadir la
+  // cotización del dólar"): queda anotada con la seña.
+  const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},sn=senaVale(),pide=senaPide(sn||{monto:0,moneda:'ARS'},tot);
   const o={nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
-    contrato:F.contrato||'',material:g('fMat'),medidas:g('fMed'),total_usd:num(g('fTotU')),total_ars:num(g('fTotA')),
-    sena_monto:num(g('fSen')),sena_moneda:g('fSenM')||'ARS',sena_fecha:g('fSenF'),sena_medio:sen>0?(F.senaMedio||''):'',
-    sena_aplica:ap,sena_cotizacion:sen>0&&(ap!==sm||senaPasa||sm==='USD')?(num(g('fSenC'))||''):'',
-    sena_cot_modo:$('fSenC')&&$('fSenC').dataset.modo==='dia'?'dia':'manual', // de dónde salió la cotización: se guarda con ella
+    contrato:F.contrato||'',material:g('fMat'),medidas:g('fMed'),total_usd:tot.USD,total_ars:tot.ARS,
+    sena_monto:sn?sn.monto:0,sena_moneda:sn?sn.moneda:'ARS',sena_fecha:sn?sn.fecha:'',sena_medio:sn?sn.medio:'',
+    sena_aplica:pide.aplica,sena_cotizacion:sn&&(pide.cambio||sn.moneda==='USD')?(sn.cotizacion||''):'',
+    sena_cot_modo:sn&&sn.modo==='dia'?'dia':'manual', // de dónde salió la cotización: se guarda con ella
     factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
-  // Si todavía no se sabe qué es la cotización guardada (se está pidiendo el dólar de su día), no se dice de dónde
-  // salió: el servidor conserva lo que tenía anotado.
-  if($('fSenC')&&$('fSenC').dataset.ver)delete o.sena_cot_modo;
+  // Si todavía no se sabe qué es la cotización guardada (no se abrió el recuadro, o se está pidiendo el dólar de su
+  // día), no se dice de dónde salió: el servidor conserva lo que tenía anotado.
+  if(sn&&sn.ver)delete o.sena_cot_modo;
   return o;
 }
 // El presupuesto del contrato. Tres casos: vacío (no pasa nada), con N° (queda enlazado con
@@ -1812,75 +2258,105 @@ function pintarTel(acomodar){
 }
 // La caja de notas crece con lo que se escribe (hasta un tope, después se desplaza por dentro).
 function crecerNota(){const t=$('fNota');if(!t)return;t.style.height='auto';t.style.height=Math.min(320,Math.max(104,t.scrollHeight+2))+'px';}
-// Pagos y saldo de la ventana: se recalculan con lo que está escrito, sin guardar.
+// La plata de la ventana: la cuenta, los cobros registrados y el recuadro para registrar. Se recalcula con lo que
+// está escrito, sin guardar.
 function pintarPagos(){
-  if(!F)return;
-  const d=datosForm(),p={USD:0,ARS:0},r=x=>Math.round(x*100)/100;
-  const tot={USD:d.total_usd,ARS:d.total_ars},enLetras=m=>m==='USD'?'dólares':'pesos',otraDe=m=>m==='USD'?'ARS':'USD';
-  const junto=(n,m)=>plata(n,m).replace(' ','\u00a0'); // un monto no se parte entre dos renglones ("USD" arriba y el número abajo)
-  // La seña pide la cotización en dos casos: si se cobró en una moneda y el contrato está en la otra (cruza), o si
-  // pasa del total de su moneda y el contrato tiene también total en la otra (pasa): lo que sobra se descuenta de esa.
-  const sm=d.sena_moneda==='USD'?'USD':'ARS',cruza=d.sena_monto>0&&d.sena_aplica!==sm,pasaS=d.sena_monto>0&&!cruza&&pasaDeSuMoneda(d.sena_monto,sm,tot,tot),conCambio=cruza||pasaS;
+  if(!F||!$('fReg'))return; // la ventana del contrato puede tener otra encima (una confirmación)
+  const g=id=>$(id)?$(id).value.trim():'';
+  const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},p={USD:0,ARS:0},r=x=>Math.round(x*100)/100;
+  const enLetras=m=>m==='USD'?'dólares':'pesos',otraDe=m=>m==='USD'?'ARS':'USD';
+  const junto=(n,m)=>plata(n,m).replace(' ',' '); // un monto no se parte entre dos renglones ("USD" arriba y el número abajo)
+  const nuevo=!F.id,S=nuevo?null:F.sena,reg=F.reg;
+
+  // 1. LA SEÑA REGISTRADA. Si la cuenta necesita su cotización y no la tiene anotada, toma el dólar de su día, que es
+  // el que viene por defecto (dueño, 9/12/2026: "debe estar seleccionado como default el dólar automático del día en
+  // la seña"): queda guardado con "Guardar" y, hasta entonces, se dice debajo de los cobros. Pasa con los totales que
+  // se cambian en esta ventana y con los contratos que venían "sin cotización". Si de ese día no hay dato del
+  // oficial, no se inventa: sigue "sin cotización" y se escribe a mano, con "Editar". Si deja de hacer falta, se va.
+  let pideS=null,faltaS=false;
+  if(S){
+    pideS=senaPide(S,tot);
+    if(pideS.cambio&&!S.cotizacion){
+      const dd=dolarDe(S.fecha||g('fFecha')||HOY);
+      if(dd>0){S.cotizacion=dd;S.modo='dia';S.fija=0;S.ver=false;S.auto=true;}
+      else faltaS=dd===0;
+    }else if(S.auto&&!pideS.cambio){S.cotizacion=0;S.modo='';S.auto=false;}
+  }
+
+  // 2. EL RECUADRO DE LA SEÑA (lo que se está escribiendo). La seña pide la cotización en dos casos: si se cobró en
+  // una moneda y el contrato está en la otra (cruza), o si pasa del total de su moneda y el contrato tiene también
+  // total en la otra (pasa): lo que sobra se descuenta de esa.
   // Con la seña en dólares la cotización se puede anotar siempre (dueño, 8/12/2026: "si la seña es en dólares
   // debería poder añadir la cotización del dólar"). Y tiene dos caminos ("debo tener 2: tomar día automático,
-  // cotización dólar manual"): "Dólar del día" pone el de hoy, el mismo que usa la calculadora; "Manual" es el que
-  // escribe la persona. El modo va en el campo (data-modo: dia o manual). Se guarda el número, no el modo.
-  //   - El del día se toma solo cuando la cuenta lo necesita (como siempre) o cuando en esta ventana se está
-  //     cargando o cambiando una seña en dólares. A una seña en dólares ya guardada sin cotización no se le pone
-  //     nada solo: quedaría anotado el dólar de hoy en una seña de otro día sin que nadie lo eligiera.
+  // cotización dólar manual"): "Dólar del día" pone el oficial venta del día de la seña; "Manual" es el que escribe
+  // la persona. El modo va en el campo (data-modo: dia o manual) y se guarda con el número.
   //   - Escribir en el campo pasa a Manual. Manual y vacío es "sin cotización" (si la cuenta la necesita, no guarda).
-  // Cómo se pagó la seña: el renglón está cuando hay seña. En dólares solo existe el efectivo: los otros dos se apagan
-  // y, si uno estaba marcado, se desmarca.
-  if($('cSenComo')){
-    $('cSenComo').hidden=!(d.sena_monto>0);
-    if(sm==='USD'&&F.senaMedio&&F.senaMedio!=='efectivo')F.senaMedio='';
-    $('cSenComo').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===F.senaMedio;b.disabled=sm==='USD'&&b.dataset.v!=='efectivo';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  let B=null;
+  const campoC=$('fSenC');
+  if(reg==='sena'){
+    const sm=senaComo().moneda,montoB=num(g('fSen')),pideB=senaPide({monto:montoB,moneda:sm},tot),conCambio=pideB.cambio,pasaS=pideB.pasa,cruza=pideB.cruza;
+    const opcS=montoB>0&&sm==='USD'&&!conCambio,seVe=conCambio||opcS;
+    $('cSenC').hidden=!seVe;
+    if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';delete campoC.dataset.fija;} // el que se tomó solo se va con el campo
+    // EL DÓLAR DEL DÍA ES EL DEL DÍA DE LA SEÑA (dueño, 10/12/2026), no el del día en que se carga: el oficial venta de
+    // la fecha que dice el recuadro. dd: ese número; 0 si de ese día no hay dato; null si se está pidiendo.
+    const fechaS=fechaSena(),dd=seVe?dolarDe(fechaS):0;
+    // Una cotización guardada que no dice de qué día es: es "Dólar del día" si es el oficial de ese día y, si no,
+    // "Manual". Mientras no se sabe, ninguno de los dos botones queda marcado.
+    if(campoC.dataset.ver&&seVe&&dd!==null){
+      if(dd>0&&Math.abs(dd-num(campoC.value))<0.5){campoC.dataset.modo='dia';campoC.dataset.fija=String(num(campoC.value));F.senaAbre={fecha:fechaS,fija:campoC.dataset.fija};}
+      else campoC.dataset.modo='manual';
+      delete campoC.dataset.ver;
+    }
+    // "Dólar del día" viene elegido por defecto (dueño, 9/12/2026: "debe estar seleccionado como default el dólar
+    // automático del día en la seña"): cuando la cuenta lo necesita, cuando en esta ventana se carga o se cambia la
+    // seña, y cuando la seña es de hoy. A una seña de otro día que no tiene cotización y no la necesita no se le
+    // agrega nada sola.
+    const senaHoy=fechaS===HOY;
+    if(seVe&&!campoC.dataset.modo&&!campoC.dataset.ver&&!campoC.value&&dd>0&&(conCambio||F.senaTocada||senaHoy))campoC.dataset.modo='dia';
+    // De un día sin dato no hay "Dólar del día": queda sin elegir y la cotización se escribe a mano.
+    if(campoC.dataset.modo==='dia'&&!campoC.dataset.fija&&dd===0){campoC.dataset.modo='';campoC.value='';}
+    // El número de "Dólar del día": el que la seña ya tiene anotado como el de su día (fija) o el oficial de ese día.
+    const delDia=+campoC.dataset.fija||(dd>0?dd:0);
+    if(campoC.dataset.modo==='dia')campoC.value=delDia?enCampo(delDia):'';
+    $('fSenCD').textContent='Dólar del día'+(delDia?' · '+enCampo(delDia):'');$('fSenCD').disabled=!delDia;
+    [['fSenCD','dia'],['fSenCM','manual']].forEach(([id,m])=>{const on=campoC.dataset.modo===m;$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on);});
+    B=montoB>0?{monto:montoB,moneda:sm,aplica:pideB.aplica,cotizacion:seVe?num(campoC.value):0}:null;
+    const dS=B?repartir(tot,[B].concat(F.pagos)).det[0]:null;
+    $('fSenCI').textContent=!B?'':opcS
+      ?(B.cotizacion>0?'· '+junto(B.monto,'USD')+' = '+junto(aOtra(B.monto,'USD',B.cotizacion),'ARS')+'. Queda anotada con la seña':'· opcional: a cuánto se tomó el dólar')
+      :pasaS
+      ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
+      :(cruza&&B.cotizacion?'· '+plata(B.monto,sm)+' = '+plata(aOtra(B.monto,sm,B.cotizacion),B.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
+    // Si la cuenta necesita la cotización y de ese día no hay dato del oficial, se dice: va a mano (no se usa el de otro día).
+    if(conCambio&&dd===0&&!num(campoC.value))$('fSenCI').textContent+=(fechaS>HOY?' · el '+fch(fechaS)+' todavía no llegó':' · del '+fch(fechaS)+' no hay dato del oficial')+': escribila a mano';
+    // Lo que va a pasar al tocar el botón, dicho antes: el contrato toma el día de la seña (la regla la aplica el
+    // servidor al guardarla) y, si la ficha está en Por medir sin su seña, queda tildada también allá.
+    const fB=g('fSenF'),mueve=!nuevo&&montoB>0&&!!F.fechaAntes&&/^\d{4}-\d{2}-\d{2}$/.test(fB)&&fB!==F.fechaAntes;
+    $('fSenP').hidden=!mueve;
+    if(mueve)$('fSenP').textContent='Al '+(S?'guardar':'registrar')+' la seña, el contrato pasa del '+fch(F.fechaAntes)+' al '+fch(fB)+', que es el día de la seña.';
+    const emp=!nuevo&&!S&&F.empujarSena;
+    $('fSenT').hidden=!emp;
+    if(emp)$('fSenT').textContent='Al registrarla queda tildada también en el tablero ("Trajo la seña"), que hoy no la tiene.';
   }
-  const opcS=d.sena_monto>0&&sm==='USD'&&!conCambio,campoC=$('fSenC'),seVe=conCambio||opcS;
-  $('cSenC').hidden=!seVe;
-  if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';delete campoC.dataset.fija;} // el que se tomó solo se va con el campo
-  // EL DÓLAR DEL DÍA ES EL DEL DÍA DE LA SEÑA (dueño, 10/12/2026), no el del día en que se carga: el oficial venta de
-  // la fecha que dice "Fecha de la seña". dd: ese número; 0 si de ese día no hay dato; null si se está pidiendo.
-  const fechaS=fechaSena(),dd=seVe?dolarDe(fechaS):0;
-  // Una cotización guardada que no dice de qué día es: es "Dólar del día" si es el oficial de ese día y, si no,
-  // "Manual". Mientras no se sabe, ninguno de los dos botones queda marcado.
-  if(campoC.dataset.ver&&seVe&&dd!==null){
-    if(dd>0&&Math.abs(dd-num(campoC.value))<0.5){campoC.dataset.modo='dia';campoC.dataset.fija=String(num(campoC.value));F.senaAbre={fecha:fechaS,fija:campoC.dataset.fija};}
-    else campoC.dataset.modo='manual';
-    delete campoC.dataset.ver;
-  }
-  // "Dólar del día" viene elegido por defecto (dueño, 9/12/2026: "debe estar seleccionado como default el dólar
-  // automático del día en la seña"): cuando la cuenta lo necesita, cuando en esta ventana se carga o se cambia la
-  // seña, y cuando la seña es de hoy. A una seña de otro día que no tiene cotización y no la necesita no se le
-  // agrega nada sola.
-  const senaHoy=fechaS===HOY;
-  if(seVe&&!campoC.dataset.modo&&!campoC.dataset.ver&&!campoC.value&&dd>0&&(conCambio||F.senaTocada||senaHoy))campoC.dataset.modo='dia';
-  // De un día sin dato no hay "Dólar del día": queda sin elegir y la cotización se escribe a mano.
-  if(campoC.dataset.modo==='dia'&&!campoC.dataset.fija&&dd===0){campoC.dataset.modo='';campoC.value='';}
-  // El número de "Dólar del día": el que la seña ya tiene anotado como el de su día (fija) o el oficial de ese día.
-  const delDia=+campoC.dataset.fija||(dd>0?dd:0);
-  if(campoC.dataset.modo==='dia')campoC.value=delDia?enCampo(delDia):'';
-  $('fSenCD').textContent='Dólar del día'+(delDia?' · '+enCampo(delDia):'');$('fSenCD').disabled=!delDia;
-  [['fSenCD','dia'],['fSenCM','manual']].forEach(([id,m])=>{const on=campoC.dataset.modo===m;$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on);});
-  const sena=d.sena_monto?{monto:d.sena_monto,moneda:sm,aplica:d.sena_aplica,cotizacion:conCambio||opcS?num(campoC.value):0}:null;
-  const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros),dS=sena?rep.det[0]:null;
-  $('fSenCI').textContent=opcS
-    ?(sena.cotizacion>0?'· '+junto(sena.monto,'USD')+' = '+junto(aOtra(sena.monto,'USD',sena.cotizacion),'ARS')+'. Queda anotada con la seña':'· opcional: a cuánto se tomó el dólar')
-    :pasaS
-    ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
-    :(sena&&cruza&&sena.cotizacion?'· '+plata(sena.monto,sm)+' = '+plata(aOtra(sena.monto,sm,sena.cotizacion),sena.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
-  // Si la cuenta necesita la cotización y de ese día no hay dato del oficial, se dice: va a mano (no se usa el de otro día).
-  if(conCambio&&dd===0&&!num(campoC.value))$('fSenCI').textContent+=(fechaS>HOY?' · el '+fch(fechaS)+' todavía no llegó':' · del '+fch(fechaS)+' no hay dato del oficial')+': escribila a mano';
+
+  // 3. LA CUENTA. Con la seña registrada; en un contrato nuevo, con la que está escrita. La que se está escribiendo en
+  // un contrato que ya existe no cuenta hasta que se registra, igual que el pago que todavía no se agregó.
+  const sena=nuevo?B:(S?{monto:S.monto,moneda:S.moneda,aplica:pideS.aplica,cotizacion:pideS.cambio||S.moneda==='USD'?S.cotizacion:0}:null);
+  const fechaS=nuevo?fechaSena():(S?(S.fecha||g('fFecha')||HOY):'');
+  const cobros=(sena?[sena]:[]).concat(F.pagos),rep=repartir(tot,cobros);
   cobros.forEach(x=>{p[x.moneda]+=x.monto;});
   const sal={USD:r(rep.falta.USD),ARS:r(rep.falta.ARS)},s=saldoTxt({tot:tot,sal:sal});
-  const pon=(id,l,cls)=>{$(id).className=l.length?cls:'nada';$(id).innerHTML=l.length?l.map(esc).join('<br>'):'—';};
+  const pon=(id,l,cls)=>{$(id).className=l.length?cls:'nada';$(id).innerHTML=l.length?l.map(pieza).join('<br>'):'—';};
   pon('rTot',partes(tot),'');pon('rCob',partes({USD:r(p.USD),ARS:r(p.ARS)}),'');
-  $('rSal').className=s.cls;$('rSal').innerHTML=s.l.map(esc).join('<br>');
+  $('rSal').className=s.cls;$('rSal').innerHTML=s.l.map(pieza).join('<br>');
+  resAjustar();
   // El renglón "La seña es el 34% del total. Lo habitual: 50%, o 75% si no hay muebles" ya no está (dueño, 10/12/2026:
   // "quitamos estos mensajes de la seña; no nos interesa, la seña es la seña. Lo que sí marcamos como siempre cuando
-  // hay discrepancia"). El aviso de la seña que no coincide con el tablero sigue (senaDif).
-  // el pago nuevo: ¿hace falta cotización?
-  if($('pComo')){
+  // hay discrepancia"). El aviso de la seña que no coincide con el tablero sigue (senaDif, más abajo).
+
+  // 4. EL PAGO NUEVO: ¿hace falta cotización?
+  if($('pComo')&&reg==='pago'){
     // Igual que la seña: pide la cotización si entra en una moneda y se descuenta de la otra (cruza), o si pasa de lo
     // que falta en su moneda mientras se debe la otra (pasa). Ahí "aplica" sigue siendo su moneda: el reparto lo hace
     // repartir() con la cotización.
@@ -1891,11 +2367,11 @@ function pintarPagos(){
     // no: todo toma el dólar de la fecha de la seña. En contrato donde aplica, por supuesto". Y después: "ya no se
     // pide cotización del dólar para ese pago, sino que ya el dólar que se guardó cuando se puso la seña y su fecha,
     // ese es el dólar de cotización del contrato").
-    // dc: ese dólar. Es la cotización que la seña tiene puesta en esta ventana; si no tiene (una seña en pesos no la
-    // necesita), el que el servidor tiene para el contrato mientras la seña siga siendo del mismo día, o el oficial
-    // venta de ese día. Con dc el campo no aparece: se dice a cuánto va, y el servidor guarda el pago con el dólar
-    // del contrato mande lo que mande la página (contratos.php, "pago"). Sin dc (el contrato no tiene seña, o de su
-    // día no hay dato) la cotización se escribe, como antes; sin seña se propone la del día del pago.
+    // dc: ese dólar. Es la cotización que la seña tiene anotada; si no tiene (una seña en pesos no la necesita), el
+    // que el servidor tiene para el contrato mientras la seña siga siendo del mismo día, o el oficial venta de ese
+    // día. Con dc el campo no aparece: se dice a cuánto va, y el servidor guarda el pago con el dólar del contrato
+    // mande lo que mande la página (contratos.php, "pago"). Sin dc (el contrato no tiene seña, o de su día no hay
+    // dato) la cotización se escribe, como antes; sin seña se propone la del día del pago.
     const pC=$('pCot');
     const dc=sena?(sena.cotizacion>0?sena.cotizacion:(F.dolarCto>0&&fechaS===F.dolarCtoDia?F.dolarCto:dolarDe(fechaS))):0;
     const alCto=cc&&dc>0,esperando=cc&&!!sena&&dc===null;
@@ -1916,21 +2392,79 @@ function pintarPagos(){
       $('pCotI').textContent=deDonde+(dP&&dP.pasa>0.004?'· '+junto(dP.pasa,pm)+' pasan de lo que falta en '+enLetras(pm)+' y se descuentan de los '+enLetras(otraDe(pm))+': '+junto(dP.en,otraDe(pm)):'· pasa de lo que falta en '+enLetras(pm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(pm)));
     }else $('pCotI').textContent=deDonde+(cc&&pmon&&pc?'· '+plata(pmon,pm)+' = '+plata(aOtra(pmon,pm,pc),dst):'· '+(pm==='USD'?'entra en dólares y se descuenta de los pesos':'entra en pesos y se descuenta de los dólares'));
   }
+
+  // 5. COBROS: lo que ya está registrado, un renglón por cobro, con la seña primero. En un contrato nuevo todavía no
+  // hay nada registrado y la lista no se muestra.
   const d0=sena?1:0; // en rep.det la seña va primero
-  if($('fPagos'))$('fPagos').innerHTML='<div class="pagos">'+(F.pagos.length?F.pagos.map((x,i)=>'<div class="pago"><span class="q"><b>'+esc(fch(x.fecha))+'</b> · '+(MEDIO[x.medio]||'Cobro')+esc(cambioTxt(x,rep.det[d0+i]))+(x.nota?' · '+esc(x.nota):'')+'</span><span class="m">'+plata(x.monto,x.moneda)+'</span><button type="button" data-borrar-pago="'+esc(x.id)+'"  aria-label="Borrar este pago">×</button></div>').join(''):'<div class="nada">Sin pagos cargados, aparte de la seña.</div>')+'</div>'
-    // Un pago ya cargado no tiene dónde ponerle la cotización: se dice cómo resolverlo (al cargarlo de nuevo, la pide).
-    +(F.pagos.some((x,i)=>rep.det[d0+i].sin)?'<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, borralo y cargalo de nuevo: al cargarlo va con el dólar del contrato.</div>':'');
+  let h='';
+  if(!nuevo){
+    // "cuando" es el día y "det" lo demás (cómo se pagó, la cotización, la nota). Van en cajas aparte porque en el
+    // celular no entran en un renglón: ahí el día va arriba y el detalle abajo, sin un "·" colgando al final.
+    const fila=(tp,cuando,det,m,ac)=>'<div class="pago"><span class="tp">'+tp+'</span><span class="q"><b>'+cuando+'</b><span class="sep"> · </span><span class="det">'+det+'</span></span><span class="m">'+m+'</span><span class="ac">'+ac+'</span></div>';
+    const filas=[];
+    // la seña que no tiene anotado cómo se pagó lo dice, en ámbar: es lo mismo que marca Control ("Falta cómo se pagó")
+    if(S)filas.push(fila('Seña',esc(fch(S.fecha)),(S.medio?MEDIO[S.medio]:'<i class="falta">falta cómo se pagó</i>')+esc(cambioTxt(sena,rep.det[0])),plata(S.monto,S.moneda),
+      reg==='sena'?'':'<button type="button" class="ed" data-sena-editar>Editar</button>'));
+    F.pagos.forEach((x,i)=>filas.push(fila('Pago',esc(fch(x.fecha)),(MEDIO[x.medio]||'Cobro')+esc(cambioTxt(x,rep.det[d0+i]))+(x.nota?' · '+esc(x.nota):''),plata(x.monto,x.moneda),
+      '<button type="button" data-borrar-pago="'+esc(x.id)+'" aria-label="Borrar este pago">×</button>')));
+    h='<div class="cob-t">Cobros</div><div class="pagos">'+(filas.length?filas.join(''):'<div class="nada">Todavía no hay cobros registrados.</div>')+'</div>';
+    if(S&&S.auto)h+='<div class="pista baja" id="fSenAuto">'+(pideS.pasa?'La seña pasa del total en '+enLetras(S.moneda)+': lo que sobra se descuenta de los '+enLetras(otraDe(S.moneda))+' con el dólar de su día':'La seña se cobró en '+enLetras(S.moneda)+' y el contrato está en '+enLetras(otraDe(S.moneda))+': va con el dólar de su día')+', '+enCampo(S.cotizacion)+'. Queda guardado con "Guardar".</div>';
+    else if(S&&faltaS&&reg!=='sena')h+='<div class="pista baja" id="fSenSin">La seña necesita la cotización del dólar y del '+esc(fch(S.fecha))+' no hay dato del oficial: tocá "Editar" y escribila.</div>';
+    // Un pago ya cargado no tiene dónde ponerle la cotización: se dice cómo resolverlo (al cargarlo de nuevo, va con la del contrato).
+    if(F.pagos.some((x,i)=>rep.det[d0+i].sin))h+='<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, borralo y cargalo de nuevo: al cargarlo va con el dólar del contrato.</div>';
+  }
+  $('fCobros').innerHTML=h;
+  // La seña que no coincide con la del tablero (senaDif): se mira con lo guardado, así que cambia en cuanto la seña se registra.
+  const cG=nuevo?null:CONTRATOS.find(x=>x.id===F.id),dif=cG?senaDif(cG):null;
+  $('fSenDif').hidden=!dif;
+  $('fSenDif').innerHTML=dif?'<b>La seña no coincide con el tablero.</b> '+esc(dif.txt)+' '+esc(senaPorQue(cG,dif)):'';
+  // La seña ya registrada de una ficha que está en Por medir sin su tilde: la tilda "Guardar".
+  $('fEmp').hidden=!(F.empujarSena&&!!S);
+
+  // 6. EL RECUADRO: un formulario por vez. La seña mientras no esté registrada; después, "Nuevo pago" (por definición
+  // la seña es una sola y al principio: no hay "otra seña"). "Editar" lo vuelve a abrir con la seña registrada.
+  // Un contrato sin seña puede igual tener pagos: el link de la derecha pasa de un formulario al otro.
+  $('fReg').hidden=false;
+  $('regS').hidden=reg!=='sena';
+  if($('regP'))$('regP').hidden=reg!=='pago';
+  $('regT').textContent=reg==='sena'?(S?'Editar la seña':'Seña'):'Nuevo pago';
+  $('regN').hidden=!nuevo;
+  const otro=$('regOtro');
+  otro.hidden=nuevo||!!S;
+  if(!otro.hidden)otro.textContent=reg==='sena'?'Cargar un pago sin seña':'Registrar la seña';
+  $('regSB').hidden=nuevo; // en un contrato nuevo la seña no tiene botón: se registra con "Guardar"
+  const ok=$('fSenOk'),qb=$('fSenQ');
+  if(!ok.disabled)ok.textContent=S?'Guardar seña':'Registrar seña';
+  $('fSenNo').hidden=!S;
+  $('fSenQC').hidden=!S;
+  if(!qb.disabled)qb.textContent=F.senaQuitar?'Sí, quitar la seña':'Quitar la seña';
+  $('fSenQN').hidden=!F.senaQuitar;
 }
 async function guardar(){
+  // Lo que está escrito en el recuadro de la plata y todavía no se registró no viaja con "Guardar". Se avisa, para
+  // que no se pierda sin que nadie se entere (hasta el 10/12/2026, el monto de un pago escrito y no agregado se
+  // perdía en silencio). En un contrato nuevo la seña escrita sí viaja: se registra con el contrato.
+  if(F.id){
+    const pend=F.reg==='sena'
+      ?(F.sena?(F.senaEdTocada?'Estás cambiando la seña: tocá "Guardar seña", o "Cancelar" para dejarla como estaba.':'')
+              :(num($('fSen').value)>0?'Hay una seña escrita sin registrar: tocá "Registrar seña", o borrá el monto.':''))
+      :($('pMonto')&&num($('pMonto').value)>0?'Hay un pago escrito sin agregar: tocá "Agregar pago", o borrá el monto.':'');
+    if(pend){$('fReg').scrollIntoView({block:'nearest'});throw new Error(pend);}
+  }
   const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key;
   const nuevo=F.archivoNuevo,quitar=F.quitarArchivo&&!!F.archivo&&!nuevo;
   if(!d.cliente)throw new Error('Falta el nombre del cliente.');
-  // La seña pasa del total de su moneda y el contrato tiene también total en la otra: lo que sobra se descuenta de
-  // esa, y sin cotización no hay cuenta que hacer (8/12/2026). Se pide acá, antes de mandar nada al tablero.
-  {
-    const tot={USD:d.total_usd,ARS:d.total_ars},pesos=d.sena_moneda!=='USD';
-    if(d.sena_monto>0&&d.sena_aplica===d.sena_moneda&&!d.sena_cotizacion&&pasaDeSuMoneda(d.sena_monto,d.sena_moneda,tot,tot))
-      throw new Error('Poné la cotización del dólar de la seña: pasa del total en '+(pesos?'pesos':'dólares')+' y lo que sobra se descuenta de los '+(pesos?'dólares':'pesos')+'.');
+  // La seña necesita la cotización (se cobró en una moneda y el contrato está en la otra, o pasa del total de su
+  // moneda y lo que sobra se descuenta de la otra: 8/12/2026) y no la tiene: sin ella no hay cuenta que hacer. Se
+  // pide acá, antes de mandar nada al tablero. En un contrato que ya existe se abre el recuadro de la seña, que es
+  // donde se escribe.
+  if(d.sena_monto>0&&!d.sena_cotizacion){
+    const pide=senaPide({monto:d.sena_monto,moneda:d.sena_moneda},{USD:d.total_usd,ARS:d.total_ars});
+    if(pide.cambio){
+      if(id&&F.reg!=='sena')abrirSena();
+      $('fReg').scrollIntoView({block:'nearest'});
+      throw new Error(senaFaltaCot(pide,d.sena_moneda)+(id?' Después, "Guardar seña".':''));
+    }
   }
   // El material y la pileta de un contrato enlazado viven en la ficha del tablero. Si acá se cambiaron, van primero
   // a la ficha (dueño, 7/12/2026): si el tablero no los toma (por ejemplo, falta el modelo de una pileta que ya
@@ -2221,7 +2755,23 @@ document.addEventListener('click',ev=>{
   if(menuDe){cerrarMenu();if(!t.closest('.modal'))return;}
   if(t.closest('[data-nuevo]')){abrirFicha('');return;}
   if(t.closest('[data-ir-mes]')){mes=t.closest('[data-ir-mes]').dataset.irMes;dibujar();return;}
+  // los filtros: el botón abre y cierra el panel; adentro, cada opción cambia la planilla sin cerrarlo
+  if(t.closest('#fBtn')){abrirFiltros(!fAbierto,true);return;}
+  if(t.closest('[data-f-cerrar]')){abrirFiltros(false,true);return;}
   if(t.closest('[data-filtro]')){filtro=t.closest('[data-filtro]').dataset.filtro;dibujar();return;}
+  if(t.closest('[data-fetapa]')){fEtapa=t.closest('[data-fetapa]').dataset.fetapa;dibujar();return;}
+  if(t.closest('[data-fproc]')){fProc=t.closest('[data-fproc]').dataset.fproc;dibujar();return;}
+  if(t.closest('[data-quitar]')){
+    const qq=t.closest('[data-quitar]').dataset.quitar,enPanel=!!t.closest('#fPanel');
+    if(qq==='filtro'||qq==='todo')filtro='todos';
+    if(qq==='etapa'||qq==='todo')fEtapa='';
+    if(qq==='proc'||qq==='todo')fProc='';
+    dibujar();
+    // la pastilla que se tocó ya no está: el foco queda en "Filtros" (o, con el panel abierto, en lo que quedó elegido)
+    if(!enPanel&&$('fBtn')&&!$('filtros').contains(document.activeElement))$('fBtn').focus({preventScroll:true});
+    return;
+  }
+  if(fAbierto&&!t.closest('#fPanel'))abrirFiltros(false); // tocar afuera lo cierra (y el toque sigue su camino)
   if(t.closest('[data-orden]')){const k=t.closest('[data-orden]').dataset.orden;if(orden===k)ordenAsc=!ordenAsc;else{orden=k;ordenAsc=k==='cliente';}dibujar();return;}
   if(t.closest('[data-prueba]')){const b=t.closest('[data-prueba]');conBoton(b,async()=>{try{await pedir(API,{accion:'prueba'});toast('Se cargaron 3 renglones de prueba.');await cargar();}catch(e){toast(e.message);throw e;}});return;}
   if(t.closest('[data-borrar-prueba]')){
@@ -2252,31 +2802,46 @@ document.addEventListener('click',ev=>{
     const campo=$('fSenC'),modo=b.dataset.cotModo,dd=dolarDe(fechaSena());
     if(modo===campo.dataset.modo){if(modo==='manual'){campo.focus();campo.select();}return;} // el que ya está elegido no cambia nada
     if(modo==='dia'&&!(dd>0))return;
-    campo.dataset.modo=modo;
+    campo.dataset.modo=modo;F.senaEdTocada=true;
     delete campo.dataset.fija;delete campo.dataset.ver; // al elegir "Dólar del día" se toma el del día de la seña; en "Manual" manda lo que se escriba
     if(modo==='dia')campo.value=enCampo(dd);
     pintarPagos();
     if(modo==='manual'){campo.focus();campo.select();}
     return;
   }
+  // La seña: registrarla o guardarla corregida, cancelar, quitarla (pide confirmar en el mismo lugar) y abrirla para corregir.
+  if((b=t.closest('[data-sena-ok]'))&&F&&F.id){conBotonReg(b,registrarSena);return;}
+  if(t.closest('[data-sena-cancelar]')&&F&&F.sena){cerrarSena();return;}
+  if((b=t.closest('[data-sena-quitar]'))&&F&&F.id&&F.sena){
+    if(!F.senaQuitar){F.senaQuitar=true;pintarPagos();return;}
+    conBotonReg(b,quitarSena);
+    return;
+  }
+  if(t.closest('[data-sena-quitar-no]')&&F){F.senaQuitar=false;pintarPagos();return;}
+  if(t.closest('[data-sena-editar]')&&F&&F.id&&F.sena){abrirSena();$('fReg').scrollIntoView({block:'nearest'});if(!matchMedia('(pointer:coarse)').matches){$('fSen').focus();$('fSen').select();}return;}
+  // Un contrato sin seña: el recuadro pasa de la seña al pago y vuelve. Lo escrito en el que se deja no queda dando vueltas.
+  if(t.closest('[data-reg-otro]')&&F&&F.id&&!F.sena){
+    regError('');
+    if(F.reg==='sena'){$('fSen').value='';F.reg='pago';F.senaTocada=false;F.senaEdTocada=false;pintarPagos();}
+    else{if($('pMonto'))$('pMonto').value='';abrirSena();}
+    return;
+  }
   if((b=t.closest('[data-pago]'))){
-    conBoton(b,async()=>{
+    conBotonReg(b,async()=>{
       const m=num($('pMonto').value),como=$('pComo').value.split('|');
       if(!m)throw new Error('Cargá el monto del pago.');
       const conCambio=!$('cPagC').hidden,cot=conCambio?num($('pCot').value):0;
       if(conCambio&&!cot)throw new Error('Poné la cotización del dólar de ese pago.');
-      errModal('');
       await pedir(API,Object.assign({accion:'pago',id:F.id,monto:m,moneda:como[1],medio:como[0],fecha:$('pFecha').value},conCambio?{cotizacion:cot,aplica:$('cPagC').dataset.aplica}:{}));
       const a=await pedir(API);CONTRATOS=a.contratos;
       const c=CONTRATOS.find(x=>x.id===F.id);if(c)F.pagos=(c.pagos||[]).slice();
       $('pMonto').value='';$('pCot').value='';delete $('pCot').dataset.auto;pintarPagos();dibujar();
-      b.disabled=false;b.textContent='Agregar pago';
     });
     return;
   }
   if((b=t.closest('[data-borrar-pago]'))){
     const pid=b.dataset.borrarPago;
-    conBoton(b,async()=>{
+    conBotonReg(b,async()=>{
       await pedir(API,{accion:'borrar_pago',id:F.id,pago_id:pid});
       F.pagos=F.pagos.filter(x=>x.id!==pid);
       const c=CONTRATOS.find(x=>x.id===F.id);if(c)c.pagos=F.pagos.slice();
@@ -2312,6 +2877,23 @@ document.addEventListener('keydown',ev=>{
     return;
   }
   if(ev.key==='Escape'&&menuDe){const b=document.querySelector('.mas[aria-expanded="true"]');cerrarMenu();if(b)b.focus();return;}
+  // los filtros: Escape cierra el panel; las flechas pasan de una opción a otra, también de columna
+  if(fAbierto&&!$('modalBg').classList.contains('show')){
+    if(ev.key==='Escape'){abrirFiltros(false,true);return;}
+    const o=ev.target.closest&&ev.target.closest('.f-op');
+    if(o&&['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].indexOf(ev.key)>=0){
+      ev.preventDefault();
+      const col=o.parentElement,cols=[...$('fPanel').querySelectorAll('.f-col')],ops=[...col.querySelectorAll('.f-op')],i=ops.indexOf(o);
+      let d=null;
+      if(ev.key==='ArrowDown')d=ops[i+1]||ops[0];
+      else if(ev.key==='ArrowUp')d=ops[i-1]||ops[ops.length-1];
+      else if(ev.key==='Home')d=ops[0];
+      else if(ev.key==='End')d=ops[ops.length-1];
+      else{const c2=cols[cols.indexOf(col)+(ev.key==='ArrowRight'?1:-1)];if(c2){const l=[...c2.querySelectorAll('.f-op')];d=l[Math.min(i,l.length-1)];}}
+      if(d)d.focus();
+      return;
+    }
+  }
   if(ev.key==='Escape'&&$('modalBg').classList.contains('show')&&!protegida){cerrarModal();return;}
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('fila')){ev.preventDefault();abrirFicha(ev.target.dataset.id);}
 });
@@ -2322,11 +2904,15 @@ $('modal').addEventListener('input',ev=>{
   if(MONTOS[id])conMiles(ev.target,ev);
   if(id==='fSenC'){ev.target.dataset.modo='manual';delete ev.target.dataset.fija;delete ev.target.dataset.ver;} // lo que escribe la persona es Manual, también si lo deja vacío
   if(id==='pCot')delete ev.target.dataset.auto; // la cotización del pago que escribe la persona ya no sigue a la fecha
-  if(F&&(id==='fSen'||id==='fSenM'))F.senaTocada=true; // en esta ventana se está cargando o cambiando la seña
+  if(F&&(id==='fSen'||id==='fSenComo'))F.senaTocada=true; // en esta ventana se está cargando o cambiando la seña
+  if(F&&SENA_ED[id])F.senaEdTocada=true; // el recuadro de la seña tiene algo sin guardar
+  if(F&&id==='fSenF')F.senaFTocada=true;
+  // en un contrato nuevo, la seña que todavía no se escribió es del día del contrato: lo sigue
+  if(F&&id==='fFecha'&&!F.id&&!F.senaFTocada&&$('fSenF')&&!(num($('fSen').value)>0)){$('fSenF').value=ev.target.value||HOY;senaCambioDia();pintarPagos();}
   // con seña, la fecha del contrato es la de la seña. Va antes de pintar: el dólar del día es el de esa fecha
   if(F&&(id==='fSen'||id==='fSenF'))atarFecha(id==='fSen');
   if(F&&id==='fSenF')senaCambioDia();
-  if(F&&(MONTOS[id]||id==='fSenM'||id==='fSenF'||id==='pFecha'))pintarPagos();
+  if(F&&(MONTOS[id]||id==='fSenComo'||id==='fSenF'||id==='pFecha'))pintarPagos();
 });
 // La tecla de decimal del teclado numérico escribe la coma de los centavos (el punto lo pone el campo, para los miles).
 $('modal').addEventListener('keydown',ev=>{
@@ -2337,12 +2923,11 @@ $('modal').addEventListener('keydown',ev=>{
   inp.setRangeText(',',a,b,'end');
   inp.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:','}));
 });
-$('filtros').addEventListener('change',ev=>{if(ev.target.id==='fEtapa'){fEtapa=ev.target.value;dibujar();}else if(ev.target.id==='fProced'){fProc=ev.target.value;dibujar();}});
 $('expB').addEventListener('click',exportarCSV);
 $('modal').addEventListener('change',ev=>{
-  if(F&&ev.target.id==='fSenM')F.senaTocada=true;
-  if(F&&ev.target.id==='fSenF'){atarFecha(false);senaCambioDia();}
-  if(F&&['fSenM','pComo','fSenF','pFecha'].indexOf(ev.target.id)>=0)pintarPagos();
+  if(F&&ev.target.id==='fSenComo'){F.senaTocada=true;F.senaEdTocada=true;}
+  if(F&&ev.target.id==='fSenF'){F.senaFTocada=true;F.senaEdTocada=true;atarFecha(false);senaCambioDia();}
+  if(F&&['fSenComo','pComo','fSenF','pFecha'].indexOf(ev.target.id)>=0)pintarPagos();
   if(ev.target.id==='fTel')pintarTel(true);
   if(F&&ev.target.id==='fArchivo'){
     const f=ev.target.files[0];
