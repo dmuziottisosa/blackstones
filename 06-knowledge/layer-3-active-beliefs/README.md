@@ -34,6 +34,7 @@
 | Archivo | Status | Última actualización |
 |---|---|---|
 | [`anti-genericness.md`](./anti-genericness.md) | `high-confidence` | 2026-05-15 |
+| [`como-ve-el-diseno-el-dueno.md`](./como-ve-el-diseno-el-dueno.md) | `high-confidence` (el dueño la confirmó) | 2026-12-11 |
 
 ## Reglas
 
