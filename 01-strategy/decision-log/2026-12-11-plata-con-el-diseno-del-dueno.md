@@ -2,7 +2,7 @@
 
 **Fecha:** 11/12/2026
 **Quién decide:** el dueño
-**Estado:** hecho. El diseño es del dueño: lo trajo en un archivo propio ("creo que esto es lo que quiero; pulir micro micro detalles, pero es esto"). Se pasó a la ventana real del contrato y se adaptó a lo que el sistema ya tiene. Cada cosa que se adaptó la eligió quien lo hizo: están numeradas y esperan su respuesta.
+**Estado:** hecho, en dos pasadas el mismo día. El diseño es del dueño: lo trajo en un archivo propio ("creo que esto es lo que quiero; pulir micro micro detalles, pero es esto"). Se pasó a la ventana real del contrato y se adaptó a lo que el sistema ya tiene. Al verlo publicado dijo que la sección había quedado desproporcionada contra el resto de la ficha; la segunda pasada dejó la forma como la dibujó y llevó todas las medidas a las de la ventana (ver "Más tarde ese día: la escala es la de la ventana"). Cada cosa que se adaptó la eligió quien lo hizo: están numeradas y esperan su respuesta.
 
 ## Qué dijo el dueño
 
@@ -36,6 +36,8 @@ El detalle está en `04-operations/relacion-contrato.md`, "Plata: la caja de cob
 ## Lo que se adaptó, y lo eligió quien lo hizo
 
 Su archivo era una muestra suelta, con medidas propias. Al pasarlo a la ventana se respetó la forma y se tomó del sistema todo lo que el sistema ya tenía resuelto. Esto no lo dijo él:
+
+> **Los puntos 3, 4, 6, 11 y 18 cambiaron más tarde ese día,** y los números de "Cuánto mide Plata" también: la lista queda como se escribió, y lo que vale hoy está en "Más tarde ese día: la escala es la de la ventana", al final.
 
 **Medidas y colores**
 
@@ -126,3 +128,82 @@ Sobre el sistema corriendo en un banco de pruebas (los archivos del repo, con co
 
 - Contratos cargados de formas que las pruebas no imaginaron (notas muy largas en un pago, totales cambiados después de cobrar).
 - Que en un teléfono real el lápiz y la cruz, que son más chicos que los botones de antes, se toquen peor de lo que mide la prueba.
+
+## Más tarde ese día: la escala es la de la ventana
+
+### Qué dijo el dueño
+
+Con la primera adaptación ya publicada mandó una captura de la ventana de un contrato suyo y escribió:
+
+- "Uy, puede ser que esa sección de pago quedó 0 cohesiva con el resto de la ficha: tamaños que no son proporcionales, letra y demás. Perdió elegancia, microdetallismo, simetría perfecta, espacios y respiros al pelo. Evaluar como diseñador senior, usar tus máximas capacidades y darme un trabajo prolijo y trabajado."
+- Y, mientras se hacía: "Si bien la estructura me encantó, la gigantetud, no solo la gigantetud, sino la desproporción con el resto de la ficha fue lo que me pareció grotesco, perdiendo la elegancia, esa compactación simétrica, estética, extremadamente ordenada."
+
+Dos cosas quedan dichas por él: **la estructura le encantó** (no se toca) y **lo que estaba mal era el tamaño contra el resto de la ficha.**
+
+### Qué había pasado
+
+Su archivo es un sistema entero, coherente consigo mismo y más grande que el de la ventana: márgenes de 32 px, cajas con 20 px de aire y esquina de 12, números de 22 px, renglones de 60, botones de 36 y de 44. La primera adaptación cambió los campos y los colores por los del sistema, pero dejó esa escala. La ventana del contrato mide otra cosa: cajas con 12 px de aire y esquina de 6, números de 18 en la letra de los títulos, campos de 45, botones de 38 y de 33, 14 px entre un bloque y otro. Con las dos escalas juntas, "Plata" se leía como una pieza traída de otra pantalla. Además su texto quedaba 8 px más adentro que el de todo lo demás: la ventana escribe en una sola línea vertical (regla del 10/12/2026) y "Plata" se había salido de ella.
+
+Se midió antes de tocar nada. En la computadora, "Plata" con una seña y dos pagos medía 681 px; antes del diseño, 524.
+
+### Cómo quedó
+
+La forma es la de su archivo, sin un cambio: la caja de cobros con el resumen espejado, la barra y un renglón por cobro con su lápiz o su cruz; el recuadro con el título, los tres campos y el pie con la aclaración a la izquierda y el botón a la derecha. La secuencia, la misma. Lo que cambió es cuánto mide cada cosa: ahora cada una mide lo que mide su par en el resto de la ventana.
+
+El detalle, con todas las medidas, está en `04-operations/relacion-contrato.md`, "Plata: la caja de cobros, con el diseño del dueño", "Las medidas".
+
+### Lo que eligió quien lo hizo en esta pasada
+
+Él pidió proporción, elegancia y orden contra el resto de la ficha; no dijo cuánto. Cada medida de abajo es una decisión de quien lo hizo:
+
+26. **Las dos cajas pasan a ser cajas de la ventana:** esquina de 6 y 12 px de aire, y 14 px entre los totales, la caja de cobros y el recuadro. Reemplaza los puntos 3 y 6 (esquina de 10, 20 px de aire, 24 entre cajas). Con eso todo lo que escriben empieza en la línea en la que escriben los campos.
+27. **El resumen se escribe como la franja de arriba de la ventana** ("Total", "Cobrado", "Saldo"): los rótulos iguales y **los números en la letra de los títulos, de 18 px.** En su archivo eran de 22 y en la letra común, más gruesa. Es el cambio que más se ve: se eligió porque la ventana ya tiene una forma de decir un número importante y "Plata" usaba otra.
+28. **Lo que va debajo de cada número** ("$ 3.084.000", "= USD 1.576,92"), en 12,5 px.
+29. **La barra mide 4 px,** como la de cada renglón de la planilla. En su archivo, 6.
+30. **Un cobro mide 44 px en la computadora** (60 en su archivo), 46 en la tablet y 62 en el celular. Toda la letra del renglón, en 14 (el monto iba en 15).
+31. **Las columnas del renglón:** "qué es" y el día miden lo que su texto más ancho más 14 px (44 y 84 px; eran 56 y 96), y entre una columna y otra hay 14 (eran 16). De un texto al siguiente quedan 28 px; del monto al botón, 14.
+32. **Si el detalle pide dos renglones, el día, el monto y el botón se quedan en el primero.** Antes se centraban contra los dos.
+33. **El lápiz y la cruz miden 30 px** (36 en su archivo); en la tablet y en el celular, 32, y se tocan en 44. Reemplaza los puntos 4 y 18.
+34. **La pastilla "Falta cómo se pagó" mide lo que el renglón de letra,** 20 px (medía 22).
+35. **El aire del recuadro:** del título a los campos, 10 px (eran 16); de los campos al pie, 12 (eran 20); del pie al borde, 12 (eran 20).
+36. **Los botones del recuadro miden lo que "Subir PDF o Excel",** el otro botón que va adentro de una caja de la ventana: 33 px, con letra de 12,5. En su archivo medían 44, lo mismo que sus campos. Así quedan un escalón debajo de "Guardar" (38), que es el que guarda el contrato entero. Era también lo que medían antes del diseño. En la tablet y en el celular, 44, para el dedo.
+37. **En el celular los botones del recuadro van a la derecha y miden lo que su texto,** como los del pie de la ventana. En la primera adaptación iban a todo el ancho y el botón negro era lo más grande de la pantalla. Él no vio el celular: la captura era de la computadora.
+38. **En el celular los números del resumen miden 15,5 px,** como los de la franja de arriba ahí.
+39. **Cuánto se achican los números cuando no entran:** hasta 3 px menos que su tamaño (de 18 a 15; en el celular, de 15,5 a 12,5). Reemplaza el número del punto 11 ("hasta 16 px").
+40. **La cotización va a plomo con los campos:** la del pago mide una columna, la de "Monto"; la de la seña llega hasta el borde derecho. Antes terminaban donde no terminaba nada. En el celular, a todo el ancho.
+41. **La aclaración del pie,** en la letra de las notas de la ventana (12,5 px; era de 13).
+42. **Los avisos de adentro del recuadro llevan el aire de los avisos de toda la ventana** (8 px el aviso, 12 el error, 14 la cotización). La primera adaptación les había puesto medidas propias.
+43. **"Quitar la seña", en el celular,** con menos aire alrededor (17 px arriba y 15 abajo; eran 23 y 25). Sigue midiendo 44 para el dedo.
+44. **Todas las alturas de la caja de cobros son números enteros de píxeles,** para que ninguna raya quede borrosa en una pantalla común, como la de su computadora.
+
+### Lo que no cambió
+
+- **La forma y la secuencia,** que son las de su archivo.
+- **Ningún texto y ninguna etiqueta.** Lo que arma la ventana se comparó entero contra la página publicada: es idéntico.
+- **Ninguna cuenta, ni lo que hace cada botón, ni el servidor.** El único archivo que cambió es `relacion-contrato.php`: estilos, y dos líneas de `cobAjustar()` (el punto 39).
+- **Los colores y lo que separa:** las rayas entre cobros y el borde de las cajas miden lo mismo que antes.
+
+### Cómo se probó
+
+Sobre el sistema corriendo en un banco de pruebas, con contratos inventados, en Chromium. La última corrida, entera, sobre la página que se entrega: **20.636 comprobaciones, ninguna falla.**
+
+- **La cohesión, que es una prueba nueva (5.172).** Doce pantallas (cinco de computadora, dos tablets, tres celulares, y oscuro en computadora y celular) por doce estados de "Plata". Casi todo se compara contra lo que la ventana ya tiene, leído de la página: que las dos cajas lleven el borde y la esquina de la franja de arriba; que empiecen y terminen donde ella; que todo escriba a 13 px del borde, a la izquierda y a la derecha, en la línea de los campos; que el resumen vaya en la letra y con el aire de la franja de arriba; que la barra mida lo que la de la planilla; que cada cobro mida lo que tiene que medir, con todas sus partes en la misma línea de apoyo; que los botones midan lo que "Subir PDF o Excel" y no más que "Guardar"; que la cotización caiga a plomo con los campos.
+- **Contra la página publicada (296).** En dieciocho estados y cuatro anchos, la ventana arma el mismo HTML, dice lo mismo, tiene lo mismo cargado en los campos y muestra los mismos botones.
+- **Lo que dice cada cobro, contra la página de antes del diseño (1.887).** Los mismos diecinueve casos y siete anchos de la primera pasada.
+- **El resumen (8.669), las medidas en catorce anchos (1.022), lo que hace "Plata" (212), de punta a punta contra el servidor (19) y el contraste (312).** Las pruebas de la primera pasada, con las medidas nuevas.
+- **El resto de la ventana (1.445),** con una comprobación más: que las dos cajas de "Plata" escriban en la misma línea que los campos y las demás cajas.
+- **Que guardar deja lo mismo en el servidor (65), los filtros (989), el contrato abierto desde Control (60) y los datos compartidos con la ficha (488).**
+
+**Una falla era de la página y la encontró la prueba nueva:** con el botón de 32 px, la zona que se toca medía 42 y no 44 (el margen se cuenta desde adentro del borde). Se corrigió antes de entregar.
+
+**Tres pruebas fallaron por la prueba, no por la página.** Una tenía escrita la medida vieja del lápiz y de la cruz (36 px). Otra comparaba contra "la página publicada" tomando la última del repo, que ya traía el diseño nuevo: ahora toma la de antes del diseño, por su commit. Y la prueba nueva, en su primera corrida, esperaba las medidas de la computadora en una ventana de 1.024 px, que usa las de la tablet (todo lo que mide menos de 1.100), y medía el aire de abajo del recuadro desde el botón y no desde el pie. Se corrigieron y se repitió todo.
+
+**Se miró además con los ojos,** contra la captura que mandó: los estados del recuadro en la computadora (también a su tamaño real, con la barra de desplazamiento de la ventana, que le saca 15 px) y en el celular, y una muestra en tablet y en oscuro. Su captura no se copió al repo ni a ninguna prueba: tiene datos de un cliente.
+
+**Cuánto mide "Plata"** con la seña y dos pagos: 556 px en la computadora (681 con la escala de su archivo; 524 antes del diseño), 575 en la tablet (683; 572) y 786 en el celular (838; 871).
+
+### Lo que no se sabe
+
+- **Si cada medida es la que él hubiera elegido.** Las que más se ven: los números del resumen en la letra de los títulos y de 18 (27), los renglones de 44 (30), los botones del recuadro de 33 (36) y, en el celular, los botones a la derecha (37).
+- **Si "proporcional al resto de la ficha" era esto.** Se leyó como "cada cosa mide lo que su par en la ventana". Si quería otra cosa (por ejemplo, su escala pero más chica en todo), lo va a decir al verla.
+- **No se probó en Safari ni en Firefox,** ni con los contratos reales, ni en un teléfono de verdad.

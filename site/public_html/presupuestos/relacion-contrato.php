@@ -508,7 +508,10 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .campo.junto .opc,.campo.junto+.campo input{flex:1 0 auto}
 .campo.oculto{visibility:hidden}
 @media(max-width:639px){.campo.oculto,.campo.junto+.campo.oculto{display:none}} /* el segundo: le gana al display:flex de arriba */
-.campo.cot input{max-width:220px}
+/* La cotización, a plomo con los tres campos de arriba (pasada del 11/12/2026; antes medía 220 px y no terminaba
+   donde terminaba nada): la de un pago mide lo que una columna y termina donde termina "Monto"; la de la seña,
+   que lleva sus dos botones adelante, llega hasta el borde y termina donde termina "Fecha". */
+.campo.cot input{max-width:calc((100% - 32px)/3)}
 .pista{margin-top:8px;font-size:12.5px;color:var(--text3)}
 .pista .lnk{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--text2);text-decoration:underline;cursor:pointer}
 .pista .lnk[hidden]{display:none}
@@ -535,10 +538,10 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .cot-f{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:6px}
 .cot-f .modos{display:flex;gap:8px;flex:0 0 auto}
 .cot-f .modos button{flex:0 0 auto;padding:10px 14px;white-space:nowrap;font-family:inherit}
-.campo.cot .cot-f input{flex:0 1 220px;width:auto;min-width:120px;margin-top:0}
+.campo.cot .cot-f input{flex:1 1 120px;width:auto;min-width:120px;max-width:none;margin-top:0}
 /* En el celular los dos botones ocupan el renglón; en un teléfono muy angosto (320 px) no entran lado a lado con su
    texto entero: ahí "Manual" baja al renglón siguiente en lugar de salirse del recuadro. */
-@media(max-width:639px){.cot-f .modos{flex:1 1 100%;flex-wrap:wrap}.cot-f .modos button{flex:1 1 0}.campo.cot .cot-f input{flex:1 1 100%;max-width:none}}
+@media(max-width:639px){.cot-f .modos{flex:1 1 100%;flex-wrap:wrap}.cot-f .modos button{flex:1 1 0}.campo.cot input{max-width:none}.campo.cot .cot-f input{flex:1 1 100%}}
 .nota-t{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt);font-size:12.5px;color:var(--text2);line-height:1.5}
 .nota-t a{color:var(--text);font-weight:700}
 .nota-t[hidden]{display:none}
@@ -546,9 +549,9 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
    10/12/2026 · Dueño: "queremos algo claro, que no confunda; estético; organizado. Pensaba hacer de la seña algo que se
    guarda y se registra tipo el agregamiento de pago, no algo como que se pone y se deja así". Tres partes: los
    totales, los cobros (un renglón por cobro, la seña primero) y un solo recuadro para registrar lo que sigue.
-   11/12/2026 · EL DISEÑO ES DEL DUEÑO. Había pedido que la barra y los renglones no quedaran "amuñuñados"; después de
+   11/12/2026 · LA FORMA ES DEL DUEÑO. Había pedido que la barra y los renglones no quedaran "amuñuñados"; después de
    varias tandas de propuestas trajo un archivo propio: "creo que esto es lo que quiero; pulir micro micro detalles,
-   pero es esto"; "procesarlo y adaptarlo". De ese archivo sale lo que sigue:
+   pero es esto"; "procesarlo y adaptarlo". De ese archivo sale la forma:
      - los cobros van en UNA CAJA: arriba, el resumen en dos columnas espejadas ("Cobrado", con el porcentaje y,
        debajo, la plata; "Falta", con lo que falta y, debajo, lo mismo en la otra moneda); después la barra, que es
        la raya que separa el resumen de la lista; después, un renglón por cobro;
@@ -556,28 +559,43 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
        La seña lleva el lápiz (editar) y los pagos la cruz (borrar): dos botones del mismo tamaño;
      - el recuadro para registrar: el título, los tres campos y, al pie, la aclaración a la izquierda y el botón a la
        derecha.
-   LO QUE SE ADAPTÓ A ESTA VENTANA (lo eligió quien lo hizo; está en el decision log):
-     - los campos son los de toda la ventana (mismo alto y misma esquina que en "Cliente", "Contrato" y "Obra");
-     - los rótulos en mayúsculas son los de la ventana (10 px) y los colores salen de los que el sistema ya tiene,
-       también en oscuro;
-     - las dos cajas llevan la esquina de las tarjetas de la página (--radius) y 20 px de aire (16 en el celular);
-     - las rayas entre un cobro y otro van en --raya, como en la lista publicada: lo que separa se tiene que ver
-       (regla del 20/11/2026). La pista de la barra va en --border, clara como en el archivo del dueño: es la misma
-       pista de la barra de cada renglón de la planilla. Una sola barra para todo el contrato, como siempre. */
-.cobros{--cb-p:20px;margin-top:24px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);overflow:hidden}
+   11/12/2026, MÁS TARDE · LA ESCALA ES LA DE LA VENTANA. Su archivo era una muestra suelta, con medidas propias (cajas
+   con 20 px de aire y esquina de 12, 24 px entre bloques, números de 22, renglones de 60, botón de 44), y la primera
+   adaptación las había dejado adentro de una ventana que tiene otras. Al verla publicada: "quedó 0 cohesiva con el
+   resto de la ficha: tamaños que no son proporcionales, letra y demás; perdió elegancia, microdetallismo, simetría
+   perfecta, espacios y respiros al pelo"; "si bien la estructura me encantó, la gigantetud, no solo la gigantetud
+   sino la desproporción con el resto de la ficha, fue lo que me pareció grotesco, perdiendo la elegancia, esa
+   compactación simétrica estética extremadamente ordenada". LA FORMA NO CAMBIÓ; CADA MEDIDA SALE DE UNA QUE LA
+   VENTANA YA TIENE (cuál, lo eligió quien lo hizo; está en el decision log):
+     - las dos cajas son las cajas de la ventana: borde de 1 px, esquina de 6 y 12 px de aire. Lo escrito empieza a
+       13 px del borde de afuera, que es donde escribe cualquier campo, y termina a 13 px del otro borde;
+     - de un bloque al siguiente, 14 px, como de un campo al siguiente;
+     - el resumen se escribe como la franja de arriba de la ventana (Total, Cobrado y Saldo): el mismo rótulo y el
+       mismo número, en la letra de los títulos;
+     - un renglón de cobro mide 44 px (un campo mide 45): la letra lleva 12 px de aire arriba y abajo, que es el
+       aire de las cajas. Todo el renglón va en letra de 14 px;
+     - la barra mide 4 px, como la de cada renglón de la planilla;
+     - el lápiz y la cruz miden 30 px, como el botón de los tres puntos de la planilla;
+     - los botones del recuadro miden lo que "Subir PDF o Excel", el otro botón que va adentro de una caja de la
+       ventana (33 px): un escalón menos que "Guardar" (38), que guarda el contrato entero.
+   Todos los altos son números enteros: con medios puntos, en una pantalla común una raya queda a un punto de
+   distancia distinta de un renglón a otro.
+   Las rayas entre un cobro y otro van en --raya, como en la planilla: lo que separa se tiene que ver (regla del
+   20/11/2026). La pista de la barra va en --border. Una sola barra para todo el contrato, como siempre. */
+.cobros{--cb-p:12px;margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);overflow:hidden}
 /* El resumen. La columna de la izquierda mide lo que pide y la de la derecha se queda con el resto: como una escribe
    desde la izquierda y la otra desde la derecha, se ven espejadas en cualquier ancho, y en el celular "Falta" tiene
-   lugar para un monto largo. Arriba y abajo, 16 px: con el alto de los renglones, de la letra al borde quedan los
-   mismos 20 px que a los costados (se mide de la letra, no del renglón). */
-.cob-res{display:grid;grid-template-columns:auto minmax(min-content,1fr);gap:12px 16px;padding:16px var(--cb-p)}
+   lugar para un monto largo. El aire de arriba y de abajo es el de las celdas de la franja de arriba (11 y 12 px):
+   con el alto de los renglones, de la letra a cada borde quedan unos 14 px, como allá. */
+.cob-res{display:grid;grid-template-columns:auto minmax(min-content,1fr);gap:10px 16px;padding:11px var(--cb-p) 12px}
 .cob-c{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .cob-c.der{align-items:flex-end;text-align:right}
-.cob-rot{font-size:10px;line-height:16px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+.cob-rot{font-size:10px;line-height:14px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
 .cob-c.der .cob-rot{margin-right:-.09em} /* la última letra no lleva su espacio: el rótulo termina donde terminan los números */
-.cob-v{margin-top:4px;font-size:22px;line-height:28px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.cob-v{margin-top:5px;font-family:'Fraunces',serif;font-size:18px;line-height:24px;font-weight:600;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
 .cob-v.ok{color:var(--gr)}
 .cob-v.gris{color:var(--text3)}
-.cob-s{margin-top:4px;font-size:13px;line-height:18px;font-weight:500;color:var(--text3);font-variant-numeric:tabular-nums}
+.cob-s{margin-top:2px;font-size:12.5px;line-height:18px;font-weight:500;color:var(--text3);font-variant-numeric:tabular-nums}
 /* Un monto es una pieza: no se parte entre el signo y el número. Dos montos ("USD 500 + $ 300.000") se cortan entre uno y otro. */
 .cob-v span,.cob-s span{display:inline-block;white-space:nowrap}
 .cob-s.espera{visibility:hidden}
@@ -588,33 +606,39 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .cob-res.apila .cob-c.der{align-items:flex-start;text-align:left}
 .cob-res.apila .cob-c.der .cob-rot{margin-right:0}
 /* La barra es la raya que separa el resumen de la lista: va de borde a borde, sin esquinas. */
-.avance.cob-b{height:6px;margin:0;border-radius:0}
+.avance.cob-b{margin:0;border-radius:0}
 .avance.cob-b i{border-radius:0}
 .cob-raya{height:1px;background:var(--raya)} /* sin total, o si el porcentaje no se puede decir: la raya sola */
 .pagos{margin:0}
-.pago{display:grid;grid-template-columns:56px 96px minmax(0,1fr) auto 36px;grid-template-areas:"tp fe det m ac";align-items:center;column-gap:16px;padding:12px var(--cb-p)}
+/* Un renglón por cobro. Las columnas de "qué es" y del día miden lo que su texto más ancho más 14 px ("Pago", 31;
+   "mar 00/00", 70): con los 14 px que separan las columnas, de una a la otra quedan 28, y del monto al botón, 14.
+   Las partes se apoyan arriba y todas miden un renglón de 20 px: quedan en la misma línea de apoyo y, si el detalle
+   pide dos renglones, el día, el monto y el botón se quedan en el primero. */
+.pago{display:grid;grid-template-columns:44px 84px minmax(0,1fr) auto 30px;grid-template-areas:"tp fe det m ac";align-items:start;column-gap:14px;padding:12px var(--cb-p)}
 .pago+.pago{border-top:1px solid var(--raya)}
 .pago .qf{display:contents} /* en la computadora, "qué es" y el día son dos columnas; en el celular van juntos en un renglón */
-/* "Seña" y "Pago" van en letra de 10 px al lado del día, de 14: centrados, apoyaban 1,5 px más arriba. Con 3 px
-   arriba apoyan en la misma línea que el día, el detalle y el monto. */
-.pago .tp{grid-area:tp;padding-top:3px;font-size:10px;line-height:16px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
+/* "Seña" y "Pago" van en letra de 10 px al lado del día, de 14. Su caja mide lo mismo que la del día (3 + 17 = 20) y
+   con esos 3 px arriba apoyan en la misma línea que el día, el detalle y el monto. */
+.pago .tp{grid-area:tp;padding-top:3px;font-size:10px;line-height:17px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
 .pago .fe{grid-area:fe;font-size:14px;line-height:20px;font-weight:700;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
-.pago .det{grid-area:det;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font-size:14px;line-height:20px;font-weight:500;color:var(--text2)}
+.pago .det{grid-area:det;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;font-size:14px;line-height:20px;font-weight:500;color:var(--text2)}
 .pago .det>span{min-width:0;overflow-wrap:anywhere}
 .pago .det .mo{display:inline-block;max-width:100%} /* un monto baja entero al renglón siguiente */
-/* "Falta cómo se pagó": lo que pide una acción va en ámbar. Es lo mismo que marca Control. */
-.pago .aviso{flex:none;display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:var(--radius-sm);background:var(--amb-soft);color:var(--amb);font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
-.pago .m{grid-area:m;font-size:15px;line-height:20px;font-weight:700;color:var(--text);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.pago .ac{grid-area:ac;display:flex;justify-content:flex-end;align-items:center;min-height:36px} /* el alto del botón, también cuando no hay botón: los renglones miden lo mismo */
-.pago .ic{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text2);cursor:pointer}
-.pago .ic svg{width:16px;height:16px;pointer-events:none}
+/* "Falta cómo se pagó": lo que pide una acción va en ámbar. Es lo mismo que marca Control. Mide lo que el renglón. */
+.pago .aviso{flex:none;display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:var(--radius-sm);background:var(--amb-soft);color:var(--amb);font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
+.pago .m{grid-area:m;font-size:14px;line-height:20px;font-weight:700;color:var(--text);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+/* El botón va centrado en el primer renglón y se sale 5 px por arriba y por abajo: el alto del renglón lo pone la
+   letra, haya botón o no (la seña que se está editando no lo lleva). */
+.pago .ac{grid-area:ac;display:flex;justify-content:flex-end;align-items:center;height:20px}
+.pago .ic{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text2);cursor:pointer}
+.pago .ic svg{width:14px;height:14px;pointer-events:none}
 .pago .ic:disabled{opacity:.5;cursor:default}
-.pagos .nada{padding:20px var(--cb-p);font-size:13.5px;line-height:20px;color:var(--text3)}
-#fCobros>.pista{margin-top:10px}
-/* EL RECUADRO PARA REGISTRAR. Lleva el fondo suave para leerse como una cosa aparte de los campos del contrato: lo de
-   adentro se guarda con su propio botón. Arriba lleva 4 px menos que a los costados: el renglón del título trae su
-   propio aire, y así de la letra al borde hay lo mismo arriba que a los costados y que debajo del botón. */
-.reg{--cb-p:20px;margin-top:24px;padding:calc(var(--cb-p) - 4px) var(--cb-p) var(--cb-p);border:1px solid var(--border);border-radius:var(--radius);background:var(--card-alt)}
+.pagos .nada{padding:12px var(--cb-p);font-size:13.5px;line-height:20px;color:var(--text3)}
+/* EL RECUADRO PARA REGISTRAR. Lleva el fondo suave, como las demás cajas de la ventana, para leerse como una cosa
+   aparte de los campos del contrato: lo de adentro se guarda con su propio botón. Arriba lleva 2 px menos que a los
+   costados: el renglón del título trae su propio aire, y de la letra al borde quedan 15 px, como en la caja del
+   presupuesto. Abajo, del botón al borde, 12, y del botón a los campos, otros 12. */
+.reg{--cb-p:12px;margin-top:14px;padding:10px var(--cb-p) var(--cb-p);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-alt)}
 .reg[hidden],.reg-b[hidden],.reg-n[hidden],.reg-q[hidden],.reg-nota[hidden],.reg .lnk[hidden],.reg .btn[hidden]{display:none}
 .reg-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .reg-t b{font-size:14px;line-height:20px;font-weight:700;color:var(--text)}
@@ -622,21 +646,22 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .reg .lnk{background:none;border:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--text2);text-decoration:underline;cursor:pointer}
 .reg .lnk.pel{color:var(--red)}
 .reg .lnk:disabled{opacity:.6;cursor:default}
-.reg .tres{margin-top:16px}
+.reg .tres{margin-top:10px}
 .reg .tres>.campo{margin-top:0}
-.reg .campo.cot{margin-top:16px}
 .campo.cot.en-nota{display:none} /* el pago va al dólar del contrato: lo dice la aclaración del pie (pNota) */
-.reg .pista{margin-top:12px}
 /* El pie: lo que aclara o lo que borra, a la izquierda; los botones, a la derecha (como el pie de la ventana). */
-.reg-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;margin-top:20px}
-.reg-nota{flex:1 1 240px;max-width:380px;margin-right:auto;font-size:13px;line-height:20px;font-weight:500;color:var(--text2)}
+.reg-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px}
+.reg-nota{flex:1 1 240px;max-width:380px;margin-right:auto;font-size:12.5px;line-height:18px;color:var(--text2)}
 .reg-nota b{font-weight:700;color:var(--text)}
 .reg-q{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-right:auto}
-.reg-b .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;font-size:14px;background:var(--card)}
+/* Los botones del recuadro miden lo que el otro botón que va adentro de una caja de la ventana ("Subir PDF o Excel",
+   .btn.chico): 33 px de alto, letra de 12,5 y 12 px a los costados. Los del pie de la ventana ("Guardar", 38 px)
+   quedan un escalón arriba: guardan el contrato entero. El alto va escrito, y el fondo es blanco porque el recuadro
+   es crema. */
+.reg-b .btn{display:inline-flex;align-items:center;justify-content:center;min-height:33px;padding:0 12px;font-size:12.5px;background:var(--card)}
 .reg-b .btn.pri{background:var(--dk)}
 [data-theme="dark"] .reg-b .btn.pri{background:var(--gd)}
 .reg-b .btn:disabled{opacity:.6;cursor:default}
-.reg .m-err{margin-top:16px}
 .lista-c{margin:4px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--text2);line-height:1.5}
 .lista-c li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--raya)}
 .lista-c li span{flex:0 0 118px;color:var(--text3);font-size:12px;font-weight:700}
@@ -723,7 +748,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .opc button{padding:12px 6px}
   .opc button,.modos button{min-height:46px}
   .pista .lnk{padding:13px 0;display:inline-block} /* 44 px de alto para el dedo */
-  .pago .ic::after{content:'';position:absolute;inset:-5px} /* el botón mide 36 y se toca en 44 */
+  .pago{padding-top:13px;padding-bottom:13px} /* el renglón de un cobro mide lo que un campo: 46 */
+  .pago .ic{width:32px;height:32px}
+  .pago .ic::after{content:'';position:absolute;inset:-7px} /* el botón mide 32 y se toca en 44: los 7 px se cuentan desde adentro del borde, que mide 1 */
+  .pagos .nada{padding-top:13px;padding-bottom:13px}
+  .reg-b .btn{min-height:44px;padding:0 16px;font-size:13px} /* 44 px para el dedo; la letra, la de "Subir PDF o Excel" en una pantalla táctil */
   .reg .lnk{display:inline-flex;align-items:center;min-height:44px}
   .reg-t .lnk{margin:-12px 0} /* 44 px para el dedo sin que el renglón del título crezca */
 }
@@ -736,7 +765,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .btn.chico,.tab .btn.chico{padding:10px 14px;font-size:13px}
   .mas{width:40px;height:40px}
   .mes button{height:42px;min-width:42px}
-  .pago .ic::after{content:'';position:absolute;inset:-5px} /* el botón mide 36 y se toca en 44 */
+  .pago{padding-top:13px;padding-bottom:13px} /* el renglón de un cobro mide lo que un campo: 46 */
+  .pago .ic{width:32px;height:32px}
+  .pago .ic::after{content:'';position:absolute;inset:-7px} /* el botón mide 32 y se toca en 44: los 7 px se cuentan desde adentro del borde, que mide 1 */
+  .pagos .nada{padding-top:13px;padding-bottom:13px}
+  .reg-b .btn{min-height:44px;padding:0 16px;font-size:13px} /* 44 px para el dedo; la letra, la de "Subir PDF o Excel" en una pantalla táctil */
   .reg .lnk{display:inline-flex;align-items:center;min-height:44px}
   .reg-t .lnk{margin:-12px 0} /* 44 px para el dedo sin que el renglón del título crezca */
   .opc button{padding:12px 6px}
@@ -842,29 +875,34 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   /* PLATA EN EL CELULAR (diseño del dueño, 11/12/2026). Los dos totales siguen lado a lado: son dos números y entran.
      En cada cobro, qué es y el día van juntos arriba, con el monto y su botón; el detalle va debajo, a todo el ancho
      (al lado del monto no entraba "Falta cómo se pagó"). En el recuadro, los tres campos van uno debajo del otro, como
-     siempre en el celular: de a dos, "Cómo" cortaba sus opciones ("Efectivo U…", "Punto de …"). */
+     siempre en el celular: de a dos, "Cómo" cortaba sus opciones ("Efectivo U…", "Punto de …"). Las cajas son las de
+     la computadora; lo que cambia es cómo se acomoda cada renglón. */
   .dos.tot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .cobros,.reg{--cb-p:16px;margin-top:20px}
-  .cob-res{padding:12px var(--cb-p)}
-  .cob-v{font-size:20px;line-height:26px} /* 2 px menos de letra y 2 menos de renglón: entre el rótulo, el número y lo de abajo queda el mismo aire que en la computadora */
+  /* El resumen se escribe como la franja de arriba de la ventana, que en el celular lleva los números a 15,5 px y
+     10 y 11 px de aire arriba y abajo (.m-res, al final de este bloque). */
+  .cob-res{padding-top:10px;padding-bottom:11px}
+  .cob-v{font-size:15.5px;line-height:20px}
   /* El renglón de un cobro: arriba, qué es, el día y el monto; debajo, el detalle; el botón, a la derecha, a la
      altura de los dos. En el archivo del dueño el monto también iba al costado de los dos renglones: en esta ventana
      (más angosta que su muestra) al detalle le quedaban 129 px y "Falta cómo se pagó" no entraba. */
-  .pago{grid-template-columns:minmax(0,1fr) auto 36px;grid-template-areas:"qf m ac" "det det ac";column-gap:12px;row-gap:4px}
-  .pago .qf{grid-area:qf;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0}
-  .pago .tp{flex:none;width:32px;padding-top:0} /* "Seña" mide 30 px y "Pago" 31: con el mismo ancho, el día arranca a plomo en todos los renglones */
+  .pago{grid-template-columns:minmax(0,1fr) auto 32px;grid-template-areas:"qf m ac" "det det ac";column-gap:12px;row-gap:2px;padding:11px var(--cb-p)}
+  .pago .qf{grid-area:qf;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 8px;min-width:0}
+  .pago .tp{flex:none;width:32px} /* "Seña" mide 30 px y "Pago" 31: con el mismo ancho, el día arranca a plomo en todos los renglones */
   .pago .det{font-size:13px;line-height:18px}
   .pago .det:empty{display:none}
-  .pago .aviso{margin:-2px 0} /* la pastilla mide 22 y el renglón del detalle 18: así el cobro que la lleva mide lo mismo que los demás */
+  .pago .aviso{margin:-1px 0} /* la pastilla mide 20 y el renglón del detalle 18: así el cobro que la lleva mide lo mismo que los demás */
+  .pago .ac{align-self:center;height:auto}
   /* Si en algún cobro el día no entra al lado de "Seña" o "Pago" (un celular angosto con un monto largo), baja en
      todos: los renglones quedan iguales, no uno partido y los demás no (pagAjustar). */
   .pagos.baja .pago .qf{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0}
-  .pagos .nada{padding:16px var(--cb-p)}
   .reg .tres{row-gap:14px} /* uno debajo del otro, con el aire de los campos de la ventana */
-  .reg-b{margin-top:16px}
+  .reg-b{margin-top:14px}
   .reg-nota{flex-basis:100%;max-width:none}
-  .reg-b .btn{flex:1 1 0;padding:0 14px}
-  .reg-q{flex-basis:100%;order:2}
+  /* Los botones van a la derecha y miden lo que su texto, como "Cancelar" y "Guardar" en el pie de la ventana: a todo
+     el ancho, el botón negro era lo más grande de la pantalla. "Quitar la seña" baja debajo de los botones. Mide 44 px
+     para el dedo, con la letra en el medio: sin estos márgenes quedaban 23 px de aire arriba de la letra y 25 abajo;
+     así quedan 17 y 15. */
+  .reg-q{flex-basis:100%;order:2;margin:-6px 0 -10px}
   .m-res b{font-size:15.5px}
   .m-res>div{padding:10px 4px 11px 12px} /* a la izquierda, el aire de las demás cajas; a la derecha alcanza con la raya */
 }
@@ -1879,7 +1917,8 @@ window.addEventListener('resize',resAjustar);
 // Los números del resumen de cobros entran enteros y en un renglón, igual que los de arriba. Cada texto del resumen va
 // en su pieza, que no se parte (cobResumen). Si "Cobrado" y "Falta" no entran lado a lado (un celular con un monto
 // largo, o con dólares y pesos sin dólar del contrato), tres pasos, en orden, y se queda con el primero que alcanza:
-//   1. los dos números grandes se achican juntos, de a medio punto, hasta 16 px;
+//   1. los dos números grandes se achican juntos, de a medio punto, hasta 3 px menos (de 18 a 15; en el celular,
+//      donde miden 15,5 como los de la franja de arriba, hasta 12,5);
 //   2. vuelven a su tamaño y cada monto va en su renglón ("USD 1.400" arriba y "+ $ 900.000" abajo), todavía lado a
 //      lado y espejados (.parte); si hace falta, ahí también se achican;
 //   3. si ni así, van uno debajo del otro, los dos desde la izquierda (.apila).
@@ -1890,12 +1929,12 @@ function cobAjustar(){
   const tam=t=>vs.forEach(v=>{v.style.fontSize=t?t+'px':'';});
   c.classList.remove('parte','apila');tam(0);
   if(!vs.length||!c.getClientRects().length)return;
-  const t0=parseFloat(getComputedStyle(vs[0]).fontSize)||22;
+  const t0=parseFloat(getComputedStyle(vs[0]).fontSize)||18,piso=t0-3;
   // algo se sale de su columna o de la caja
   const sale=()=>c.scrollWidth>c.clientWidth+0.5||[...c.querySelectorAll('.cob-c')].some(x=>{const w=x.getBoundingClientRect().width+0.5;return [...x.querySelectorAll('.cob-v>span,.cob-s>span')].some(e=>e.getBoundingClientRect().width>w);});
   // un renglón de dos montos se partió
   const parte=()=>ls.some(l=>{const ps=[...l.children];return ps.length>1&&ps.some(e=>Math.abs(e.getBoundingClientRect().top-ps[0].getBoundingClientRect().top)>1);});
-  const achicar=mal=>{let t=t0;while(mal()&&t>16){t=Math.max(16,t-0.5);tam(t);}return !mal();};
+  const achicar=mal=>{let t=t0;while(mal()&&t>piso){t=Math.max(piso,t-0.5);tam(t);}return !mal();};
   if(achicar(()=>sale()||parte()))return;
   tam(0);c.classList.add('parte');
   if(achicar(sale))return;

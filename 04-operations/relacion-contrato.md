@@ -783,12 +783,14 @@ El dueño, al ver publicada la barra en el título de "Cobros": "La estética no
 
 **La secuencia no cambió** ("como está actualmente me parece legible y espectacular; lo que hay que trabajar son las visualidades"): los dos totales, los cobros y el recuadro para registrar. Tampoco cambió ninguna cuenta, ni lo que hace cada botón, ni el servidor.
 
+**Más tarde ese día, al verla publicada, pidió otra pasada:** "Puede ser que esa sección de pago quedó 0 cohesiva con el resto de la ficha: tamaños que no son proporcionales, letra y demás. Perdió elegancia, microdetallismo, simetría perfecta, espacios y respiros al pelo." Y aclaró: "Si bien la estructura me encantó, la gigantetud, no solo la gigantetud, sino la desproporción con el resto de la ficha fue lo que me pareció grotesco, perdiendo la elegancia, esa compactación simétrica, estética, extremadamente ordenada." **La forma quedó como la dibujó; las medidas pasaron a ser las de la ventana.** Su archivo traía una escala propia, más grande (cajas con 20 px de aire y esquina de 12, números de 22, renglones de 60, botones de 36 y de 44), y la primera adaptación la había dejado así adentro de una ventana que mide otra cosa. Lo que sigue describe cómo quedó después de esa pasada.
+
 **La caja de cobros**
 
 - **Arriba, el resumen, en dos columnas espejadas.** A la izquierda, "Cobrado": el porcentaje en grande y, debajo, la plata. A la derecha, "Falta": lo que falta en grande y, debajo, lo mismo en la otra moneda, al dólar del contrato ("= USD 1.576,92"). Una escribe desde la izquierda y la otra termina en el borde derecho, donde terminan los botones de la lista.
-- **La barra va debajo del resumen, de borde a borde:** es la raya que lo separa de la lista. Mide 6 px. Sigue siendo una sola barra para todo el contrato.
+- **La barra va debajo del resumen, de borde a borde:** es la raya que lo separa de la lista. Mide 4 px, lo que la barra de cada renglón de la planilla. Sigue siendo una sola barra para todo el contrato.
 - **Un renglón por cobro, con cinco columnas que miden lo mismo en todos:** qué es ("Seña", "Pago"), el día, el detalle (cómo se pagó, la cotización, la nota), el monto y el botón.
-- **La seña lleva un lápiz y cada pago una cruz.** Son dos botones iguales, de 36 px. El lápiz abre el recuadro con la seña registrada (lo que antes hacía "Editar"); la cruz borra el pago.
+- **La seña lleva un lápiz y cada pago una cruz.** Son dos botones iguales, de 30 px (32 en la tablet y en el celular). El lápiz abre el recuadro con la seña registrada (lo que antes hacía "Editar"); la cruz borra el pago.
 - **"Falta cómo se pagó"** va en una pastilla ámbar, al principio del detalle de la seña.
 - **Con todo pagado,** la derecha dice "Saldo" y "Pagado", en verde, y debajo "Sin nada pendiente" (o "$ 8.575 a favor"). La barra, entera.
 
@@ -812,23 +814,33 @@ El dueño, al ver publicada la barra en el título de "Cobros": "La estética no
 - **Los dos totales van lado a lado.**
 - **Cada cobro va en dos renglones:** arriba, qué es, el día y el monto; abajo, el detalle, a todo el ancho. El botón, a la derecha, a la altura de los dos.
 - **Los días arrancan todos en la misma línea.** Si en algún cobro el día no entra al lado de "Seña" o "Pago" (un celular de 320 px, o uno de 360 con un cobro de diez millones), baja debajo en todos: los renglones quedan iguales (`pagAjustar()`).
-- **Si "Cobrado" y "Falta" no entran lado a lado,** tres pasos, y se queda con el primero que alcanza: los dos números grandes se achican juntos (hasta 16 px); cada monto va en su renglón; "Falta" baja debajo de "Cobrado" (`cobAjustar()`).
+- **Los números del resumen miden 15,5 px,** como los de la franja de arriba de la ventana en el celular.
+- **Si "Cobrado" y "Falta" no entran lado a lado,** tres pasos, y se queda con el primero que alcanza: los dos números grandes se achican juntos (hasta 3 px menos); cada monto va en su renglón; "Falta" baja debajo de "Cobrado" (`cobAjustar()`).
 - **Los tres campos del recuadro van uno debajo del otro,** como siempre en el celular.
-- **El lápiz y la cruz miden 36 px y se tocan en 44.**
+- **Los botones del recuadro van a la derecha y miden lo que su texto,** como "Cancelar" y "Guardar" en el pie de la ventana. En la primera adaptación iban a todo el ancho, y el botón negro era lo más grande de la pantalla.
+- **El lápiz y la cruz miden 32 px y se tocan en 44.**
 
-**Las medidas** (se midieron de la letra, no del renglón)
+**Las medidas** (son las de la ventana; se midieron de la letra, no del renglón)
 
-- **Las dos cajas de "Plata":** borde de 1 px, esquina de 10 y 20 px de aire por los cuatro lados (16 en el celular). Entre una y otra, y entre los totales y la primera, 24 px (20 en el celular). Son las únicas cajas de la ventana que no llevan esquina de 6 y 12 px de aire: es el diseño del dueño.
-- **Los campos son los de toda la ventana** (45 px; 46 en tablet y celular).
-- **Los renglones miden 60 px en computadora y tablet** y 66 en el celular (82 en uno de 320 px, donde el día baja), lleven o no la pastilla. Miden más solo cuando el detalle no entra en un renglón (una nota larga, o la pastilla más una conversión).
-- **Lo que separa:** entre un cobro y otro, una raya de 1,71 a 1 en claro y 1,88 en oscuro (la de las listas). El borde de las cajas, 1,34 y 1,26, que es el borde de todos los campos.
+- **Las dos cajas de "Plata" son cajas de la ventana, como las demás:** borde de 1 px, esquina de 6 y 12 px de aire. Todo lo que tienen adentro empieza a escribir a 13 px de su borde (1 + 12), que es la línea en la que escriben los campos, y termina a 13 px del otro. Entre los totales y la primera, y entre una y otra, 14 px; de la segunda al título "Obra", 30. Hasta esa pasada llevaban esquina de 10, 20 px de aire y 24 entre una y otra, y el texto quedaba fuera de esa línea.
+- **El resumen se escribe como la franja de arriba de la ventana** ("Total", "Cobrado", "Saldo"): los rótulos, en la misma letra (10 px, en mayúsculas); los números, en la misma (la de los títulos, de 18 px; en el celular, 15,5); el mismo aire arriba y abajo. Lo que va debajo de cada número, en 12,5.
+- **Un cobro mide 44 px en la computadora, 46 en la tablet y 62 en el celular** (ahí son dos renglones), lleve o no la pastilla. Toda la letra del renglón mide 14 px, menos "Seña" y "Pago", que van en 10, como los demás rótulos; y todo apoya en la misma línea. Si el detalle pide dos renglones (una nota larga, o la pastilla más una conversión), el día, el monto y el botón se quedan en el primero.
+- **El lápiz y la cruz:** 30 px, con la esquina de los campos; en la tablet y en el celular, 32, y se tocan en 44.
+- **Los campos del recuadro son los de toda la ventana** (45 px; 46 en tablet y celular), con 16 px entre uno y otro.
+- **Los botones del recuadro** ("Agregar pago", "Registrar seña", "Guardar seña", "Cancelar") **miden lo que el otro botón que va adentro de una caja de la ventana, "Subir PDF o Excel":** 33 px, con letra de 12,5. Quedan un escalón debajo de "Guardar", que guarda el contrato entero (38 px). En la tablet y en el celular miden 44, para el dedo, como los del pie.
+- **La cotización va a plomo con los campos:** la del pago mide una columna, la de "Monto"; la de la seña llega hasta el borde derecho, donde termina "Fecha". En el celular las dos ocupan todo el ancho.
+- **Del título del recuadro a los campos hay 10 px; de los campos al pie, 12; del pie al borde, 12.**
+- **Todas las alturas son números enteros de píxeles,** para que ninguna raya quede borrosa en una pantalla común.
+- **Lo que separa** (no cambió): entre un cobro y otro, una raya de 1,71 a 1 en claro y 1,88 en oscuro (la de las listas). El borde de las cajas, 1,34 y 1,26, que es el borde de todos los campos.
 - **Todo el texto llega a 4,5 a 1,** en claro y en oscuro; el lápiz y la cruz, a 3 a 1 o más.
-- **Cuánto mide "Plata":** más que antes en la computadora y en la tablet, y casi lo mismo en el celular. Con la seña y dos pagos: en la computadora, 681 px (la publicada medía 524: 157 más); en la tablet, 683 (572: 111 más); en el celular, 838 (871: 33 menos). Con solo la seña: 559 (426), 561 (446) y 704 (716). La ventana entera, con la seña y dos pagos, pasa de 2.108 a 2.265 px en la computadora. Lo que suma es el aire del diseño: el resumen en lugar de un título, los renglones de 60 px y las cajas con 20 px de aire. Se le dijo al dueño al entregarlo.
+- **Cuánto mide "Plata".** Con la seña y dos pagos: en la computadora, 556 px (con la escala del archivo medía 681; antes del diseño, 524); en la tablet, 575 (683; 572); en el celular, 786 (838; 871). Con solo la seña: 466 (559; 426), 481 (561; 446) y 660 (704; 716). La ventana entera, con la seña y dos pagos, mide 2.140 px en la computadora (medía 2.265). Lo que queda de más contra la de antes del diseño es el resumen, que antes era un título de un renglón.
 
-**Lo que no cambió por una letra:** lo que dice cada cobro (qué es, el día, el detalle y el monto). Se comparó contra la página publicada, con diecinueve casos en siete anchos. De paso, en el celular ya no se parte ningún monto del detalle, ni en uno de 320 px: el detalle tiene ahora todo el ancho.
+**Lo que no cambió por una letra:** lo que dice cada cobro (qué es, el día, el detalle y el monto). Se comparó contra la página publicada, con diecinueve casos en siete anchos. De paso, en el celular ya no se parte ningún monto del detalle, ni en uno de 320 px: el detalle tiene ahora todo el ancho. **En la pasada de la escala no cambió ningún texto ni ninguna etiqueta:** lo que arma la ventana se comparó entero contra la página publicada, en dieciocho estados y cuatro anchos, y es idéntico.
 
 **Dónde vive.** Todo en `relacion-contrato.php`: los estilos, en el bloque "PLATA: la caja de cobros y el recuadro para registrar"; la cuenta, en `cobCuenta()`; lo que se dibuja, en `cobResumen()` y `pintarPagos()`; lo que se acomoda cuando algo no entra, en `cobAjustar()` y `pagAjustar()`.
 
 **No se pudo probar en Safari ni en Firefox** (acá solo hay Chromium).
 
-Decision log, con las veinticinco cosas que se adaptaron del archivo del dueño y eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-plata-con-el-diseno-del-dueno.md`.
+**Antes de sumar o cambiar algo en "Plata", medirlo contra lo que la ventana ya tiene:** una caja, contra las otras cajas; un número, contra los de la franja de arriba; un botón, contra "Subir PDF o Excel" y contra "Guardar". El 11/12/2026 se entregó con medidas que eran coherentes entre sí y no con el resto de la ventana, y el dueño lo vio al abrirla.
+
+Decision log, con las veinticinco cosas que se adaptaron del archivo del dueño, las diecinueve de la pasada de la escala y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-plata-con-el-diseno-del-dueno.md`.
