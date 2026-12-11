@@ -267,7 +267,7 @@ Desde "Más" → **Retira en el local**, o arrastrando la tarjeta al cuadro de a
 
 ## Editar una obra y cambiarle el N° de presupuesto
 
-Botón "Editar obra" en "Más" (también desde el calendario, que muestra la misma ficha). Se puede en cualquier etapa.
+Botón "Editar obra" en "Más". Se puede en cualquier etapa. **Desde el 11/12/2026 la ventana de la ficha que abre el calendario no lo ofrece, y cambiar el nombre, el teléfono, la dirección, el material o el modelo de la bacha pide confirmación** → "Cambios del 11/12/2026", más abajo.
 
 - **Corregir datos:** nombre y apellido, teléfono, dirección, material (del catálogo de la calculadora) y **nota**. Solo se guarda lo que cambió. *(16/11/2026: el campo "Trabajo" se cambió por "Nota" a pedido del dueño; es la misma nota que se ve en la ficha y en "Más". El dato "trabajo" de las fichas que ya lo tenían se conserva y se sigue viendo, pero ya no se edita desde acá.)*
 - **"Nombre y apellido" es un solo campo, y se llama igual en todos lados** (dueño, 17/11/2026): Cargar obra, Editar obra, el contrato y la calculadora. Un presupuesto hecho sin saber el nombre trae el teléfono en su lugar; en ese caso la ficha figura con el teléfono y, en "Editar obra", el campo arranca vacío y avisa que falta. Guardar otra cosa sin ponerlo no da error. Si la ficha tiene contrato enlazado, toma de ahí el nombre, el teléfono y la dirección que le falten → `relacion-contrato.md`.
@@ -323,8 +323,8 @@ Es un traspaso: la planilla se adapta a los campos del tablero, no al revés. Lo
 - **Qué muestra:** mediciones (azul), instalaciones (violeta), retiros (verde agua) y el día en que vence el plazo de cada obra (recuadro punteado; ámbar a 7 días o menos, rojo si ya venció). Las obras en Por cortar y Por fabricar no tienen fecha propia: aparecen por su vencimiento. La leyenda de arriba cuenta lo del mes y sirve para ocultar o mostrar cada tipo.
 - **Entrega estimada (fantasma):** una obra con medición agendada y todavía sin medir muestra, más tenue y en cursiva, el día en que vencería su plazo si se mide ese día (medición + 20 corridos). Si se mueve la medición, se mueve con ella. Al marcar Medido pasa a ser vencimiento real. Si se le fija un plazo a mano (arrastrándola o desde la ficha), deja de ser estimada. Se calcula en pantalla; no se guarda.
 - **Pendientes (panel de la derecha; en celular, arriba):** plazo vencido, turnos atrasados y lo que todavía no tiene día (sin fecha de medición, sin turno de instalación, sin fecha de retiro). Lo urgente va primero y se ve siempre, aunque caiga en otro mes.
-- **Editar la ficha desde el calendario:** al tocar una obra, la ventana muestra a la izquierda lo propio del calendario (día, hora, plazo) y a la derecha la ficha del tablero entera: tildes, seña, bacha, fotos, nota, "Siguiente". No es una copia: es `tablero.php?solo=0042-1`, la misma página en modo "una ficha" (sin encabezado ni columnas), embebida. Cualquier cambio a la ficha del tablero aparece acá solo. Al cerrar, el calendario se vuelve a leer.
-  - **Teléfono y dirección a la vista, con botón de copiar (dueño, 18/11/2026):** a la izquierda, abajo del historial, sin tener que abrir "Más"; cada uno con un ícono que lo copia tal cual figura en la ficha y avisa "Se copió…". No son links: no abren WhatsApp ni el mapa (el dueño no quiere que el sistema abra otro WhatsApp). Si falta el dato, dice "Sin dirección" o "Sin teléfono", sin botón. Si se cambian con "Editar obra" en la ficha de al lado, se actualizan solos.
+- **Editar la ficha desde el calendario:** al tocar una obra, la ventana muestra a la izquierda lo propio del calendario (día, hora, plazo) y a la derecha la ficha del tablero: tildes, seña, fotos, nota, "Siguiente" (desde el 11/12/2026, sin "Editar obra" y con la bacha para leer: ver "Cambios del 11/12/2026"). No es una copia: es `tablero.php?solo=0042-1`, la misma página en modo "una ficha" (sin encabezado ni columnas), embebida. Cualquier cambio a la ficha del tablero aparece acá solo. Al cerrar, el calendario se vuelve a leer.
+  - **Teléfono y dirección a la vista, con botón de copiar (dueño, 18/11/2026):** a la izquierda, abajo del historial, sin tener que abrir "Más"; cada uno con un ícono que lo copia tal cual figura en la ficha y avisa "Se copió…". No son links: no abren WhatsApp ni el mapa (el dueño no quiere que el sistema abra otro WhatsApp). Si falta el dato, dice "Sin dirección" o "Sin teléfono", sin botón. Desde el 11/12/2026 no se cambian desde esta ventana: se cambian en el tablero o en el contrato.
   - **El historial va a la izquierda, ya desplegado (dueño, 18/11/2026):** debajo de día, hora y plazo se ve qué se hizo en cada etapa que ya pasó y cuándo. En la ficha de al lado ya no está adentro de "Más" (en el tablero sí sigue ahí). Si la obra cambia de etapa desde esa ficha, el historial se pone al día solo. Una obra que sigue en Por medir dice "Todavía está en su primera etapa".
 - **Agendar y reagendar:** tocar una obra abre esa ventana (día, hora, plazo). En computadora también se arrastra a otro día. Una instalación sin hora, al soltarla, pide la hora ahí mismo.
 - **Cronograma (18/11/2026):** botón "Cronograma" al lado del mes. Abre ahí mismo la ruta de un día, en dos pestañas: **Medición** (las obras de Por medir) e **Instalación** (las de Por instalar). Cada pestaña dice cuántas tiene. Las obras van **en orden de hora** y numeradas, cada una con nombre y apellido, dirección, teléfono y color.
@@ -489,4 +489,27 @@ Cuatro pedidos del dueño en un día. El porqué, lo que se probó y lo que elig
   - El historial dice "Trajo la seña" con ese día.
 - **"Volver al plazo normal" se veía siempre en tablet y celular,** en la ventana de la ficha del calendario, aunque el plazo ya fuera el normal: el estilo que agranda el botón para el dedo le ganaba al atributo que lo esconde. Venía de antes; se vio al mirar la captura del celular. Arreglado (`.modal .lnk[hidden]`).
 - **Por qué importa el día:** desde hoy el día de la seña es el que marca el día del contrato. → `relacion-contrato.md`, "El día de la seña marca el día del contrato".
+
+## Cambios del 11/12/2026
+
+El dueño, sobre los datos que la ficha comparte con su contrato: "Que se pueda hacer bidireccionalmente. Siempre con confirmación. Y que el único donde no se pueda cambiar sea desde calendario. Pues relación de contrato y la ficha que sean los capaces de modificar." El porqué y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-los-datos-compartidos-se-cambian-en-los-dos-lados.md`. Del lado del contrato: `relacion-contrato.md`, "Los datos compartidos se cambian en los dos lados".
+
+**Los datos:** nombre y apellido, teléfono, dirección, material y bacha (de quién es y el modelo).
+
+- **Cambiarlos pide confirmación.** En "Editar obra" y en la ventana de la bacha, al tocar "Guardar" la ventana muestra una caja ámbar con lo que cambia, renglón por renglón (lo que decía → lo que pasa a decir), y el botón pasa a decir "Confirmar". El segundo toque guarda.
+  - Si la ficha tiene contrato, la caja dice "Cambia también en su contrato". Si no tiene, "Confirmá el cambio".
+  - Un doble clic no confirma (medio segundo de guarda), y la tecla Enter sostenida tampoco. Enter, una vez, sí.
+  - Si con la caja a la vista se escribe algo, se elige otra opción o se elige un material del catálogo, la caja se va y se vuelve a pedir.
+  - "Quitar el tilde" de la bacha (o "Borrar el dato") borra de quién es y el modelo, en la ficha y en su contrato: también se confirma.
+  - No piden confirmación: la nota, el N°, y pasar una ficha vieja a otro N° de presupuesto (ahí los datos los pone el presupuesto nuevo).
+  - En una pantalla baja la ventana se corre sola hasta la caja: los botones van pegados abajo y, si no, la taparían.
+- **El contrato sigue a la ficha.** Después de guardar, el tablero le avisa a Relación-Contrato (`contratos.php`, acción `de_ficha`, la misma de la seña y la nota) y el contrato toma lo que cambió. También le avisa antes de archivar, para que el contrato se quede con lo último de la ficha. Si Relación-Contrato no existe, el aviso falla en silencio y el tablero sigue igual.
+  - Planos y bacha también confirma al anotar la bacha, pero su usuario no le puede avisar al contrato: el contrato la toma cuando alguien abre Relación-Contrato.
+- **Desde el calendario no se cambian.** La ventana de la ficha que abre el calendario (la página del tablero en modo "una ficha", `?solo=`):
+  - no ofrece "Editar obra" (así que desde ahí tampoco se cambia el N°);
+  - muestra la bacha para leer: de quién es, el modelo y dónde se cambia ("desde el tablero o desde su contrato"). Se puede adjuntar la foto. Si el dato ya está cargado y falta el tilde, se puede tildar: tildar no cambia el dato. No se carga, no se corrige y no se destilda (destildar borra el dato).
+  - Todo lo demás sigue igual: los otros tildes, la seña, la nota, el día, la hora y el plazo.
+  - **Es una regla de la pantalla, no del servidor:** el servidor no sabe desde qué ventana llega un pedido. El calendario sigue sin leer ni escribir nada de contratos.
+- **El renglón automático en la nota no cambió:** lo deja solo un cambio de material o de pileta hecho desde el contrato (7/12/2026).
+- **Dónde vive:** `confirmar()`, `pedirEditar()`, `pedirBacha()`, `verBachaSolo()` y `avisarContrato()`, en `tablero.php`. El servidor del tablero no cambió, salvo que `tablero-editar.php` anota en el registro cuándo un cambio vino del contrato.
 

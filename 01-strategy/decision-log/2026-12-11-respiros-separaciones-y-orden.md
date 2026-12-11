@@ -116,3 +116,32 @@ De la página:
 - **La regresión completa del sistema (90 pruebas) no se corrió.** Ese banco de pruebas vivía en la máquina de la sesión anterior y se perdió cuando la sesión cambió de máquina. Estos cambios están cubiertos por las pruebas hechas para ellos y por la comparación contra la página publicada. Cambió una sola página y el servidor no se tocó, pero no es lo mismo que la regresión entera.
 - El bloque de deploy no se pudo probar pegándolo: acá no hay PowerShell ni un FTP de prueba.
 - El ajuste de los montos mide con la letra ya cargada y vuelve a medir cuando termina de cargar. Si la letra no llega a cargar, mide con la de reemplazo, que es la que se ve.
+
+## Más tarde ese día: el aire del recuadro del tablero
+
+**Qué dijo el dueño.** Con una captura del recuadro "Enlazado con el tablero y el calendario" de un contrato: "Podemos agregar unos milímetros estéticos de respiración, milímetros." Y enseguida: "Recordá que siempre te pido cuidar al nivel microdetalles."
+
+**Qué se encontró.** El recuadro tenía un hueco distinto en cada parte. Medido de la letra a la raya: 9,5 px arriba y 11,3 abajo en cada renglón, 6,5 debajo de las fotos, y el pie sin raya, a 18 px de "Historial del tablero". El rótulo de las fotos ("Plano") quedaba 7 px más abajo que el borde de la foto.
+
+**Qué se hizo.** De la letra a cada raya quedaron 12 px, arriba y abajo, en todo el recuadro; el rótulo de las fotos arranca a la altura del borde de la foto; el pie tiene su raya arriba. El detalle está en `04-operations/relacion-contrato.md`, "El aire del recuadro del tablero".
+
+**Lo que eligió quien lo hizo** (sigue la numeración de arriba):
+
+22. **Cuánto es "unos milímetros":** 12 px de la letra a la raya. Es el aire que ya tienen las cajas de la ventana. Cada hueco creció entre 1 y 6 px; el recuadro entero, 28 px en computadora.
+23. **Que todos los huecos midan lo mismo,** en lugar de sumarle lo mismo a cada uno. Sumar parejo dejaba la diferencia que ya había (9,5 contra 11,3 contra 6,5).
+24. **Se mide de la letra, no del renglón.** El renglón trae aire propio arriba y abajo de la letra, y no es el mismo arriba que abajo.
+25. **El pie lleva su raya arriba,** como los renglones. Sin raya quedaba pegado al historial.
+26. **El rótulo de las fotos arranca a la altura del borde de la foto.** En el celular sigue yendo arriba de la foto, como estaba.
+27. **La caja no se tocó** (borde, esquina y 12 px de aire): es la medida de todas las cajas de la ventana.
+28. **Se tocó solo ese recuadro.** El resto de la ventana se había medido en la pasada de la mañana.
+
+**Knowns**
+
+- **Medido antes y después con el mismo contrato** (con un plano adjunto), en computadora, tablet y celular, en claro y en oscuro: las seis medidas coinciden. De la letra a la raya: 12,5 px arriba y 12,3 o 12,5 abajo en cada renglón, en las fotos y en el historial; el pie, 12,5 arriba y, abajo, el aire de la caja. El recuadro pasó de 299 a 327 px de alto en computadora y tablet, y de 358 a 364 en el celular (el texto nuevo del pie ocupa un renglón menos).
+- **Las pruebas de la ventana se corrieron de nuevo** con el recuadro ya cambiado: los números están en `2026-12-11-los-datos-compartidos-se-cambian-en-los-dos-lados.md`, que se entregó junto.
+- **Al dueño se le mandó la imagen** de antes y después, con datos ficticios.
+
+**Known unknowns**
+
+- Si "unos milímetros" era esto o un poco más. Se sube o se baja en el estilo de ese recuadro, sin tocar nada más.
+- Si hablaba solo de ese recuadro o de toda la ventana. Se entendió que de ese, que es el de la captura.

@@ -1327,7 +1327,9 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
   h+='<div class="hist"><div class="t">Historial</div><div id="fHist">'+historialHtml(c)+'</div></div>';
   // Abajo del historial (dueño, 18/11/2026): teléfono y dirección ya a la vista, sin abrir "Más", con su botón de copiar.
   h+='<div class="datos" id="fDatos">'+datosHtml(c)+'</div>';
-  // La ficha del tablero, entera y editable (tildes, seña, bacha, fotos, nota): es la misma página en modo "una ficha".
+  // La ficha del tablero (tildes, seña, fotos, nota): es la misma página en modo "una ficha". Desde el 11/12/2026 esa
+  // ventana no cambia el nombre, el teléfono, la dirección, el material ni de quién es la bacha (dueño: "que el único
+  // donde no se pueda cambiar sea desde calendario"): se cambian en el tablero o en el contrato. Lo decide tablero.php (SOLO).
   h='<div class="dos"><div>'+h+'</div><div><div class="ficha-t">Ficha</div><iframe class="ficha" id="fFicha" title="Ficha de la obra" src="/presupuestos/tablero.php?solo='+encodeURIComponent(c.key)+'"></iframe></div></div>';
   $('mTitulo').textContent=(c.manual?(c.nro_contrato||'Sin N°'):c.cliente_nro+'-'+c.sub)+' · '+(nombreCorto(c.nombre)||'Sin nombre');
   document.querySelector('.modal').classList.remove('angosta');
@@ -1342,7 +1344,7 @@ function abrir(c,dia,foco){ // dia: fecha sugerida (viene de soltar la obra en u
       new ResizeObserver(ajustar).observe(doc.body);
       ajustar();
       // Lo de la izquierda se pone al día solo cuando en la ficha la obra pasa de etapa (historial) o se cierra
-      // una de sus ventanas (por ejemplo "Editar obra", que cambia el nombre, el teléfono o la dirección).
+      // una de sus ventanas (por ejemplo la de la seña, que cambia el renglón de la seña de acá al lado).
       let etVista=c.etapa,habia=false,quedan=0,tH=null;
       const mirar=()=>{
         const k=doc.querySelector('section.col .card'),et=k?k.closest('section.col').dataset.col:'';

@@ -157,7 +157,7 @@ Menú con: copiar N° de presupuesto, copiar teléfono (como diez dígitos, list
 - Una ficha del tablero se enlaza con un solo contrato.
 - **Enlazados, la ficha se borra en los dos lados (16/11/2026):** borrar el contrato manda también su ficha del tablero a la papelera (con sus tildes y adjuntos), y borrar la ficha en el tablero manda también el contrato (con sus pagos y su presupuesto adjunto). Los dos avisan antes y se recuperan durante 30 días. Si el contrato no está enlazado, o su ficha ya no está en el tablero, se borra solo. **Archivar no es borrar:** el contrato queda y dice "Fuera del tablero".
 - **Borrar el presupuesto no toca nada de esto:** la ficha, el calendario y el contrato siguen (ver el decision log de la etapa).
-- **Enlazado, manda el tablero en lo operativo**: cliente, teléfono, dirección, material y pileta se ven como están en la ficha. Cliente, teléfono y dirección se cambian desde el tablero. **El material y la pileta se pueden cambiar también acá (7/12/2026):** siguen viviendo en la ficha, el contrato se los manda y el cambio queda anotado solo en la nota. Ver "Material y pileta: se cambian también desde el contrato", más abajo. La plata se cambia acá.
+- **Enlazado, manda el tablero en lo operativo**: cliente, teléfono, dirección, material y pileta se ven como están en la ficha. **Desde el 11/12/2026 esos cinco datos se cambian acá o en el tablero, y cambian en los dos, siempre con confirmación** (hasta ese día, el nombre, el teléfono y la dirección se cambiaban solo en el tablero). Siguen viviendo en la ficha: el contrato se los manda. Ver "Los datos compartidos se cambian en los dos lados", más abajo. El cambio de material o de pileta hecho acá deja además su renglón en la nota (7/12/2026). La plata se cambia acá.
 - **Distintivo de enlace (cambió el 19/11/2026):** en la planilla, el renglón enlazado muestra la etapa de su ficha (una pastilla con su color), que es el link a la ficha; ya no lleva la raya verde ni la palabra "Enlazado" en cada renglón. Adentro del contrato sigue diciendo "Enlazado con el tablero y el calendario" (el calendario lee del tablero, así que queda enlazado solo).
 - **Del otro lado también se ve (17/11/2026):** en el tablero, la ficha abierta de una obra con contrato muestra la marca "Con contrato", que lleva directo a ese contrato (`relacion-contrato.php?contrato=<id>` lo abre en su mes). Solo en la ficha abierta, no en la plegada.
 - **Y desde el calendario (dueño, 8/12/2026):** la ventana de la ficha que abre el calendario tiene, bajo "Ir a la ficha", el botón "Relación-Contrato →", que abre el contrato de esa obra. → "Llegar desde el calendario", más abajo.
@@ -190,7 +190,7 @@ Una ficha cargada a mano dice "Sin N°". Si está enlazada con un contrato que t
 La idea del dueño: una vez enlazados, que se aproveche al máximo lo que cada lado ya sabe, sin cargar dos veces.
 
 - **El contrato completa lo que le falta a la ficha: nombre y apellido, teléfono y dirección.** Un presupuesto hecho sin saber el nombre trae el teléfono en su lugar y casi nunca trae la dirección; al cargarlo en Por medir la ficha entraba "sin nombre" y sin dónde ir a medir, aunque el contrato lo tuviera. Ahora Relación-Contrato se lo pasa.
-  - **Nunca pisa un dato que la ficha ya tiene.** Solo llena el que falta (el nombre "falta" si no tiene letras). Si difieren, no se toca ninguno; enlazados, esos datos se siguen cambiando desde el tablero.
+  - **Nunca pisa un dato que la ficha ya tiene.** Solo llena el que falta (el nombre "falta" si no tiene letras). Si difieren, no se toca ninguno solo. Cambiarlos es otra cosa: desde el 11/12/2026 se cambian acá o en el tablero, con confirmación.
   - Se hace al cargar en Por medir, al enlazar y cada vez que alguien que puede editar contratos abre Relación-Contrato.
   - Como la ficha de un presupuesto comparte el cliente con ese presupuesto, el dato también queda en la pestaña Presupuestos.
   - Cómo está hecho: `pasarNombres()` llama a `tablero-editar.php`. El tablero no lee nada de contratos.
@@ -203,7 +203,7 @@ La idea del dueño: una vez enlazados, que se aproveche al máximo lo que cada l
   - **Cómo está hecho.** La lista llega con cada contrato (`adjuntos`, en `contratos.php`: `bs_contrato_adjuntos()` lee el renglón de la ficha en `tablero/obras.json`). El archivo lo entrega el tablero (`tablero-adjunto.php`), con su permiso: por eso la lista sale solo para quien puede ver el tablero, que hoy son todos los que entran a Relación-Contrato. No se copia ningún archivo ni se guarda nada en el contrato. En la página: `fotosHtml()` y el visor (`abrirVisor()`).
 - **Del contrato se va a su ficha con un toque.** En el renglón de la lista, tocando la etapa; dentro del contrato, tocando "Enlazado". Abre el tablero con esa ficha. Es el camino inverso de "Con contrato" en la ficha, que lleva al contrato.
 - El N° también se comparte: ver "El N° del contrato en la ficha del tablero", arriba.
-- **"Se retira" lo manda el contrato (4/12/2026).** Es el único dato operativo que, enlazados, se sigue cambiando acá y no en el tablero: ver "Se retira", más abajo. (El material y la pileta, desde el 7/12/2026, se cambian en los dos lados; viven en la ficha.)
+- **"Se retira" lo manda el contrato (4/12/2026).** Es el único dato operativo que, enlazados, se cambia acá y no en el tablero: ver "Se retira", más abajo. (El nombre, el teléfono, la dirección, el material y la pileta se cambian en los dos lados desde el 11/12/2026; viven en la ficha.)
 
 ## Cómo se lee la planilla (rehecha el 20/11/2026)
 
@@ -405,7 +405,7 @@ El dueño: "Necesito poder modificar el color y modelo de la pileta desde relaci
 
 Hasta ese día, con el contrato enlazado, el material y la pileta quedaban apagados y el pie decía "se cambian desde el tablero".
 
-- **Qué se puede tocar con el contrato enlazado:** Material, Pileta (de quién es) y Modelo de pileta. El nombre, el teléfono y la dirección siguen fijos: esos se cambian en el tablero. El pie de la caja "Enlazado con el tablero y el calendario" lo dice.
+- **Qué se puede tocar con el contrato enlazado:** Material, Pileta (de quién es) y Modelo de pileta. **Desde el 11/12/2026, también el nombre, el teléfono y la dirección, y todo con confirmación** (ver "Los datos compartidos se cambian en los dos lados", más abajo). El pie de la caja "Enlazado con el tablero y el calendario" lo dice.
 - **El dato sigue viviendo en la ficha.** Al guardar, la página manda el cambio al tablero por los caminos de siempre (`tablero-editar.php` para el material, la acción `bacha` de `tablero.php` para la pileta) con la marca `desde_contrato`. El contrato guarda además su copia, como siempre.
 - **Primero la ficha, después el contrato.** Si el tablero no acepta el cambio (por ejemplo: pileta nuestra, ya tildada "Tenemos la bacha", y el modelo en blanco), el error se lee en la ventana y **no se guarda nada**: ni la pileta, ni el material, ni el resto del contrato. No queda nada a medias.
 - **Viaja solo lo que la persona cambió en esa ventana.** Guardar el contrato por otra cosa (el total, un pago) no le manda nada a la ficha. Vale también cuando la ficha no tiene material y el contrato tiene el suyo: mientras no se toque, no viaja.
@@ -422,7 +422,7 @@ Hasta ese día, con el contrato enlazado, el material y la pileta quedaban apaga
 - **Dejar la pileta sin marcar** no se puede si la ficha ya la tiene anotada: lo dice en la ventana.
 - **El aviso al guardar** dice qué pasó a la ficha: "El material pasó a la ficha del tablero, con su renglón en la nota."
 - **Quién:** quien puede editar contratos (Administrador y Operador). Planos y bacha sigue anotando la bacha en el tablero; aunque mande la marca del contrato, no escribe en la nota (lo controla el servidor).
-- **En Control**, el registro lo dice con su texto: "Cambió el color de la ficha desde su contrato" y "Cambió la pileta de la ficha desde su contrato". No guarda qué material ni qué modelo.
+- **En Control**, el registro lo dice con su texto: "Cambió datos de la ficha desde su contrato" (hasta el 11/12/2026 decía "Cambió el color…", cuando el material era lo único que viajaba por ahí) y "Cambió la pileta de la ficha desde su contrato". No guarda qué dato ni qué decía.
 - **Lo que no cambió:** "Cargar en Por medir" sigue pasando el material y la pileta a la ficha nueva sin dejar renglón (no es un cambio, es la carga). Un contrato sin ficha guarda su material y su pileta como siempre. La importación de la planilla (`contratos-importar.php`) no se tocó.
 - **Dónde vive:** las reglas del renglón, en `_tablero.php` (`bs_tablero_renglon_color()`, `bs_tablero_renglon_bacha()`, `bs_tablero_nota_sumar()`). En la página, `abrirFicha()` y `guardar()` de `relacion-contrato.php`.
 
@@ -699,3 +699,50 @@ No cambió qué se ve ni qué hace cada cosa: cambió dónde apoya y cuánto air
 **No se pudo probar en Safari ni en Firefox** (acá solo hay Chromium).
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-respiros-separaciones-y-orden.md`.
+
+## Los datos compartidos se cambian en los dos lados (11/12/2026)
+
+El dueño, sobre el pie del recuadro "Enlazado con el tablero y el calendario" ("Cliente, teléfono y dirección se cambian desde el tablero…"): "Que se pueda hacer bidireccionalmente. Siempre con confirmación. Y que el único donde no se pueda cambiar sea desde calendario. Pues relación de contrato y la ficha que sean los capaces de modificar." El porqué de cada detalle, y lo que eligió quien lo hizo, está en `01-strategy/decision-log/2026-12-11-los-datos-compartidos-se-cambian-en-los-dos-lados.md`.
+
+**Los datos:** nombre y apellido, teléfono, dirección, material y pileta (de quién es y el modelo).
+
+- **En el contrato enlazado ya no hay campos apagados.** El pie del recuadro dice: "Nombre, teléfono, dirección, material y pileta se cambian acá o en el tablero, y cambian en los dos. Siempre se pide confirmar."
+- **La confirmación.** Si al tocar "Guardar" cambió alguno de esos datos, no se guarda nada todavía: arriba de los botones aparece una caja ámbar, "Cambia también en la ficha del tablero", con un renglón por dato (lo que decía → lo que pasa a decir), y el botón pasa a decir "Confirmar". El segundo toque guarda.
+  - Un doble clic no confirma: entre mostrar la caja y aceptar el segundo toque pasa medio segundo.
+  - Si con la caja a la vista se toca uno de esos datos, la caja se va y se vuelve a pedir con lo que quedó. Tocar otra cosa (las medidas, una nota) no la quita. Si el dato vuelve a ser el de antes, no queda nada que confirmar.
+  - Cargar un dato que faltaba y borrar uno que estaba también se confirman. Lo vacío se dice: "sin teléfono", "sin dirección".
+  - Los errores de siempre (falta el nombre, falta elegir la pileta, falta una cotización) salen antes, sin caja.
+  - "Cancelar" con la caja a la vista no guarda nada.
+- **Qué pasa al confirmar.** Primero va a la ficha, después se guarda el contrato; si el tablero no toma el cambio, no se guarda nada y el error se lee en la ventana. El nombre, el teléfono, la dirección y el material van en un solo pedido (`tablero-editar.php`); la pileta, en el suyo (`tablero.php`, acción `bacha`). Los dos con la marca `desde_contrato`. El aviso lo dice: "Contrato guardado. El teléfono pasó a la ficha del tablero."
+- **Cuándo no se pide nada.** Si no cambió ninguno de esos datos. Y si el contrato no tiene la ficha a la vista: sin enlazar, o con la obra archivada o en la papelera. Ahí el dato es solo del contrato y se guarda como siempre.
+- **El renglón en la nota de la ficha sigue siendo solo del material y de la pileta** (7/12/2026). El nombre, el teléfono y la dirección no dejan renglón.
+- **Al revés: lo que cambia en el tablero llega al contrato.** El contrato guarda una copia de esos datos, que es la que se lee cuando la ficha ya no está a la vista (obra archivada, Control, el cierre del mes). Hasta ese día la copia cambiaba solo al guardar el contrato desde su ventana.
+  - El tablero le avisa al contrato cuando se guarda "Editar obra" o la ventana de la bacha, y antes de archivar (`contratos.php`, acción `de_ficha`, la misma por la que ya llegaban la seña y la nota). Lo que no llegue a avisarse lo levanta esta página al abrirse (`de_fichas`).
+  - El servidor anota en el contrato lo último que miró de la ficha (`datos_ficha`; no se muestra ni sale del servidor). Cada dato que en la ficha cambió desde esa vez pasa a la copia del contrato. También si se borró; menos el nombre: un contrato no se queda sin nombre. La pileta y su modelo van juntos.
+  - **La primera vez que mira una ficha no toca nada: solo anota.** Ningún contrato ya cargado cambió solo. Donde el contrato y la ficha ya venían distintos, siguen así hasta que alguien cambie ese dato en uno de los dos lados.
+  - Al desenlazar, o si el contrato pasa a seguir a otra ficha, lo anotado se olvida.
+- **Guardar el contrato con la ficha a la vista** deja la copia igual a la ficha en lo que la ficha tiene cargado. Una ventana que quedó abierta con un dato viejo no deja el contrato distinto de su ficha. Donde la ficha no tiene el dato, queda el del contrato.
+- **El contrato le sigue completando a la ficha lo que le falte** (18/11/2026). Desde este cambio lo hace después de tomar lo que cambió en las fichas: si no, un teléfono borrado en el tablero volvía solo desde el contrato.
+- **Desde el calendario no se cambian.** → `tablero-obras.md`, "Cambios del 11/12/2026".
+- **Quién:** quien puede editar contratos (Administrador y Operador). Lo controla el servidor.
+- **En Control,** el registro dice "Cambió datos de la ficha desde su contrato" y "El contrato tomó la seña, la nota o los datos de su ficha". No lleva nombres, teléfonos ni direcciones.
+- **En un celular de menos de 390 px** los botones del pie de la ventana llevan menos aire a los costados, para que "Borrar contrato", "Cancelar" y "Confirmar" entren en un renglón y nada se corra al aparecer la caja.
+- **Dónde vive.** En la página: `compartidosCambios()`, `confMostrar()` y `guardar()`, en `relacion-contrato.php`. En el servidor: `bs_contrato_ficha_datos()`, `bs_contrato_seguir_datos()` y `bs_contrato_alinear_datos()`, en `contratos.php`. La caja del tablero: `confirmar()`, en `tablero.php`.
+
+
+## El aire del recuadro del tablero (11/12/2026)
+
+El dueño, con una captura del recuadro "Enlazado con el tablero y el calendario" de un contrato: "Podemos agregar unos milímetros estéticos de respiración, milímetros." Y enseguida: "Recordá que siempre te pido cuidar al nivel microdetalles."
+
+El recuadro tenía un hueco distinto en cada parte. Se midió de la letra a la raya (no del renglón a la raya: la letra trae su propio aire arriba y abajo, y con esa cuenta dos huecos "iguales" se ven distintos).
+
+- **De la letra a cada raya hay 12 px, arriba y abajo, en todo el recuadro** (12,5 y 12,3 medidos). Antes: 9,5 arriba y 11,3 abajo en cada renglón (Etapa, Medición, Entrega, Instalación), y 6,5 debajo de las fotos.
+- **El rótulo de las fotos ("Plano", "Bacha", "Entrega") arranca a la altura del borde de la foto.** Quedaba 7 px más abajo.
+- **El pie tiene su raya arriba,** como cada renglón, con los mismos 12 px. Antes iba suelto debajo de "Historial del tablero", a 18 px, y se leía como parte del historial.
+- **Del título del recuadro al primer renglón, 30 px** (eran 27).
+- **En el recuadro de una obra archivada o en la papelera,** la frase y lo que viene debajo (las fotos, el historial) llevan el mismo aire.
+- **La caja no cambió:** el mismo borde, la misma esquina y los mismos 12 px de aire que las otras cajas de la ventana.
+- **Cuánto creció:** 28 px en computadora y en tablet (de 299 a 327, en un contrato con un plano). En el celular, 6: el texto nuevo del pie ocupa un renglón menos.
+- **Cómo se midió:** la versión anterior (la de la pasada de lupa) y la nueva, con el mismo contrato, en computadora, tablet y celular, en claro y en oscuro.
+
+Decision log: `01-strategy/decision-log/2026-12-11-respiros-separaciones-y-orden.md`, "Más tarde ese día".

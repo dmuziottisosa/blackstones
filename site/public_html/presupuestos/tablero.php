@@ -561,6 +561,17 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .modal .lnk{background:none;border:none;padding:0;font-size:12.5px;font-weight:700;color:var(--red);text-decoration:underline;cursor:pointer}
 .modal .m-error{margin:16px 0 0;padding:10px 12px;border-radius:var(--radius-sm);background:var(--red-soft);color:var(--red);font-weight:700}
 .modal .btns button:disabled{opacity:.6;cursor:default}
+/* LA CONFIRMACIÓN de un dato que la ficha comparte con su contrato (dueño, 11/12/2026: "siempre con confirmación").
+   Va al final de la ventana, arriba de los botones. En ámbar porque pide una acción; lo que cambia se lee en letra
+   común: lo que decía, una flecha y lo que pasa a decir. Es la misma caja que en Relación-Contrato. */
+.modal .conf{margin:16px 0 0;padding:12px;border:1px solid color-mix(in srgb,var(--amb) 28%,var(--amb-soft));border-radius:var(--radius-sm);background:var(--amb-soft);font-size:12.5px;line-height:1.5;color:var(--text)}
+.modal .conf>b{display:block;color:var(--amb);font-weight:700}
+.modal .conf ul{list-style:none;margin:6px 0 0;padding:0}
+.modal .conf li{display:flex;gap:10px;padding:2px 0}
+.modal .conf li>span{flex:0 0 66px;color:var(--text2);font-size:12px;font-weight:700}
+.modal .conf li>div{min-width:0;overflow-wrap:anywhere}
+.modal .conf li i{font-style:normal;color:var(--text2)}
+.modal .conf li b{font-weight:700}
 .modal .btns{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:12px calc(-1*var(--mp)) calc(-1*var(--mp));padding:14px var(--mp) var(--mp);border-radius:0 0 var(--radius) var(--radius)}
 .modal .btns button{padding:9px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card)}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
@@ -1481,7 +1492,8 @@ function conCatalogo(idInput,idCaja){
     if(!l.length&&!CATALOGO.length){caja.classList.remove('open');return;}
     caja.classList.add('open');
   };
-  const elegir=el=>{input.value=el.dataset.full;caja.classList.remove('open');};
+  // elegir del catálogo cambia el dato sin que el campo avise: si la confirmación estaba a la vista, se quita
+  const elegir=el=>{input.value=el.dataset.full;caja.classList.remove('open');if(confFirma)confQuitar();};
   input.addEventListener('focus',pintar);
   input.addEventListener('input',pintar);
   input.addEventListener('keydown',ev=>{
@@ -1826,7 +1838,9 @@ function htmlCard(c){
       // "Retiro en local" puede estar desactivado: entonces no se ofrece mandar la obra ahí.
       if(ETAPAS.some(x=>x.aparte&&!x.oculta))h+='<button type="button" class="lnk" data-act="retiro">Retira en el local</button>';
     }
-    h+='<button type="button" class="lnk" data-act="editar">Editar obra</button>';
+    // Desde el calendario no se cambian el nombre, el teléfono, la dirección, el material ni la bacha (dueño,
+    // 11/12/2026: "que el único donde no se pueda cambiar sea desde calendario"): ahí "Editar obra" no está.
+    if(!SOLO)h+='<button type="button" class="lnk" data-act="editar">Editar obra</button>';
     h+='<button type="button" class="lnk rojo" data-act="borrar">Borrar ficha</button>';
     h+='</div></div>';
   }
@@ -1984,14 +1998,18 @@ async function guardar(c,body,aplicar){
     await notaPend; // si había una nota guardándose, va primero: así lo que vuelve del servidor ya la trae
     await pedir(API,Object.assign({cliente_nro:c.cliente_nro,sub:c.sub},body));
     if(body.accion==='check'&&body.clave==='sena'&&body.valor)await avisarContrato(c);
+    // La bacha es un dato que la ficha comparte con su contrato (11/12/2026): el contrato la sigue. Quien solo anota
+    // la bacha no opera el tablero y no puede avisar: lo levanta Relación-Contrato al abrirse.
+    if(OPERA&&(body.accion==='bacha'||(body.accion==='check'&&body.clave==='bacha')))await avisarContrato(c);
   }catch(e){
     toast(e.message);
   }
   ocupado=false;
   await cargar();
 }
-// La seña y la nota de la ficha pasan a su contrato (dueño, 19/11/2026). Acá solo se avisa de qué ficha se
-// trata: el monto y el texto los lee el servidor de la ficha. Si la ficha no tiene contrato, o
+// La seña y la nota de la ficha pasan a su contrato (dueño, 19/11/2026), y desde el 11/12/2026 también el nombre, el
+// teléfono, la dirección, el material y la bacha cuando cambian acá. Acá solo se avisa de qué ficha se
+// trata: el monto, el texto y los datos los lee el servidor de la ficha. Si la ficha no tiene contrato, o
 // Relación-Contrato no existe, no pasa nada; lo que no llegue a avisarse lo levanta Relación-Contrato al abrirse.
 function avisarContrato(c){
   if(ENLACES_OK&&!ENLACES[c.key])return Promise.resolve();
@@ -2153,7 +2171,7 @@ wrap.addEventListener('click',ev=>{
     dp.value=c.fecha||'';
     try{dp.showPicker();}catch(e){dp.style.pointerEvents='auto';dp.focus();dp.click();}
   }else if(act==='editar'){
-    pedirEditar(c);
+    if(!SOLO)pedirEditar(c); // desde el calendario no se cambian los datos de la ficha
   }else if(act==='borrar'){
     pedirBorrar(c);
   }else if(act==='adjuntar'){
@@ -2400,7 +2418,46 @@ let modalOk=null;
 let modalProtegido=null; // si devuelve true, tocar afuera no cierra la ventana (hay datos sin guardar)
 // ¿Se usa con el dedo? Celular y tablet. Es la misma pregunta que hacen los estilos con (pointer: coarse).
 function pantallaTactil(){return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);}
+// ============================================================
+// LA CONFIRMACIÓN de lo que la ficha comparte con su contrato
+// ============================================================
+// (dueño, 11/12/2026: "que se pueda hacer bidireccionalmente. Siempre con confirmación. Y que el único donde no se
+// pueda cambiar sea desde calendario. Pues relación de contrato y la ficha que sean los capaces de modificar".)
+// Nombre, teléfono, dirección, material y bacha se cambian acá ("Editar obra" y la ventana de la bacha) o en el
+// contrato, y cambian en los dos. Antes de guardar, la ventana muestra qué cambia (lo que decía → lo que pasa a
+// decir) y el botón pasa a decir "Confirmar": recién el segundo toque guarda. Si después de eso se toca algo de la
+// ventana, la confirmación se quita y se vuelve a pedir. La ventana de la ficha que abre el calendario (SOLO) no
+// ofrece cambiar esos datos. En Relación-Contrato la misma confirmación está en el pie de la ventana del contrato.
+const CONF_ESPERA=500; // ms: el segundo toque de un doble clic no cuenta como confirmación
+const CONF_SIN={nombre:'sin nombre',telefono:'sin teléfono',direccion:'sin dirección',material:'sin material',bacha:'sin dato',modelo:'sin modelo'};
+let confFirma='',confAt=0;
+// l: lo que cambia, [dato, rótulo, lo que decía, lo que pasa a decir]. Devuelve true si ya se puede guardar.
+function confirmar(c,l){
+  if(!l.length)return true;
+  const firma=JSON.stringify(l);
+  if(confFirma===firma)return Date.now()-confAt>=CONF_ESPERA;
+  let e=$('mConf');
+  if(!e){e=document.createElement('div');e.id='mConf';e.className='conf';e.setAttribute('role','status');$('mCuerpo').appendChild(e);}
+  e.innerHTML='<b>'+(ENLACES[c.key]?'Cambia también en su contrato':'Confirmá el cambio')+'</b><ul>'
+    +l.map(x=>'<li><span>'+x[1]+'</span><div><i>'+esc(x[2]||CONF_SIN[x[0]])+'</i> → <b>'+esc(x[3]||CONF_SIN[x[0]])+'</b></div></li>').join('')+'</ul>';
+  confFirma=firma;confAt=Date.now();
+  const b=$('mOk');
+  if(!b.dataset.rotulo)b.dataset.rotulo=b.textContent;
+  b.textContent='Confirmar';
+  // Los botones van pegados al borde de abajo de la ventana: en una pantalla baja taparían la caja, que es lo que
+  // hay que leer antes de confirmar. La ventana se corre lo justo para que quede entera, con su aire, arriba de ellos.
+  const tapa=e.getBoundingClientRect().bottom+12-b.parentElement.getBoundingClientRect().top;
+  if(tapa>0)$('modalBg').firstElementChild.scrollTop+=tapa;else e.scrollIntoView({block:'nearest'});
+  return false;
+}
+function confQuitar(){
+  const b=$('mOk');
+  if(b.dataset.rotulo){if(confFirma)b.textContent=b.dataset.rotulo;delete b.dataset.rotulo;}
+  confFirma='';confAt=0;
+  const e=$('mConf');if(e)e.remove();
+}
 function abrirModal(titulo,cuerpo,boton,alAceptar){
+  confQuitar();
   $('modalBg').firstElementChild.classList.remove('m-foto'); // solo la foto abierta agranda la ventana (verAdjunto)
   $('mCancelar').style.display='';
   $('mOk').classList.remove('peligro');
@@ -2410,7 +2467,10 @@ function abrirModal(titulo,cuerpo,boton,alAceptar){
   modalOk=alAceptar;
   $('modalBg').classList.add('show');
 }
-function cerrarModal(){$('modalBg').classList.remove('show');modalOk=null;modalProtegido=null;$('mOk').disabled=false;}
+function cerrarModal(){$('modalBg').classList.remove('show');modalOk=null;modalProtegido=null;$('mOk').disabled=false;confQuitar();}
+// Con la confirmación a la vista, si se escribe algo o se elige otra opción, lo mostrado ya no es lo que se va a guardar.
+$('mCuerpo').addEventListener('input',()=>{if(confFirma)confQuitar();});
+$('mCuerpo').addEventListener('click',ev=>{if(confFirma&&ev.target.closest&&ev.target.closest('[data-op]'))confQuitar();});
 $('mCancelar').addEventListener('click',cerrarModal);
 $('modalBg').addEventListener('click',ev=>{if(ev.target===$('modalBg')&&!(modalProtegido&&modalProtegido()))cerrarModal();});
 document.addEventListener('keydown',ev=>{
@@ -2424,7 +2484,9 @@ document.addEventListener('keydown',ev=>{
     // texto, como en cualquier otro lado, y se guarda con el botón. Se reconocen igual que en los estilos: por el
     // puntero grueso, (pointer: coarse).
     if(ev.target&&ev.target.matches&&ev.target.matches('textarea')&&(ev.shiftKey||pantallaTactil()))return;
-    ev.preventDefault();$('mOk').click();} // (borrar nunca se confirma con Enter)
+    ev.preventDefault();
+    if(ev.repeat)return; // la tecla sostenida no aprieta el botón otra vez (si no, pasaba de largo la confirmación)
+    $('mOk').click();} // (borrar nunca se confirma con Enter)
 });
 $('mOk').addEventListener('click',()=>{if(modalOk)modalOk();});
 
@@ -2556,6 +2618,7 @@ function pedirPlazo(c){
 // ¿Es un nombre de verdad? Un teléfono puesto en el lugar del nombre no tiene letras.
 const tieneLetras=s=>/[a-záéíóúüñ]/i.test(String(s||''));
 function pedirEditar(c){
+  if(SOLO)return; // la ventana de la ficha que abre el calendario no cambia estos datos
   const campo=(id,rotulo,valor,extra)=>'<label class="campo">'+rotulo+'<input type="text" id="'+id+'" autocomplete="off" value="'+esc(valor)+'" '+(extra||'')+'></label>';
   const propio=c.cliente_nro+'-'+c.sub;
   // Ficha con código interno (dueño, 18/11/2026): el N° es un dato que comparte con su contrato. Se cambia acá
@@ -2601,6 +2664,13 @@ function pedirEditar(c){
       const nota=notaPlana(v('edNota')),cambiaNota=nota!==notaPlana(c.nota); // si no se tocó, la nota queda con sus saltos de línea
       if(!cambiaDatos&&!cambiaBacha&&!cambiaNota&&!cambiaDato){cerrarModal();return;} // no cambió nada
       if(cambiaBacha&&!modelo&&c.bacha==='nuestra'&&c.checks.bacha){$('edBacha').focus();toast('Poné el modelo de la bacha.');return;}
+      // Lo que la ficha comparte con su contrato se confirma antes de guardar (dueño, 11/12/2026). Con N° nuevo la
+      // ficha pasa a otro presupuesto y los datos los pone ese: es otra cosa, y no pasa por acá.
+      const comp=[];
+      if(!cambiaNro)[['nombre','Nombre',c.nombre],['celular','Teléfono',c.celular],['direccion','Dirección',c.direccion],['material','Material',c.material]]
+        .forEach(x=>{if(x[0] in body)comp.push([x[0]==='celular'?'telefono':x[0],x[1],String(x[2]||'').trim(),body[x[0]]]);});
+      if(cambiaBacha)comp.push(['modelo','Bacha',c.bacha_modelo||'',modelo]);
+      if(!confirmar(c,comp))return;
       if(ocupado)return;
       ocupado=true;
       // Igual que al cargar: la ventana no se cierra hasta que el server confirma.
@@ -2638,6 +2708,7 @@ function pedirEditar(c){
       cerrarModal();
       ocupado=false;
       const key=j.cliente_nro+'-'+j.sub;
+      if(comp.length&&!j.mudada)avisarContrato(c); // el contrato sigue a la ficha en lo que comparten
       if(j.mudada){
         // Enlazados, el contrato comparte el N° con la ficha: la sigue a su número nuevo. Relación-Contrato
         // es opcional: si no existe o no contesta, la ficha se mudó igual y no pasa nada.
@@ -2662,9 +2733,14 @@ function pedirEditar(c){
 // contrato, en Relación-Contrato ("Cargar en Por medir"). Así el contrato y la ficha van siempre enlazados.
 
 // Bacha: de quién es.
+// Cómo se dice la bacha en una línea: "Nuestra · Johnson E37", "Del cliente", "No lleva".
+const bachaLinea=(o,m)=>o?(o==='no'?'No lleva':(o==='nuestra'?'Nuestra':'Del cliente')+(m?' · '+m:'')):'';
 function pedirBacha(c){
+  if(SOLO){verBachaSolo(c);return;} // desde el calendario no se cambia
   // Se abre tanto para tildar como para corregir: de quién es la bacha y qué modelo es.
   let origen=c.bacha||''; // si ya se anotó al cargar la obra, viene elegida
+  let quitar=false;       // se tocó "Quitar el tilde" (o "Borrar el dato"): lo que se confirma es eso
+  const antes=bachaLinea(c.bacha,c.bacha_modelo||'');
   const op=(v,t)=>'<button type="button" data-op="'+v+'" class="'+(origen===v?'on':'')+'">'+t+'</button>';
   abrirModal('Bacha · '+nroTxt(c),
     '<p>¿De quién es la bacha?</p><div class="sena">'+op('nuestra','Nuestra')+op('cliente','Del cliente')+op('no','No lleva')+'</div>'+
@@ -2673,12 +2749,22 @@ function pedirBacha(c){
     (OPERA&&(c.checks.bacha||c.bacha)?'<p style="margin:14px 0 0"><button type="button" class="lnk" id="bachaQuitar">'+(c.checks.bacha?'Quitar el tilde':'Borrar el dato')+'</button></p>':''),
     'Guardar',
     ()=>{
+      // Quitar el tilde borra de quién es la bacha y el modelo, acá y en su contrato: se confirma (dueño, 11/12/2026).
+      if(quitar){
+        if(!confirmar(c,c.bacha?[['bacha','Bacha',antes,'']]:[]))return;
+        cerrarModal();
+        guardar(c,{accion:'check',clave:'bacha',valor:false},()=>{delete c.checks.bacha;c.bacha='';c.bacha_modelo='';c._txt='';});
+        return;
+      }
       if(!origen){toast('Elegí de quién es la bacha.');return;}
       const modelo=origen==='no'?'':$('bachaMod').value.trim().replace(/\s+/g,' ');
       // el modelo obliga solo si la bacha es nuestra; si es del cliente, se pone si se sabe
       if(origen==='nuestra'&&!modelo){$('bachaMod').focus();toast('Poné el modelo de la bacha.');return;}
+      // De quién es y el modelo son datos que la ficha comparte con su contrato: si cambian, se confirma.
+      const igual=origen===c.bacha&&modelo===(c.bacha_modelo||'');
+      if(!igual&&!confirmar(c,[['bacha','Bacha',antes,bachaLinea(origen,modelo)]]))return;
       cerrarModal();
-      if((c.checks.bacha||!OPERA)&&origen===c.bacha&&modelo===(c.bacha_modelo||''))return;
+      if((c.checks.bacha||!OPERA)&&igual)return;
       // Sin operar el tablero se guarda solo el dato (de quién es y el modelo): el tilde no se toca.
       if(!OPERA){guardar(c,{accion:'bacha',origen:origen,modelo:modelo},()=>{c.bacha=origen;c.bacha_modelo=modelo;c._txt='';});return;}
       guardar(c,{accion:'check',clave:'bacha',valor:true,origen:origen,modelo:modelo},()=>{c.checks.bacha=true;c.bacha=origen;c.bacha_modelo=modelo;c._txt='';});
@@ -2688,17 +2774,36 @@ function pedirBacha(c){
     $('bachaModT').textContent=origen==='cliente'?'Modelo de la bacha (si se sabe)':'Modelo de la bacha';
   };
   ver();
+  $('bachaMod').addEventListener('input',()=>{quitar=false;});
   $('mCuerpo').querySelectorAll('[data-op]').forEach(b=>b.addEventListener('click',()=>{
-    origen=b.dataset.op;
+    origen=b.dataset.op;quitar=false;
     $('mCuerpo').querySelectorAll('[data-op]').forEach(x=>x.classList.toggle('on',x===b));
     ver();
     if(origen==='no')$('mOk').focus();else $('bachaMod').focus();
   }));
   $('bachaFoto').addEventListener('click',()=>elegirArchivo(c,'bacha'));
-  if($('bachaQuitar'))$('bachaQuitar').addEventListener('click',()=>{
-    cerrarModal();
-    guardar(c,{accion:'check',clave:'bacha',valor:false},()=>{delete c.checks.bacha;c.bacha='';c.bacha_modelo='';c._txt='';});
-  });
+  // "Quitar el tilde" pasa por el mismo botón de la ventana: si hay un dato que se va a borrar, primero se confirma.
+  if($('bachaQuitar'))$('bachaQuitar').addEventListener('click',()=>{quitar=true;if(modalOk)modalOk();});
+}
+// La bacha en la ventana de la ficha que abre el calendario (dueño, 11/12/2026: "que el único donde no se pueda
+// cambiar sea desde calendario"): se lee, y la foto se puede adjuntar. Si el dato ya está cargado y falta el tilde,
+// se puede tildar (tildar no cambia el dato); de quién es y el modelo se cargan o se corrigen en el tablero o en
+// el contrato. Destildar tampoco se ofrece: borra el dato.
+function verBachaSolo(c){
+  const txt=bachaLinea(c.bacha,c.bacha_modelo||'');
+  const tilda=OPERA&&!!c.bacha&&!c.checks.bacha&&defDe(c).checks.some(x=>x.id==='bacha')&&(c.bacha!=='nuestra'||!!c.bacha_modelo);
+  abrirModal('Bacha · '+nroTxt(c),
+    (txt?'<p><b>'+esc(txt)+'</b></p>':'<p>Todavía no se anotó de quién es la bacha.</p>')+
+    '<p>De quién es la bacha y el modelo se '+(txt?'cambian':'cargan')+' desde el tablero o desde su contrato.</p>'+
+    '<button type="button" class="adjuntar" id="bachaFoto">+ Adjuntar foto de la bacha</button>',
+    tilda?'Tildar':'Cerrar',
+    ()=>{
+      cerrarModal();
+      if(tilda)guardar(c,{accion:'check',clave:'bacha',valor:true,origen:c.bacha,modelo:c.bacha_modelo||''},()=>{c.checks.bacha=true;c._txt='';});
+    });
+  if(!tilda)$('mCancelar').style.display='none';
+  $('bachaFoto').addEventListener('click',()=>elegirArchivo(c,'bacha'));
+  $('mOk').focus();
 }
 // ============================================================
 // Adjuntos: foto de bacha y plano
@@ -3062,6 +3167,9 @@ function pedirArchivar(c){
       ocupado=true;
       cerrarModal();
       try{
+        // Antes de archivar, el contrato toma lo último de su ficha (seña, nota y los datos que comparten): una vez
+        // archivada ya no la mira. Si Relación-Contrato no está o no contesta, se archiva igual.
+        await avisarContrato(c);
         await pedir(API_ESTADO,{cliente_nro:c.cliente_nro,sub:c.sub,nuevo_estado:'entregado',conservar_hermanas:true,desde_tablero:true});
       }catch(e){
         toast(e.message);

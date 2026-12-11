@@ -372,26 +372,34 @@ a.etapa{transition:background .12s}
 a.enl{text-decoration:none}
 .nota-t a.enl{color:var(--text2);font-weight:800}
 a.enl:hover,a.enl:focus-visible{color:var(--text);text-decoration:underline}
+/* EL AIRE DEL RECUADRO DEL TABLERO (dueño, 11/12/2026, con la captura del recuadro: "podemos agregar unos milímetros
+   estéticos de respiración, milímetros"). Los renglones tenían 5 px de aire y el texto del pie quedaba colgado de
+   "Historial del tablero". La medida es una sola: del tope de las mayúsculas a la raya de arriba, y de la línea de
+   base a la raya de abajo, 12 px (renglones, fotos, historial y pie; medido con una sonda en el texto, en
+   computadora, tablet y celular). El pie lleva su raya, como cada parte del recuadro. Antes de sumarle una parte a
+   este recuadro, medirla igual. */
 .nota-t .lista-c{margin-top:6px;font-size:12.5px}
-.nota-t .lista-c li{padding:5px 0}
+.nota-t .lista-c li{padding:8px 0 6px}
 .nota-t .lista-c li:last-child{border-bottom:none}
 .nota-t .lista-c li span{flex-basis:104px}
 /* Las fotos y planos de la ficha del tablero, a la vista en el contrato (dueño, 25/11/2026). Solo mirar. */
-.t-fotos{padding-top:3px;border-top:1px solid var(--raya)}
+.t-fotos{padding:6px 0;border-top:1px solid var(--raya)}
 .tf{display:flex;gap:10px;padding:6px 0}
-.tf>span{flex:0 0 104px;padding-top:3px;color:var(--text3);font-size:12px;font-weight:700}
+.tf>span{flex:0 0 104px;margin-top:-4px;color:var(--text3);font-size:12px;font-weight:700}
 .tf>div{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .ft{flex:none;width:72px;height:72px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:var(--card);font:inherit;cursor:zoom-in}
 .ft img{display:block;width:100%;height:100%;object-fit:cover}
 .nota-t a.ft{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--text2);text-decoration:none}
 @media(hover:hover){.ft:hover{border-color:var(--text3)}}
-@media(max-width:520px){.tf{flex-direction:column;gap:5px}.tf>span{flex-basis:auto;padding-top:0}}
-.t-hist{border-top:1px solid var(--raya);padding-top:8px}
+@media(max-width:520px){.tf{flex-direction:column;gap:5px}.tf>span{flex-basis:auto;margin-top:0}.t-fotos{padding-top:2px}}
+.t-hist{border-top:1px solid var(--raya);padding:8px 0 6px}
+.t-hist:last-child,.t-fotos:last-child,.nota-t .lista-c:last-child li:last-child{padding-bottom:0} /* lo último del recuadro: el aire de abajo ya lo pone la caja */
 .t-hist summary{cursor:pointer;font-weight:700;color:var(--text);font-size:12.5px}
 .t-hist .e{margin-top:9px;color:var(--text)}
 .t-hist .i{display:flex;justify-content:space-between;gap:12px;padding:3px 0 3px 10px;font-size:12px}
 .t-hist .i span:last-child{flex-shrink:0;color:var(--text3)}
-.t-pie{margin-top:8px;font-size:12px;color:var(--text3)}
+.t-pie{padding-top:8px;border-top:1px solid var(--raya);font-size:12px;color:var(--text3)}
+.t-txt+.t-fotos,.t-txt+[data-hist-arch]>.t-hist{margin-top:6px}
 .tab small .enl{vertical-align:-1px}
 .enl.roto{color:var(--text3)}
 .nota-t.rota .enl.roto{color:var(--red)}
@@ -580,6 +588,24 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .modal .m-pie{position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:24px calc(-1*var(--mp)) calc(-1*var(--mp));padding:0 var(--mp);border-top:1px solid var(--raya);border-radius:0 0 var(--radius) var(--radius)}
 .modal .m-pie .btns{position:static;margin:0;padding:16px 0 20px;background:none;border-radius:0}
 .modal .m-pie .pista{margin:0;padding-top:12px;line-height:1.45}
+/* LA CONFIRMACIÓN de un dato que cambia también en la ficha del tablero (dueño, 11/12/2026: "siempre con confirmación").
+   Va en el pie, arriba de los botones: es lo que va a hacer "Confirmar". En ámbar porque pide una acción; lo que cambia
+   se lee en letra común: lo que decía, una flecha y lo que pasa a decir. Mismas medidas que las demás cajas de la
+   ventana (borde de 1 px, esquina de 6 y 12 px de aire). */
+.conf{padding:12px;border:1px solid color-mix(in srgb,var(--amb) 28%,var(--amb-soft));border-radius:var(--radius-sm);background:var(--amb-soft);font-size:12.5px;line-height:1.5;color:var(--text)}
+.conf[hidden]{display:none}
+.conf>b{display:block;color:var(--amb);font-weight:700}
+.conf ul{list-style:none;margin:6px 0 0;padding:0}
+.conf li{display:flex;gap:10px;padding:2px 0}
+.conf li>span{flex:0 0 66px;color:var(--text2);font-size:12px;font-weight:700}
+.conf li>div{min-width:0;overflow-wrap:anywhere}
+.conf li i{font-style:normal;color:var(--text2)}
+.conf li b{font-weight:700}
+.modal .m-pie .conf{margin-top:12px}
+/* En un celular angosto (menos de 390 px) "Confirmar" es más ancho que "Guardar" y mandaba "Borrar contrato" a dos
+   renglones: el pie crecía y los botones se corrían justo cuando hay que tocarlos. Con 7 px a los costados y 6 entre
+   ellos, los tres entran en un renglón desde 360 px, digan "Guardar" o "Confirmar" (medido en 360, 375 y 389). */
+@media(max-width:389px){.modal .m-pie .btns{gap:6px}.modal .m-pie .btns button:not(.izq){padding-left:7px;padding-right:7px}}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
 [data-theme="dark"] .modal .btns .ok{background:var(--gd);color:#1A1816;border-color:var(--gd)}
 .modal .btns .ok.peligro,[data-theme="dark"] .modal .btns .ok.peligro{background:var(--red);border-color:var(--red);color:#fff}
@@ -1320,8 +1346,9 @@ async function cargar(){
     pasarNros();
     pasarRetira();
     pasarSenaFecha();
-    pasarNombres();
-    traerDeFichas();
+    // Primero el contrato toma lo que cambió en sus fichas (un teléfono borrado en el tablero se borra acá) y recién
+    // después se le completa a cada ficha lo que le falte: al revés, el dato borrado volvía solo.
+    traerDeFichas().then(pasarNombres);
   }catch(e){$('err').textContent=e.message;$('err').hidden=false;$('lista').innerHTML='<div class="vacio">No se pudo cargar la lista.</div>';}
 }
 // El N° del contrato se ve también en su ficha del tablero (dueño, 17/11/2026). Una ficha cargada a mano
@@ -1383,8 +1410,10 @@ async function pasarSenaFecha(){
 // Un presupuesto hecho sin saber el nombre trae el teléfono en su lugar y casi nunca trae la dirección:
 // al cargarlo en Por medir la ficha entraba "sin nombre" y sin dónde ir a medir, aunque el contrato lo tuviera.
 // Nunca pisa un dato que la ficha ya tiene: solo llena el que falta (el nombre "falta" si no tiene letras).
-// Enlazados, esos datos se siguen cambiando desde el tablero. Solo lo hace quien puede editar contratos;
-// si el tablero no contesta, no pasa nada.
+// Cambiar esos datos es otra cosa: desde el 11/12/2026 se cambian acá o en el tablero, con confirmación (guardar()).
+// Solo lo hace quien puede editar contratos; si el tablero no contesta, no pasa nada.
+// Corre DESPUÉS de traerDeFichas() (ver cargar()): si en el tablero se borró un dato, primero el contrato lo
+// sigue, y recién entonces se mira qué le falta a la ficha. Al revés, el dato borrado volvía solo desde el contrato.
 const tieneLetras=s=>/[a-záéíóúüñ]/i.test(String(s||''));
 // Un número, una persona (barrido del 18/11/2026): si la ficha enlazada parece de OTRA persona que el
 // contrato (teléfonos distintos, o nombres sin nada en común), no se le completa nada. Mejor una ficha con
@@ -1427,13 +1456,15 @@ async function traerDeFichas(){
   trayendo=true;
   try{
     const r=await pedir(API,{accion:'de_fichas'});
-    if(r.senas||r.notas){
+    // r.datos: contratos que tomaron un dato compartido que cambió en su ficha (nombre, teléfono, dirección, material
+    // o pileta: 11/12/2026). No se avisa: en la pantalla ya se veía el de la ficha.
+    if(r.senas||r.notas||r.datos){
       CONTRATOS=(await pedir(API)).contratos;
       dibujar();
       const p=[];
       if(r.senas)p.push(r.senas===1?'la seña de 1 ficha':'la seña de '+r.senas+' fichas');
       if(r.notas)p.push(r.notas===1?'la nota de 1 ficha':'la nota de '+r.notas+' fichas');
-      toast('Del tablero pasó '+p.join(' y ')+'.');
+      if(p.length)toast('Del tablero pasó '+p.join(' y ')+'.');
     }else CONTRATOS.forEach(c=>{c.traer=false;});
   }catch(e){}
   trayendo=false;
@@ -1787,7 +1818,17 @@ async function conBoton(b,fn){
   if(b.disabled)return;
   const t=b.textContent;b.disabled=true;b.textContent='Un momento…';
   marcoEnCurso++; // adentro del marco: mientras la acción no termina no se avisa que la ventana se cerró (guardar puede abrir otra)
-  try{await fn();}catch(e){errModal(e.message);if(document.body.contains(b)){b.disabled=false;b.textContent=t;}}
+  try{
+    const r=await fn();
+    // La acción no terminó: pidió confirmar (guardar, cuando cambia un dato que comparte con la ficha). La ventana
+    // sigue abierta y el botón queda con el rótulo que la acción dice.
+    if(r&&r.confirmar&&document.body.contains(b)){b.disabled=false;b.textContent=r.confirmar;}
+  }catch(e){
+    errModal(e.message);
+    if(document.body.contains(b)){b.disabled=false;b.textContent=t;}
+    // "Guardar" falló con la confirmación a la vista: se vuelve al principio (lo que ya pasó a la ficha no se vuelve a pedir)
+    if(b.hasAttribute('data-guardar')&&F&&F.conf)confQuitar();
+  }
   finally{marcoEnCurso--;marcoAvisar();}
 }
 
@@ -1826,7 +1867,7 @@ function verFicha(c){
     +'<div class="m-chk">'+[[!!c.nro,'N° de contrato'],[!!c.archivo,'Presupuesto adjunto'],[!!c.enlace,'Enlazado con el tablero']].map(x=>'<span class="'+(x[0]?'si':'')+'">'+x[1]+'</span>').join('')+'</div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'</div>';
-  else if(c.enlace&&TABLERO_OK)h+='<div class="nota-t'+(FUERA[c.ficha]?'':' rota')+'"><span class="enl roto">'+ICO_ENL+(FUERA[c.ficha]?FUERA[c.ficha][0]:'Esta ficha no existe en el tablero')+'</span>'+(FUERA[c.ficha]?'<br>'+FUERA[c.ficha][1]+fotosHtml(c)+histArchHueco(c):'')+'</div>';
+  else if(c.enlace&&TABLERO_OK)h+='<div class="nota-t'+(FUERA[c.ficha]?'':' rota')+'"><span class="enl roto">'+ICO_ENL+(FUERA[c.ficha]?FUERA[c.ficha][0]:'Esta ficha no existe en el tablero')+'</span>'+(FUERA[c.ficha]?'<div class="t-txt">'+FUERA[c.ficha][1]+'</div>'+fotosHtml(c)+histArchHueco(c):'')+'</div>';
   if(PLATA){
     const n=cuentas(c,v),s=saldoTxt(n),l=o=>partes(o).map(pieza).join('<br>')||'—';
     h+='<div class="m-res"><div><div class="t">Total</div><b>'+l(n.tot)+'</b></div><div><div class="t">Cobrado</div><b>'+l(n.pag)+'</b></div><div><div class="t">Saldo</div><b class="'+s.cls+'">'+s.l.map(pieza).join('<br>')+'</b></div></div>';
@@ -1858,15 +1899,21 @@ function abrirFicha(id){
   if(id&&!c)return;
   if(!EDITA){if(c)verFicha(c);return;}
   const v=c?ver(c):{},k=c?cardDe(c):null;
-  // Enlazado y con la ficha a la vista: el cliente, el teléfono y la dirección se editan en el tablero (un solo
-  // lugar por dato). El material y la pileta también se pueden cambiar acá (dueño, 7/12/2026: "necesito poder
-  // modificar el color y modelo de la pileta desde relación de contrato, y que se sincronice en su ficha tablero;
-  // que se agregue una nota append automática"): al guardar viajan a la ficha, que sigue siendo donde viven, y el
-  // servidor le agrega solo un renglón a su nota ("7/12 · Color: A → B"). Ver guardar() y _tablero.php.
-  const fijo=!!k,ro=fijo?' readonly':'';
+  // Enlazado y con la ficha a la vista: el nombre, el teléfono, la dirección, el material y la pileta viven en la
+  // ficha del tablero y SE CAMBIAN EN LOS DOS LADOS, SIEMPRE CON CONFIRMACIÓN (dueño, 11/12/2026: "que se pueda hacer
+  // bidireccionalmente. Siempre con confirmación. Y que el único donde no se pueda cambiar sea desde calendario").
+  // Hasta ese día el nombre, el teléfono y la dirección iban apagados acá ("se cambian desde el tablero"); el material
+  // y la pileta ya se podían cambiar desde el 7/12/2026 ("necesito poder modificar el color y modelo de la pileta
+  // desde relación de contrato, y que se sincronice en su ficha tablero; que se agregue una nota append
+  // automática"). Al guardar, lo que la persona cambió viaja a la ficha (primero la ficha, después el contrato), y
+  // antes la ventana muestra qué cambia y pide confirmar. El renglón automático en la nota de la ficha
+  // ("7/12 · Color: A → B") sigue siendo solo del material y de la pileta. Ver guardar() y compartidosCambios().
+  const fijo=!!k;
   F={id:c?c.id:'',factura:c?c.factura:'',muebles:c?c.muebles:'',retira:c?(c.retira||''):'',bacha:c?v.bacha:'',pagos:c?(c.pagos||[]).slice():[],fijo:fijo,
-     // con qué material y qué pileta abre la ventana: a la ficha viaja solo lo que la persona cambió acá
-     abre:{material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():'',plazo:k&&EDITA?plazoDe(k).valor:null},
+     // con qué datos abre la ventana: a la ficha viaja solo lo que la persona cambió acá
+     abre:{cliente:c?String(v.cliente||'').trim():'',telefono:c?telLindo(v.telefono):'',direccion:c?String(v.direccion||'').trim():'',
+       material:c?String(v.material||'').trim():'',bacha:c?(v.bacha||''):'',modelo:c&&conModelo(v.bacha)?String(v.bacha_modelo||'').trim():'',plazo:k&&EDITA?plazoDe(k).valor:null},
+     conf:'',confAt:0, // lo que se mostró para confirmar (vacío: nada) y cuándo
      modelos:{}, // el modelo escrito para cada pileta (nuestra / del cliente), mientras la ventana está abierta
      fechaAntes:c?String(c.fecha||''):'', // la fecha con la que el contrato está guardado: si al guardar va a ser otra, se avisa
      // LA SEÑA SE REGISTRA, COMO UN PAGO (dueño, 10/12/2026). sena: la seña registrada del contrato (null si no tiene);
@@ -1883,22 +1930,22 @@ function abrirFicha(id){
   let h='<div class="m-cab"><div><h3>'+(c?esc(v.cliente):'Nuevo contrato')+'<span class="ver" id="hVer" hidden>'+ICO_VER+'Verificado</span></h3>'+(c?'<div class="m-sub" id="mSub">'+subCab(c)+'</div>':'')+'<div class="m-chk" id="mChk"></div></div>'
     +(k?'<a class="etapa et-'+esc(k.etapa)+'" href="/presupuestos/tablero.php?q='+encodeURIComponent(k.key)+'" aria-label="'+esc(ETAPAS[k.etapa]||k.etapa)+': abrir la ficha en el tablero">'+esc(ETAPAS[k.etapa]||k.etapa)+'</a>':'')+'</div>';
   h+='<div class="m-res"><div><div class="t">Total</div><b id="rTot"></b></div><div><div class="t">Cobrado</div><b id="rCob"></b></div><div><div class="t">Saldo</div><b id="rSal"></b></div></div>';
-  if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'<div class="t-pie">Cliente, teléfono y dirección se cambian desde el tablero. El material y la pileta se pueden cambiar también acá: pasan a la ficha y el cambio queda anotado en su nota.</div></div>';
+  if(k)h+='<div class="nota-t">'+enlA(k,'Enlazado con el tablero y el calendario')+tableroHtml(k,c)+'<div class="t-pie">Nombre, teléfono, dirección, material y pileta se cambian acá o en el tablero, y cambian en los dos. Siempre se pide confirmar.</div></div>';
   else if(c&&c.enlace&&TABLERO_OK){
-    if(FUERA[c.ficha])h+='<div class="nota-t"><span class="enl roto">'+ICO_ENL+FUERA[c.ficha][0]+'</span><br>'+FUERA[c.ficha][1]+fotosHtml(c)+histArchHueco(c)+'</div>';
+    if(FUERA[c.ficha])h+='<div class="nota-t"><span class="enl roto">'+ICO_ENL+FUERA[c.ficha][0]+'</span><div class="t-txt">'+FUERA[c.ficha][1]+'</div>'+fotosHtml(c)+histArchHueco(c)+'</div>';
     else h+='<div class="nota-t rota"><span class="enl roto">'+ICO_ENL+'Esta ficha no existe en el tablero</span><br>El contrato está enlazado con '+esc(fichaIda(c))+' que ya no está: se borró o le cambiaron el N° de presupuesto. <button type="button" class="lnk" data-desenlazar="'+esc(c.id)+'">Desenlazar</button></div>';
   }
   h+='<label class="campo notas">Notas<textarea id="fNota" rows="4" maxlength="4000" placeholder="Acá van los detalles: qué se acordó, aclaraciones de medidas, forma de pago, lo que haya que acordarse.">'+val(c&&c.nota)+'</textarea></label>';
   h+='<h4>Cliente</h4>'
-    +'<div class="dos"><label class="campo">Nombre y apellido<input id="fCliente" value="'+val(v.cliente)+'" autocomplete="off"'+ro+(c?'':' data-foco')+'></label>'
-    +'<label class="campo">Teléfono <i id="fWaI" hidden>· <a id="fWa" href="#" target="_blank" rel="noopener">abrir WhatsApp</a></i><input id="fTel" value="'+val(telLindo(v.telefono))+'" inputmode="tel" autocomplete="off" placeholder="11 5555-1234"'+ro+'></label>'
+    +'<div class="dos"><label class="campo">Nombre y apellido<input id="fCliente" value="'+val(v.cliente)+'" autocomplete="off"'+(c?'':' data-foco')+'></label>'
+    +'<label class="campo">Teléfono <i id="fWaI" hidden>· <a id="fWa" href="#" target="_blank" rel="noopener">abrir WhatsApp</a></i><input id="fTel" value="'+val(telLindo(v.telefono))+'" inputmode="tel" autocomplete="off" placeholder="11 5555-1234"></label>'
     +'</div>'
     // "Se retira" va al lado de la dirección (dueño, 4/12/2026: "¿no debería ir contiguo a dirección? Si se retira, no nos
     // interesa su dirección"). El selector vive acá, en el contrato, para no cargar la ficha; enlazado, se puede cambiar
     // igual: al guardar viaja a la ficha, que en Por medir y en Por instalar pasa a tener los tildes de una mesada que se
     // retira. Con "Sí" la dirección no se pide: el campo se esconde (lo que tuviera escrito no se borra). Ver ".campo.junto".
     +'<div class="dos"><div class="campo junto"><span>Se retira <i>· el cliente pasa a buscar la mesada</i></span>'+opcHtml('retira',[['si','Sí'],['no','No']],F.retira)+'</div>'
-    +'<label class="campo'+(F.retira==='si'?' oculto':'')+'" id="cDir">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"'+ro+'></label></div>';
+    +'<label class="campo'+(F.retira==='si'?' oculto':'')+'" id="cDir">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"></label></div>';
   h+='<h4>Contrato</h4>'
     // "Ctto paralelo" ya no existe (dueño, 10/12/2026: "elimina este concepto de ctto paralelo"): el N° va solo, a todo el ancho.
     +'<label class="campo">Contrato <i>· N° de la calculadora</i><input id="fNro" value="'+val(c&&c.nro)+'" placeholder="0042" inputmode="numeric" autocomplete="off"></label>'
@@ -1967,8 +2014,9 @@ function abrirFicha(id){
     +(k&&EDITA?plazoCampo(k):'')
     +(c&&c.enlace?'':'<label class="campo">Medición coordinada <i>· si ya tiene día</i><input id="fMedicion" type="date" value="'+val(c&&c.medicion)+'"></label>');
   // El pie de la ventana: los botones y, arriba de ellos, el aviso de que al guardar el contrato cambia de fecha
-  // (atarFecha). Va ahí porque es lo que va a hacer "Guardar", y queda a la vista con la ventana en cualquier lugar.
-  h+='<div class="m-err" id="mErr" hidden></div><div class="m-pie"><div class="pista baja" id="fFechaP" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div></div>';
+  // (atarFecha) y la confirmación de lo que cambia también en la ficha (confMostrar). Van ahí porque es lo que va a
+  // hacer "Guardar", y quedan a la vista con la ventana en cualquier lugar.
+  h+='<div class="m-err" id="mErr" hidden></div><div class="m-pie"><div class="pista baja" id="fFechaP" hidden></div><div class="conf" id="fConf" role="status" hidden></div><div class="btns">'+(c?'<button type="button" class="izq" data-borrar>Borrar contrato</button>':'')+'<button type="button" data-cerrar>Cancelar</button><button type="button" class="ok" data-guardar>Guardar</button></div></div>';
   abrirModal(h,false,true);
   pedirHistArch(c);
   if(F.reg==='sena')abrirSena();else pintarPagos();
@@ -2440,6 +2488,50 @@ function pintarPagos(){
   if(!qb.disabled)qb.textContent=F.senaQuitar?'Sí, quitar la seña':'Quitar la seña';
   $('fSenQN').hidden=!F.senaQuitar;
 }
+// ============================================================
+// LO QUE EL CONTRATO COMPARTE CON SU FICHA: SE CAMBIA EN LOS DOS LADOS, SIEMPRE CON CONFIRMACIÓN
+// ============================================================
+// (dueño, 11/12/2026: "que se pueda hacer bidireccionalmente. Siempre con confirmación. Y que el único donde no se
+// pueda cambiar sea desde calendario. Pues relación de contrato y la ficha que sean los capaces de modificar".)
+// Nombre, teléfono, dirección, material y pileta. Con el contrato enlazado y la ficha a la vista, lo que la persona
+// cambió de eso en esta ventana viaja a la ficha al guardar. Antes de mandar nada, el pie de la ventana muestra qué
+// cambia (lo que decía → lo que pasa a decir) y el botón pasa a decir "Confirmar": recién el segundo toque guarda.
+// Si después de eso se toca uno de esos datos, la confirmación se quita y se vuelve a pedir con lo que haya quedado.
+// Un contrato sin enlazar, o con la ficha archivada o en la papelera, no pide nada: ahí el dato es solo del contrato.
+// La misma confirmación la pide el tablero al cambiar esos datos en la ficha (tablero.php, confirmar()).
+const CONF_ESPERA=500; // ms: el segundo toque de un doble clic no cuenta como confirmación
+const CONF_SIN={nombre:'sin nombre',telefono:'sin teléfono',direccion:'sin dirección',material:'sin material',pileta:'sin dato'};
+// Qué cambió en esta ventana de lo que se comparte con la ficha: [dato, rótulo, lo que decía, lo que pasa a decir].
+function compartidosCambios(d){
+  if(!F||!F.key||!CARDS[F.key]||!F.abre)return [];
+  // la pileta en una línea, dicha igual que en la confirmación del tablero: "Nuestra · Johnson E37", "Del cliente", "No lleva"
+  const a=F.abre,l=[],pil=(b,m)=>b?(b==='no'?'No lleva':(b==='nuestra'?'Nuestra':'Del cliente')+(m?' · '+m:'')):'';
+  if(d.cliente!==a.cliente)l.push(['nombre','Nombre',a.cliente,d.cliente]);
+  if(d.telefono!==a.telefono)l.push(['telefono','Teléfono',a.telefono,d.telefono]);
+  if(d.direccion!==a.direccion)l.push(['direccion','Dirección',a.direccion,d.direccion]);
+  if(d.material!==a.material)l.push(['material','Material',a.material,d.material]);
+  if(d.bacha!==a.bacha||d.bacha_modelo!==a.modelo)l.push(['pileta','Pileta',pil(a.bacha,a.modelo),pil(d.bacha,d.bacha_modelo)]);
+  return l;
+}
+function confMostrar(l,firma){
+  const e=$('fConf');if(!e)return;
+  e.innerHTML='<b>Cambia también en la ficha del tablero</b><ul>'+l.map(x=>'<li><span>'+x[1]+'</span><div><i>'+esc(x[2]||CONF_SIN[x[0]])+'</i> → <b>'+esc(x[3]||CONF_SIN[x[0]])+'</b></div></li>').join('')+'</ul>';
+  e.hidden=false;
+  F.conf=firma;F.confAt=Date.now();
+  errModal('');
+}
+function confQuitar(){
+  if(!F)return;
+  F.conf='';F.confAt=0;
+  const e=$('fConf');if(e){e.hidden=true;e.innerHTML='';}
+  const b=document.querySelector('#modal [data-guardar]');
+  if(b&&!b.disabled)b.textContent='Guardar';
+}
+// Con la confirmación a la vista, si se toca uno de esos datos lo mostrado ya no es lo que se va a guardar: se quita.
+function confRevisar(){
+  if(!F||!F.conf||!$('fConf'))return;
+  if(JSON.stringify(compartidosCambios(datosForm()))!==F.conf)confQuitar();
+}
 async function guardar(){
   // Lo que está escrito en el recuadro de la plata y todavía no se registró no viaja con "Guardar". Se avisa, para
   // que no se pierda sin que nadie se entere (hasta el 10/12/2026, el monto de un pago escrito y no agregado se
@@ -2466,22 +2558,45 @@ async function guardar(){
       throw new Error(senaFaltaCot(pide,d.sena_moneda)+(id?' Después, "Guardar seña".':''));
     }
   }
-  // El material y la pileta de un contrato enlazado viven en la ficha del tablero. Si acá se cambiaron, van primero
-  // a la ficha (dueño, 7/12/2026): si el tablero no los toma (por ejemplo, falta el modelo de una pileta que ya
-  // está en el taller), no se guarda nada y el error se lee en esta ventana. El tablero agrega solo el renglón a la
-  // nota de la ficha y lo devuelve en "renglon". Viaja lo que la persona cambió, no lo que ya estaba.
+  // Los datos que un contrato enlazado comparte con su ficha (nombre, teléfono, dirección, material y pileta) viven
+  // en la ficha del tablero. Si acá se cambiaron, PRIMERO SE CONFIRMA (dueño, 11/12/2026: "siempre con
+  // confirmación"): la ventana muestra qué cambia y este guardado no hace nada más; el segundo toque sigue de largo.
+  // Lo que el tablero no va a tomar se dice antes de pedir la confirmación.
+  const comp=compartidosCambios(d);
+  if(comp.some(x=>x[0]==='pileta')&&!d.bacha)throw new Error('Elegí de quién es la pileta: la ficha del tablero ya lo tiene anotado.');
+  if(comp.length){
+    const firma=JSON.stringify(comp);
+    if(F.conf!==firma){confMostrar(comp,firma);return {confirmar:'Confirmar'};}
+    if(Date.now()-F.confAt<CONF_ESPERA)return {confirmar:'Confirmar'}; // el segundo toque de un doble clic: todavía no leyó nada
+  }
+  // Confirmado: van primero a la ficha (el material y la pileta, desde el 7/12/2026; el nombre, el teléfono y la
+  // dirección, desde el 11/12/2026). Si el tablero no los toma (por ejemplo, falta el modelo de una pileta que ya
+  // está en el taller), no se guarda nada y el error se lee en esta ventana. El tablero agrega solo el renglón del
+  // material y de la pileta a la nota de la ficha y lo devuelve en "renglon". Viaja lo que la persona cambió, no lo
+  // que ya estaba.
   const pasaron=[];let anotado=false,plazoPaso=false;
   if(key&&CARDS[key]&&F.abre){
     const p=key.split('-'),base={cliente_nro:p[0],sub:+p[1],desde_contrato:true};
+    let pasoPileta=false;
     if(d.bacha!==F.abre.bacha||d.bacha_modelo!==F.abre.modelo){
-      if(!d.bacha)throw new Error('Elegí de quién es la pileta: la ficha del tablero ya lo tiene anotado.');
       const j=await pedir(API_T,Object.assign({accion:'bacha',origen:d.bacha,modelo:d.bacha_modelo},base));
-      F.abre.bacha=d.bacha;F.abre.modelo=d.bacha_modelo;pasaron.push('la pileta');if(j.renglon)anotado=true;
+      F.abre.bacha=d.bacha;F.abre.modelo=d.bacha_modelo;pasoPileta=true;if(j.renglon)anotado=true;
     }
-    if(d.material!==F.abre.material){
-      const j=await pedir(API_EDITAR,Object.assign({material:d.material},base));
-      F.abre.material=d.material;pasaron.push('el material');if(j.renglon)anotado=true;
+    // El nombre, el teléfono, la dirección y el material van en un solo pedido: o cambian todos o ninguno.
+    const b={};
+    if(d.cliente!==F.abre.cliente)b.nombre=d.cliente;
+    if(d.telefono!==F.abre.telefono)b.celular=d.telefono;
+    if(d.direccion!==F.abre.direccion)b.direccion=d.direccion;
+    if(d.material!==F.abre.material)b.material=d.material;
+    if(Object.keys(b).length){
+      const j=await pedir(API_EDITAR,Object.assign({},b,base));
+      if('nombre' in b){F.abre.cliente=d.cliente;pasaron.push('el nombre');}
+      if('celular' in b){F.abre.telefono=d.telefono;pasaron.push('el teléfono');}
+      if('direccion' in b){F.abre.direccion=d.direccion;pasaron.push('la dirección');}
+      if('material' in b){F.abre.material=d.material;pasaron.push('el material');}
+      if(j.renglon)anotado=true;
     }
+    if(pasoPileta)pasaron.push('la pileta');
     // El plazo de entrega vive en la ficha: si acá se cambió, va a la ficha (es el mismo dato del calendario).
     if($('fPlz')&&F.abre.plazo!=null&&$('fPlz').value!==F.abre.plazo){
       await pedir(API_T,Object.assign({accion:'plazo',fecha:$('fPlz').value},base));
@@ -2516,7 +2631,12 @@ async function guardar(){
   }
   cerrarModal();
   if(/^\d{4}-\d{2}/.test(d.fecha||'')&&!llano(q).trim())mes=d.fecha.slice(0,7);
-  const paso=pasaron.length?' '+(pasaron.length>1?'La pileta y el material pasaron':(pasaron[0]==='la pileta'?'La pileta pasó':'El material pasó'))+' a la ficha del tablero'+(anotado?', con su renglón en la nota.':'.'):'';
+  // Qué pasó a la ficha, dicho en una frase: "El teléfono pasó…", "El nombre y el teléfono pasaron…". El renglón en la
+  // nota es solo del material y de la pileta: si además cambió otro dato, se dice aparte.
+  const juntar=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0];
+  const anotables=pasaron.filter(x=>x==='el material'||x==='la pileta');
+  const paso=pasaron.length?' '+(t=>t.charAt(0).toUpperCase()+t.slice(1))(juntar(pasaron))+(pasaron.length>1?' pasaron':' pasó')+' a la ficha del tablero'
+    +(anotado?(anotables.length===pasaron.length?', con su renglón en la nota.':'. El cambio de '+juntar(anotables.map(x=>x.replace(/^(el|la) /,'')))+' quedó anotado en su nota.'):'.'):'';
   toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+paso+(plazoPaso?' El plazo de entrega quedó guardado en la ficha del tablero.':'')+(fechaPaso?' La fecha del contrato pasó al '+fch(d.fecha)+', el día de la seña.':'')+aviso);
   await cargar();
   const cg=CONTRATOS.find(x=>x.id===r.id);
@@ -2850,6 +2970,7 @@ document.addEventListener('click',ev=>{
     return;
   }
   if((b=t.closest('.opc button'))&&F){
+    if(F.conf)setTimeout(confRevisar,0); // de quién es la pileta, con la confirmación a la vista
     const campo=b.parentElement.dataset.opc,v=b.dataset.v,previo=F[campo];
     F[campo]=F[campo]===v?'':v; // tocar de nuevo lo deja sin marcar
     b.parentElement.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===F[campo];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
@@ -2899,6 +3020,7 @@ document.addEventListener('keydown',ev=>{
 });
 $('modal').addEventListener('input',ev=>{
   const id=ev.target.id;
+  if(F&&F.conf)setTimeout(confRevisar,0); // se tocó algo con la confirmación a la vista: si era uno de esos datos, se quita
   if(id==='fNota'){crecerNota();return;}
   if(id==='fNro'){buscarNro();return;}
   if(MONTOS[id])conMiles(ev.target,ev);

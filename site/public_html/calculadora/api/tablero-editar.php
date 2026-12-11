@@ -30,7 +30,7 @@
 //     "nro":       "2250" | "2250-2",           // opcional: mudarla a ese presupuesto
 //     "nombre":    "...", "celular": "...", "direccion": "...",
 //     "material":  "...", "concepto": "..."     // opcionales: solo los que cambian
-//     "desde_contrato": true                    // opcional: el material lo cambia Relación-Contrato
+//     "desde_contrato": true                    // opcional: el cambio lo hace Relación-Contrato
 //   }
 //
 // DESDE EL CONTRATO (dueño, 7/12/2026: "necesito poder modificar el color y modelo de la pileta desde
@@ -38,6 +38,9 @@
 // automática"). Con "desde_contrato", si el material de verdad cambia, a la nota de la ficha se le
 // agrega solo un renglón ("7/12 · Color: Gris Mara → Negro Brasil") y la respuesta lo trae en
 // "renglon". Solo vale para quien puede editar contratos. Las reglas del renglón: _tablero.php.
+// Desde el 11/12/2026 el contrato enlazado también cambia el nombre, el teléfono y la dirección ("que se pueda
+// hacer bidireccionalmente, siempre con confirmación"): llegan por acá, con la misma marca. Esos tres no dejan
+// renglón en la nota; en el registro queda que el cambio vino del contrato (sin el dato: ahí no va un nombre).
 //
 // Response: { "ok": true, "cliente_nro": "2250", "sub": 1, "mudada": true|false }
 // ============================================================
@@ -229,6 +232,9 @@ try {
     // Corrección de datos (misma obra, mismo N°)
     // --------------------------------------------------------
     if (!isset($origen['cliente']) || !is_array($origen['cliente'])) $origen['cliente'] = [];
+    // El cambio lo hace Relación-Contrato (solo vale de quien puede editar contratos): queda dicho en el registro.
+    $desde_contrato = !empty($body['desde_contrato']) && auth_puede('contratos_editar');
+    if ($desde_contrato) $GLOBALS['bs_registro_mas'] = ['desde' => 'contrato'];
     if ($nombre !== null)    $origen['cliente']['nombre'] = $nombre;
     if ($celular !== null)   $origen['cliente']['celular'] = $celular;
     if ($direccion !== null) $origen['cliente']['direccion'] = $direccion;
@@ -241,9 +247,8 @@ try {
         else $origen['cotizaciones'][$i_origen]['material_final'] = $material;
         // Desde el contrato: el cambio de color deja su renglón en la nota de la ficha (se escribe más abajo,
         // después de guardar el material). Se compara lo que la ficha mostraba con lo que pasa a mostrar.
-        if (!empty($body['desde_contrato']) && auth_puede('contratos_editar') && function_exists('bs_tablero_renglon_color')) {
+        if ($desde_contrato && function_exists('bs_tablero_renglon_color')) {
             $renglon = bs_tablero_renglon_color($material_antes, bs_tablero_material($origen['cotizaciones'][$i_origen])[0]);
-            $GLOBALS['bs_registro_mas'] = ['desde' => 'contrato'];
         }
     }
     $origen['ultima_actualizacion'] = $now;

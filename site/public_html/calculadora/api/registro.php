@@ -59,14 +59,14 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
             if ($a === 'retira') return ($d['valor'] ?? '') === 'no' ? 'La ficha dejó de ser "se retira" (lo dice su contrato)' : 'Marcó la ficha como "se retira" (lo dice su contrato)';
             return 'Cambió la ficha';
         case 'tablero-cargar.php': return 'Cargó una obra en Por medir';
-        case 'tablero-editar.php': return !empty($d['auto']) ? 'Se completaron datos de la ficha desde su contrato (automático)' : (($d['desde'] ?? '') === 'contrato' ? 'Cambió el color de la ficha desde su contrato' : 'Editó los datos de la obra');
+        case 'tablero-editar.php': return !empty($d['auto']) ? 'Se completaron datos de la ficha desde su contrato (automático)' : (($d['desde'] ?? '') === 'contrato' ? 'Cambió datos de la ficha desde su contrato' : 'Editó los datos de la obra');
         case 'tablero-adjunto.php': return ($a === 'borrar' ? 'Borró ' : ($a === 'girar' ? 'Giró ' : 'Subió ')) . ($ADJ[$d['tipo'] ?? ''] ?? 'un archivo');
         case 'tablero-papelera.php': return $a === 'restaurar' ? 'Recuperó la ficha de la papelera' : ($a === 'tirar' ? 'Mandó la ficha a la papelera' : 'Papelera del tablero');
         case 'tablero-importar.php': return 'Importó fichas';
         case 'state.php': $n = $d['nuevo_estado'] ?? ''; return $n === 'entregado' ? 'Archivó la obra' : ($n === 'aprobado' ? 'Devolvió la obra al tablero' : 'Cambió el estado del presupuesto a ' . $n);
         case 'contratos.php':
             $t = ['crear' => 'Creó un contrato', 'editar' => 'Editó un contrato', 'sena' => 'Cargó o cambió la seña', 'pago' => 'Cargó un pago', 'borrar_pago' => 'Borró un pago', 'borrar' => 'Borró un contrato', 'borrar_enlazado' => 'Borró el contrato de una ficha borrada',
-                'restaurar' => 'Recuperó un contrato de la papelera', 'restaurar_enlazado' => 'Recuperó el contrato de una ficha', 'mudar_enlazado' => 'El contrato siguió a su ficha (cambio de N°)', 'de_ficha' => 'El contrato tomó la seña o la nota de su ficha', 'de_fichas' => 'Los contratos tomaron la seña o la nota de sus fichas', 'enlazar' => 'Enlazó un contrato con el tablero', 'desenlazar' => 'Desenlazó un contrato',
+                'restaurar' => 'Recuperó un contrato de la papelera', 'restaurar_enlazado' => 'Recuperó el contrato de una ficha', 'mudar_enlazado' => 'El contrato siguió a su ficha (cambio de N°)', 'de_ficha' => 'El contrato tomó la seña, la nota o los datos de su ficha', 'de_fichas' => 'Los contratos tomaron la seña, la nota o los datos de sus fichas', 'enlazar' => 'Enlazó un contrato con el tablero', 'desenlazar' => 'Desenlazó un contrato',
                 'prueba' => 'Cargó contratos de prueba', 'borrar_prueba' => 'Borró los contratos de prueba'];
             return $t[$a] ?? 'Cambió un contrato';
         case 'contratos-adjunto.php': return 'Adjuntó o quitó el presupuesto de un contrato';

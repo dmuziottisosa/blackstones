@@ -38,12 +38,20 @@
 //   restaurar          { id }                         (saca un contrato de la papelera)
 //   restaurar_enlazado { cliente_nro, sub }           (ídem, por la ficha con la que estaba enlazado)
 //   mudar_enlazado { de:{cliente_nro,sub}, a:{cliente_nro,sub} }  (el tablero avisa que la ficha cambió de N°: el contrato la sigue y toma ese N°)
-//   de_ficha       { cliente_nro, sub }               (el tablero avisa que cambió la seña o la nota de esa ficha: su contrato las toma)
+//   de_ficha       { cliente_nro, sub }               (el tablero avisa que cambió la seña, la nota o un dato compartido de esa ficha: su contrato los toma)
 //   de_fichas      {}                                 (lo mismo para todos los contratos enlazados; lo pide esta página al abrirse)
 //
 // LA SEÑA Y LA NOTA DE LA FICHA PASAN AL CONTRATO (dueño, 19/11/2026; cambia la regla del 17/11 de
 // "no se pisan nunca"). El servidor lee la ficha él mismo: nadie le dicta un monto por el pedido.
 // Qué pasa y qué no, en bs_contrato_traer().
+//
+// LO QUE LA FICHA Y SU CONTRATO COMPARTEN SE CAMBIA EN LOS DOS LADOS (dueño, 11/12/2026: "que se pueda hacer
+// bidireccionalmente, siempre con confirmación; y que el único donde no se pueda cambiar sea desde calendario").
+// Nombre, teléfono, dirección, material y pileta viven en la ficha. Desde el contrato, la página se los manda
+// a la ficha antes de guardar (tablero-editar.php y la acción "bacha" del tablero). Desde el tablero, la copia
+// que guarda el contrato sigue a la ficha: bs_contrato_seguir_datos(). La confirmación la piden las dos
+// pantallas; el calendario no los cambia porque su ventana no ofrece cómo (es una regla de la pantalla: el
+// servidor no sabe desde dónde llega un pedido).
 //
 // LAS NOTAS SE VEN EN LOS DOS LADOS (dueño, 25/11/2026). La de la ficha ya llegaba al contrato como
 // el renglón "Tablero: ..."; ahora, si se borra en la ficha, ese renglón se va. La del contrato se
@@ -296,7 +304,7 @@ function bs_contrato_salida($c) {
         'prueba'       => !empty($c['prueba']),
         'enlace'       => is_array($c['enlace'] ?? null) ? $c['enlace'] : null,
         // Qué pasó con la ficha enlazada: 'viva', 'archivada', 'papelera' o 'no_existe' ('' si no hay enlace).
-        'ficha'        => ($bs_ficha = bs_contrato_ficha_estado($c['enlace'] ?? null)),
+        'ficha'        => ($bs_ficha = bs_contrato_ficha_estado($c['enlace'] ?? null, $bs_cot, $bs_cli)),
         // Las fotos y planos de esa ficha (plano, bacha, entrega): se ven también desde el contrato.
         'adjuntos'     => bs_contrato_adjuntos($c['enlace'] ?? null, $bs_ficha),
         // El presupuesto adjunto: con archivo, el contrato está verificado.
@@ -304,8 +312,12 @@ function bs_contrato_salida($c) {
         // Si el N° existe en Presupuestos (solo informa; no verifica).
         'presup'       => bs_contrato_presup((string)($c['nro'] ?? '')),
     ];
-    // ¿La ficha tiene una seña o una nota que este contrato todavía no miró? La página pide "de_fichas".
-    $s['traer'] = $s['ficha'] === 'viva' && bs_contrato_traer($c, bs_contrato_obra($c['enlace']))[1];
+    // ¿La ficha tiene una seña, una nota o un dato compartido que este contrato todavía no miró? La página pide "de_fichas".
+    $s['traer'] = false;
+    if ($s['ficha'] === 'viva') {
+        $bs_obra = bs_contrato_obra($c['enlace']);
+        $s['traer'] = bs_contrato_traer($c, $bs_obra, bs_contrato_ficha_datos($bs_cli, $bs_cot, $bs_obra))[1];
+    }
     // Sin permiso para ver la plata, los montos no salen del servidor.
     if (!auth_puede('contratos_plata')) {
         $s['total_usd'] = 0; $s['total_ars'] = 0; $s['sena'] = null; $s['pagos'] = []; $s['dolar'] = 0;
@@ -367,10 +379,12 @@ function bs_contrato_presup($nro) {
  * Dónde está hoy la ficha con la que el contrato está enlazado. Solo lee clientes/NNNN.json.
  * 'viva' (en el tablero) · 'archivada' (entregada) · 'papelera' · 'no_existe' (borrada, o le cambiaron el N°).
  */
-function bs_contrato_ficha_estado($enlace, &$cot = null) {
+function bs_contrato_ficha_estado($enlace, &$cot = null, &$cliente = null) {
     $cot = null; // la cotización de esa ficha en clientes/NNNN.json, para quien la necesite (el historial de una archivada)
+    $cliente = null; // y los datos de su cliente (nombre, celular, dirección), para los datos que comparte con el contrato
     if (!is_array($enlace)) return '';
     $cli = bs_read_json(BS_CLIENTES_DIR . '/' . str_pad((string)intval($enlace['cliente_nro'] ?? 0), 4, '0', STR_PAD_LEFT) . '.json');
+    if (is_array($cli) && is_array($cli['cliente'] ?? null)) $cliente = $cli['cliente'];
     foreach ((array)(is_array($cli) ? ($cli['cotizaciones'] ?? []) : []) as $x) {
         if (intval($x['sub'] ?? 0) !== intval($enlace['sub'] ?? 0)) continue;
         $cot = $x;
@@ -481,6 +495,88 @@ function bs_contrato_obra($enlace) {
     return is_array($obras[$k] ?? null) ? $obras[$k] : null;
 }
 
+/**
+ * LO QUE LA FICHA Y SU CONTRATO COMPARTEN (dueño, 11/12/2026): nombre, teléfono, dirección, material y pileta,
+ * como los tiene hoy la ficha. Sale de lo que ya se leyó de la ficha (los datos del cliente y la cotización, de
+ * clientes/NNNN.json: bs_contrato_ficha_estado; la pileta, de su renglón en el tablero: bs_contrato_obra), con
+ * las mismas reglas con las que el tablero los muestra. null si no hay ficha. Solo lee.
+ * El material sale solo si está _tablero.php (es quien sabe leerlo de un presupuesto).
+ */
+function bs_contrato_ficha_datos($cliente, $cot, $obra) {
+    if (!is_array($cot)) return null;
+    $t = function ($v, $max) { return mb_substr(trim((string)preg_replace('/\s+/u', ' ', (string)$v)), 0, $max); };
+    $cliente = is_array($cliente) ? $cliente : [];
+    $bacha = (is_array($obra) && in_array((string)($obra['bacha'] ?? ''), ['nuestra', 'cliente', 'no'], true)) ? (string)$obra['bacha'] : '';
+    $f = [
+        'cliente'      => $t($cliente['nombre'] ?? '', 120),
+        'telefono'     => bs_contrato_tel($t($cliente['celular'] ?? '', 60)),
+        'direccion'    => $t($cliente['direccion'] ?? '', 200),
+        'bacha'        => $bacha,
+        'bacha_modelo' => in_array($bacha, ['nuestra', 'cliente'], true) ? $t($obra['bacha_modelo'] ?? '', 80) : '',
+    ];
+    if (function_exists('bs_tablero_material')) $f['material'] = $t(bs_tablero_material($cot)[0], 200);
+    return $f;
+}
+
+/**
+ * EL CONTRATO SIGUE A LA FICHA en los datos que comparten (dueño, 11/12/2026: "que se pueda hacer
+ * bidireccionalmente"). Esos datos viven en la ficha; el contrato guarda una copia, que es la que se lee
+ * cuando la ficha ya no está a la vista (archivada, o en Control y en el cierre del mes). Hasta ese día la
+ * copia se actualizaba solo al guardar el contrato desde su ventana: lo cambiado después en el tablero
+ * quedaba viejo en el contrato el día que la obra se archivaba.
+ *
+ * "datos_ficha" anota lo último que se miró de la ficha; no se muestra. Cada dato que en la ficha cambió
+ * desde esa vez pasa al contrato, también si se borró (el teléfono, la dirección, el material o la pileta);
+ * el nombre no: un contrato no se queda sin nombre. La pileta y su modelo van juntos.
+ * LA PRIMERA VEZ QUE SE MIRAN NO SE TOCA NADA: solo se anota. Así ningún contrato ya cargado cambia solo el
+ * día que esto se publica (donde la ficha y el contrato ya venían distintos, siguen como estaban hasta que
+ * alguien cambie ese dato en uno de los dos lados).
+ * Devuelve [contrato, hay_que_guardar, cuántos datos cambiaron en el contrato].
+ */
+function bs_contrato_seguir_datos($c, $f) {
+    if (!is_array($f)) return [$c, false, 0];
+    $visto = is_array($c['datos_ficha'] ?? null) ? $c['datos_ficha'] : null;
+    $cambios = 0;
+    if ($visto !== null) {
+        foreach ([['cliente'], ['telefono'], ['direccion'], ['material'], ['bacha', 'bacha_modelo']] as $grupo) {
+            $cambio = false;
+            foreach ($grupo as $k) {
+                if (!array_key_exists($k, $f) || !array_key_exists($k, $visto)) continue 2; // un dato que antes no se miraba: solo se anota
+                if ((string)$visto[$k] !== (string)$f[$k]) $cambio = true;
+            }
+            if (!$cambio) continue;
+            if ($grupo[0] === 'cliente' && !preg_match('/\p{L}/u', (string)$f['cliente'])) continue; // el contrato no se queda sin nombre
+            $toco = false;
+            foreach ($grupo as $k) {
+                if ((string)($c[$k] ?? '') !== (string)$f[$k]) { $c[$k] = (string)$f[$k]; $toco = true; }
+            }
+            if ($toco) $cambios++;
+        }
+    }
+    $guardar = $cambios > 0 || $visto !== $f;
+    $c['datos_ficha'] = $f;
+    return [$c, $guardar, $cambios];
+}
+
+/**
+ * Al GUARDAR el contrato desde su ventana, con la ficha a la vista: la copia del contrato queda como la ficha
+ * en todo lo que la ficha tiene cargado. Es lo que la ventana ya muestra (ver(), en relacion-contrato.php: "lo
+ * operativo sale de la ficha") y lo que la página le acaba de mandar a la ficha si la persona cambió algo
+ * (primero la ficha, después el contrato). Donde la ficha no tiene el dato, queda el del contrato. Así una
+ * ventana que quedó abierta con un dato viejo no deja la copia del contrato distinta de la ficha.
+ */
+function bs_contrato_alinear_datos($c, $f) {
+    if (!is_array($f)) return $c;
+    foreach (['cliente', 'telefono', 'direccion', 'material'] as $k) {
+        if (!array_key_exists($k, $f) || (string)$f[$k] === '') continue;
+        if ($k === 'cliente' && !preg_match('/\p{L}/u', (string)$f[$k])) continue; // un teléfono en el lugar del nombre no es un nombre
+        $c[$k] = (string)$f[$k];
+    }
+    if ((string)($f['bacha'] ?? '') !== '') { $c['bacha'] = (string)$f['bacha']; $c['bacha_modelo'] = (string)($f['bacha_modelo'] ?? ''); }
+    $c['datos_ficha'] = $f;
+    return $c;
+}
+
 /** La seña dicha en una línea, para saber si la de la ficha cambió desde la última vez que se miró. */
 function bs_contrato_sena_firma($s) {
     if (!is_array($s)) return '';
@@ -515,10 +611,14 @@ function bs_contrato_sena_firma($s) {
  * Al revés, la nota del contrato se ve en la ficha sin guardarse en ella: bs_contrato_nota_propia().
  *
  * "sena_ficha" y "nota_ficha" anotan lo último que se miró de la ficha; no se muestran.
- * Devuelve [contrato, hay_que_guardar, ['sena' => ''|'copiada'|'cotizacion', 'nota' => bool]].
+ *
+ * DATOS COMPARTIDOS (dueño, 11/12/2026). Con $datos (bs_contrato_ficha_datos), el nombre, el teléfono, la
+ * dirección, el material y la pileta que cambiaron en la ficha pasan a la copia del contrato: ver
+ * bs_contrato_seguir_datos(). Sin $datos, esa parte no se mira.
+ * Devuelve [contrato, hay_que_guardar, ['sena' => ''|'copiada'|'cotizacion', 'nota' => bool, 'datos' => int]].
  */
-function bs_contrato_traer($c, $obra) {
-    $info = ['sena' => '', 'nota' => false];
+function bs_contrato_traer($c, $obra, $datos = null) {
+    $info = ['sena' => '', 'nota' => false, 'datos' => 0];
     $guardar = false;
 
     $s = null;
@@ -594,6 +694,11 @@ function bs_contrato_traer($c, $obra) {
             }
         }
         $c['nota_ficha'] = $n;
+    }
+
+    if (is_array($datos)) {
+        list($c, $bs_g, $info['datos']) = bs_contrato_seguir_datos($c, $datos);
+        if ($bs_g) $guardar = true;
     }
     return [$c, $guardar, $info];
 }
@@ -855,6 +960,7 @@ try {
             $id = (string)$k;
             $nro_nuevo = str_pad((string)$a_n, 4, '0', STR_PAD_LEFT);
             $d['contratos'][$k]['enlace'] = ['cliente_nro' => $nro_nuevo, 'sub' => $a_s, 'at' => $ahora];
+            unset($d['contratos'][$k]['datos_ficha']); // la ficha pasó a otro presupuesto: sus datos los pone ese; lo que se miró del anterior no vale
             $d['contratos'][$k]['nro'] = $nro_nuevo . ($a_s > 1 ? '-' . $a_s : '');
             $d['contratos'][$k]['actualizado'] = $ahora;
             $extra['mudado'] = true;
@@ -862,8 +968,8 @@ try {
         }
 
     } elseif ($accion === 'de_ficha' || $accion === 'de_fichas') {
-        // La seña y la nota de la ficha pasan a su contrato (ver bs_contrato_traer). "de_ficha" lo llama el
-        // tablero al guardar una de las dos; "de_fichas", esta página al abrirse, por lo que haya quedado sin pasar.
+        // La seña, la nota y los datos compartidos de la ficha pasan a su contrato (ver bs_contrato_traer). "de_ficha"
+        // lo llama el tablero al guardar algo de eso; "de_fichas", esta página al abrirse, por lo que haya quedado sin pasar.
         // Los montos se leen de la ficha acá: del pedido solo llega de qué ficha se trata.
         $claves = [];
         if ($accion === 'de_ficha') {
@@ -872,22 +978,25 @@ try {
         } else {
             foreach ($d['contratos'] as $k => $c) { if (is_array($c['enlace'] ?? null)) $claves[] = $k; }
         }
-        $guardar = false; $senas = 0; $notas = 0; $sin_cot = 0;
+        $guardar = false; $senas = 0; $notas = 0; $sin_cot = 0; $datos = 0;
         foreach ($claves as $k) {
             $c = $d['contratos'][$k];
-            if (bs_contrato_ficha_estado($c['enlace'] ?? null) !== 'viva') continue;
-            list($nuevo, $g, $info) = bs_contrato_traer($c, bs_contrato_obra($c['enlace']));
+            $bs_cot = null; $bs_cli = null;
+            if (bs_contrato_ficha_estado($c['enlace'] ?? null, $bs_cot, $bs_cli) !== 'viva') continue;
+            $bs_obra = bs_contrato_obra($c['enlace']);
+            list($nuevo, $g, $info) = bs_contrato_traer($c, $bs_obra, bs_contrato_ficha_datos($bs_cli, $bs_cot, $bs_obra));
             if (!$g) continue;
             $guardar = true;
             if ($info['sena'] === 'copiada') $senas++;
             if ($info['sena'] === 'cotizacion') $sin_cot++;
             if ($info['nota']) $notas++;
-            if ($info['sena'] === 'copiada' || $info['nota']) $nuevo['actualizado'] = $ahora;
+            if ($info['datos']) $datos++; // contratos a los que les cambió algún dato compartido
+            if ($info['sena'] === 'copiada' || $info['nota'] || $info['datos']) $nuevo['actualizado'] = $ahora;
             $d['contratos'][$k] = $nuevo;
         }
-        $extra = ['senas' => $senas, 'notas' => $notas, 'sin_cotizacion' => $sin_cot];
+        $extra = ['senas' => $senas, 'notas' => $notas, 'sin_cotizacion' => $sin_cot, 'datos' => $datos];
         // Si no pasó nada que se vea, no queda en el registro (y si no hay nada que anotar, ni se escribe).
-        if (!$senas && !$notas) $GLOBALS['bs_no_registrar'] = true;
+        if (!$senas && !$notas && !$datos) $GLOBALS['bs_no_registrar'] = true;
         if (!$guardar) { bs_lock_release($fp); bs_ok(array_merge(['id' => $id, 'sin_cambios' => true], $extra)); }
 
     } elseif ($accion === 'borrar_enlazado') {
@@ -974,6 +1083,11 @@ try {
                 $c['sena'] = bs_contrato_sena_completar($c['sena'], $bs_sa); // lo que conserva de la que tenía, y el dólar de su día
                 bs_contrato_pagos_al_dolar($c); // los pagos cargados al dólar del contrato siguen a la seña
             }
+            // Lo que comparte con su ficha (dueño, 11/12/2026): con la ficha a la vista, la copia queda como la ficha.
+            $bs_cot = null; $bs_cli = null;
+            if (is_array($c['enlace'] ?? null) && bs_contrato_ficha_estado($c['enlace'], $bs_cot, $bs_cli) === 'viva') {
+                $c = bs_contrato_alinear_datos($c, bs_contrato_ficha_datos($bs_cli, $bs_cot, bs_contrato_obra($c['enlace'])));
+            }
         } elseif ($accion === 'sena') {
             // El tablero no sabe de cotizaciones: si la seña llega de ahí sin cambio de moneda,
             // se conserva la cotización que el contrato ya tenía anotada.
@@ -1005,7 +1119,7 @@ try {
                 }
             }
             $c['enlace'] = $enlace;
-            unset($c['sena_ficha'], $c['nota_ficha']); // otra ficha: lo que se miró de la anterior no vale
+            unset($c['sena_ficha'], $c['nota_ficha'], $c['datos_ficha']); // otra ficha: lo que se miró de la anterior no vale
             // Enlazados comparten el N°: un contrato sin N° que se enlaza (por teléfono) con la ficha de
             // un presupuesto toma ese N° (barrido del 18/11/2026). Si ya tiene uno, no se le cambia acá.
             if (trim((string)($c['nro'] ?? '')) === '') {
@@ -1016,7 +1130,7 @@ try {
             }
         } elseif ($accion === 'desenlazar') {
             $c['enlace'] = null;
-            unset($c['sena_ficha'], $c['nota_ficha']);
+            unset($c['sena_ficha'], $c['nota_ficha'], $c['datos_ficha']);
         }
 
         if ($accion === 'borrar') {
