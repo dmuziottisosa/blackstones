@@ -23,12 +23,20 @@
 //   · Dos clases de archivo:
 //       - "datos": todos los .json (presupuestos, fichas, contratos, usuarios, Control, el dólar, los índices). Van
 //         enteros cada vez, leídos con los candados de escritura puestos, como el respaldo: es una foto que cierra.
-//         Con la última copia de datos sola ya se levanta el sistema.
-//       - "adjuntos": todo lo demás (fotos, planos, PDF, Excel, los ZIP de los presupuestos, los registros de
-//         acciones). Cada uno sube UNA vez: GitHub lleva la cuenta de lo que ya tiene (un manifiesto con claves que
+//         Con la última copia de datos sola ya se levanta el sistema. Con ellos van los registros (.log, .txt) que
+//         cambiaron en los últimos 35 días (BS_AFUERA_TEXTO_DIAS): el registro de acciones del mes crece con cada
+//         cambio, y como adjunto subía entero otra vez en cada copia.
+//       - "adjuntos": todo lo demás (fotos, planos, PDF, Excel, los ZIP de los presupuestos, los registros que ya no
+//         cambian). Cada uno sube UNA vez: GitHub lleva la cuenta de lo que ya tiene (un manifiesto con claves que
 //         no dicen nada: un HMAC de la ruta, el tamaño y la hora, con una sal que solo está acá) y pide lo que falta,
 //         en tandas. La copia de datos lleva la lista de los adjuntos que había en ese momento, para que al recuperar
 //         vuelva exactamente lo que estaba.
+//   · La copia de datos se comprime ENTERA, no archivo por archivo (dueño, 12/12/2026: "que el formato de copias sea
+//     tan eficiente que no agote el storage de GitHub por años"). Los .json se parecen mucho entre sí y, comprimidos
+//     juntos, ocupan unas 7 veces menos que uno por uno (con bzip2; con deflate, unas 2,6). El ZIP de adentro guarda
+//     los archivos sin comprimir y el de afuera comprime todo eso de un saque (bs_afuera_metodo). 7-Zip lo abre igual
+//     que antes, y las copias que ya están en GitHub se siguen abriendo igual. Las tandas de adjuntos no cambian: son
+//     fotos y PDF, que ya vienen comprimidos.
 //   · Qué no entra: el respaldo de 24 horas (copias/), esta carpeta (copia-afuera/: la contraseña), lo que empieza
 //     con punto (candados, marcas, caches), los .bak y .tmp, quién está conectado (usuarios/presencia.json) y el
 //     caché de Instagram (ig/).
@@ -68,6 +76,14 @@ const BS_AFUERA_FUERA     = ['copias', 'copia-afuera', 'ig']; // carpetas de bs-
 
 // Lo que se cifra sin volver a comprimir: ya viene comprimido.
 const BS_AFUERA_COMPRIMIDOS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif', 'pdf', 'zip', 'xlsx', 'xlsm', 'docx', 'pptx', 'mp4', 'mov', 'gz', '7z', 'rar'];
+
+// Los registros que van con los datos: los que cambiaron en los últimos 35 días (el del mes y el del mes pasado, que
+// todavía puede recibir un renglón). Los más viejos ya no cambian y suben una sola vez, como adjuntos. Se copian de a
+// pedazos (no se cargan enteros en memoria); uno de más de 64 MB, que sería un registro fuera de lo normal, va como
+// adjunto, como antes.
+const BS_AFUERA_TEXTO      = ['log', 'txt'];
+const BS_AFUERA_TEXTO_DIAS = 35;
+const BS_AFUERA_TEXTO_MAX  = 64 * 1048576;
 
 /** ¿Es el servidor de pruebas? Solo ahí valen el reloj de mentira y las llaves de mentira. Nunca en producción. */
 function bs_afuera_prueba() {
@@ -206,6 +222,48 @@ function bs_afuera_puede_cifrar() {
     return $r;
 }
 
+/**
+ * Con qué se comprime la copia de los datos: bzip2 si este servidor lo sabe hacer; si no, deflate; si tampoco, sin
+ * comprimir (como las primeras copias). Se prueba de verdad, una vez por pedido: comprimir, cerrar con contraseña,
+ * volver a abrir y leer lo mismo. Los tres los abre 7-Zip. Devuelve [método de ZipArchive, nombre].
+ */
+function bs_afuera_metodo() {
+    static $r = null;
+    if ($r !== null) return $r;
+    $r = [ZipArchive::CM_STORE, 'no'];
+    $d = bs_afuera_tmp();
+    if ($d === null) return $r;
+    $muestra = str_repeat("{\"nro\": 1001, \"nombre\": \"Prueba\", \"material\": \"Gris Mara\"}\n", 400);
+    foreach (['bzip2' => 'CM_BZIP2', 'deflate' => 'CM_DEFLATE'] as $nombre => $const) {
+        if (!defined('ZipArchive::' . $const)) continue;
+        $cm = constant('ZipArchive::' . $const);
+        if (method_exists('ZipArchive', 'isCompressionMethodSupported') && !ZipArchive::isCompressionMethodSupported($cm)) continue;
+        $f = $d . '/metodo-' . bin2hex(random_bytes(4)) . '.zip';
+        $p = 'prueba ' . bin2hex(random_bytes(6));
+        $bien = false;
+        $z = new ZipArchive();
+        if ($z->open($f, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+            $bien = $z->addFromString('x.txt', $muestra) && @$z->setCompressionName('x.txt', $cm, 9)
+                && $z->setEncryptionName('x.txt', ZipArchive::EM_AES_256, $p);
+            $bien = @$z->close() && $bien;
+        }
+        if ($bien) {
+            $bien = false;
+            $v = new ZipArchive();
+            if ($v->open($f) === true) {
+                $st = $v->statIndex(0);
+                $v->setPassword($p);
+                $bien = is_array($st) && intval($st['comp_method'] ?? -1) === $cm && intval($st['comp_size'] ?? PHP_INT_MAX) < strlen($muestra)
+                    && intval($st['encryption_method'] ?? 0) === ZipArchive::EM_AES_256 && @$v->getFromName('x.txt') === $muestra;
+                $v->close();
+            }
+        }
+        @unlink($f);
+        if ($bien) { $r = [$cm, $nombre]; break; }
+    }
+    return $r;
+}
+
 // ============================================================
 // Qué se copia
 // ============================================================
@@ -227,12 +285,14 @@ function bs_afuera_tmp() {
 
 /**
  * Todos los archivos que entran, ordenados por ruta. Cada uno: abs, rel (desde bs-data, con "/"), bytes, t (hora de
- * modificación) y clase ('datos' los .json; 'adjunto' el resto).
+ * modificación) y clase: 'datos' los .json; 'texto' los registros que cambiaron hace poco (van con los datos);
+ * 'adjunto' el resto.
  */
 function bs_afuera_archivos() {
     $base = realpath(BS_DATA_DIR);
     if ($base === false) return [];
     $fuera = BS_AFUERA_FUERA;
+    $reciente = bs_afuera_ahora() - BS_AFUERA_TEXTO_DIAS * 86400;
     $filtro = new RecursiveCallbackFilterIterator(
         new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
         function ($f) use ($base, $fuera) {
@@ -251,8 +311,11 @@ function bs_afuera_archivos() {
     // CATCH_GET_CHILD: una carpeta que no se puede leer se saltea; no frena la copia de todo lo demás.
     foreach (new RecursiveIteratorIterator($filtro, RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD) as $f) {
         $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($base) + 1));
-        $l[] = ['abs' => $f->getPathname(), 'rel' => $rel, 'bytes' => (int)$f->getSize(), 't' => (int)$f->getMTime(),
-            'clase' => preg_match('/\.json$/i', $rel) ? 'datos' : 'adjunto'];
+        $bytes = (int)$f->getSize(); $t = (int)$f->getMTime();
+        $clase = 'adjunto';
+        if (preg_match('/\.json$/i', $rel)) $clase = 'datos';
+        elseif (in_array(strtolower(pathinfo($rel, PATHINFO_EXTENSION)), BS_AFUERA_TEXTO, true) && $bytes <= BS_AFUERA_TEXTO_MAX && $t > $reciente) $clase = 'texto';
+        $l[] = ['abs' => $f->getPathname(), 'rel' => $rel, 'bytes' => $bytes, 't' => $t, 'clase' => $clase];
     }
     usort($l, function ($a, $b) { return strcmp($a['rel'], $b['rel']); });
     return $l;
@@ -289,16 +352,20 @@ function bs_afuera_candados() {
  * Cierra un ZIP de trabajo adentro de otro, con la contraseña (AES-256), y comprueba que haya quedado cerrado antes
  * de devolverlo: se vuelve a abrir, sin la contraseña no se puede leer y con la contraseña empieza como un ZIP.
  * Si algo no cierra, borra todo y tira una excepción: nunca sale un archivo sin cifrar.
+ * $metodo: con qué se comprime el ZIP de adentro entero (bs_afuera_metodo); sin comprimir si no se dice.
  */
-function bs_afuera_cerrar($interno, $pass) {
+function bs_afuera_cerrar($interno, $pass, $metodo = ZipArchive::CM_STORE) {
     $d = bs_afuera_tmp();
     $f = $d . '/c-' . bin2hex(random_bytes(6)) . '.zip';
     $z = new ZipArchive();
-    $bien = $z->open($f, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true
-        && $z->addFile($interno, 'copia.zip')
-        && $z->setCompressionName('copia.zip', ZipArchive::CM_STORE)
-        && $z->setEncryptionName('copia.zip', ZipArchive::EM_AES_256, (string)$pass);
-    $bien = $z->close() && $bien;
+    $bien = false;
+    if ($z->open($f, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+        $bien = $z->addFile($interno, 'copia.zip')
+            && @$z->setCompressionName('copia.zip', $metodo, $metodo === ZipArchive::CM_STORE ? 0 : 9)
+            && $z->setEncryptionName('copia.zip', ZipArchive::EM_AES_256, (string)$pass);
+        if (!$bien) $z->unchangeAll(); // si algo no se pudo poner, no se escribe nada (ni un instante sin cifrar)
+        $bien = @$z->close() && $bien;
+    }
     @unlink($interno);
     if ($bien) {
         $bien = false;
@@ -311,8 +378,10 @@ function bs_afuera_cerrar($interno, $pass) {
             $con = $v->getStream('copia.zip');
             $cab = is_resource($con) ? (string)fread($con, 4) : '';
             if (is_resource($con)) fclose($con);
+            // comprimido como se puede abrir en cualquier lado: sin comprimir (0), deflate (8) o bzip2 (12)
             $bien = $v->numFiles === 1 && is_array($st) && ($st['name'] ?? '') === 'copia.zip'
-                && intval($st['encryption_method'] ?? 0) === ZipArchive::EM_AES_256 && !$sin && $cab === "PK\x03\x04";
+                && intval($st['encryption_method'] ?? 0) === ZipArchive::EM_AES_256 && in_array(intval($st['comp_method'] ?? -1), [0, 8, 12], true)
+                && !$sin && $cab === "PK\x03\x04";
             $v->close();
         }
     }
@@ -332,12 +401,42 @@ function bs_afuera_vaciar($dir) {
 }
 
 /**
- * La copia de los datos: todos los .json. Con los candados de escritura puestos se pasan a una carpeta de trabajo
- * (es una foto: nadie está a mitad de guardar); los candados se sueltan enseguida y el ZIP se arma desde esa foto,
- * sin apurar a nadie y sin cargar todo en memoria. Un archivo ilegible no frena la copia: se usa su .bak si está
- * sano y, si no, se saltea y queda anotado. Adentro va _copia.json con qué es, cuándo, y la lista de los adjuntos
- * que había (ruta, clave, bytes), para recuperar exactamente eso.
- * Devuelve ['archivo' => ruta del ZIP cerrado, 'archivos' => n, 'bytes' => n, 'huella' => ..., 'adjuntos' => n, 'saltados' => n].
+ * Copia un registro (.log, .txt) a $dest con su candado compartido, como lo escribe el sistema (FILE_APPEND | LOCK_EX):
+ * así no se lleva un renglón a medio escribir. De a 1 MB: no lo carga entero en memoria, pese lo que pese.
+ * Devuelve [bytes, hora] o null si no se pudo leer (y no deja nada en $dest). Si no se pudo escribir, excepción.
+ */
+function bs_afuera_copiar_texto($abs, $dest) {
+    $fp = @fopen($abs, 'rb');
+    if (!$fp) return null;
+    $out = @fopen($dest, 'wb');
+    if (!$out) { fclose($fp); throw new RuntimeException('sin lugar'); }
+    $bloqueado = @flock($fp, LOCK_SH);
+    $n = 0; $leer_mal = false; $escribir_mal = false;
+    while (!feof($fp)) {
+        $buf = fread($fp, 1048576);
+        if ($buf === false) { $leer_mal = true; break; }
+        if ($buf === '') break;
+        if (fwrite($out, $buf) !== strlen($buf)) { $escribir_mal = true; break; }
+        $n += strlen($buf);
+    }
+    $st = fstat($fp);
+    if ($bloqueado) flock($fp, LOCK_UN);
+    fclose($fp);
+    if (!fclose($out)) $escribir_mal = true;
+    if ($escribir_mal) { @unlink($dest); throw new RuntimeException('sin lugar'); }
+    if ($leer_mal || !is_array($st)) { @unlink($dest); return null; }
+    return [$n, (int)$st['mtime']];
+}
+
+/**
+ * La copia de los datos: todos los .json y los registros que cambiaron hace poco. Con los candados de escritura
+ * puestos se pasan a una carpeta de trabajo (es una foto: nadie está a mitad de guardar); los candados se sueltan
+ * enseguida y el ZIP se arma desde esa foto, sin apurar a nadie y sin cargar todo en memoria. Un .json ilegible no
+ * frena la copia: se usa su .bak si está sano y, si no, se saltea y queda anotado. Adentro va _copia.json con qué es,
+ * cuándo, y la lista de los adjuntos que había (ruta, clave, bytes), para recuperar exactamente eso.
+ * El ZIP de adentro guarda los archivos sin comprimir y se comprime entero al cerrarlo (bs_afuera_metodo).
+ * Devuelve ['archivo' => ruta del ZIP cerrado, 'archivos' => n, 'bytes' => n, 'huella' => ..., 'adjuntos' => n,
+ * 'saltados' => n, 'comprimido' => 'bzip2' | 'deflate' | 'no'].
  */
 function bs_afuera_armar_datos() {
     $a = bs_afuera_ajustes();
@@ -354,19 +453,26 @@ function bs_afuera_armar_datos() {
             $todos = bs_afuera_archivos();
             $huella = bs_afuera_huella($todos);
             foreach ($todos as $f) {
-                if ($f['clase'] !== 'datos') { $inv[] = [$f['rel'], bs_afuera_clave($f, $a['sal']), $f['bytes']]; continue; }
-                $txt = @file_get_contents($f['abs']);
-                if ($txt === false || ($txt !== '' && json_decode($txt) === null && json_last_error() !== JSON_ERROR_NONE)) {
-                    $txt = @file_get_contents($f['abs'] . '.bak'); // roto: se prueba con el .bak
-                    if ($txt === false || (json_decode($txt) === null && json_last_error() !== JSON_ERROR_NONE)) { $saltados[] = $f['rel']; continue; }
-                }
+                if ($f['clase'] === 'adjunto') { $inv[] = [$f['rel'], bs_afuera_clave($f, $a['sal']), $f['bytes']]; continue; }
                 $dest = $foto . '/' . $f['rel'];
                 if (!is_dir(dirname($dest)) && !@mkdir(dirname($dest), 0700, true)) throw new RuntimeException('sin lugar');
-                if (@file_put_contents($dest, $txt) !== strlen($txt)) throw new RuntimeException('sin lugar');
-                @touch($dest, $f['t']);
+                if ($f['clase'] === 'texto') {
+                    $copiado = bs_afuera_copiar_texto($f['abs'], $dest);
+                    if ($copiado === null) { $saltados[] = $f['rel']; continue; }
+                    list($largo, $hora) = $copiado; // la hora de lo que se copió (si se sumó un renglón recién, la nueva)
+                } else {
+                    $txt = @file_get_contents($f['abs']);
+                    if ($txt === false || ($txt !== '' && json_decode($txt) === null && json_last_error() !== JSON_ERROR_NONE)) {
+                        $txt = @file_get_contents($f['abs'] . '.bak'); // roto: se prueba con el .bak
+                        if ($txt === false || (json_decode($txt) === null && json_last_error() !== JSON_ERROR_NONE)) { $saltados[] = $f['rel']; continue; }
+                    }
+                    if (@file_put_contents($dest, $txt) !== strlen($txt)) throw new RuntimeException('sin lugar');
+                    $largo = strlen($txt); $hora = $f['t'];
+                }
+                @touch($dest, $hora);
                 $rels[] = $f['rel'];
-                $horas[$f['rel']] = $f['t'];
-                $n++; $bytes += strlen($txt);
+                $horas[$f['rel']] = $hora;
+                $n++; $bytes += $largo;
             }
         } finally {
             foreach (array_reverse($candados) as $fp) bs_lock_release($fp);
@@ -376,19 +482,25 @@ function bs_afuera_armar_datos() {
         // computadora): al recuperar, cada uno vuelve con la que tenía.
         $meta = ['version' => 1, 'sistema' => 'BlackStones', 'tipo' => 'datos', 'at' => date('c', $t), 'ver' => (string)$a['ver'],
             'archivos' => $n, 'bytes' => $bytes, 'saltados' => $saltados, 'huella' => $huella, 'adjuntos' => $inv, 'horas' => (object)$horas];
+        // Adentro, cada archivo sin comprimir: se comprime todo junto al cerrar (los .json se parecen y así ocupan
+        // mucho menos que comprimidos uno por uno).
         $int = $d . '/d-' . bin2hex(random_bytes(6)) . '.zip';
         $z = new ZipArchive();
         if ($z->open($int, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) throw new RuntimeException('sin lugar');
         $bien = true;
-        foreach ($rels as $rel) { if (!$z->addFile($foto . '/' . $rel, $rel)) { $bien = false; break; } }
-        $bien = $bien && $z->addFromString('_copia.json', json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        $bien = $z->close() && $bien;
+        foreach ($rels as $rel) {
+            if (!$z->addFile($foto . '/' . $rel, $rel) || !$z->setCompressionName($rel, ZipArchive::CM_STORE)) { $bien = false; break; }
+        }
+        $bien = $bien && $z->addFromString('_copia.json', json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
+            && $z->setCompressionName('_copia.json', ZipArchive::CM_STORE);
+        $bien = @$z->close() && $bien;
         if (!$bien) { @unlink($int); throw new RuntimeException('no se pudo armar la copia de datos'); }
     } finally {
         bs_afuera_vaciar($foto);
     }
-    return ['archivo' => bs_afuera_cerrar($int, $a['contrasena']), 'ver' => (string)$a['ver'], 'archivos' => $n, 'bytes' => $bytes, 'huella' => $huella,
-        'adjuntos' => count($inv), 'saltados' => count($saltados)];
+    list($metodo, $comprimido) = bs_afuera_metodo();
+    return ['archivo' => bs_afuera_cerrar($int, $a['contrasena'], $metodo), 'ver' => (string)$a['ver'], 'archivos' => $n, 'bytes' => $bytes, 'huella' => $huella,
+        'adjuntos' => count($inv), 'saltados' => count($saltados), 'comprimido' => $comprimido];
 }
 
 /** Los adjuntos que hay, para que GitHub vea cuáles le faltan: [[clave, bytes], ...]. Sin rutas: las claves no dicen nada. */

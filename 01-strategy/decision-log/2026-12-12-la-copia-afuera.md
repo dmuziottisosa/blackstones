@@ -2,7 +2,7 @@
 
 **Fecha:** 12/12/2026
 **Quién decide:** el dueño
-**Estado:** hecho y probado; falta el deploy y que el dueño ponga la contraseña en Control. Muchos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
+**Estado:** publicado, con la contraseña puesta; la primera copia salió el 12/12/2026 a las 06:54. El formato que no se llena ("Más tarde ese día", abajo): hecho y probado, falta el deploy. Muchos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
 
 ## Qué dijo el dueño
 
@@ -88,3 +88,61 @@ El dueño pidió "una copia afuera, hacia GitHub, comprimido". Todo lo que sigue
 - Que GitHub cambie cómo arma sus tokens o dónde publica sus llaves. El servidor rechazaría todo, y Control lo diría en rojo a las 36 horas.
 - Que GitHub cambie lo que cobra o lo que deja hacer a un repo privado gratis.
 - Que alguien entre a la cuenta de GitHub del dueño. No podría abrir las copias sin la contraseña, pero sí borrarlas. El servidor no puede borrar nada de GitHub, ni al revés.
+
+## Más tarde ese día: el formato, para que no se llene en años
+
+Con la copia publicada y la contraseña puesta, el dueño mandó la captura de Control y escribió: **"Que el formato de copias sea tan eficiente que no agote el storage de GitHub por años."**
+
+### Qué se encontró
+
+Se midió la primera copia de producción (solo tamaños: lo de adentro está cerrado) y se repasó qué se guarda en cada vuelta:
+
+1. **La copia de datos pesaba 3,8 MB, y sale hasta tres veces por día.** Son 2.429 JSON chicos y parecidos. Se comprimían uno por uno, y así ninguno aprovecha lo que se repite en los demás.
+2. **Los registros que crecen subían enteros otra vez en cada copia.** El registro de acciones del mes suma un renglón con cada cosa que se hace. Como cambia todo el día, la copia lo veía como un archivo nuevo cada vez y lo volvía a subir entero. Era lo que más espacio gastaba de gusto.
+3. **La lista de un release podía venir incompleta.** Copia y Recuperar la pedían de una vez, y GitHub la da de a 100 y no promete que venga entera. Pasadas las 100 copias de datos (cerca de un año), "recuperar la última" podía traer una vieja.
+
+### Cómo quedó
+
+- **Los datos van comprimidos juntos:** adentro, los archivos tal cual; el sobre con la contraseña, comprimido entero con bzip2. Con un juego de prueba del tamaño del de producción, 3,5 MB pasaron a 0,47 MB (7,4 veces menos). La copia de producción debería quedar en alrededor de medio MB; la próxima vuelta lo anota en `estado/ultima.json`.
+- **Los registros de los últimos 35 días van con los datos** y no como archivos. Pasados los 35 días, cada uno sube una sola vez, como una foto.
+- **Las listas se piden de a páginas,** en Copia y en Recuperar.
+- **Cuánto da:** si cada mes entraran tantos archivos como los que hay hoy, unos 0,5 GB por año, casi todo fotos, y unos 5 GB en diez años. GitHub no le pone tope al total de los Releases.
+- **Las copias de antes se siguen abriendo** y se recuperan igual. No se rehicieron.
+
+El detalle está en `04-operations/copia-afuera.md`, "Cuánto ocupa, y por qué no se llena en años".
+
+### Lo que eligió quien lo hizo (esperan al dueño)
+
+Siguen la lista de arriba:
+
+22. **bzip2 para los datos;** si el hosting no lo tiene, deflate; si tampoco, sin comprimir, como antes. El servidor lo prueba con un ZIP de muestra antes de usarlo. 7-Zip abre las tres.
+23. **No xz ni zstd,** que comprimen más: el ZIP del PHP de acá no los trae y no se sabe si el del hosting sí. bzip2 sí, y 7-Zip lo abre en cualquier computadora.
+24. **Qué registros van con los datos:** los `.log` y `.txt` que cambiaron en los últimos 35 días. Un registro mensual deja de crecer el último día de su mes. Con 35 días, sigue en los datos un poco más de un mes y después sube una vez.
+25. **El tope de 64 MB por registro.** Cada registro se copia de a pedazos, sin cargarlo entero en memoria, así que el tope no es por la memoria: es para que un registro fuera de lo normal (una falla que escriba sin parar) no viaje en cada copia. Uno más grande sube como archivo, como antes. La primera versión tenía 8 MB y cargaba el registro entero; se cambió antes de entregarla, porque un mes con mucho trabajo podía pasar los 8 MB y volver a subirlo entero en cada copia.
+26. **La primera copia del día sigue saliendo aunque no haya cambios.** Es la señal de que la copia anda: Control se pone en rojo a las 36 horas sin ninguna. Saltear las que no cambian ahorraría, como mucho, unos 15 MB que se renuevan cada mes.
+27. **No se puso un tope de archivos por release.** Al ritmo de hoy, el de datos llega a 1.000 en unos 75 años, y uno de archivos lleva unas 90 tandas por mes (una por vuelta con archivos nuevos).
+28. **Las fotos van tal cual:** no se achican ni se recomprimen. La copia tiene que ser igual a lo que hay en el servidor.
+29. **Las copias viejas no se rehicieron en el formato nuevo.** Se van solas a los 30 días, salvo la primera de diciembre, que queda.
+
+### Knowns
+
+- La primera copia de producción: 2.429 JSON, 3,8 MB de copia de datos; 594 archivos, 43 MB, en seis tandas.
+- Medido acá: el juego de prueba, 3.475.512 bytes con el formato de antes, 1.312.890 con deflate de una vez y 469.795 con bzip2. bzip2 tarda 1,8 segundos en comprimir 41 MB.
+- Lo que dice GitHub en su documentación: cada archivo de un release, hasta 2 GB; hasta 1.000 por release; sin tope para el total ni para lo que se baja.
+- `gh release view` pide el release por su nombre y no pagina los archivos (leído en el código de gh). La lista de archivos de un release sí se pagina, de a 100 como mucho.
+
+### Known unknowns
+
+- **Si el PHP del hosting tiene bzip2.** Si no, sale con deflate, que achica menos (1,3 MB en la prueba). La vuelta lo dice ("comprimidos: ...") y queda anotado en `estado/ultima.json`.
+- **Cuánto pesa de verdad la copia de datos de producción con bzip2,** y cuánto tarda en armarse en el hosting.
+- **A qué ritmo entran fotos.** La cuenta de 0,5 GB por año supone que cada mes entra lo mismo que se juntó hasta hoy.
+
+### Unknown unknowns
+
+- Que GitHub cambie lo que deja guardar en Releases a una cuenta gratis.
+
+### Cómo se probó
+
+- **Unidad:** 149 comprobaciones (eran 111).
+- **De punta a punta:** 335 (eran 296), con una vuelta del servidor de antes en el medio, el registro que crece y más de 100 copias en un release.
+- **La caja de Control** (431) y **el respaldo de 24 horas** (16), sin fallas.

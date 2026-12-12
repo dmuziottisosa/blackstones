@@ -58,7 +58,9 @@ El servidor nunca devuelve la contraseña: solo dice si hay. Poner o cambiar la 
 
 **Los datos:** todos los `.json` de `bs-data` (presupuestos, fichas, contratos, usuarios, Control, el dólar de cada día, los índices). Van enteros en cada copia, leídos con los candados de escritura puestos, como el respaldo: cada copia de datos es una foto del sistema que cierra. Con la última copia de datos sola ya se levanta el sistema. Lleva también la lista de los archivos que había en ese momento, así una copia vieja recupera exactamente lo que había ese día.
 
-**Los archivos** (fotos, planos, PDF, Excel, los ZIP de los presupuestos, los registros de acciones): cada uno sube **una vez**. GitHub lleva la cuenta de lo que ya tiene y pide solo lo que falta, en tandas. Si un archivo cambia, sube de nuevo.
+**Con los datos van también los registros que se siguen escribiendo** (desde el 12/12/2026): los `.log` y `.txt` que cambiaron en los últimos 35 días y pesan hasta 64 MB. Son el registro de acciones del mes, el del mes pasado, el de las tareas automáticas y el de los N° que se cruzaron. Antes subían como archivos, y como crecen con cada acción, subían enteros otra vez en cada copia. Se copian de a pedazos, sin cargarlos enteros en la memoria del servidor. Uno de más de 64 MB, que sería un registro fuera de lo normal, sigue subiendo como archivo, como antes.
+
+**Los archivos** (fotos, planos, PDF, Excel, los ZIP de los presupuestos, los registros de acciones de hace más de 35 días): cada uno sube **una vez**. GitHub lleva la cuenta de lo que ya tiene y pide solo lo que falta, en tandas. Si un archivo cambia, sube de nuevo.
 
 **Los usuarios entran**, con sus contraseñas cifradas y el secreto de la sesión: después de recuperar, cada uno entra con su contraseña de siempre. Por eso, entre otras cosas, todo va cerrado.
 
@@ -69,6 +71,18 @@ El servidor nunca devuelve la contraseña: solo dice si hay. Poner o cambiar la 
 - **Datos:** las copias de los últimos 30 días y, de antes, la primera de cada mes (esas no se borran).
 - **Archivos:** no se borra ninguno. Un archivo que se borró del sistema sigue en GitHub; lo que se recupera es lo que figura en la copia de datos elegida.
 - **No tiene costo** con la cuenta gratis de GitHub: cada vuelta usa uno o dos minutos de los 2.000 que da por mes para repos privados, y lo que se guarda en Releases no se cobra (cada archivo, hasta 2 GB).
+
+## Cuánto ocupa, y por qué no se llena en años
+
+> Pedido del dueño, 12/12/2026, al ver la primera copia en Control: "que el formato de copias sea tan eficiente que no agote el storage de GitHub por años".
+
+- **La copia de datos va comprimida entera.** Son miles de JSON parecidos: 2.429 en la primera copia de producción. Antes se comprimía cada uno por su lado, y ninguno aprovechaba lo que se repite en los demás. Ahora van adentro sin comprimir y el sobre cerrado se comprime de una vez, con bzip2. Con un juego de prueba del tamaño del de producción: 3,5 MB con el formato de antes, 0,47 MB ahora (7,4 veces menos). La primera copia de producción pesó 3,8 MB; con el formato nuevo se estima en medio MB. La próxima lo dice: `estado/ultima.json` anota cuánto pesaban los datos y cuánto la copia.
+- **Los registros que crecen ya no suben enteros en cada copia:** van con los datos (ver "Qué entra y qué no").
+- **Las fotos no se pueden achicar más:** JPG y PDF ya vienen comprimidos. Suben una sola vez, y son casi todo lo que ocupa: 594 archivos y 43 MB en la primera copia.
+- **Cuánto da por año:** si cada mes entraran tantos archivos como los que hay hoy (un supuesto de más: esos 43 MB son todo lo que se juntó hasta hoy, no lo de un mes), unos 0,5 GB por año y unos 5 GB en diez. Los datos suman poco: las copias de los últimos 30 días, entre 30 y 45 MB que se van renovando, y la primera de cada mes, unos 6 MB por año.
+- **Lo que deja GitHub:** en Releases, cada archivo hasta 2 GB, hasta 1.000 archivos por release y sin tope para el total. El release "datos" llegaría a 1.000 copias recién en unos 75 años (las 90 de los últimos 30 días, como mucho, más 12 por año). Los de archivos son uno por mes y por contraseña (`adjuntos-<versión>-<AAAA-MM>`): cada vuelta con archivos nuevos suma una tanda (unas pocas, si son muchos), así que un mes lleva unas 90. GitHub pide que el uso no sea excesivo; medio GB por año no lo es.
+- **El repo en sí** guarda solo la cuenta de lo subido (`estado/`): 56 KB en la primera copia.
+- **Las copias de antes se siguen abriendo** con las herramientas nuevas, y Recuperar las arma igual.
 
 ## Cómo se recupera
 
@@ -89,6 +103,8 @@ Desde una sesión de Claude con acceso al repo privado se puede hacer sin el sec
 - **El servidor no tiene ninguna llave de GitHub.** El que va a buscar la copia es el proceso **Copia** del repo privado (`.github/workflows/copia.yml`). Para pedirla se presenta con el token que GitHub le firma a cada corrida (OIDC), que vence a los pocos minutos.
 - **El servidor comprueba ese token** (`bs_afuera_token()`): la firma, con las llaves públicas de GitHub; que sea para esto (`blackstones-copia-afuera`); que venga del repo privado y de la cuenta del dueño, por número (no cambian aunque cambie un nombre); de la rama `main`; del proceso `copia.yml`; de una corrida programada o a mano; en una máquina de GitHub; y que no esté vencido. Cualquier otro pedido recibe un 401 y nada más: ni siquiera si hay contraseña. Los rechazos se anotan (como mucho uno por minuto) en `copia-afuera/estado.json` y en el log del servidor.
 - **Todo sale cerrado:** un ZIP con AES-256 (el cifrado de 7-Zip) con un solo archivo adentro, que es otro ZIP con los archivos: sin la contraseña no se ven ni los nombres. Antes de mandarlo, el servidor lo vuelve a abrir y comprueba que esté cerrado (`bs_afuera_cerrar()`); si no, no sale. Del otro lado, GitHub comprueba que llegó entero y cerrado antes de guardarlo.
+- **Cómo se comprime** (desde el 12/12/2026): en la copia de datos, los archivos van guardados tal cual en el ZIP de adentro, y el de afuera, el que lleva la contraseña, se comprime entero con bzip2. Antes de usarlo, el servidor prueba cerrar y volver a abrir un ZIP de muestra (`bs_afuera_metodo()`). Si bzip2 no anda en el hosting, usa deflate, y si tampoco, va sin comprimir, como antes. Las tres se abren con 7-Zip, y la vuelta dice cuál usó ("comprimidos: bzip2"). Las tandas de archivos van como siempre: comprimir de nuevo una foto no la achica.
+- **La lista de un release se pide entera.** GitHub la da de a 100 y no promete que venga completa de una vez. Copia (para borrar las copias viejas) y Recuperar (para elegir "la última") la piden página por página. Pidiéndola de una vez, pasadas las 100 copias de datos (cerca de un año), "la última" podía no ser la última.
 - **Lo que queda en el repo no dice nada:** la cuenta de qué archivo está en qué tanda usa claves que se arman con una sal que solo tiene el servidor.
 - **Cada contraseña es una "versión".** Las copias de cada versión se abren con su contraseña. Si la contraseña cambia en el medio de una vuelta, lo que ya se guardó queda (cerrado con la anterior), la vuelta termina sin error y la siguiente sale entera con la nueva.
 - **Tandas** de hasta 40 MB o 100 archivos, y como mucho 25 minutos por vuelta: lo que falta sigue en la próxima. El servidor no acepta tandas de más de 200 archivos ni de más de 64 MB (un archivo solo va aunque pese más).
@@ -117,7 +133,7 @@ Desde una sesión de Claude con acceso al repo privado se puede hacer sin el sec
 
 El servidor solo le da la copia a `.github/workflows/copia.yml` del repo `dmuziottisosa/blackstones-copias`, en la rama `main`, y conoce al repo por su número. Si se le cambia el nombre al repo, al archivo del proceso o a la rama, o se hace otro repo, hay que cambiarlo también en las constantes de `_afuera.php` (`BS_AFUERA_REPO`, `BS_AFUERA_REPO_ID`, `BS_AFUERA_DUENO_ID`, `BS_AFUERA_WORKFLOW`, `BS_AFUERA_EVENTOS`). El repo privado tiene que seguir siendo privado.
 
-Las demás constantes, en `_afuera.php`: `BS_AFUERA_MIN` y `BS_AFUERA_MAX` (largo de la contraseña), `BS_AFUERA_TANDA` y `BS_AFUERA_TANDA_N` (tope de una tanda), `BS_AFUERA_ATRASO` (36 horas: el rojo de Control), `BS_AFUERA_RETOMAR` (3 horas) y `BS_AFUERA_FUERA` (carpetas que no entran). Los horarios, el tamaño de las tandas y los 30 días están en el repo privado (`copia.yml` y `herramientas/copia.sh`).
+Las demás constantes, en `_afuera.php`: `BS_AFUERA_MIN` y `BS_AFUERA_MAX` (largo de la contraseña), `BS_AFUERA_TANDA` y `BS_AFUERA_TANDA_N` (tope de una tanda), `BS_AFUERA_ATRASO` (36 horas: el rojo de Control), `BS_AFUERA_RETOMAR` (3 horas), `BS_AFUERA_FUERA` (carpetas que no entran) y `BS_AFUERA_TEXTO`, `BS_AFUERA_TEXTO_DIAS` y `BS_AFUERA_TEXTO_MAX` (qué registros van con los datos: `.log` y `.txt`, de los últimos 35 días, hasta 64 MB). Los horarios, el tamaño de las tandas y los 30 días están en el repo privado (`copia.yml` y `herramientas/copia.sh`).
 
 ## Archivos
 
@@ -144,3 +160,9 @@ En el repo privado: `.github/workflows/copia.yml` (Copia), `.github/workflows/re
 - **El proceso Copia, contra el sitio publicado** (12/12/2026, antes del deploy): llegó desde GitHub hasta el hosting, recibió el 404 de que todavía falta el archivo y terminó con un aviso, sin mail de error.
 
 No se probó en producción: desde acá no se puede. La primera copia de verdad es la prueba; Control dice cuándo salió.
+
+**El formato que no se llena** (12/12/2026, más tarde):
+
+- **Unidad:** 149 comprobaciones. Además de las de antes: qué registro va con los datos y cuál no (el límite de los 35 días y el de los 64 MB), que un registro se copia de a pedazos (uno de 8,8 MB, igual byte por byte y con menos de 3 MB de memoria), que la copia de datos sale con bzip2 y los archivos de adentro guardados tal cual, que 7-Zip la abre ("AES-256 BZip2") y con otra contraseña no, que deflate y "sin comprimir" también abren, que un método que el hosting no sabe no deja nada escrito, y que un registro a medio escribir se espera y se lee entero. La copia de datos de la prueba pasó de 141.504 a 18.406 bytes.
+- **De punta a punta:** 335 comprobaciones. Además de las de antes: una vuelta con el servidor de antes (formato viejo) en el medio, que Recuperar arma igual; el registro que crece y no sube ninguna tanda nueva; y más de 100 copias de datos en el release, con la lista pedida de a páginas, para borrar las viejas y para recuperar la última. El GitHub de mentira da las listas de a 100, como el de verdad.
+- **La caja de Control** (431) y **el respaldo de 24 horas** (16), sin fallas.

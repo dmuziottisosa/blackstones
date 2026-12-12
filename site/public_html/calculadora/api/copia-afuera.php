@@ -13,7 +13,7 @@
 // Siempre POST, con un JSON: { token, accion, ... }
 //   estado      → { ok, listo, motivo, hace_falta, ver }
 //   datos       → la copia de los datos (binario). Cabeceras X-BS-Ver, X-BS-Archivos, X-BS-Bytes, X-BS-Huella,
-//                 X-BS-Adjuntos, X-BS-Saltados, X-BS-Sha256.
+//                 X-BS-Adjuntos, X-BS-Saltados, X-BS-Comprimido (bzip2, deflate o no), X-BS-Sha256.
 //   inventario  → { ok, ver, adjuntos: [[clave, bytes], ...] }
 //   adjuntos    { claves: [...] } → una tanda de adjuntos (binario). Cabeceras X-BS-Ver, X-BS-Incluidas,
 //                 X-BS-Faltan (las pedidas que ya no están, separadas por coma), X-BS-Bytes, X-BS-Sha256.
@@ -83,7 +83,7 @@ try {
         // X-BS-Ver: la de la contraseña con la que se cerró de verdad (si se cambió recién, GitHub lo ve y no la guarda mal)
         $r = bs_afuera_armar_datos();
         bs_afuera_mandar($r['archivo'], ['X-BS-Ver' => $r['ver'], 'X-BS-Archivos' => $r['archivos'], 'X-BS-Bytes' => $r['bytes'],
-            'X-BS-Huella' => $r['huella'], 'X-BS-Adjuntos' => $r['adjuntos'], 'X-BS-Saltados' => $r['saltados']]);
+            'X-BS-Huella' => $r['huella'], 'X-BS-Adjuntos' => $r['adjuntos'], 'X-BS-Saltados' => $r['saltados'], 'X-BS-Comprimido' => $r['comprimido']]);
     }
     if ($accion === 'inventario') {
         bs_afuera_responder(200, ['ok' => true, 'ver' => (string)$ajustes['ver'], 'adjuntos' => bs_afuera_inventario()]);
