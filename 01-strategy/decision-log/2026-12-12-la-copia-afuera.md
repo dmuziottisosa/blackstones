@@ -2,7 +2,7 @@
 
 **Fecha:** 12/12/2026
 **Quién decide:** el dueño
-**Estado:** publicado, con la contraseña puesta; la primera copia salió el 12/12/2026 a las 06:54. El formato que no se llena ("Más tarde ese día", abajo): hecho y probado, falta el deploy. Muchos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
+**Estado:** publicado, con la contraseña puesta; la primera copia salió el 12/12/2026 a las 06:54. El formato que no se llena ("Más tarde ese día", abajo): hecho y probado, también en una máquina de GitHub; falta el deploy. Muchos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
 
 ## Qué dijo el dueño
 
@@ -106,6 +106,7 @@ Se midió la primera copia de producción (solo tamaños: lo de adentro está ce
 - **Los datos van comprimidos juntos:** adentro, los archivos tal cual; el sobre con la contraseña, comprimido entero con bzip2. Con un juego de prueba del tamaño del de producción, 3,5 MB pasaron a 0,47 MB (7,4 veces menos). La copia de producción debería quedar en alrededor de medio MB; la próxima vuelta lo anota en `estado/ultima.json`.
 - **Los registros de los últimos 35 días van con los datos** y no como archivos. Pasados los 35 días, cada uno sube una sola vez, como una foto.
 - **Las listas se piden de a páginas,** en Copia y en Recuperar.
+- **Si la copia de datos no se puede cerrar comprimida, sale sin comprimir,** como las primeras, y queda anotado en el registro de errores del PHP. Es por las dudas: el servidor prueba antes con una muestra, y no se conoce un caso en que la muestra ande y la copia entera no. Una copia más grande es mejor que ninguna.
 - **Cuánto da:** si cada mes entraran tantos archivos como los que hay hoy, unos 0,5 GB por año, casi todo fotos, y unos 5 GB en diez años. GitHub no le pone tope al total de los Releases.
 - **Las copias de antes se siguen abriendo** y se recuperan igual. No se rehicieron.
 
@@ -123,13 +124,16 @@ Siguen la lista de arriba:
 27. **No se puso un tope de archivos por release.** Al ritmo de hoy, el de datos llega a 1.000 en unos 75 años, y uno de archivos lleva unas 90 tandas por mes (una por vuelta con archivos nuevos).
 28. **Las fotos van tal cual:** no se achican ni se recomprimen. La copia tiene que ser igual a lo que hay en el servidor.
 29. **Las copias viejas no se rehicieron en el formato nuevo.** Se van solas a los 30 días, salvo la primera de diciembre, que queda.
+30. **Si la copia comprimida no cierra, sale sin comprimir, y eso se anota solo en el registro de errores del PHP.** Control no lo muestra; la vuelta en GitHub lo dice ("comprimidos: no") y `estado/ultima.json` también.
 
 ### Knowns
 
 - La primera copia de producción: 2.429 JSON, 3,8 MB de copia de datos; 594 archivos, 43 MB, en seis tandas.
 - Medido acá: el juego de prueba, 3.475.512 bytes con el formato de antes, 1.312.890 con deflate de una vez y 469.795 con bzip2. bzip2 tarda 1,8 segundos en comprimir 41 MB.
 - Lo que dice GitHub en su documentación: cada archivo de un release, hasta 2 GB; hasta 1.000 por release; sin tope para el total ni para lo que se baja.
-- `gh release view` pide el release por su nombre y no pagina los archivos (leído en el código de gh). La lista de archivos de un release sí se pagina, de a 100 como mucho.
+- La lista de archivos de un release viene de a 100 como mucho: en una máquina de GitHub, con 113 copias en un release, una sola página trajo 100. Pedida de a páginas, trajo las 113.
+- `gh release view` pide el release de una vez y no pagina los archivos (leído en el código de gh), pero en esa prueba trajo las 113. Igual no se usa para elegir "la última": para eso se pide la lista de a páginas.
+- En esa misma máquina (PHP 8.5, libzip 1.11 y 7-Zip 26), con los mismos datos inventados: la copia del servidor de antes, 139 KB; la del nuevo, 23 KB, con bzip2. `gh release download` y `gh release delete-asset`, que Recuperar y Copia usan por nombre, llegaron a las 113.
 
 ### Known unknowns
 
@@ -143,6 +147,7 @@ Siguen la lista de arriba:
 
 ### Cómo se probó
 
-- **Unidad:** 149 comprobaciones (eran 111).
+- **Unidad:** 156 comprobaciones (eran 111), con la copia que no cierra comprimida y sale sin comprimir.
 - **De punta a punta:** 335 (eran 296), con una vuelta del servidor de antes en el medio, el registro que crece y más de 100 copias en un release.
-- **La caja de Control** (431) y **el respaldo de 24 horas** (16), sin fallas.
+- **La caja de Control** (431), **el respaldo de 24 horas** (16) y **la regresión del sistema**, sin fallas.
+- **En una máquina de GitHub de verdad,** con un proceso de prueba que se borró al terminar, con sus releases: todos los pasos bien. La regla de producción rechazó al proceso de prueba; la copia nueva salió con bzip2 y con otra contraseña no abre; el registro que crece no sumó tandas; con 113 copias en un release, la lista de a páginas, bajar y borrar llegaron a todas, y borrar las viejas dejó las 8 que tenía que dejar; Recuperar eligió la última, y la del formato nuevo y la del viejo volvieron iguales, cada archivo con su hora. El detalle, en `04-operations/copia-afuera.md`, "Pruebas".

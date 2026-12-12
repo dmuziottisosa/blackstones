@@ -353,8 +353,9 @@ function bs_afuera_candados() {
  * de devolverlo: se vuelve a abrir, sin la contraseña no se puede leer y con la contraseña empieza como un ZIP.
  * Si algo no cierra, borra todo y tira una excepción: nunca sale un archivo sin cifrar.
  * $metodo: con qué se comprime el ZIP de adentro entero (bs_afuera_metodo); sin comprimir si no se dice.
+ * $conservar: si no cierra, el de adentro no se borra, para cerrarlo de otra forma (bs_afuera_cerrar_datos).
  */
-function bs_afuera_cerrar($interno, $pass, $metodo = ZipArchive::CM_STORE) {
+function bs_afuera_cerrar($interno, $pass, $metodo = ZipArchive::CM_STORE, $conservar = false) {
     $d = bs_afuera_tmp();
     $f = $d . '/c-' . bin2hex(random_bytes(6)) . '.zip';
     $z = new ZipArchive();
@@ -366,7 +367,6 @@ function bs_afuera_cerrar($interno, $pass, $metodo = ZipArchive::CM_STORE) {
         if (!$bien) $z->unchangeAll(); // si algo no se pudo poner, no se escribe nada (ni un instante sin cifrar)
         $bien = @$z->close() && $bien;
     }
-    @unlink($interno);
     if ($bien) {
         $bien = false;
         $v = new ZipArchive();
@@ -385,9 +385,29 @@ function bs_afuera_cerrar($interno, $pass, $metodo = ZipArchive::CM_STORE) {
             $v->close();
         }
     }
-    if (!$bien) { @unlink($f); throw new RuntimeException('no se pudo cerrar la copia con la contraseña'); }
+    if (!$bien) {
+        @unlink($f);
+        if (!$conservar) @unlink($interno); // $conservar: el de adentro queda, para cerrarlo de otra forma
+        throw new RuntimeException('no se pudo cerrar la copia con la contraseña');
+    }
+    @unlink($interno);
     @chmod($f, 0600);
     return $f;
+}
+
+/**
+ * Cierra la copia de los datos comprimida con el método de bs_afuera_metodo. Si así no sale (la muestra anduvo pero
+ * la copia entera no), la cierra sin comprimir, como las primeras copias: una copia más grande es mejor que ninguna.
+ * Devuelve [ruta del ZIP cerrado, 'bzip2' | 'deflate' | 'no'].
+ */
+function bs_afuera_cerrar_datos($interno, $pass, $metodo, $nombre) {
+    if ($metodo === ZipArchive::CM_STORE) return [bs_afuera_cerrar($interno, $pass), 'no'];
+    try {
+        return [bs_afuera_cerrar($interno, $pass, $metodo, true), $nombre];
+    } catch (RuntimeException $e) {
+        error_log('copia afuera: la copia de datos no se pudo cerrar comprimida (' . $nombre . '); sale sin comprimir');
+        return [bs_afuera_cerrar($interno, $pass), 'no'];
+    }
 }
 
 /** Borra una carpeta de trabajo entera (solo adentro de copia-afuera/tmp). */
@@ -498,8 +518,9 @@ function bs_afuera_armar_datos() {
     } finally {
         bs_afuera_vaciar($foto);
     }
-    list($metodo, $comprimido) = bs_afuera_metodo();
-    return ['archivo' => bs_afuera_cerrar($int, $a['contrasena'], $metodo), 'ver' => (string)$a['ver'], 'archivos' => $n, 'bytes' => $bytes, 'huella' => $huella,
+    list($metodo, $nombre) = bs_afuera_metodo();
+    list($archivo, $comprimido) = bs_afuera_cerrar_datos($int, $a['contrasena'], $metodo, $nombre);
+    return ['archivo' => $archivo, 'ver' => (string)$a['ver'], 'archivos' => $n, 'bytes' => $bytes, 'huella' => $huella,
         'adjuntos' => count($inv), 'saltados' => count($saltados), 'comprimido' => $comprimido];
 }
 
