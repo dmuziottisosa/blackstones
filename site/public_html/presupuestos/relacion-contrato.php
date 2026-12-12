@@ -552,9 +552,10 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
    11/12/2026 · LA FORMA ES DEL DUEÑO. Había pedido que la barra y los renglones no quedaran "amuñuñados"; después de
    varias tandas de propuestas trajo un archivo propio: "creo que esto es lo que quiero; pulir micro micro detalles,
    pero es esto"; "procesarlo y adaptarlo". De ese archivo sale la forma:
-     - los cobros van en UNA CAJA: arriba, el resumen en dos columnas espejadas ("Cobrado", con el porcentaje y,
-       debajo, la plata; "Falta", con lo que falta y, debajo, lo mismo en la otra moneda); después la barra, que es
-       la raya que separa el resumen de la lista; después, un renglón por cobro;
+     - los cobros van en UNA CAJA: arriba, el resumen (en su archivo, dos columnas espejadas, "Cobrado" y "Falta";
+       desde el 12/12/2026, tres celdas, "Total", "Cobrado" y "Falta", y en el celular tres renglones: ver "EL RESUMEN,
+       EN TRES CELDAS", más abajo);
+       después la barra, que es la raya que separa el resumen de la lista; después, un renglón por cobro;
      - cada renglón tiene cinco columnas que miden lo mismo en todos: qué es, el día, el detalle, el monto y el botón.
        La seña lleva el lápiz (editar) y los pagos la cruz (borrar): dos botones del mismo tamaño;
      - el recuadro para registrar: el título, los tres campos y, al pie, la aclaración a la izquierda y el botón a la
@@ -571,7 +572,7 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
        13 px del borde de afuera, que es donde escribe cualquier campo, y termina a 13 px del otro borde;
      - de un bloque al siguiente, 14 px, como de un campo al siguiente;
      - el resumen se escribe como la franja de arriba de la ventana (Total, Cobrado y Saldo): el mismo rótulo y el
-       mismo número, en la letra de los títulos;
+       mismo número, en la letra de los títulos (y desde el 12/12/2026 tiene también su forma: tres celdas);
      - un renglón de cobro mide 44 px (un campo mide 45): la letra lleva 12 px de aire arriba y abajo, que es el
        aire de las cajas. Todo el renglón va en letra de 14 px. El primero y el último llevan 7 px más afuera, para
        que su botón quede a 14 de la barra y del borde (12/12/2026, "el respiro contra la barra", más abajo);
@@ -584,28 +585,46 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
    Las rayas entre un cobro y otro van en --raya, como en la planilla: lo que separa se tiene que ver (regla del
    20/11/2026). La pista de la barra va en --border. Una sola barra para todo el contrato, como siempre. */
 .cobros{--cb-p:12px;margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);overflow:hidden}
-/* El resumen. La columna de la izquierda mide lo que pide y la de la derecha se queda con el resto: como una escribe
-   desde la izquierda y la otra desde la derecha, se ven espejadas en cualquier ancho, y en el celular "Falta" tiene
-   lugar para un monto largo. El aire de arriba y de abajo es el de las celdas de la franja de arriba (11 y 12 px):
-   con el alto de los renglones, de la letra a cada borde quedan unos 14 px, como allá. */
-.cob-res{display:grid;grid-template-columns:auto minmax(min-content,1fr);gap:10px 16px;padding:11px var(--cb-p) 12px}
-.cob-c{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-.cob-c.der{align-items:flex-end;text-align:right}
+/* EL RESUMEN, EN TRES CELDAS (dueño, 12/12/2026). Con la captura de un contrato ("Cobrado 4 %", debajo la plata, y
+   "Falta", con lo mismo en dólares): "no está nada mal, pero como que para el ojo le cuesta posicionarse"; "si hacemos
+   un total, cobrado, falta sería lo más conveniente visualmente, manteniendo elegancia, simetría, diseño, estructura,
+   microdetalles, respiraciones justas". El número grande de la izquierda era un porcentaje y el de la derecha, plata,
+   y el total no estaba. Vio seis versiones y eligió esta: "fue el que me cautivó". Es la forma de la franja de arriba
+   de la ventana (Total, Cobrado, Saldo): tres celdas, con una raya entre una y otra que va de la caja a la barra.
+   Cada celda escribe como escribía cada columna: el rótulo, el monto en la letra de los títulos y, debajo, el renglón
+   chico (el porcentaje en "Cobrado"; lo mismo en la otra moneda en "Total" y en "Falta"). Las tres escriben desde la
+   izquierda, como allá. El aire es el de las celdas de la franja: 12 px a los costados, 11 arriba y 12 abajo; con el
+   alto de los renglones, de la letra a cada borde quedan unos 14 px. Las rayas van en --raya, como las de la lista:
+   lo que separa se tiene que ver (regla del 20/11/2026). En la computadora y en la tablet las tres miden lo mismo.
+   En el celular van en tres renglones (.renglones, más abajo). */
+.cob-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cob-c{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:11px var(--cb-p) 12px}
+.cob-c+.cob-c{border-left:1px solid var(--raya)}
 .cob-rot{font-size:10px;line-height:14px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text3)}
-.cob-c.der .cob-rot{margin-right:-.09em} /* la última letra no lleva su espacio: el rótulo termina donde terminan los números */
 .cob-v{margin-top:5px;font-family:'Fraunces',serif;font-size:18px;line-height:24px;font-weight:600;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
 .cob-v.ok{color:var(--gr)}
 .cob-v.gris{color:var(--text3)}
 .cob-s{margin-top:2px;font-size:12.5px;line-height:18px;font-weight:500;color:var(--text3);font-variant-numeric:tabular-nums}
 /* Un monto es una pieza: no se parte entre el signo y el número. Dos montos ("USD 500 + $ 300.000") se cortan entre uno y otro. */
 .cob-v span,.cob-s span{display:inline-block;white-space:nowrap}
-.cob-s.espera{visibility:hidden}
-/* Si no entran lado a lado en un renglón (cobAjustar): primero, cada monto en su renglón; si ni así, uno debajo del
-   otro, los dos desde la izquierda. */
+/* Un número que todavía no es el del contrato (se está pidiendo su dólar) guarda su lugar sin verse: cuando llega,
+   no salta nada. */
+.cob-v.espera,.cob-s.espera{visibility:hidden}
+/* Si algo no entra en su celda (cobAjustar): primero, cada monto en su renglón (.parte). Si ni así, Total, Cobrado y
+   Falta van en tres renglones (.renglones), que es como van siempre en el celular. Mismo día, al pedir el total escrito
+   como lo que falta: en un celular, con un renglón chico debajo de cada monto, las tres celdas solo entraban con los
+   números más chicos que los de la franja de arriba, y apiladas medían 242 px ("cuidar la elegancia; cuidado con lo
+   grotesco, desproporcionado"). Cada renglón lleva el rótulo, el monto y, a la derecha, el renglón chico; los montos
+   van a la derecha de su columna, uno debajo del otro, como en una cuenta, y en su tamaño, el de la franja. Entre
+   renglón y renglón no hay raya (las rayas son de la lista de abajo): 6 px, que con el alto de la letra dejan entre
+   uno y otro el mismo aire que hay arriba y abajo. Si ni así, una celda debajo de la otra (.apila), con la raya
+   arriba en lugar de al costado. */
 .cob-res.parte .cob-v span,.cob-res.parte .cob-s span{display:block}
+.cob-res.renglones{grid-template-columns:auto auto minmax(0,1fr);column-gap:14px;row-gap:6px;padding:11px var(--cb-p) 12px}
+.cob-res.renglones .cob-c{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;padding:0;border:0}
+.cob-res.renglones .cob-v,.cob-res.renglones .cob-s{margin-top:0;text-align:right}
 .cob-res.apila{grid-template-columns:minmax(0,1fr)}
-.cob-res.apila .cob-c.der{align-items:flex-start;text-align:left}
-.cob-res.apila .cob-c.der .cob-rot{margin-right:0}
+.cob-res.apila .cob-c+.cob-c{border-left:0;border-top:1px solid var(--raya)}
 /* La barra es la raya que separa el resumen de la lista: va de borde a borde, sin esquinas. */
 .avance.cob-b{margin:0;border-radius:0}
 .avance.cob-b i{border-radius:0}
@@ -890,8 +909,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
      la computadora; lo que cambia es cómo se acomoda cada renglón. */
   .dos.tot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   /* El resumen se escribe como la franja de arriba de la ventana, que en el celular lleva los números a 15,5 px y
-     10 y 11 px de aire arriba y abajo (.m-res, al final de este bloque). */
-  .cob-res{padding-top:10px;padding-bottom:11px}
+     10 y 11 px de aire arriba y abajo (.m-res, al final de este bloque). Las tres celdas miden lo que lleva cada una y
+     se reparten lo que sobra: tres tercios iguales no alcanzan para "$ 1.980.000" y "= USD 1.151,52" (12/12/2026). */
+  .cob-c{padding-top:10px;padding-bottom:11px}
+  .cob-res.renglones{padding-top:10px;padding-bottom:11px}
   .cob-v{font-size:15.5px;line-height:20px}
   /* El renglón de un cobro: arriba, qué es, el día y el monto; debajo, el detalle; el botón, a la derecha, a la
      altura de los dos. En el archivo del dueño el monto también iba al costado de los dos renglones: en esta ventana
@@ -1927,30 +1948,51 @@ function resAjustar(){
 }
 window.addEventListener('resize',resAjustar);
 // Los números del resumen de cobros entran enteros y en un renglón, igual que los de arriba. Cada texto del resumen va
-// en su pieza, que no se parte (cobResumen). Si "Cobrado" y "Falta" no entran lado a lado (un celular con un monto
-// largo, o con dólares y pesos sin dólar del contrato), tres pasos, en orden, y se queda con el primero que alcanza:
-//   1. los dos números grandes se achican juntos, de a medio punto, hasta 3 px menos (de 18 a 15; en el celular,
-//      donde miden 15,5 como los de la franja de arriba, hasta 12,5);
-//   2. vuelven a su tamaño y cada monto va en su renglón ("USD 1.400" arriba y "+ $ 900.000" abajo), todavía lado a
-//      lado y espejados (.parte); si hace falta, ahí también se achican;
-//   3. si ni así, van uno debajo del otro, los dos desde la izquierda (.apila).
+// en su pieza, que no se parte (cobResumen). En la computadora y en la tablet van en tres celdas; en el celular, en
+// tres renglones (.renglones). Si algo no entra (montos largos, o un contrato con dólares y pesos sin dólar del
+// contrato, que lleva dos montos en cada lugar), en orden, y se queda con el primero que alcanza:
+//   1. los números grandes se achican juntos, de a medio punto, hasta 3 px menos (de 18 a 15; en el celular, donde
+//      miden 15,5 como los de la franja de arriba, hasta 12,5), y los renglones chicos con ellos, a la mitad (de 12,5
+//      a 11): lo chico sigue siendo más chico que lo grande;
+//   2. vuelven a su tamaño y cada monto va en su renglón ("USD 1.400" arriba y "+ $ 900.000" abajo) (.parte); si hace
+//      falta, ahí también se achican;
+//   3. en la computadora y en la tablet, si ni así, van en tres renglones, como en el celular, y se repiten 1 y 2;
+//   4. si ni así, una celda debajo de la otra (.apila).
+// "No entra" es que algo se mete en el aire de su celda, no solo que se sale de la caja.
 // Corre cada vez que cambia la cuenta, cuando cambia el ancho de la pantalla y cuando termina de cargar la letra.
 function cobAjustar(){
   const c=document.querySelector('#modal .cob-res');if(!c)return;
-  const vs=[...c.querySelectorAll('.cob-v')],ls=[...c.querySelectorAll('.cob-v,.cob-s')];
-  const tam=t=>vs.forEach(v=>{v.style.fontSize=t?t+'px':'';});
-  c.classList.remove('parte','apila');tam(0);
+  const vs=[...c.querySelectorAll('.cob-v')],ss=[...c.querySelectorAll('.cob-s')],ls=[...c.querySelectorAll('.cob-v,.cob-s')];
+  let t0=18,s0=12.5;
+  const tam=t=>{vs.forEach(v=>{v.style.fontSize=t?t+'px':'';});ss.forEach(s=>{s.style.fontSize=t?(s0-(t0-t)/2)+'px':'';});};
+  const cel=matchMedia('(max-width:639px)').matches;
+  c.classList.remove('parte','renglones','apila');tam(0);
+  if(cel)c.classList.add('renglones');
   if(!vs.length||!c.getClientRects().length)return;
-  const t0=parseFloat(getComputedStyle(vs[0]).fontSize)||18,piso=t0-3;
-  // algo se sale de su columna o de la caja
-  const sale=()=>c.scrollWidth>c.clientWidth+0.5||[...c.querySelectorAll('.cob-c')].some(x=>{const w=x.getBoundingClientRect().width+0.5;return [...x.querySelectorAll('.cob-v>span,.cob-s>span')].some(e=>e.getBoundingClientRect().width>w);});
+  t0=parseFloat(getComputedStyle(vs[0]).fontSize)||18;if(ss.length)s0=parseFloat(getComputedStyle(ss[0]).fontSize)||12.5;
+  const piso=t0-3;
+  // dónde puede escribir una caja: de su borde de adentro, menos su aire, de un lado al otro
+  const caja=x=>{const s=getComputedStyle(x),r=x.getBoundingClientRect();return [r.left+parseFloat(s.borderLeftWidth)+parseFloat(s.paddingLeft)-0.5,r.right-parseFloat(s.borderRightWidth)-parseFloat(s.paddingRight)+0.5];};
+  const fuera=(e,b)=>{const r=e.getBoundingClientRect();return r.left<b[0]||r.right>b[1];};
+  // algo se sale de su celda, o una celda de la caja
+  const sale=()=>{
+    if(c.scrollWidth>c.clientWidth+0.5)return true;
+    const cs=[...c.querySelectorAll('.cob-c')],b=caja(c);
+    return cs.some(x=>fuera(x,b))||cs.some(x=>{const bx=caja(x);return [...x.querySelectorAll('.cob-v>span,.cob-s>span')].some(e=>fuera(e,bx));});
+  };
   // un renglón de dos montos se partió
   const parte=()=>ls.some(l=>{const ps=[...l.children];return ps.length>1&&ps.some(e=>Math.abs(e.getBoundingClientRect().top-ps[0].getBoundingClientRect().top)>1);});
   const achicar=mal=>{let t=t0;while(mal()&&t>piso){t=Math.max(piso,t-0.5);tam(t);}return !mal();};
   if(achicar(()=>sale()||parte()))return;
   tam(0);c.classList.add('parte');
   if(achicar(sale))return;
-  tam(0);c.classList.remove('parte');c.classList.add('apila');
+  if(!cel){
+    tam(0);c.classList.remove('parte');c.classList.add('renglones');
+    if(achicar(()=>sale()||parte()))return;
+    tam(0);c.classList.add('parte');
+    if(achicar(sale))return;
+  }
+  tam(0);c.classList.remove('parte','renglones');c.classList.add('apila');
 }
 window.addEventListener('resize',cobAjustar);
 // Los renglones de cobros, todos con la misma forma. En el celular, qué es y el día van juntos arriba ("Seña · jue
@@ -2517,8 +2559,23 @@ function crecerNota(){const t=$('fNota');if(!t)return;t.style.height='auto';t.st
 //   - Con dólares y pesos y sin dólar del contrato no se convierte nada: lo cubierto de cada total, uno más el otro.
 //   - Con todo cobrado en un contrato con dólares y pesos van los dos totales como son ("USD 2.400 + $ 1.800.000"):
 //     ya no hay nada que convertir, y el total pesificado no se muestra (regla del 9/12/2026).
-// Con todo cobrado la columna de la derecha dice "Saldo · Pagado" y, debajo, "Sin nada pendiente" o lo que quedó a
-// favor. Sin total no hay porcentaje ni barra: "Cobrado" dice lo que entró y "Saldo", "Sin total", como arriba.
+// Con todo cobrado la columna de la derecha decía "Saldo · Pagado" y, debajo, "Sin nada pendiente" o lo que quedó a
+// favor. Sin total no hay porcentaje ni barra.
+// 12/12/2026 · TOTAL, COBRADO Y FALTA, EN TRES CELDAS (dueño: "para el ojo le cuesta posicionarse"; "si hacemos un
+// total, cobrado, falta sería lo más conveniente visualmente"; de seis versiones, "fue el que me cautivó"; y, al rato,
+// "en total poner pesificado total igual que falta"). Cambió qué va grande y dónde, y el total se escribe como lo que
+// falta; ningún saldo cambió:
+//   - "Total": el total del contrato y, debajo, lo mismo en la otra moneda, al dólar del contrato. Con dólares y
+//     pesos, todo junto en pesos y, debajo, en dólares: el total pesificado ("$ 5.544.000" y "= USD 3.553,85"). Es la
+//     misma cuenta y el mismo dólar que "Falta", así que Total = Cobrado + Falta. Sin dólar del contrato no se
+//     convierte nada: el total como es, o los dos ("USD 2.400 + $ 1.800.000"). La cuenta del servidor
+//     (bs_contrato_pesificado(), en _contratos.php) sigue sin usarse: lo que se ve es esta.
+//   - "Cobrado": lo cobrado en plata (cob) va en grande y el porcentaje, debajo. Antes era al revés. Con todo cobrado
+//     en un contrato con dólares y pesos, también todo junto en pesos, si hay dólar del contrato (igual que el total);
+//     hasta ese día iban los dos totales como son, porque el total pesificado no se mostraba.
+//   - "Falta": lo que falta y, debajo, lo mismo en la otra moneda, como antes. Con todo cobrado, "Saldo · Pagado" y
+//     debajo nada, o lo que quedó a favor: "Sin nada pendiente" ya lo dicen el total y lo cobrado, que son iguales.
+//   - Sin total, como la franja de arriba: "Total —", lo que entró y "Saldo · Sin total".
 // dc: el dólar del contrato (el de la seña); 0 si no tiene; null mientras se le está pidiendo al servidor. Mientras
 // se pide, el lugar de lo dicho en la otra moneda queda guardado, sin verse, con el dólar de hoy: así, cuando llega,
 // en el celular no salta nada.
@@ -2527,17 +2584,30 @@ const cobPc=(fr,debe)=>!debe?100:Math.max(fr>0?1:0,Math.min(99,Math.round(fr*100
 // escribe · debe: falta algo · falta: [[monto, moneda]] (dos, solo sin dólar del contrato y debiendo las dos) ·
 // eq: [monto, moneda], lo mismo en la otra moneda · espera: ese número todavía no es el del contrato (no se muestra) ·
 // favor: [[monto, moneda]], lo que sobró cuando no falta nada · cob: [[monto, moneda]], lo cobrado, en plata (uno, o
-// dos si no se pueden juntar) · cobEspera: ese número todavía no es el del contrato (no se muestra).
+// dos si no se pueden juntar) · cobEspera: ese número todavía no es el del contrato (no se muestra) · tot: [[monto,
+// moneda]], el total como se escribe (uno, o dos si no se pueden juntar) · totEq: [monto, moneda], el total en la otra
+// moneda · totEspera, totEqEspera: esos números todavía no son los del contrato (no se muestran).
 function cobCuenta(tot,sal,dc){
   if(!(tot.USD>0||tot.ARS>0))return null;
   const r=x=>Math.round(x*100)/100,d=dc>0?dc:0,fu=Math.max(sal.USD,0),fa=Math.max(sal.ARS,0),du=fu>0.004,da=fa>0.004;
-  const debe=du||da,fr=debe?fraccion({tot:tot,sal:sal},d):1,k={fr:fr,pc:fr===null?null:cobPc(fr,debe),debe:debe,falta:[],eq:null,espera:false,favor:[],cob:[],cobEspera:false};
+  const debe=du||da,fr=debe?fraccion({tot:tot,sal:sal},d):1,k={fr:fr,pc:fr===null?null:cobPc(fr,debe),debe:debe,falta:[],eq:null,espera:false,favor:[],cob:[],cobEspera:false,tot:[],totEq:null,totEspera:false,totEqEspera:false};
   // de: el dólar con el que se juntan las dos monedas. Mientras se pide el del contrato, el de hoy guarda el lugar.
   const de=d||(dc===null&&DOLAR>0?DOLAR:0);
+  // El total, escrito como lo que falta: con un total, en su moneda y, debajo, lo mismo en la otra; con dólares y
+  // pesos, todo en pesos y, debajo, en dólares, los dos al dólar del contrato; sin ese dólar, como es.
+  const tu=tot.USD>0?tot.USD:0,ta=tot.ARS>0?tot.ARS:0;
+  if(tu&&ta){
+    if(de>0){k.tot=[[r(ta+tu*de),'ARS']];k.totEq=[r(tu+ta/de),'USD'];k.totEspera=!d;}
+    else k.tot=[[tu,'USD'],[ta,'ARS']];
+  }else{
+    k.tot=[tu?[tu,'USD']:[ta,'ARS']];
+    const e=de>0?(tu?r(tu*de):r(ta/de)):0;
+    if(e>=0.01){k.totEq=[e,tu?'ARS':'USD'];k.totEqEspera=!d;}
+  }
   // Lo cobrado, en plata: lo que ya está cubierto de cada total.
   const cu=tot.USD>0?r(tot.USD-fu):0,ca=tot.ARS>0?r(tot.ARS-fa):0;
   if(!(tot.USD>0&&tot.ARS>0))k.cob=[tot.USD>0?[cu,'USD']:[ca,'ARS']];
-  else if(!debe)k.cob=[[tot.USD,'USD'],[tot.ARS,'ARS']];
+  else if(!debe&&!(de>0))k.cob=[[tot.USD,'USD'],[tot.ARS,'ARS']];
   else if(de>0){k.cob=[[r(ca+cu*de),'ARS']];k.cobEspera=!d;}
   else{k.cob=[[cu,'USD'],[ca,'ARS']].filter(x=>x[0]>0.004);if(!k.cob.length)k.cob=[[0,'ARS']];}
   if(!k.debe){k.favor=['USD','ARS'].filter(m=>sal[m]<-0.004).map(m=>[-sal[m],m]);return k;}
@@ -2548,23 +2618,25 @@ function cobCuenta(tot,sal,dc){
   if(eq>=0.01){k.eq=[eq,soloU?'ARS':'USD'];k.espera=!d;}
   return k;
 }
-// Lo que se dibuja: el resumen y, debajo, la barra. k: la cuenta (null si el contrato no tiene total) · pag: lo que
-// entró de verdad en cada moneda (solo se usa sin total). Cada monto va en su pieza, que no se parte.
+// Lo que se dibuja: el resumen (tres celdas) y, debajo, la barra. k: la cuenta (null si el contrato no tiene total) ·
+// pag: lo que entró de verdad en cada moneda (solo se usa sin total). Cada monto va en su pieza, que no se parte.
 function cobResumen(k,pag){
   const pz=t=>'<span>'+esc(t)+'</span>';
   const suma=(l,cola)=>l.map((x,i)=>pz((i?'+ ':'')+plata(x[0],x[1])+(cola&&i===l.length-1?cola:''))).join(' ');
-  const col=(der,rot,v,vc,s,sc)=>'<div class="cob-c'+(der?' der':'')+'"><span class="cob-rot">'+rot+'</span><b class="cob-v'+(vc?' '+vc:'')+'">'+v+'</b>'
+  // una celda: el rótulo, el número grande y, si hay, el renglón chico. "espera": todavía no es el número del contrato
+  const celda=(rot,v,vc,s,sc)=>'<div class="cob-c"><span class="cob-rot">'+rot+'</span><b class="cob-v'+(vc?' '+vc:'')+'"'+(vc==='espera'?' aria-hidden="true"':'')+'>'+v+'</b>'
     +(s?'<span class="cob-s'+(sc?' '+sc:'')+'"'+(sc?' aria-hidden="true"':'')+'>'+s+'</span>':'')+'</div>';
   const raya='<div class="cob-raya"></div>';
   if(!k){
     const l=['USD','ARS'].filter(m=>pag[m]>0.004).map(m=>[pag[m],m]);
-    return '<div class="cob-res">'+col(false,'Cobrado',l.length?suma(l):pz('—'),l.length?'':'gris')+col(true,'Saldo',pz('Sin total'),'gris')+'</div>'+raya;
+    return '<div class="cob-res">'+celda('Total',pz('—'),'gris')+celda('Cobrado',l.length?suma(l):pz('—'),l.length?'':'gris')+celda('Saldo',pz('Sin total'),'gris')+'</div>'+raya;
   }
-  const izq=k.pc===null?col(false,'Cobrado',suma(k.cob)):col(false,'Cobrado',pz(k.pc+' %'),'',suma(k.cob),k.cobEspera?'espera':'');
-  const der=k.debe
-    ?col(true,'Falta',suma(k.falta),'',k.eq?pz('= '+plata(k.eq[0],k.eq[1])):'',k.espera?'espera':'')
-    :col(true,'Saldo',pz('Pagado'),'ok',k.favor.length?suma(k.favor,' a favor'):pz('Sin nada pendiente'));
-  return '<div class="cob-res">'+izq+der+'</div>'
+  const total=celda('Total',suma(k.tot),k.totEspera?'espera':'',k.totEq?pz('= '+plata(k.totEq[0],k.totEq[1])):'',k.totEspera||k.totEqEspera?'espera':'');
+  const cob=celda('Cobrado',suma(k.cob),k.cobEspera?'espera':'',k.pc===null?'':pz(k.pc+' %'));
+  const fal=k.debe
+    ?celda('Falta',suma(k.falta),'',k.eq?pz('= '+plata(k.eq[0],k.eq[1])):'',k.espera?'espera':'')
+    :celda('Saldo',pz('Pagado'),'ok',k.favor.length?suma(k.favor,' a favor'):'');
+  return '<div class="cob-res">'+total+cob+fal+'</div>'
     +(k.fr===null?raya:'<div class="avance cob-b" role="img" aria-label="Cobrado '+k.pc+' %"><i style="width:'+(k.fr>0?Math.max(2,k.pc):0)+'%"></i></div>');
 }
 // La plata de la ventana: la cuenta, los cobros registrados y el recuadro para registrar. Se recalcula con lo que

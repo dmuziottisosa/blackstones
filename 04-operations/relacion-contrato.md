@@ -542,13 +542,14 @@ Dueño: "Debe estar seleccionado como default el dólar automático del día en 
 
 Dueño: "El día que se seña, y el cambio del día USD, es el cambio con el cual se pesifica el total del contrato si este es un USD. Armalo pero dejalo por ahora como lógica backend, hasta que te diga qué hacer con ello."
 
-- **No se ve en ninguna pantalla, no sale en ninguna lista y no cambia ningún saldo.** Es una función del servidor: `bs_contrato_pesificado()` en `_contratos.php`.
+- **No se ve en ninguna pantalla, no sale en ninguna lista y no cambia ningún saldo.** Es una función del servidor: `bs_contrato_pesificado()` en `_contratos.php`. (Desde el 12/12/2026 el total pesificado sí se ve, en el resumen de los cobros, pero lo calcula la página: ver el último punto.)
 - **La cuenta:** total en dólares × el dólar del día de la seña, más el total en pesos si el contrato tiene los dos.
 - **Cuál es el dólar del día de la seña:** la cotización de la seña, si tiene. Si no, el dólar que el servidor anotó solo al guardarla.
 - **El servidor anota el dólar del día sin que nadie lo pida** (`sena.dolar_dia`): cuando se guarda una seña con fecha de hoy, toma el dólar oficial de hoy, el mismo que usa la calculadora (lo lee de lo que `dolar.php` dejó guardado; no sale a buscarlo). Sirve para la seña en pesos de un contrato que también tiene dólares, a la que la ventana no le pide cotización. No sale del servidor.
 - **Cuando no se puede saber,** la función lo dice: el contrato no tiene seña, o la seña es de otro día y no tiene cotización (el sistema no guarda el dólar de cada fecha).
 - Qué hacer con eso lo define el dueño: no mostrarlo ni usarlo en ninguna cuenta sin preguntarle.
 - **El 10/12/2026 el dueño dijo qué hacer con ese dólar:** es el dólar del contrato. Con él se cargan los pagos y Control dice los pesos de un cobro en dólares (sección siguiente). **El total pesificado sigue sin mostrarse en ninguna pantalla.**
+- **El 12/12/2026 el total pesificado pasó a verse, en un solo lugar:** la celda "Total" del resumen de los cobros, en la ventana del contrato. El dueño: "En total poner pesificado total igual que falta." **Lo calcula la página, con el dólar del contrato** (`bs_contrato_dolar()`) y la misma cuenta que "Falta", así que el total es siempre lo cobrado más lo que falta. **`bs_contrato_pesificado()` sigue sin usarse:** hace la cuenta con la cotización de la seña o con el dólar que el servidor anotó ese día, sin el oficial de ese día, y con ella el total no siempre sería lo cobrado más lo que falta. En ninguna otra pantalla ni lista se muestra, y ningún saldo cambió. Ver "El resumen de los cobros, en tres celdas".
 
 ## El dólar del contrato es el de la seña (10/12/2026)
 
@@ -779,6 +780,8 @@ Decision log, con lo que eligió quien lo hizo y cómo se leyó el ejemplo del d
 
 ## "Plata": la caja de cobros, con el diseño del dueño (11/12/2026)
 
+> **El 12/12/2026 el resumen de arriba de la caja pasó a tres celdas: Total, Cobrado y Falta** (sección siguiente). Lo que esta sección dice del resumen (las dos columnas espejadas, el porcentaje en grande, "Sin nada pendiente", qué dice "Cobrado" con todo cobrado y cómo se acomoda en el celular) ya no vale. Todo lo demás sí: la barra, los cobros, el recuadro para registrar y las medidas de la ventana.
+
 El dueño, al ver publicada la barra en el título de "Cobros": "La estética no está mal, pero barra y registros de seña/pago están amuñuñados." Pidió propuestas en páginas de prueba, apartó finalistas y al final trajo un archivo propio, con dos capturas: "Creo que esto es lo que quiero. Pulir micro micro detalles. Pero es esto." Y: "Procesarlo y adaptarlo."
 
 **La secuencia no cambió** ("como está actualmente me parece legible y espectacular; lo que hay que trabajar son las visualidades"): los dos totales, los cobros y el recuadro para registrar. Tampoco cambió ninguna cuenta, ni lo que hace cada botón, ni el servidor.
@@ -845,3 +848,36 @@ El dueño, al ver publicada la barra en el título de "Cobros": "La estética no
 **Antes de sumar o cambiar algo en "Plata", medirlo contra lo que la ventana ya tiene:** una caja, contra las otras cajas; un número, contra los de la franja de arriba; un botón, contra "Subir PDF o Excel" y contra "Guardar". El 11/12/2026 se entregó con medidas que eran coherentes entre sí y no con el resto de la ventana, y el dueño lo vio al abrirla.
 
 Decision log, con las veinticinco cosas que se adaptaron del archivo del dueño, las diecinueve de la pasada de la escala, las seis del respiro contra la barra (12/12/2026) y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-11-plata-con-el-diseno-del-dueno.md`.
+
+## El resumen de los cobros, en tres celdas: Total, Cobrado y Falta (12/12/2026)
+
+El dueño, con una captura del resumen de dos columnas ("Cobrado" con el porcentaje en grande, y "Falta"): "No está nada mal, pero como que para el ojo le cuesta posicionarse. Si hacemos un Total, Cobrado, Falta, sería lo más conveniente visualmente, manteniendo elegancia, simetría, diseño, estructura, microdetalles, respiraciones justas." Vio seis versiones en una página de prueba y eligió la tercera: "3 · Tres celdas: fue el que me cautivó." Al rato: "En total poner pesificado total igual que falta." Y: "Recuerda: cuidar la elegancia. Cuidado con lo grotesco, desproporcionado."
+
+**En la computadora y en la tablet: tres celdas iguales,** con una raya entre una y otra, como la franja de arriba de la ventana ("Total", "Cobrado", "Saldo"). Cada celda tiene su rótulo, el número grande y, debajo, un renglón chico.
+
+- **"Total":** el total del contrato y, debajo, lo mismo en la otra moneda, al dólar del contrato. Un contrato en dólares: "USD 1.480" y "= $ 2.368.000". Uno en pesos: "$ 2.150.000" y "= USD 1.391,59".
+- **Con dólares y pesos, el total va todo en pesos y, debajo, en dólares: es el total pesificado** ("$ 5.544.000" y "= USD 3.553,85"), con el dólar del contrato. Ver "La pesificación del total".
+- **"Cobrado":** la plata, en grande, y el porcentaje debajo. Hasta ese día era al revés. Con todo cobrado en un contrato con dólares y pesos, también todo en pesos, como el total.
+- **"Falta":** lo que falta y, debajo, lo mismo en la otra moneda. No cambió.
+- **El total es siempre lo cobrado más lo que falta:** los tres salen de la misma cuenta, con el mismo dólar.
+- **Con todo pagado:** "Saldo · Pagado" en verde y, debajo, nada, o lo que quedó a favor ("$ 125.000 a favor"). "Sin nada pendiente" ya no va: lo dicen el total y lo cobrado, que son iguales. La barra, entera.
+- **Sin dólar del contrato** (sin seña, o de su día no hay dato) no se convierte nada: el total va como es, o los dos ("USD 2.400 + $ 1.800.000"), sin renglón chico, igual que "Falta". No se usa el dólar de hoy para decir un monto.
+- **Sin total,** como la franja de arriba: "Total —", lo que entró, y "Saldo · Sin total". En lugar de la barra, una raya.
+- **Mientras se le pide al servidor el dólar del día de la seña,** el renglón chico del total (y, con dólares y pesos, el total y lo cobrado enteros) espera sin verse, como ya esperaba lo de "Falta": cuando llega, no se mueve nada.
+
+**En el celular, tres renglones,** uno debajo del otro: el rótulo a la izquierda; el monto en una columna, y los tres terminan en la misma línea; lo de la otra moneda (o el porcentaje), contra el borde derecho. Sin raya entre uno y otro, a 6 px. Con el renglón chico del total, las tres celdas no entran lado a lado en un celular con la letra de la ventana: los números tendrían que bajar a 12,5 px, o cada celda iría debajo de la otra y el resumen mediría 242 px. En renglones entra con la letra de siempre (15,5 y 12,5) y mide 93 px, en celulares de 390 y de 360. Lo eligió quien lo hizo, leyendo "cuidado con lo grotesco, desproporcionado": se le muestra al dueño en la entrega.
+
+**Cuando no entra** (montos de decenas de millones, o dólares más pesos sin dólar del contrato), se queda con el primer paso que alcanza:
+
+- En la computadora y en la tablet: los números grandes se achican juntos, hasta 3 px, y el renglón chico la mitad; cada monto va en su renglón; los tres renglones del celular; y, si ni así, una celda debajo de la otra.
+- En el celular: los renglones se achican igual; cada monto en su renglón; y, si ni así, uno debajo del otro.
+
+Así se ven los casos de prueba: en la computadora y en la tablet, las tres celdas a la medida de siempre (86 px), salvo dólares y pesos sin dólar del contrato, que pone cada monto en su renglón (110 px) en la computadora y en la tablet acostada, y se achica 3 px en la tablet parada; y un contrato sin total con cobros en las dos monedas, que se achica 1 px. En el celular de 390, todo a la medida de siempre salvo dólares y pesos sin dólar del contrato; en el de 360, la mayoría se achica entre medio y 3 px.
+
+**Las medidas** son las del resumen de dos columnas, que eran las de la franja de arriba: los rótulos en 10 px, en mayúsculas; los números en la letra de los títulos, de 18 px (15,5 en el celular); el renglón chico en 12,5. Cada celda lleva 12 px de aire a los costados, 11 arriba y 12 abajo (10 y 11 en el celular). La raya entre celdas es la de las listas: 1,71 a 1 en claro y 1,88 en oscuro, como la que separa un cobro de otro. **"Plata" mide lo mismo que antes en la computadora y en la tablet** (570 y 589 px con la seña y dos pagos); **en el celular, 13 px más** (799 en lugar de 786).
+
+**Lo que no cambió:** la barra, los cobros, el recuadro para registrar, "Total", "Cobrado" y "Saldo" de arriba de la ventana, la cuenta (`repartir()`) y el servidor. La ventana entera, sin el resumen, se comparó contra la página publicada, en dieciocho estados y cuatro anchos: es idéntica.
+
+**Dónde vive:** en `relacion-contrato.php`, los estilos en el bloque "EL RESUMEN, EN TRES CELDAS"; la cuenta en `cobCuenta()` (el total, en `tot` y `totEq`); lo que se dibuja, en `cobResumen()`; lo que se acomoda, en `cobAjustar()`.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-12-total-cobrado-y-falta-en-tres-celdas.md`.
