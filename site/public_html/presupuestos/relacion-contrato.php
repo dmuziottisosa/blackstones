@@ -573,8 +573,8 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
      - el resumen se escribe como la franja de arriba de la ventana (Total, Cobrado y Saldo): el mismo rótulo y el
        mismo número, en la letra de los títulos;
      - un renglón de cobro mide 44 px (un campo mide 45): la letra lleva 12 px de aire arriba y abajo, que es el
-       aire de las cajas. Todo el renglón va en letra de 14 px. El primero y el último llevan 5 px más afuera, para
-       que su botón quede a 12 de la barra y del borde (12/12/2026, "el respiro contra la barra", más abajo);
+       aire de las cajas. Todo el renglón va en letra de 14 px. El primero y el último llevan 7 px más afuera, para
+       que su botón quede a 14 de la barra y del borde (12/12/2026, "el respiro contra la barra", más abajo);
      - la barra mide 4 px, como la de cada renglón de la planilla;
      - el lápiz y la cruz miden 30 px, como el botón de los tres puntos de la planilla;
      - los botones del recuadro miden lo que "Subir PDF o Excel", el otro botón que va adentro de una caja de la
@@ -614,12 +614,13 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 /* El respiro contra la barra. 12/12/2026 · Dueño, con la captura de un contrato pagado: "¿no le darías al primer
    registro seña un respiro de espacio contra la barra de arriba? Son esos microdetalles de amuñuñamiento que no me
    gustan". El botón se sale 5 px del renglón (.pago .ac): en el primer cobro quedaba a 7 px de la barra, que mide 4 y
-   es lo más fuerte de la caja, y en el último a 7 del borde. El primero y el último llevan esos 5 px afuera: el botón
-   queda a 12 de la barra y a 12 del borde, que es el aire de las cajas, y el renglón sigue midiendo 44. Entre un
-   cobro y otro no cambia nada. Sin cobros no hay botón (.nada) y no lo lleva. En el celular, no: ahí el botón va al
-   medio de dos renglones y ya queda a 15 (bloque del celular). */
-.pago:first-child{margin-top:5px}
-.pago:last-child{margin-bottom:5px}
+   es lo más fuerte de la caja, y en el último a 7 del borde. Con 12 (el aire de las cajas) pidió "un pelito más de
+   respiro": el primero y el último llevan 7 px afuera y el botón queda a 14 de la barra y a 14 del borde, lo que hay
+   en la ventana de un campo al siguiente. El renglón sigue midiendo 44. Entre un cobro y otro no cambia nada. Sin
+   cobros no hay botón (.nada) y no lo lleva. En el celular, no: ahí el botón va al medio de dos renglones y ya queda
+   a 15 px o más (bloque del celular). */
+.pago:first-child{margin-top:7px}
+.pago:last-child{margin-bottom:7px}
 /* Un renglón por cobro. Las columnas de "qué es" y del día miden lo que su texto más ancho más 14 px ("Pago", 31;
    "mar 00/00", 70): con los 14 px que separan las columnas, de una a la otra quedan 28, y del monto al botón, 14.
    Las partes se apoyan arriba y todas miden un renglón de 20 px: quedan en la misma línea de apoyo y, si el detalle
@@ -902,7 +903,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .pago .det:empty{display:none}
   .pago .aviso{margin:-1px 0} /* la pastilla mide 20 y el renglón del detalle 18: así el cobro que la lleva mide lo mismo que los demás */
   .pago .ac{align-self:center;height:auto}
-  .pago:first-child,.pago:last-child{margin-top:0;margin-bottom:0} /* el botón ya queda a 15 de la barra y del borde: no lleva el respiro de la computadora */
+  .pago:first-child,.pago:last-child{margin-top:0;margin-bottom:0} /* el botón ya queda a 15 px o más de la barra y del borde: no lleva el respiro de la computadora */
   /* Si en algún cobro el día no entra al lado de "Seña" o "Pago" (un celular angosto con un monto largo), baja en
      todos: los renglones quedan iguales, no uno partido y los demás no (pagAjustar). */
   .pagos.baja .pago .qf{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0}
