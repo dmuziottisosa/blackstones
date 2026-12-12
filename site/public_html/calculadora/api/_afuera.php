@@ -59,7 +59,11 @@ const BS_AFUERA_MAX       = 128;
 const BS_AFUERA_TANDA     = 64 * 1048576;       // tope de bytes de adjuntos por pedido (lo que pide GitHub es menos)
 const BS_AFUERA_TANDA_N   = 200;                // tope de archivos por pedido
 const BS_AFUERA_ATRASO    = 36 * 3600;          // más de un día y medio sin copia: Control lo dice
-const BS_AFUERA_RETOMAR   = 6 * 3600;           // con cambios, una copia nueva de datos si la última tiene más de 6 horas
+// Con cambios, una copia nueva de datos si la última tiene más de 3 horas. Las vueltas son 03:17, 12:17 y 18:17, y la
+// hora de la última es la de cuando TERMINÓ (12:18, si la del mediodía tardó un minuto): con 6 horas, la de la tarde
+// casi nunca saldría. Con 3 sale aunque GitHub atrase una vuelta, y si poco antes se corrió una a mano (que copia
+// siempre), la programada no la repite.
+const BS_AFUERA_RETOMAR   = 3 * 3600;
 const BS_AFUERA_FUERA     = ['copias', 'copia-afuera', 'ig']; // carpetas de bs-data que no entran
 
 // Lo que se cifra sin volver a comprimir: ya viene comprimido.

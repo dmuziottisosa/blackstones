@@ -24,6 +24,8 @@ Solo administradores. Pantalla **Control**, caja **Respaldo** (a la derecha, deb
 
 Para elegir a qué hora volver, mirar el **Registro de acciones** de Control (abajo): dice quién hizo qué y a qué hora. Se elige el último respaldo anterior al problema.
 
+**Debajo, en la misma caja, está la copia afuera** (12/12/2026): la que GitHub se lleva todos los días fuera del servidor, cerrada con contraseña. Es otra cosa y se usa de otra manera: `copia-afuera.md`.
+
 ## Qué vuelve y qué no
 
 | Vuelve a como estaba | No cambia |
@@ -49,7 +51,7 @@ Para elegir a qué hora volver, mirar el **Registro de acciones** de Control (ab
 
 ## Lo que NO hace
 
-- **No es una copia fuera del servidor.** Vive en el mismo hosting: si el hosting se cae o se pierde, las copias se van con él. Para eso estaba el archivo del cierre del mes (el ZIP que se bajaba y se guardaba afuera) y están las copias de Hostinger. Desde el 10/12/2026 ese archivo no tiene botón en Control: el dueño lo sacó de la pantalla ("queda redundante y desaturamos Control"); el servidor todavía lo arma. → `reportes.md`, "Cierre del mes".
+- **No es una copia fuera del servidor.** Vive en el mismo hosting: si el hosting se cae o se pierde, las copias se van con él. Para eso está, desde el 12/12/2026, la **copia afuera**: todos los días, a un repo privado de GitHub, cerrada con la contraseña que se pone en Control (→ `copia-afuera.md`). Además están las copias de Hostinger. Hasta el 10/12/2026 lo hacía el archivo del cierre del mes (el ZIP que se bajaba y se guardaba afuera), que ese día salió de la pantalla (→ `reportes.md`, "Cierre del mes").
 - **No vuelve al minuto.** Vuelve al estado del comienzo de una hora. Lo que se hizo en esa hora después de la copia se deshace con todo lo demás.
 - **No vuelve una sola cosa.** Para recuperar una ficha o un contrato borrado, primero la Papelera (30 días), que no toca nada más.
 - **No guarda más de 25.** Lo anterior se pisa.

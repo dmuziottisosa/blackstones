@@ -16,6 +16,8 @@ Desde el 9/12/2026 hay un archivo más, `site/public_html/calculadora/api/ingres
 
 **El respaldo no es parte de Control** (19/11/2026). La caja "Respaldo" está en esta pantalla, pero las copias las toma el sistema por su cuenta (`_copias.php`) y volver a una lo hace otro archivo (`copias.php`). Si se borra Control, las copias se siguen tomando; lo que se pierde es la pantalla para usar una. → `respaldo.md`
 
+**La copia afuera tampoco** (12/12/2026). Va en la misma caja, debajo del respaldo: ahí se pone su contraseña y se ve cuándo salió la última. La copia la pide GitHub (`copia-afuera.php`) y la arma `_afuera.php`. Si se borra Control, las copias siguen saliendo con la contraseña que ya estaba; lo que se pierde es dónde ponerla o cambiarla y dónde ver el aviso en rojo. → `copia-afuera.md`
+
 ## Cierre del mes
 
 > **10/12/2026: el archivo ya no se baja desde la pantalla.** El dueño mandó dos capturas de la caja, primero la parte "Para la carpeta física" y después la parte "Cierre del mes" (la del botón "Descargar"), y escribió: **"En Control a la derecha dejamos solo esto. El segundo adjunto queda redundante y desaturamos Control."**
@@ -23,7 +25,7 @@ Desde el 9/12/2026 hay un archivo más, `site/public_html/calculadora/api/ingres
 > - **Qué quedó en la caja:** solo "Para la carpeta física", que pasó a ser su título: el texto, el mes, qué le falta y el botón de imprimir. Está más abajo, en "El cierre impreso de un mes". Debajo sigue la caja "Respaldo".
 > - **Qué salió de la pantalla:** el título "Cierre del mes", su texto, el renglón que decía si el cierre se había bajado, las opciones de planos y fotos y el botón "Descargar".
 > - **El servidor no se tocó.** `cierre-mes.php` todavía arma el archivo si se le pide (`?bajar=1`); no hay botón que lo pida. Lo que sigue en esta sección y en "El cierre del mes pasado" describe ese archivo y cómo se bajaba: queda como referencia, por si vuelve.
-> - **Lo que cambia con eso.** Ese archivo era la copia de los datos que se guardaba fuera del hosting, en manos del dueño. Sin él quedan el respaldo, que vive en el mismo servidor, y las copias de Hostinger; la carpeta física guarda papel, no datos. Se le dijo al dueño al entregarlo.
+> - **Lo que cambia con eso.** Ese archivo era la copia de los datos que se guardaba fuera del hosting, en manos del dueño. Sin él quedan el respaldo, que vive en el mismo servidor, y las copias de Hostinger; la carpeta física guarda papel, no datos. Se le dijo al dueño al entregarlo. **Desde el 12/12/2026 la copia de afuera es la copia afuera** (todos los días, a un repo privado de GitHub): → `copia-afuera.md`.
 > - **El recordatorio "Bajar el cierre"** (apagado) quedó sin botón al que mandar: no prenderlo sin rehacerlo.
 > - No volver a poner el botón, ni borrar esa parte del servidor, sin preguntarle. → `01-strategy/decision-log/2026-12-10-en-control-queda-solo-la-carpeta-fisica.md`
 
@@ -119,7 +121,7 @@ No se imprimió en papel: se midió el PDF que el navegador le manda a la impres
 
 Un error que pise datos a mitad de mes (como el cruce de dos clientes del 18/11/2026) no se arregla con el cierre del mes anterior. Para eso está, desde el 19/11/2026, el **respaldo**: una copia por hora, las últimas 25, y se puede volver a cualquiera desde esta misma pantalla. → `respaldo.md`
 
-Al revés también vale: el respaldo vive en el mismo servidor, así que no reemplaza a una copia guardada afuera. Esa copia era el archivo del cierre del mes, que desde el 10/12/2026 no tiene botón (ver el recuadro de arriba).
+Al revés también vale: el respaldo vive en el mismo servidor, así que no reemplaza a una copia guardada afuera. Esa copia es, desde el 12/12/2026, la copia afuera (→ `copia-afuera.md`). Antes era el archivo del cierre del mes, que desde el 10/12/2026 no tiene botón (ver el recuadro de arriba).
 
 ## Ingresos del mes (9/12/2026)
 

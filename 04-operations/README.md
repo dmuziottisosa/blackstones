@@ -16,6 +16,7 @@ Cómo se ejecuta el día a día: proceso de venta-fabricación-colocación, rute
 | `relacion-contrato.md` | Relación-Contrato: la planilla de contratos, la plata, el enlace con el tablero y la papelera |
 | `reportes.md` | Control (antes "Reportes"): recordatorios, cierre del mes y registro de acciones. Solo administradores |
 | `respaldo.md` | Respaldo: la copia de las últimas 24 horas, cómo se usa, qué vuelve y qué no. Solo administradores |
+| `copia-afuera.md` | La copia afuera: todos los días, a un repo privado de GitHub, cerrada con la contraseña que se pone en Control. Qué entra, cuándo sale, cómo se recupera si se pierde el servidor |
 | `trabajos/` | La galería `/trabajos/` del sitio (publicada el 24/11/2026): reglas del dueño, cómo sumar un trabajo, el estándar (`estandar.md`: fotos 1:1, medidas, textos) y las herramientas que arman las páginas |
 | `instagram-en-la-landing.md` | La sección "Lo último que salió del taller" de la landing: las 31 fotos que pasa el dueño (se ven de a seis, con un paginado; en computadora pasan solas y en el celular con las flechas), las reseñas al lado y cómo se suman más fotos sin repetir ninguna. Y lo que quedó armado, en pausa, para mostrar los posts solos |
 | `landing-hero.md` | El hero de la landing: la foto de cada dispositivo, el sombreado, el contraste del texto medido (`tools/contraste-hero.js`) y la prueba de otra foto del 24/11/2026 |
