@@ -230,13 +230,13 @@ Mandó la captura de la caja de cobros de un contrato suyo, pagado entero, con u
 
 Se midió antes de tocar nada, de la tinta, en la computadora, la tablet y el celular:
 
-- **La letra estaba pareja:** del pie de la letra del resumen a la barra, 17 px; de la barra a la mayúscula de "Seña", 16.
+- **La letra estaba pareja:** del pie de la letra del resumen a la barra, 17 px; de la barra a la mayúscula de "Seña", 16 (en la tablet, 17 y 17).
 - **Lo que quedaba pegado era el lápiz.** El botón mide 30 px y el renglón de letra 20, así que se sale 5 px por arriba y 5 por abajo (está hecho así para que el alto del renglón lo ponga la letra, haya botón o no). En el primer cobro quedaba a 7 px de la barra, que mide 4 y es lo más fuerte de la caja; en el último, a 7 del borde. En su captura las dos cosas pasaban en el mismo renglón, porque era el único.
 - **En el celular no pasaba:** ahí el botón va al medio de los dos renglones del cobro y queda a 15 px de la barra y del borde.
 
 ### Cómo quedó
 
-El primer cobro lleva 5 px más arriba, afuera del renglón, y el último, 5 px más abajo. **El lápiz queda a 12 px de la barra y a 12 del borde, que es el aire de las cajas de la ventana; la mayúscula de "Seña", a 21 de la barra.** El renglón sigue midiendo 44 (46 en la tablet). Entre un cobro y otro no cambió nada. La caja mide 10 px más. Es solo un estilo en `relacion-contrato.php`; no cambió ningún texto, ninguna cuenta ni el servidor.
+El primer cobro lleva 5 px más arriba, afuera del renglón, y el último, 5 px más abajo. **El lápiz queda a 12 px de la barra y a 12 del borde, que es el aire de las cajas de la ventana; la mayúscula de "Seña", a 21 de la barra (22 en la tablet).** El renglón sigue midiendo 44 (46 en la tablet). Entre un cobro y otro no cambió nada. Con algún cobro, la caja mide 10 px más en la computadora y en la tablet: "Plata", con la seña y dos pagos, pasa de 556 a 566 px en la computadora y de 575 a 585 en la tablet. Es solo un estilo en `relacion-contrato.php`; no cambió ningún texto, ninguna cuenta ni el servidor.
 
 ### Lo que eligió quien lo hizo
 
