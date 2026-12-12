@@ -2147,6 +2147,7 @@ function abrirFicha(id){
      // el día y el "Dólar del día" con los que abre el recuadro de la seña (abrirSena): si le cambian el día y vuelve, vuelve ese número
      senaAbre:null,
      empujarSena:!!(k&&!k.sena&&k.etapa==='medir'),key:k?k.key:'',
+     base:c?baseDe(c):null, // con qué seña, nota y N° se abrió: viaja con "Guardar" (ver baseDe)
      contrato:c?c.contrato:'',enlazado:!!(c&&c.enlace),archivo:c?c.archivo:null,archivoNuevo:null,quitarArchivo:false,presup:c?c.presup:null,nroMal:'',buscando:false};
   F.reg=regInicial();
   const val=x=>esc(x==null?'':x);
@@ -2290,6 +2291,13 @@ function senaDe(s){
   }
   return o;
 }
+// LO QUE CAMBIÓ EN OTRA PANTALLA MIENTRAS LA VENTANA ESTABA ABIERTA NO SE PIERDE (12/12/2026). Guardar una ventana
+// abierta desde antes borraba la seña que había llegado del tablero en el medio, y el renglón "Tablero: ..." de la
+// nota. Con "Guardar" viaja con qué seña, nota y N° se abrió la ventana (base); si la guardada ya no es esa, el
+// servidor conserva lo nuevo y lo dice ("conservo"). La seña se pone al día cuando la ventana la registra, la corrige
+// o la quita (trasSena); la nota y el N°, nunca: son los que la ventana tiene escritos.
+const baseSena=s=>s&&+s.monto>0?{monto:+s.monto,moneda:s.moneda==='USD'?'USD':'ARS',fecha:String(s.fecha||''),cotizacion:+s.cotizacion||0,medio:String(s.medio||'')}:null;
+const baseDe=c=>({sena:baseSena(c.sena),nota:String(c.nota||''),nro:String(c.nro||'')});
 // Qué formulario muestra el recuadro: la seña mientras el contrato no tiene ningún cobro; después, "Nuevo pago".
 const regInicial=()=>F.id&&(F.sena||F.pagos.length)?'pago':'sena';
 // Lo que una seña le pide a la cuenta: de qué total se descuenta (aplica) y si necesita la cotización, porque se
@@ -2392,6 +2400,7 @@ async function trasSena(msj,s){
   const c=CONTRATOS.find(x=>x.id===id);
   if(!c){cerrarModal();return;}
   F.sena=senaDe(c.sena);F.pagos=(c.pagos||[]).slice();
+  if(F.base)F.base.sena=baseSena(c.sena); // la ventana ya sabe cuál es la seña guardada
   F.dolarCto=+(c.dolar||0);F.dolarCtoDia=c.sena?String(c.sena.fecha||''):'';
   const paso=!!F.sena&&!!fa&&c.fecha!==fa;
   if(F.sena){F.fechaAntes=String(c.fecha||'');$('fFecha').value=c.fecha;}
@@ -2462,7 +2471,11 @@ function datosForm(){
   const o={nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
     contrato:F.contrato||'',material:g('fMat'),medidas:g('fMed'),total_usd:tot.USD,total_ars:tot.ARS,
     sena_monto:sn?sn.monto:0,sena_moneda:sn?sn.moneda:'ARS',sena_fecha:sn?sn.fecha:'',sena_medio:sn?sn.medio:'',
-    sena_aplica:pide.aplica,sena_cotizacion:sn&&(pide.cambio||sn.moneda==='USD')?(sn.cotizacion||''):'',
+    // En un contrato que ya existe, la cotización escrita a mano que la seña tiene guardada viaja siempre, también
+    // cuando la cuenta ya no la necesita (12/12/2026: una seña en pesos la perdía al subir el total en pesos, y con ella
+    // el contrato se quedaba sin su dólar). La cuenta no cambia: sin nada que pase de su moneda, no se usa. La que se
+    // tomó sola ("Dólar del día", modo 'dia') se sigue yendo cuando deja de hacer falta, como desde el 8/12/2026.
+    sena_aplica:pide.aplica,sena_cotizacion:sn&&(pide.cambio||sn.moneda==='USD'||(!!F.id&&sn.cotizacion>0&&sn.modo!=='dia'))?(sn.cotizacion||''):'',
     sena_cot_modo:sn&&sn.modo==='dia'?'dia':'manual', // de dónde salió la cotización: se guarda con ella
     factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
@@ -2710,7 +2723,7 @@ function pintarPagos(){
       ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
       :(cruza&&B.cotizacion?'· '+junto(B.monto,sm)+' =\u00a0'+junto(aOtra(B.monto,sm,B.cotizacion),B.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
     // Si la cuenta necesita la cotización y de ese día no hay dato del oficial, se dice: va a mano (no se usa el de otro día).
-    if(conCambio&&dd===0&&!num(campoC.value))$('fSenCI').textContent+=(fechaS>HOY?' · el '+fch(fechaS)+' todavía no llegó':' · del '+fch(fechaS)+' no hay dato del oficial')+': escribila a mano';
+    if(conCambio&&dd===0&&!num(campoC.value))$('fSenCI').textContent+=fechaS>HOY?' · el '+fch(fechaS)+' todavía no llegó: revisá la fecha':' · del '+fch(fechaS)+' no hay dato del oficial: escribila a mano';
     // Lo que va a pasar al tocar el botón, dicho antes: el contrato toma el día de la seña (la regla la aplica el
     // servidor al guardarla) y, si la ficha está en Por medir sin su seña, queda tildada también allá.
     const fB=g('fSenF'),mueve=!nuevo&&montoB>0&&!!F.fechaAntes&&/^\d{4}-\d{2}-\d{2}$/.test(fB)&&fB!==F.fechaAntes;
@@ -2898,7 +2911,7 @@ async function guardar(){
       :($('pMonto')&&num($('pMonto').value)>0?'Hay un pago escrito sin agregar: tocá "Agregar pago", o borrá el monto.':'');
     if(pend){$('fReg').scrollIntoView({block:'nearest'});throw new Error(pend);}
   }
-  const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key;
+  const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key,abrio=id?F.base:null; // con qué se abrió (baseDe)
   const nuevo=F.archivoNuevo,quitar=F.quitarArchivo&&!!F.archivo&&!nuevo;
   if(!d.cliente)throw new Error('Falta el nombre del cliente.');
   // La seña necesita la cotización (se cobró en una moneda y el contrato está en la otra, o pasa del total de su
@@ -2960,7 +2973,7 @@ async function guardar(){
   }
   // Con seña, la fecha del contrato es la de la seña: si con este guardado un contrato ya cargado cambia de fecha, se dice.
   const fechaPaso=!!id&&d.sena_monto>0&&!!F.fechaAntes&&/^\d{4}-\d{2}-\d{2}$/.test(d.fecha||'')&&d.fecha!==F.fechaAntes;
-  const r=await pedir(API,Object.assign({accion:id?'editar':'crear'},id?{id:id}:{},d));
+  const r=await pedir(API,Object.assign({accion:id?'editar':'crear'},id?{id:id}:{},d,abrio?{base:abrio}:{}));
   let aviso='';
   // El presupuesto adjunto va después de guardar: un contrato nuevo recién ahí tiene dónde colgarlo.
   try{
@@ -2992,7 +3005,12 @@ async function guardar(){
   const anotables=pasaron.filter(x=>x==='el material'||x==='la pileta');
   const paso=pasaron.length?' '+(t=>t.charAt(0).toUpperCase()+t.slice(1))(juntar(pasaron))+(pasaron.length>1?' pasaron':' pasó')+' a la ficha del tablero'
     +(anotado?(anotables.length===pasaron.length?', con su renglón en la nota.':'. El cambio de '+juntar(anotables.map(x=>x.replace(/^(el|la) /,'')))+' quedó anotado en su nota.'):'.'):'';
-  toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+paso+(plazoPaso?' El plazo de entrega quedó guardado en la ficha del tablero.':'')+(fechaPaso?' La fecha del contrato pasó al '+fch(d.fecha)+', el día de la seña.':'')+aviso);
+  // Lo que cambió en otra pantalla mientras la ventana estaba abierta y quedó (la seña, la nota, el N°): se dice. Con
+  // la seña de allá, la fecha del contrato es la de esa seña: el aviso de la fecha de esta ventana ya no vale.
+  const cons=(r.conservo||[]).filter(x=>x==='sena'||x==='nota'||x==='nro');
+  const consTxt=cons.length?' Mientras la ventana estaba abierta, '+juntar(cons.map(x=>({sena:'la seña',nota:'la nota',nro:'el N°'})[x]))+(cons.length>1?' cambiaron':' cambió')+' en otra pantalla: '
+    +(cons.includes('nota')&&r.nota_unida?(cons.length>1?'quedó lo de allá, y en la nota, también lo escrito acá.':'quedó con lo de allá y lo escrito acá.'):'quedó lo de allá.'):'';
+  toast((id?'Contrato guardado.':'Contrato cargado.')+(nuevo&&!aviso?' Quedó verificado.':'')+paso+(plazoPaso?' El plazo de entrega quedó guardado en la ficha del tablero.':'')+(fechaPaso&&!cons.includes('sena')?' La fecha del contrato pasó al '+fch(d.fecha)+', el día de la seña.':'')+consTxt+aviso);
   await cargar();
   const cg=CONTRATOS.find(x=>x.id===r.id);
   if(cg&&fichaPara(cg))pedirEnlazar(cg.id);
@@ -3066,7 +3084,8 @@ async function desenlazar(id){
       contrato:c.contrato,material:v.material,medidas:c.medidas,total_usd:c.total_usd,total_ars:c.total_ars,
       sena_monto:v.sena?v.sena.monto:0,sena_moneda:v.sena?v.sena.moneda:'ARS',sena_fecha:v.sena?v.sena.fecha:'',sena_cotizacion:(v.sena&&v.sena.cotizacion)||'',sena_aplica:(v.sena&&v.sena.aplica)||'',
       // (cómo se pagó la seña no viaja: el servidor conserva el que el contrato ya tiene)
-      factura:c.factura,muebles:c.muebles,bacha:v.bacha,bacha_modelo:conModelo(v.bacha)?v.bacha_modelo:'',medicion:c.medicion,nota:c.nota}).catch(()=>{});
+      factura:c.factura,muebles:c.muebles,bacha:v.bacha,bacha_modelo:conModelo(v.bacha)?v.bacha_modelo:'',medicion:c.medicion,nota:c.nota,
+      base:baseDe(c)}).catch(()=>{}); // si la seña, la nota o el N° cambiaron después de cargar la página, quedan como están guardados
   }
   await pedir(API,{accion:'desenlazar',id:id});
   cerrarModal();

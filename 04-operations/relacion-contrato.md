@@ -881,3 +881,52 @@ Así se ven los casos de prueba: en la computadora y en la tablet, las tres celd
 **Dónde vive:** en `relacion-contrato.php`, los estilos en el bloque "EL RESUMEN, EN TRES CELDAS"; la cuenta en `cobCuenta()` (el total, en `tot` y `totEq`); lo que se dibuja, en `cobResumen()`; lo que se acomoda, en `cobAjustar()`.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-12-total-cobrado-y-falta-en-tres-celdas.md`.
+
+## Cuatro arreglos del check de la ficha (12/12/2026)
+
+El dueño pidió "un check de la lógica de la ficha, integral y completo". De los siete hallazgos aprobó cuatro, "1, 5, 6, 7", y pidió: "tiene que ser fixes limpios, que no rompan nada". Los otros tres siguen como estaban, esperando su respuesta:
+
+- el resto de unos pesos que deja cobrar en dólares lo que falta;
+- la seña en dólares que llega a la ficha sin su cotización;
+- la cruz del pago, que borra sin preguntar.
+
+**1. Guardar una ventana abierta desde antes ya no borra lo que cambió en otra pantalla.** Antes, "Guardar" escribía todo lo que tenía la ventana. Si mientras estaba abierta había llegado una seña del tablero, el contrato quedaba sin seña. Lo mismo pasaba con el renglón "Tablero: ..." de la nota y con el N° cambiado en "Editar obra", y no volvían solos.
+
+Ahora la ventana manda también con qué seña, nota y N° se abrió (`base`), y el servidor compara:
+
+- **La seña:** si la guardada ya no es la de la ventana, queda la guardada. La fecha del contrato pasa a ser la de esa seña.
+- **La nota:** si la guardada cambió y en la ventana no se tocó, queda la guardada, tal cual. Si en la ventana se escribió, queda la de la ventana, sin los renglones que afuera se sacaron y con los que afuera se agregaron, al final.
+- **El N°:** si cambió afuera y en la ventana no se tocó, queda el de afuera. Si en la ventana se escribió otro, gana el escrito.
+- **El aviso:** dice qué pasó, por ejemplo "Mientras la ventana estaba abierta, la seña cambió en otra pantalla: quedó lo de allá." Si en la nota se juntó lo de allá con lo escrito en la ventana, lo dice: "quedó con lo de allá y lo escrito acá" (el servidor devuelve `nota_unida`).
+- **Desenlazar** con la página abierta desde antes también manda la base, así que no borra la seña que llegó después.
+
+La seña que conoce la ventana se pone al día cuando la ventana la registra, la corrige o la quita. La nota y el N° no se ponen al día, porque son lo que la ventana tiene escrito. Sin base (otra pantalla o una pestaña vieja), el guardado es como antes.
+
+**5. Una seña o un pago de un día que todavía no llegó no se cargan.** Antes se aceptaban, y la seña se llevaba el contrato a ese mes: con un año de más al tipear, el contrato pasaba a diciembre de 2027.
+
+Ahora lo rechaza el servidor, al registrar la seña, al agregar un pago y al crear un contrato con seña. El mensaje es "La fecha de la seña es de un día que todavía no llegó. Corregila.", y lo mismo para el pago.
+
+Al guardar un contrato que ya existe, la fecha se revisa solo si la seña cambió de día. Así, una seña que ya quedó guardada con un día futuro no traba el guardado; se corrige abriéndola.
+
+La ventana no mira la fecha por su cuenta: el aviso es el del servidor, en el mismo lugar. El "hoy" de la página se renueva solo al cargar la lista, y un tope con ese "hoy" frenaba un pago de hoy en una página abierta desde el día anterior. La fecha del contrato sin seña no cambió: se pone a mano, sin tope.
+
+**6. La cotización puesta a mano en una seña en pesos no se pierde.** Una seña en pesos más grande que el total en pesos lleva su cotización. Antes, si después de la medición subía el total en pesos y se guardaba, la cotización se borraba, y con ella el dólar del contrato.
+
+Ahora, en un contrato que ya existe, la cotización escrita a mano de la seña (la que la ventana muestra como "Manual") viaja siempre con "Guardar". La cuenta no cambia: si nada pasa del total de su moneda, la cotización no se usa.
+
+La que la ventana tomó sola ("Dólar del día") no cambió: se sigue yendo cuando la cuenta deja de necesitarla, como desde el 8/12/2026. Es el oficial de su día, que el sistema tiene anotado, así que el dólar del contrato sigue siendo el mismo.
+
+**7. Un contrato borrado va siempre a la papelera.** El servidor aceptaba "definitivo", que borraba de verdad sin pasar por la papelera. Ninguna pantalla lo mandaba, pero quien edita contratos podía pedirlo. Ya no existe. Solo los renglones de prueba se borran de verdad, como antes.
+
+**Dónde vive:**
+
+- En `contratos.php`:
+  - el guardado (`editar`), con `bs_contrato_sena_igual()` y `bs_contrato_nota_unir()`;
+  - los controles de fecha, antes de tomar el candado;
+  - la forma de la nota y del N°, en `bs_contrato_nota_normal()` y `bs_contrato_nro_forma()`. Las usa el guardado de siempre y dan lo mismo que antes.
+- En `relacion-contrato.php`:
+  - `baseDe()` y `F.base`, que van en `guardar()` y en `desenlazar()`;
+  - el aviso de `nota_unida` y de "conservo", al final de `guardar()`;
+  - la cotización, en `datosForm()`.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-12-cuatro-arreglos-del-check-de-la-ficha.md`.

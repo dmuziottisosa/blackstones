@@ -109,6 +109,22 @@ function bs_contrato_monto($body, $campo, $etiqueta) {
     return $v;
 }
 
+// La nota como se guarda: con sus renglones, los espacios de más juntados, nunca más de un renglón en blanco
+// seguido y sin blancos en las puntas. La usan el guardado y la cuenta de la nota que cambió mientras la ventana del
+// contrato estaba abierta (bs_contrato_nota_unir).
+function bs_contrato_nota_normal($nota) {
+    $nota = str_replace(["\r\n", "\r"], "\n", (string)$nota);
+    return trim(preg_replace('/\n{3,}/', "\n\n", preg_replace('/[ \t]+/u', ' ', $nota)));
+}
+
+// El N° de presupuesto como se guarda: 0042, o 0042-2 si tiene versiones. Vacío si no hay; null si no tiene forma de número.
+function bs_contrato_nro_forma($nro) {
+    $nro = trim((string)$nro);
+    if ($nro === '') return '';
+    if (!preg_match('/^#?\s*(\d{1,6})(?:\s*-\s*(\d{1,3}))?$/', $nro, $m)) return null;
+    return str_pad((string)intval($m[1]), 4, '0', STR_PAD_LEFT) . (isset($m[2]) ? '-' . intval($m[2]) : '');
+}
+
 // Los campos que se escriben a mano en el renglón (alta y edición).
 function bs_contrato_campos($body) {
     $c = [];
@@ -117,8 +133,7 @@ function bs_contrato_campos($body) {
     $c['direccion'] = bs_contrato_texto($body, 'direccion', 200, 'Dirección');
     $c['material']  = bs_contrato_texto($body, 'material', 200, 'Material');
     // La nota es el lugar de los detalles: larga y con sus renglones.
-    $nota = str_replace(["\r\n", "\r"], "\n", (string)($body['nota'] ?? ''));
-    $nota = trim(preg_replace('/\n{3,}/', "\n\n", preg_replace('/[ \t]+/u', ' ', $nota)));
+    $nota = bs_contrato_nota_normal($body['nota'] ?? '');
     if (mb_strlen($nota) > 4000) bs_error('La nota es muy larga (máximo 4000 caracteres)');
     $c['nota'] = $nota;
     $c['vendedor']  = bs_contrato_texto($body, 'vendedor', 60, 'Vendedor');
@@ -144,13 +159,8 @@ function bs_contrato_campos($body) {
     if ($c['cliente'] === '') bs_error('Falta el nombre del cliente.');
 
     // N° de presupuesto: no es obligatorio, pero si está tiene que tener forma de número.
-    $nro = trim((string)($body['nro'] ?? ''));
-    if ($nro !== '') {
-        if (!preg_match('/^#?\s*(\d{1,6})(?:\s*-\s*(\d{1,3}))?$/', $nro, $m)) {
-            bs_error('El N° de presupuesto va como 0042, o 0042-2 si tiene versiones.');
-        }
-        $nro = str_pad((string)intval($m[1]), 4, '0', STR_PAD_LEFT) . (isset($m[2]) ? '-' . intval($m[2]) : '');
-    }
+    $nro = bs_contrato_nro_forma($body['nro'] ?? '');
+    if ($nro === null) bs_error('El N° de presupuesto va como 0042, o 0042-2 si tiene versiones.');
     $c['nro'] = $nro;
 
     $bacha = (string)($body['bacha'] ?? '');
@@ -261,6 +271,43 @@ function bs_contrato_sena_completar($nueva, $vieja) {
     if ($d > 0 && (string)($v['fecha'] ?? '') === (string)$nueva['fecha']) $nueva['dolar_dia'] = $d;
     elseif ((string)$nueva['fecha'] === date('Y-m-d') && ($d = bs_dolar_del_dia()) > 0) $nueva['dolar_dia'] = $d;
     return $nueva;
+}
+
+// ¿Es la misma seña? Cuentan el monto, la moneda, el día, la cotización y cómo se pagó. Sin seña es lo mismo que sin seña.
+function bs_contrato_sena_igual($a, $b) {
+    $f = function ($s) {
+        if (!is_array($s) || !(floatval($s['monto'] ?? 0) > 0)) return null;
+        $cot = round(floatval($s['cotizacion'] ?? 0), 2);
+        $medio = $s['medio'] ?? '';
+        return [round(floatval($s['monto']), 2), (($s['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS', (string)($s['fecha'] ?? ''), $cot > 0 ? $cot : 0.0, bs_contrato_medio(is_scalar($medio) ? (string)$medio : '')];
+    };
+    $x = $f($a); $y = $f($b);
+    if ($x === null || $y === null) return $x === $y;
+    return abs($x[0] - $y[0]) < 0.005 && $x[1] === $y[1] && $x[2] === $y[2] && abs($x[3] - $y[3]) < 0.005 && $x[4] === $y[4];
+}
+
+// LA NOTA QUE CAMBIÓ EN OTRA PANTALLA MIENTRAS LA VENTANA DEL CONTRATO ESTABA ABIERTA (12/12/2026). $base: la nota con
+// la que se abrió la ventana; $ahora: la guardada, que cambió mientras tanto (casi siempre el renglón "Tablero: ..."
+// de la ficha, que llega solo); $nueva: la que manda la ventana. Queda la de la ventana, sin los renglones que afuera
+// se sacaron y con los que afuera se agregaron, al final. Se compara renglón por renglón, sin mayúsculas ni espacios de más.
+function bs_contrato_nota_unir($base, $ahora, $nueva) {
+    $clave = function ($l) { return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $l))); };
+    $hay = function ($t) use ($clave) { $s = []; foreach (explode("\n", $t) as $l) { $k = $clave($l); if ($k !== '') $s[$k] = true; } return $s; };
+    $B = $hay($base); $A = $hay($ahora);
+    $out = []; $ya = [];
+    foreach (explode("\n", $nueva) as $l) {
+        $k = $clave($l);
+        if ($k !== '' && isset($B[$k]) && !isset($A[$k])) continue; // afuera se sacó
+        $out[] = $l;
+        if ($k !== '') $ya[$k] = true;
+    }
+    foreach (explode("\n", $ahora) as $l) {
+        $k = $clave($l);
+        if ($k === '' || isset($B[$k]) || isset($ya[$k])) continue; // ya estaba al abrir, o la ventana ya lo tiene
+        $out[] = $l;
+        $ya[$k] = true;
+    }
+    return bs_contrato_nota_normal(implode("\n", $out));
 }
 
 function bs_contrato_salida($c) {
@@ -808,6 +855,10 @@ if (!in_array($accion, $acciones, true)) bs_error('accion inválida');
 
 // Todo lo que puede fallar por datos mal cargados se valida ANTES de tomar el lock.
 $campos = in_array($accion, ['crear', 'editar'], true) ? bs_contrato_campos($body) : null;
+// UNA SEÑA O UN PAGO DE UN DÍA QUE TODAVÍA NO LLEGÓ NO SE CARGAN (12/12/2026): se aceptaban, y la seña se llevaba el
+// contrato a ese mes (diciembre de 2027, por ejemplo). Acá se miran la seña de un contrato nuevo, la que se registra y
+// el pago; al guardar un contrato que ya existe, solo si la seña cambió de día ("editar", más abajo).
+if ($accion === 'crear' && is_array($campos['sena'] ?? null) && (string)$campos['sena']['fecha'] > date('Y-m-d')) bs_error('La fecha de la seña es de un día que todavía no llegó. Corregila.');
 $id = (string)($body['id'] ?? '');
 if (!in_array($accion, ['crear', 'prueba', 'borrar_prueba', 'borrar_enlazado', 'restaurar_enlazado', 'mudar_enlazado', 'nro_de_ficha', 'de_ficha', 'de_fichas'], true) && !bs_contrato_id_ok($id)) bs_error('id inválido');
 
@@ -815,6 +866,7 @@ $sena_nueva = null;
 if ($accion === 'sena') {
     $sena_nueva = bs_contrato_sena($body['monto'] ?? 0, $body['moneda'] ?? '', $body['fecha'] ?? '', $body['cotizacion'] ?? '', $body['aplica'] ?? '', array_key_exists('medio', $body) ? $body['medio'] : null);
     if (is_array($sena_nueva) && floatval($sena_nueva['cotizacion'] ?? 0) > 0 && array_key_exists('cot_modo', $body)) $sena_nueva['cot_auto'] = ((string)$body['cot_modo'] === 'dia');
+    if (is_array($sena_nueva) && (string)$sena_nueva['fecha'] > date('Y-m-d')) bs_error('La fecha de la seña es de un día que todavía no llegó. Corregila.');
 }
 
 $pago = null;
@@ -824,6 +876,7 @@ if ($accion === 'pago') {
     $fecha = trim((string)($body['fecha'] ?? ''));
     if ($fecha === '') $fecha = date('Y-m-d');
     if (!bs_contrato_fecha_ok($fecha)) bs_error('Fecha del pago inválida');
+    if ($fecha > date('Y-m-d')) bs_error('La fecha del pago es de un día que todavía no llegó. Corregila.');
     $medio = (string)($body['medio'] ?? '');
     $pago = [
         'id'     => 'p' . bin2hex(random_bytes(4)),
@@ -1062,6 +1115,39 @@ try {
 
         if ($accion === 'editar') {
             $bs_antes = $c; // como estaba guardado
+            // LO QUE CAMBIÓ EN OTRA PANTALLA MIENTRAS LA VENTANA ESTABA ABIERTA NO SE PIERDE (12/12/2026). Guardar una
+            // ventana abierta desde antes borraba la seña que había llegado del tablero en el medio, y el renglón
+            // "Tablero: ..." de la nota, y no volvían solos. La ventana manda con qué seña, nota y N° se abrió ("base"):
+            //   - la seña: si la guardada ya no es esa, queda la guardada (la de la ventana estaba vieja);
+            //   - la nota: si la guardada ya no es esa y en la ventana no se tocó, queda la guardada, tal cual; si se tocó,
+            //     queda la de la ventana con lo que cambió afuera (bs_contrato_nota_unir, y "nota_unida" para decirlo);
+            //   - el N°: si la guardada ya no es ese y en la ventana no se tocó, queda el guardado.
+            // Lo que quedó se devuelve en "conservo", para decirlo. Sin "base" (otra pantalla, una pestaña vieja) es como antes.
+            $bs_base = is_array($body['base'] ?? null) ? $body['base'] : null;
+            if ($bs_base !== null) {
+                $bs_conservo = [];
+                if (array_key_exists('sena', $bs_base) && !bs_contrato_sena_igual($c['sena'] ?? null, $bs_base['sena'])) {
+                    $campos['sena'] = (is_array($c['sena'] ?? null) && floatval($c['sena']['monto'] ?? 0) > 0) ? $c['sena'] : null;
+                    $bs_conservo[] = 'sena';
+                }
+                if (is_string($bs_base['nota'] ?? null)) {
+                    $bs_bn = bs_contrato_nota_normal($bs_base['nota']);
+                    $bs_an = bs_contrato_nota_normal($c['nota'] ?? '');
+                    if ($bs_bn !== $bs_an && $campos['nota'] !== $bs_an) {
+                        if ($campos['nota'] === $bs_bn) { $campos['nota'] = (string)($c['nota'] ?? ''); $bs_conservo[] = 'nota'; }
+                        else {
+                            $bs_u = bs_contrato_nota_unir($bs_bn, $bs_an, $campos['nota']);
+                            if ($bs_u !== $campos['nota'] && mb_strlen($bs_u) <= 4000) { $campos['nota'] = $bs_u; $bs_conservo[] = 'nota'; $extra['nota_unida'] = true; }
+                        }
+                    }
+                }
+                if (is_string($bs_base['nro'] ?? null)) {
+                    $bs_forma = function ($x) { $n = bs_contrato_nro_forma($x); return $n === null ? trim((string)$x) : $n; };
+                    $bs_ng = (string)($c['nro'] ?? '');
+                    if ($bs_forma($bs_ng) !== $bs_forma($bs_base['nro']) && $campos['nro'] === $bs_forma($bs_base['nro'])) { $campos['nro'] = $bs_ng; $bs_conservo[] = 'nro'; }
+                }
+                if ($bs_conservo) $extra['conservo'] = $bs_conservo;
+            }
             $c = array_merge($c, $campos);
             if (is_array($c['sena'] ?? null)) {
                 $bs_sa = (is_array($bs_antes['sena'] ?? null) && floatval($bs_antes['sena']['monto'] ?? 0) > 0) ? $bs_antes['sena'] : null;
@@ -1070,6 +1156,10 @@ try {
                 if (trim((string)($body['sena_fecha'] ?? '')) === '') {
                     $bs_d = $bs_sa ? (string)($bs_sa['fecha'] ?? '') : '';
                     $c['sena']['fecha'] = bs_contrato_fecha_ok($bs_d) ? $bs_d : date('Y-m-d');
+                }
+                // Un día que todavía no llegó no se carga (12/12/2026). Una seña que ya estaba guardada así no traba el guardado.
+                if ((string)$c['sena']['fecha'] > date('Y-m-d') && (!$bs_sa || (string)($bs_sa['fecha'] ?? '') !== (string)$c['sena']['fecha'])) {
+                    bs_contratos_salir($fp, 'La fecha de la seña es de un día que todavía no llegó. Corregila.');
                 }
                 // EL DÍA DE LA SEÑA ES EL QUE MARCA EL DÍA DEL CONTRATO (dueño, 9/12/2026). Con seña, la fecha del
                 // contrato es la de la seña: cuando la seña se carga o se cambia, y cuando alguien toca la fecha del
@@ -1134,8 +1224,9 @@ try {
         }
 
         if ($accion === 'borrar') {
-            // A la papelera (30 días). Los de prueba, o con "definitivo", se borran de verdad.
-            if (!empty($c['prueba']) || !empty($body['definitivo'])) { $borrar_adj[] = $id; unset($d['contratos'][$id]); }
+            // A la papelera (30 días). Solo los renglones de prueba se borran de verdad. Hasta el 12/12/2026 también se
+            // borraba de verdad con "definitivo", que ninguna pantalla mandaba y quien edita contratos podía pedir.
+            if (!empty($c['prueba'])) { $borrar_adj[] = $id; unset($d['contratos'][$id]); }
             else bs_contrato_a_papelera($d, $id);
         } else {
             $c['actualizado'] = $ahora;
