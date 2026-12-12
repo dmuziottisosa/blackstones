@@ -319,6 +319,10 @@ CSS_GALERIA = CSS_BASE + '''
 ''' + CSS_PIE
 
 
+# Dos textos que se ven en renglones distintos llevan un espacio entre sus
+# etiquetas. En la página no se ve (son bloques), pero sin él Google los lee
+# pegados: "Cuarzo natural90%" (dueño, 12/12/2026). Vale para las tarjetas,
+# los chips de otros materiales, el espesor con su dato y las características.
 def galeria():
     cards = []
     for i, t in enumerate(TRABAJOS):
@@ -330,7 +334,7 @@ def galeria():
       <div class="t-foto"><img src="%(src)s" srcset="%(srcset)s" sizes="(min-width:1000px) 360px, (min-width:640px) 46vw, 92vw" width="1440" height="1440" alt="%(alt)s" %(carga)s></div>
       <div class="t-pie">
         <img class="muestra" src="%(tex)s" width="100" height="100" alt="" loading="lazy" decoding="async">
-        <div class="t-txt"><strong>%(nombre)s</strong><span>%(tipo)s</span></div>
+        <div class="t-txt"><strong>%(nombre)s</strong> <span>%(tipo)s</span></div>
       </div>
     </a>''' % {'slug': mat['slug'], 'ancla': ancla, 'src': src, 'srcset': srcset, 'alt': e(t['alt']), 'carga': carga,
                'tex': mat['textura'], 'nombre': e(mat['nombre']), 'tipo': e(TIPOS[mat['tipo']]['nombre'])})
@@ -459,11 +463,11 @@ def pagina_material(mat):
                 'true' if i == 0 else 'false', i + 1, len(obras), e(mat['nombre']), t['foto'], s, ss, e(t['alt']), t['foto'])
         minis = '\n      <div class="m-minis">' + minis + '\n      </div>'
     car = tipo['caracteristicas']
-    datos = '<div><dt>Espesor</dt><dd>%d mm</dd></div>' % tipo['espesor_mm']
+    datos = '<div><dt>Espesor</dt> <dd>%d mm</dd></div>' % tipo['espesor_mm']
     if mat.get('dato'):
-        datos += '<div><dt>%s</dt><dd>%s</dd></div>' % (e(mat['dato'][0]), e(mat['dato'][1]))
+        datos += ' <div><dt>%s</dt> <dd>%s</dd></div>' % (e(mat['dato'][0]), e(mat['dato'][1]))
     otros = [o for o in MATERIALES.values() if o['slug'] != mat['slug'] and de(o)]
-    chips = '\n'.join('      <a class="m-chip" href="/trabajos/%s/"><img src="%s" width="44" height="44" alt="" loading="lazy" decoding="async"><span><strong>%s</strong><small>%s</small></span></a>' % (
+    chips = '\n'.join('      <a class="m-chip" href="/trabajos/%s/"><img src="%s" width="44" height="44" alt="" loading="lazy" decoding="async"><span><strong>%s</strong> <small>%s</small></span></a>' % (
         o['slug'], o['textura'], e(o['nombre']), e(TIPOS[o['tipo']]['nombre'])) for o in otros)
     bloque_otros = '''
 <section class="container">
@@ -506,7 +510,7 @@ def pagina_material(mat):
 </main>
 %(otros)s''' % {'tipo': e(tipo['nombre']), 'tipo_min': e(tipo['nombre'].lower()), 'nombre': e(mat['nombre']), 'src': src, 'srcset': srcset,
                 'alt': e(obras[0]['alt']), 'tex': mat['textura'], 'minis': minis, 'desc': e(mat['descripcion']), 'datos': datos,
-                'car': '\n'.join('      <li><span class="m-clave"><b>%s</b></span><span class="m-que">%s</span></li>' % (e(c[0]), e(c[1])) for c in car), 'w': w, 'svg': SVG_WA, 'otros': bloque_otros} + pie(w) + (JS_MINIS if len(obras) > 1 else '') + '\n</body>\n</html>\n'
+                'car': '\n'.join('      <li><span class="m-clave"><b>%s</b></span> <span class="m-que">%s</span></li>' % (e(c[0]), e(c[1])) for c in car), 'w': w, 'svg': SVG_WA, 'otros': bloque_otros} + pie(w) + (JS_MINIS if len(obras) > 1 else '') + '\n</body>\n</html>\n'
 
 
 # ------------------------------------------------------------------ escribir

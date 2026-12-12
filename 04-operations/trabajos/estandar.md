@@ -143,6 +143,8 @@ De arriba hacia abajo en el celular. En computadora (desde 900 px), la foto qued
 | Imagen del link | El `-og.jpg` de la foto más nueva | El `-og.jpg` de la foto más nueva de ese material |
 | En el `sitemap.xml` | Sí | Sí, una línea por material |
 
+**Entre dos textos que se ven en renglones distintos va un espacio** (dueño, 12/12/2026, con la captura de Google: "mira como sale el 90% pegado"). En la página no se ve, porque cada uno es un bloque, pero Google lee el texto sin el diseño y mostraba "Cuarzo natural90%, prensado con resinas.". Lo pone `armar.py` en las características, en el espesor con su dato, en las tarjetas de la galería y en los otros materiales. Un bloque nuevo así lleva su espacio.
+
 ---
 
 ## 10. Lo que se comprueba solo

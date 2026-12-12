@@ -86,6 +86,8 @@ El bloque no sube `index.html` entero: baja el que está en el servidor, le suma
 
 La vista previa, otras 78: abierta sin internet y sin JavaScript, que no pida nada afuera, que cada bloque mida lo mismo que la página de verdad (con un píxel de tolerancia), que se pase de la galería a cada material y de vuelta, y las miniaturas de una colección. Las pruebas no están en el repo.
 
+El espacio entre textos (12/12/2026, `estandar.md`, punto 9): las siete páginas cambian solo en esos espacios (seis en la galería y doce en cada material); el texto que lee Google ya no sale pegado en ninguna, a 390 y a 1440 px; y cada elemento mide y está donde estaba, en celular, tablet y computadora (21 comparaciones). Las tres diferencias que aparecieron, de centésimas de píxel en el menú, salen también comparando la página vieja contra sí misma: son del navegador. Antes se bajaron las publicadas: eran iguales al repo.
+
 El botón verde, el menú y el pie son los de la landing tal cual. El blanco sobre el verde de WhatsApp mide 1,98 a 1: viene así de la landing y no se tocó acá.
 
 ## Sin confirmar
