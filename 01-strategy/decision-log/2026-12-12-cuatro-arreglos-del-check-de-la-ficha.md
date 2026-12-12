@@ -93,9 +93,11 @@ Todo en el banco de pruebas, con contratos inventados.
   - las fechas, por el servidor y en la ventana, también con una página abierta desde el día anterior;
   - la papelera.
 
-  Contra el nuevo código pasan los 45.
+  Contra el nuevo código pasan los 45. Contra el anterior no pasan 28: 25 fallan y 3 no llegan a correr, porque el caso se corta. Son justo los de lo arreglado. Los 17 que pasan con los dos son los que miran que lo demás siga igual, entre ellos que la cotización del día se siga yendo.
 - **Las funciones del servidor, solas:** 46 casos. 23 de ellos comparan la nota y el N° con el código anterior.
-- **Las pruebas de siempre:** ver la entrega.
+- **Las pruebas de siempre:** 20 pruebas y 22.240 controles, todos bien, sobre los mismos archivos del commit. Cubren los renglones y la ventana contra la página publicada, el resumen, los filtros, el contraste, "Plata", el contrato abierto desde Control, los datos compartidos entre la ficha y el contrato, y las medidas en catorce anchos.
+- **Lo que la regresión frenó antes de entregar:** la cotización del día en el arreglo 6 y el tope de fecha con una página de ayer en el arreglo 5. Los dos están contados arriba.
+- **En el servidor de pruebas no quedó ningún aviso de PHP.**
 
 - **Lo que se vio de paso y no se tocó:** una página abierta desde el día anterior propone en "Nuevo pago" la fecha de ese día, porque el "hoy" de la página se renueva solo al cargar la lista. Ya pasaba antes de estos arreglos.
 
