@@ -16,6 +16,12 @@
 //        → { ok, vuelta: { id, at }, antes: { id, at }, archivos, numeros_usados, adjuntos }
 //
 // Nunca devuelve nombres, teléfonos ni plata: solo cuentas.
+//
+// LA COPIA AFUERA (dueño, 12/12/2026; ver _afuera.php). El GET trae también "afuera": si hay contraseña (nunca cuál),
+// cuándo salió la última copia y si está atrasada. La contraseña se pone o se cambia acá:
+//   POST { accion: "afuera_contrasena", contrasena, repetida } → { ok, afuera: {...}, cambio, misma }
+// La contraseña no se anota en el registro (el registro solo toma sus campos fijos, y "contrasena" no es uno).
+// Si _afuera.php no está, todo lo demás anda igual y "afuera" no viene.
 // ============================================================
 
 require_once __DIR__ . '/_config.php';
@@ -23,6 +29,8 @@ require_once __DIR__ . '/_auth.php';
 
 bs_require_permiso('copias');
 require_once __DIR__ . '/_copias.php';
+$hay_afuera = is_file(__DIR__ . '/_afuera.php');
+if ($hay_afuera) require_once __DIR__ . '/_afuera.php';
 
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -56,8 +64,10 @@ if ($metodo === 'GET') {
             'acciones' => $n, 'personas' => count($quienes)];
     }
     $fallo = @filemtime(BS_COPIAS_DIR . '/.fallo');
-    bs_ok(['puede' => class_exists('ZipArchive'), 'guarda' => BS_COPIAS_CUANTAS, 'confirma' => BS_COPIAS_CONFIRMA, 'ahora' => date('c', bs_copias_ahora()),
-        'fallo' => $fallo ? date('c', $fallo) : '', 'copias' => $salida]);
+    $r = ['puede' => class_exists('ZipArchive'), 'guarda' => BS_COPIAS_CUANTAS, 'confirma' => BS_COPIAS_CONFIRMA, 'ahora' => date('c', bs_copias_ahora()),
+        'fallo' => $fallo ? date('c', $fallo) : '', 'copias' => $salida];
+    if ($hay_afuera) { try { $r['afuera'] = bs_afuera_resumen(); } catch (Throwable $e) { @error_log('copias.php: afuera: ' . $e->getMessage()); } }
+    bs_ok($r);
 }
 
 if ($metodo !== 'POST') bs_error('Solo GET o POST', 405);
@@ -65,6 +75,23 @@ bs_check_csrf();
 
 $in = json_decode((string)@file_get_contents('php://input'), true);
 if (!is_array($in)) bs_error('Pedido inválido');
+
+if (($in['accion'] ?? '') === 'afuera_contrasena') {
+    if (!$hay_afuera) bs_error('La copia afuera no está instalada en este servidor.', 409);
+    $p = $in['contrasena'] ?? null;
+    if (!is_string($p) || $p === '') bs_error('Falta la contraseña.');
+    if (!is_string($in['repetida'] ?? null) || !hash_equals($p, $in['repetida'])) bs_error('Las dos contraseñas no son iguales. Escribila de nuevo en los dos campos.');
+    $habia = bs_afuera_hay_contrasena();
+    try {
+        $r = bs_afuera_poner_contrasena($p, (string)(auth_usuario()['usuario'] ?? ''));
+    } catch (Throwable $e) {
+        bs_error($e->getMessage(), 409);
+    }
+    if ($r['misma']) $GLOBALS['bs_no_registrar'] = true; // no cambió nada
+    else $GLOBALS['bs_registro_mas'] = ['tipo' => $habia ? 'cambio' : 'primera'];
+    bs_ok(['afuera' => bs_afuera_resumen(), 'cambio' => $r['cambio'], 'misma' => $r['misma']]);
+}
+
 if (($in['accion'] ?? '') !== 'volver') bs_error('Acción desconocida');
 // Tal cual y en mayúsculas: "usar respaldo" no alcanza.
 if (trim((string)($in['confirmo'] ?? '')) !== BS_COPIAS_CONFIRMA) bs_error('Para usar un respaldo hay que escribir ' . BS_COPIAS_CONFIRMA . ', en mayúsculas.');

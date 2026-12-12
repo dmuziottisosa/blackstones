@@ -176,6 +176,30 @@ button{font-family:inherit;color:inherit}
 .co-conf .msg{display:block;margin-top:10px}
 .msg.mal{color:var(--red)}
 .btn.peligro{background:var(--red);border-color:var(--red);color:#fff}
+/* La copia afuera (dueño, 12/12/2026): todos los días, a GitHub, cerrada con la contraseña que se pone acá.
+   El color dice una sola cosa: ámbar, falta la contraseña (pide una acción); rojo, no sale o está atrasada. */
+.af{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.af h3{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.af .sub{margin-bottom:12px}
+.co-estado.amb{color:var(--amb)}
+.af-det{font-size:12.5px;line-height:1.45;color:var(--text2)}
+.af-det:empty{display:none}
+.af-form{margin-top:14px}
+.af-form label{display:block;font-size:13.5px;font-weight:600;margin-top:12px}
+.af-form label:first-child{margin-top:0}
+.af-form input[type=password]{display:block;width:100%;min-height:44px;margin-top:6px;font-family:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+.af-form input[type=password]:focus{outline:2px solid var(--gd);outline-offset:1px}
+.af-ayuda{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--text2)}
+.af-form label.af-papel{display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer}
+.af-papel input{width:24px;height:24px;flex:0 0 auto;margin:0;accent-color:var(--gr);cursor:pointer}
+.af-form .msg{display:block;margin-top:10px}
+.af-form .msg:empty{display:none}
+/* Con el dedo: el renglón del tilde entero se toca, y los botones miden lo mismo que los del respaldo (40) pero se tocan en 44. */
+@media(max-width:1099px),(pointer:coarse){
+  .af-form label.af-papel{min-height:44px;margin-top:8px}
+  #afuera .acc .btn{position:relative}
+  #afuera .acc .btn::after{content:"";position:absolute;left:-1px;right:-1px;top:-3px;bottom:-3px} /* se mide desde adentro del borde: 1 + 2 px */
+}
 a,button,.toggle{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
 @media(max-width:520px) and (pointer:coarse){.rec{grid-template-columns:38px minmax(0,1fr)}}
@@ -356,6 +380,22 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
       <div id="coLista" hidden></div>
       <div class="acc" id="coMasAcc" hidden><button class="btn" type="button" id="coMas"></button></div>
       <div id="coConf" hidden></div>
+      <div id="afuera" class="af" hidden>
+        <h3>Copia afuera</h3>
+        <p class="sub">Todos los días, GitHub se lleva una copia de todo (datos, fotos, planos y PDF) fuera de este servidor, cerrada con contraseña. Sirve si un día se pierde el servidor entero.</p>
+        <div id="afEstado" class="co-estado"></div>
+        <div id="afDet" class="af-det"></div>
+        <div class="acc" id="afAbrirAcc"><button class="btn" type="button" id="afAbrir" aria-expanded="false" aria-controls="afForm"></button></div>
+        <div id="afForm" class="af-form" hidden>
+          <label for="afP1">Contraseña</label><input type="password" id="afP1" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="128" aria-describedby="afAyuda">
+          <label for="afP2">Repetila</label><input type="password" id="afP2" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="128">
+          <p class="af-ayuda" id="afAyuda">Por lo menos 12 letras, números o espacios, sin tildes ni ñ: una frase de cuatro o cinco palabras sirve. Sin ella las copias no se abren, y no hay forma de recuperarla.</p>
+          <p class="af-ayuda" id="afCambio" hidden>Las copias que ya están en GitHub siguen con la contraseña anterior: guardá también ese papel.</p>
+          <label class="af-papel"><input type="checkbox" id="afPapel"><span>La anoté en papel y la guardé</span></label>
+          <div class="acc"><button class="btn" type="button" id="afNo">Cancelar</button><button class="btn pri" type="button" id="afSi" disabled>Guardar la contraseña</button></div>
+          <span class="msg" id="afMsg" role="status"></span>
+        </div>
+      </div>
     </div>
     </div>
   </div>
@@ -491,13 +531,71 @@ function coPintar(){
   $('coLista').hidden=!coAbierta||conf;
   $('coMasAcc').hidden=!coAbierta||conf||l.length<=5;
   $('coMas').textContent=coTodas?'Ver menos':'Ver los '+l.length;
+  afPintar();
 }
+// ---------- La copia afuera (dueño, 12/12/2026): todos los días, a GitHub, cerrada con contraseña ----------
+// La contraseña se pone acá y nunca vuelve del servidor: el servidor solo dice si hay. Cómo anda: api/_afuera.php.
+let afAbierto=false,afAviso=null;
+function afPintar(){
+  const a=coDatos&&coDatos.afuera;
+  if(!a){$('afuera').hidden=true;return;}
+  $('afuera').hidden=false;
+  const est=$('afEstado'),det=$('afDet'),u=a.ultima;
+  let cl='',txt='',d='';
+  if(!a.puede){cl='mal';txt='Este servidor no puede cerrar archivos con contraseña. Hay que avisar para que se revise.';}
+  else if(!a.contrasena){cl='amb';txt='Falta la contraseña. Sin ella no sale ninguna copia.';}
+  else if(u){
+    if(a.atrasada){cl='mal';txt='La última copia afuera es de '+coCuando(u.at,a.ahora)+': hace más de un día y medio que no sale ninguna. Hay que avisar para que se revise.';}
+    else txt='Última copia afuera: '+coCuando(u.at,a.ahora)+'.';
+    d='En GitHub están los datos'+(u.en_github?' y '+coUn(u.en_github,'archivo','archivos')+' (fotos, planos y PDF)':'')+'.'
+      +(u.faltan?' Faltan '+coUn(u.faltan,'archivo','archivos')+': siguen en la próxima vuelta.':'');
+  }
+  else if(a.atrasada){cl='mal';txt='Desde que se puso la contraseña no salió ninguna copia. Hay que avisar para que se revise.';}
+  else txt='Contraseña puesta. La primera copia sale sola en las próximas horas.';
+  if(afAviso){cl='ok';txt=afAviso;}
+  est.className='co-estado'+(cl?' '+cl:'');est.textContent=txt;det.textContent=d;
+  $('afAbrirAcc').hidden=!a.puede||afAbierto;
+  $('afAbrir').textContent=a.contrasena?'Cambiar la contraseña':'Poner la contraseña';
+  $('afAbrir').className='btn'+(a.contrasena?'':' pri');
+  $('afAbrir').setAttribute('aria-expanded',afAbierto?'true':'false');
+  $('afForm').hidden=!afAbierto;
+  $('afCambio').hidden=!a.contrasena;
+}
+// Las mismas reglas que el servidor (bs_afuera_contrasena_mala), para avisar antes de mandar.
+function afMala(p){
+  if(p.length<12)return 'La contraseña tiene que tener por lo menos 12 letras, números o espacios.';
+  if(p.length>128)return 'La contraseña es demasiado larga: hasta 128 letras.';
+  if(!/^[\x20-\x7E]+$/.test(p))return 'Usá letras sin tilde ni ñ, números, espacios y signos comunes: con tildes o ñ la copia podría no abrir en otra computadora.';
+  if(p.trim()!==p)return 'La contraseña no puede empezar ni terminar con un espacio.';
+  if(new Set(p.replace(/ /g,'')).size<5)return 'Esa contraseña es muy fácil de adivinar. Probá con una frase de cuatro o cinco palabras.';
+  return '';
+}
+function afListo(){$('afSi').disabled=!($('afP1').value&&$('afP2').value&&$('afPapel').checked);}
+function afCerrar(){afAbierto=false;$('afP1').value='';$('afP2').value='';$('afPapel').checked=false;$('afMsg').textContent='';$('afMsg').className='msg';afListo();afPintar();}
+['afP1','afP2'].forEach(id=>$(id).addEventListener('input',()=>{$('afMsg').textContent='';afListo();}));
+$('afPapel').addEventListener('change',afListo);
+$('afAbrir').addEventListener('click',()=>{afAviso=null;afAbierto=true;afPintar();$('afP1').focus();});
+$('afNo').addEventListener('click',()=>{afCerrar();$('afAbrir').focus();});
+$('afSi').addEventListener('click',async()=>{
+  const p1=$('afP1').value,p2=$('afP2').value,msg=$('afMsg');
+  const mal=afMala(p1)||(p1!==p2?'Las dos contraseñas no son iguales. Escribila de nuevo en los dos campos.':'');
+  if(mal){msg.className='msg mal';msg.textContent=mal;return;}
+  $('afSi').disabled=true;$('afNo').disabled=true;msg.className='msg';msg.textContent='Guardando…';
+  try{
+    const r=await fetch(API_COPIAS,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'afuera_contrasena',contrasena:p1,repetida:p2})}),j=await r.json();
+    if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo guardar la contraseña. Probá de nuevo.');
+    if(coDatos)coDatos.afuera=j.afuera;
+    afAviso=j.misma?'Es la misma contraseña que ya estaba: no cambió nada.':(j.cambio?'Listo: quedó la contraseña nueva. La próxima copia sale con ella.':'Listo: la contraseña quedó puesta. La primera copia sale sola en las próximas horas.');
+    $('afNo').disabled=false;afCerrar();$('afAbrir').focus();
+    if(!j.misma)cargarRegistro();
+  }catch(e){msg.className='msg mal';msg.textContent=e.message;$('afNo').disabled=false;afListo();}
+});
 async function cargarCopias(){
   if(coYendo||!$('coConf').hidden)return;coYendo=true;
   try{
     const r=await fetch(API_COPIAS,{credentials:'same-origin',cache:'no-store'}),j=await r.json();
     if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudieron leer los respaldos');
-    coDatos=j;coPintar();
+    coDatos=j;afAviso=null;coPintar(); // el "Listo" de la contraseña queda hasta la próxima lectura
   }catch(e){$('coEstado').className='co-estado mal';$('coEstado').textContent=e.message;}
   coYendo=false;
 }
