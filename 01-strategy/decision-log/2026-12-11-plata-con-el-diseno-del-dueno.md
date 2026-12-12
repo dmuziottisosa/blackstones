@@ -219,3 +219,42 @@ El mismo 11/12/2026, con la segunda pasada ya subida: **"El diseño quedó como 
 Con ese mensaje mandó la captura del resumen de un contrato suyo y preguntó: "¿Esto tiene sentido? Explicame si la matemática cierra." Era un contrato con el total solo en dólares y la seña en dólares, con su cotización. Se armó el mismo caso en el banco de pruebas y la ventana dice lo mismo, letra por letra. **La cuenta cierra:** el porcentaje es lo cubierto sobre el total, redondeado; lo que falta es el total menos lo cubierto; y lo que va después del "=" es lo que falta por el dólar del contrato, que es el de la seña. Los números de su contrato no se copian acá.
 
 Y preguntó si se podía describir su manera de ver el diseño ("¿puedes captar mi esencia?"). Se le contestó en el chat, con sus propias frases, y la confirmó: "Perfecto, estaría bueno que lo tengas en cuenta." Quedó escrita en `06-knowledge/layer-3-active-beliefs/como-ve-el-diseno-el-dueno.md`.
+
+## 12/12/2026: el respiro contra la barra
+
+### Qué dijo el dueño
+
+Mandó la captura de la caja de cobros de un contrato suyo, pagado entero, con un solo cobro (la seña), y escribió: **"¿No le darías al primer registro seña un respiro de espacio contra la barra de arriba? Son esos microdetalles de amuñuñamiento que no me gustan."** Su captura no se copió al repo ni a ninguna prueba: tiene datos de un cliente.
+
+### Qué pasaba
+
+Se midió antes de tocar nada, de la tinta, en la computadora, la tablet y el celular:
+
+- **La letra estaba pareja:** del pie de la letra del resumen a la barra, 17 px; de la barra a la mayúscula de "Seña", 16.
+- **Lo que quedaba pegado era el lápiz.** El botón mide 30 px y el renglón de letra 20, así que se sale 5 px por arriba y 5 por abajo (está hecho así para que el alto del renglón lo ponga la letra, haya botón o no). En el primer cobro quedaba a 7 px de la barra, que mide 4 y es lo más fuerte de la caja; en el último, a 7 del borde. En su captura las dos cosas pasaban en el mismo renglón, porque era el único.
+- **En el celular no pasaba:** ahí el botón va al medio de los dos renglones del cobro y queda a 15 px de la barra y del borde.
+
+### Cómo quedó
+
+El primer cobro lleva 5 px más arriba, afuera del renglón, y el último, 5 px más abajo. **El lápiz queda a 12 px de la barra y a 12 del borde, que es el aire de las cajas de la ventana; la mayúscula de "Seña", a 21 de la barra.** El renglón sigue midiendo 44 (46 en la tablet). Entre un cobro y otro no cambió nada. La caja mide 10 px más. Es solo un estilo en `relacion-contrato.php`; no cambió ningún texto, ninguna cuenta ni el servidor.
+
+### Lo que eligió quien lo hizo
+
+Él pidió el respiro; no dijo cuánto ni dónde más. Esto lo eligió quien lo hizo:
+
+45. **Cuánto: 5 px, para que el lápiz quede a 12 de la barra,** el aire de las cajas de la ventana. Se probaron 5 y 7 (el lápiz a 12 y a 14) y se eligió el que sale de una medida que la ventana ya tiene.
+46. **También debajo del último cobro.** No lo pidió. Con un solo cobro, como en su captura, el lápiz habría quedado a 12 de la barra y a 7 del borde: el mismo renglón, con aire distinto arriba y abajo. Así queda a 12 y 12.
+47. **También cuando en lugar de la barra va la raya fina** (un contrato sin total): el primer cobro se ve igual, vaya lo que vaya arriba.
+48. **Entre un cobro y otro, no:** ahí lo que separa es la raya fina y clara, y lo que se veía pegado era la barra.
+49. **En el celular, nada:** el lápiz ya quedaba a 15.
+50. **Sin cobros, nada:** "Todavía no hay cobros registrados" no lleva botón y sigue midiendo lo que un cobro.
+
+### Cómo se probó
+
+Sobre el sistema corriendo en un banco de pruebas, con contratos inventados, en Chromium. Se midió el aire alrededor de la barra con un solo cobro y con tres, en la computadora, la tablet y el celular, antes y después. Y se corrieron enteras las pruebas de "Plata" y de la ventana.
+
+### Lo que no se sabe
+
+- **Si "un respiro" era esto o algo más grande.** Con 7 px el lápiz quedaría a 14 de la barra.
+- **Si lo quiere también entre un cobro y otro,** donde el lápiz sigue a 7 de la raya.
+- **No se probó en Safari ni en Firefox,** ni con los contratos reales, ni en un teléfono de verdad.
