@@ -969,6 +969,7 @@ Dueño, sobre una seña en pesos: "no me deja poner cambio del día. Pero hay ot
 - **Solo para dos cosas:** el "Dólar del día" de la seña y la cotización que se propone para un pago sin seña. Las dos quedan guardadas con su número, que es lo que pasa a valer.
 - **El dólar del contrato sigue siendo el que sabe el servidor** (`dc`). Así la ventana y el servidor no dicen dos cosas distintas.
 - **Si tampoco el navegador lo consigue, no se inventa:** el botón queda apagado y arriba, junto a "Cotización del dólar para la seña", dice por qué: "· del dom 29/11 no hay dato del oficial: escribilo a mano". Mientras se busca dice "· buscando el oficial del vie 27/11…". Hasta ese día, en una seña en pesos el botón se apagaba sin decir nada.
+- **El dueño lo confirmó al leerlo** (14/12/2026): "claro, estamos de acuerdo que si no el fallback es ponerlo manual, ¿no?". Queda así: lo busca el navegador y, si nadie lo tiene, se escribe con "Manual".
 - **El servidor no cambió:** no anota lo que trae el navegador. Una seña guardada así queda con su número y "Dólar del día" (`cot_auto`), sin `cot_dia`, porque el servidor no puede dar fe del día. Al volver a abrirla se reconoce igual, comparándola con el oficial de ese día.
 
 **Para comprobarlo en producción,** después de subirlo: abrir la seña que no dejaba. Si "Dólar del día" ahora se prende, era el hosting que no llegaba al historial. Si dice "no hay dato del oficial", no lo consiguió nadie, y va a mano.

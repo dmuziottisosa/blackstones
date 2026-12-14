@@ -2,7 +2,7 @@
 
 **Fecha:** 14/12/2026
 **Quién decide:** el dueño
-**Estado:** hecho. Lo pidió el dueño. Varios detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta. La causa del primer punto es la más probable, no una certeza: desde acá no se ve producción.
+**Estado:** hecho. Lo pidió el dueño. Varios detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta; el primero (que el navegador busque el dólar) lo confirmó al leerlo. La causa de lo del dólar es la más probable, no una certeza: desde acá no se ve producción.
 
 ## Qué dijo el dueño
 
@@ -77,12 +77,18 @@ Cada pago tenía una cruz que lo borraba en el momento, sin preguntar. Para corr
 - **Un pago sin fecha (de la planilla vieja) se abre sin fecha** y se le pone desde ahí; un cambio sin fecha no se guarda. Control, en los cobros sin fecha, decía "se borra ese pago y se carga de nuevo"; ahora dice "se toca el lápiz de ese cobro".
 - **En el servidor** es una acción nueva, `editar_pago`, con el permiso de editar contratos (Administrador y Operador). Tiene las mismas validaciones que cargar un pago: no acepta un pago de un día que todavía no llegó. El registro dice "Corrigió un pago", sin montos.
 
+## Después de subirlo
+
+- **El dueño subió el bloque y mandó la ventana de una seña en pesos**, en un contrato con dólares y pesos, con "Dólar del día · 1.615" prendido y el lápiz en el pago: "esto era lo que quería, nada más". Y: "no era realmente agregar nada nuevo, ya esto estaba; solo que con [ese contrato] no me salía". No dijo si la captura era de ese contrato. Este bloque llevaba también lo de la seña en pesos, por si no se había subido, así que sigue sin saberse cuál de las dos causas era.
+- **Sobre el navegador que busca el dólar:** "claro, estamos de acuerdo que si no el fallback es ponerlo manual, ¿no?". Se le contestó que sí: si nadie lo consigue, el botón queda apagado, dice por qué y se escribe con "Manual"; no se usa el dólar de otro día. Se leyó como que está de acuerdo con que lo busque el navegador (punto 1 de abajo), y se le dijo que quedaba anotado así.
+- **El historial público tiene todos los días, también sábados y domingos** (se probó el 14/12 con fechas de noviembre de 2025 y de 2026). Un fin de semana no es causa de "no hay dato". El del 24/11/2026 dio 1.615, lo mismo que mostró la ventana del dueño.
+
 ## Lo que eligió quien lo hizo (esperan al dueño)
 
-1. **Que el navegador pida el dólar de un día al historial público** cuando el servidor no lo consigue. Es un pedido nuevo que sale de la computadora de quien usa el sistema, a argentinadatos.com, con la fecha sola. Si no le gusta, se saca, y queda el cartel que dice por qué no hay dato.
+1. **Que el navegador pida el dólar de un día al historial público** cuando el servidor no lo consigue. Es un pedido nuevo que sale de la computadora de quien usa el sistema, a argentinadatos.com, con la fecha sola. Si no le gusta, se saca, y queda el cartel que dice por qué no hay dato. **Confirmado por el dueño al leerlo** (ver "Después de subirlo"): queda, y si nadie lo consigue se escribe con "Manual".
 2. **Que lo traído por el navegador sirva solo para la seña y para la cotización que se propone** a un pago sin seña, y que el dólar del contrato siga siendo el del servidor.
 3. **Que el servidor no anote lo que trae el navegador.** Así nadie que no sea el servidor escribe `dias.json`.
-4. **Los textos de debajo del botón:** "no hay dato del oficial: escribilo a mano", "buscando el oficial del…" y "todavía no llegó: revisá la fecha".
+4. **Los textos que dicen por qué el botón está apagado** (arriba de los botones): "no hay dato del oficial: escribilo a mano", "buscando el oficial del…" y "todavía no llegó: revisá la fecha".
 5. **Las esperas:** 10 segundos al historial desde el navegador y 20 al servidor. Lo que no llegó se vuelve a pedir a los 30 segundos.
 6. **El lápiz en el lugar de la cruz.** Es un cambio de forma en "Plata", que tiene el diseño del dueño. El botón mide lo mismo y está en el mismo lugar; lo que cambia es el dibujo y lo que hace.
 7. **Que borrar un pago se haga desde adentro del lápiz y pida confirmar.** Así se contesta el hallazgo del 12/12 de la cruz que borraba sin preguntar.
