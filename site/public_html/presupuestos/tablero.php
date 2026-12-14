@@ -2511,7 +2511,9 @@ function pedirSena(c){
   let moneda='ARS',modo='';
   abrirModal('Seña de '+nroTxt(c)+' · '+(nombreCorto(c.nombre)||'Sin nombre'),
     '<p>¿Cuánto se cobró?</p><div class="sena"><input type="text" id="senaMonto" inputmode="decimal" autocomplete="off" placeholder="Monto"><button type="button" data-mon="ARS" class="on">$</button><button type="button" data-mon="USD">USD</button></div>'
-    +'<div id="senaCot" hidden><p class="cot-t">Cotización del dólar <span id="senaCotI"></span></p><div class="sena cot"><button type="button" data-cot="dia" id="senaCotD">Dólar del día</button><button type="button" data-cot="manual" id="senaCotM">Manual</button><input type="text" id="senaCotV" inputmode="decimal" autocomplete="off" placeholder="1.575" aria-label="Cotización del dólar"></div></div>',
+    // Vacío, el campo del dólar no muestra nada: hasta el 14/12/2026 tenía un "1.575" gris de ejemplo, que se leía como
+    // una cotización guardada (dueño, del barrido: "1, 2, 4"; en la ventana del contrato se sacó igual).
+    +'<div id="senaCot" hidden><p class="cot-t">Cotización del dólar <span id="senaCotI"></span></p><div class="sena cot"><button type="button" data-cot="dia" id="senaCotD">Dólar del día</button><button type="button" data-cot="manual" id="senaCotM">Manual</button><input type="text" id="senaCotV" inputmode="decimal" autocomplete="off" aria-label="Cotización del dólar"></div></div>',
     'Guardar seña',
     ()=>{
       const monto=leerMonto($('senaMonto').value),cot=moneda==='USD'?leerMonto($('senaCotV').value):0;

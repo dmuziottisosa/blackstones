@@ -859,7 +859,7 @@ El dueño, con una captura del resumen de dos columnas ("Cobrado" con el porcent
 - **Con dólares y pesos, el total va todo en pesos y, debajo, en dólares: es el total pesificado** ("$ 5.544.000" y "= USD 3.553,85"), con el dólar del contrato. Ver "La pesificación del total".
 - **"Cobrado":** la plata, en grande, y el porcentaje debajo. Hasta ese día era al revés. Con todo cobrado en un contrato con dólares y pesos, también todo en pesos, como el total.
 - **"Falta":** lo que falta y, debajo, lo mismo en la otra moneda. No cambió.
-- **El total es siempre lo cobrado más lo que falta:** los tres salen de la misma cuenta, con el mismo dólar.
+- **El total es siempre lo cobrado más lo que falta:** los tres salen de la misma cuenta, con el mismo dólar. **Desde el 14/12/2026, "Cobrado" es además exactamente lo que entró**, pasado a pesos al dólar del contrato: hasta ese día se corría unos pesos cuando algo pasaba de una moneda a la otra. Ver "Tres arreglos del barrido".
 - **Con todo pagado:** "Saldo · Pagado" en verde y, debajo, nada, o lo que quedó a favor ("$ 125.000 a favor"). "Sin nada pendiente" ya no va: lo dicen el total y lo cobrado, que son iguales. La barra, entera.
 - **Sin dólar del contrato** (sin seña, o de su día no hay dato) no se convierte nada: el total va como es, o los dos ("USD 2.400 + $ 1.800.000"), sin renglón chico, igual que "Falta". No se usa el dólar de hoy para decir un monto.
 - **Sin total,** como la franja de arriba: "Total —", lo que entró, y "Saldo · Sin total". En lugar de la barra, una raya.
@@ -1014,3 +1014,23 @@ Dueño: "no me deja editar los pagos agregados post seña". Hasta ese día un pa
 - **La ventana:** `abrirPago()`, `pagoLimpiar()`, `cerrarPago()`, `pagoEscrito()` y el punto 4 de `pintarPagos()`, en `relacion-contrato.php`.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-14-el-dolar-del-dia-sin-dato-y-el-pago-que-se-corrige.md`.
+
+## Tres arreglos del barrido (14/12/2026)
+
+El dueño pidió "busca errores superficiales". Se recorrieron todas las pantallas del sistema, y de la lista eligió tres: "1, 2, 4 entonces". Dos son de esta pantalla; el tercero es de Control (`reportes.md`, "Recordatorios").
+
+**1. "Cobrado" y "Falta" del resumen de los cobros ya no se corren unos pesos.** Pasaba cuando hay pesos que van al total en dólares, o dólares que hay que decir en pesos. El resumen redondeaba al centavo los dólares que faltan y después los multiplicaba por el dólar del contrato, así que el redondeo se multiplicaba: medio centavo de dólar a $ 1.537 son casi $ 8. "Cobrado" decía unos pesos de más, con centavos, y "Falta" lo mismo de menos, mientras la planilla decía bien lo que entró.
+
+Un ejemplo inventado: USD 1.800 + $ 250.000, con la seña de $ 100.000 al dólar 1.537 y un pago de $ 1.111.111.
+
+- Antes: "Cobrado $ 1.211.116,84" y "Falta USD 1.174,68 = $ 1.805.483,16".
+- Ahora: "Cobrado $ 1.211.111", que es lo que entró, y "Falta USD 1.174,68 = $ 1.805.489".
+- El total sigue siendo $ 3.016.600, y Total = Cobrado + Falta.
+
+Para pasar lo que falta a la otra moneda, el resumen usa ahora lo que falta sin redondear (`rep.falta`), y redondea solo lo que muestra. **Lo que se dice en dólares sigue al centavo**, así que "USD 1.174,68 = $ 1.805.489" no es exactamente esa multiplicación: el número en pesos es el que cierra con el total y con lo que entró. **No cambió nada más:** si se debe o no, el porcentaje, la barra y lo que queda a favor se siguen calculando con lo redondeado, como la franja de arriba, la planilla y el servidor. Tampoco cambiaron la cuenta (`repartir()`) ni ningún saldo. En las pruebas, el resumen cambió como mucho $ 8,22.
+
+**2. Sin el "1.575" gris.** El campo de la cotización de la seña y el de "Nuevo pago" mostraban, vacíos, un "1.575" gris de ejemplo. Se leía como una cotización guardada, y 1.575 fue el oficial de mediados de noviembre. Ahora, vacíos, no muestran nada. Se sacó también del campo del dólar de la seña del tablero, que es la misma ventana que abre la ficha del calendario (`tablero-obras.md`, "Trajo la seña").
+
+**Dónde vive:** `cobCuenta()` (el cuarto dato, `crudo`, es lo que falta sin redondear; sin él la cuenta es la de antes) y los campos `fSenC` y `pCot`, en `relacion-contrato.php`; el del tablero es `senaCotV`, en `tablero.php`.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-14-tres-arreglos-del-barrido.md`.

@@ -105,6 +105,11 @@ button{font-family:inherit;color:inherit}
 .rec .d{grid-column:2;font-size:13.5px;color:var(--text2);line-height:1.5}
 .rec .d a{color:var(--text);font-weight:700;white-space:nowrap}
 .rec .d .ir{white-space:nowrap}
+/* Ningún renglón empieza con "·" (dueño, 14/12/2026, del barrido: en el celular un recordatorio arrancaba un renglón
+   con "· Ver la ruta →"). Los puntos del texto van pegados a lo de antes con un espacio duro, como en los ingresos; el
+   link, si no entra en el renglón, baja entero a su propio renglón y sin el punto. Lo decide recAjustar(). */
+.rec .d .ir.sola{display:block}
+.rec .d .ir.sola .pt{display:none}
 /* Abajo: qué fichas son (dueño, 18/11/2026). Cada nombre abre su ficha en el tablero. */
 .rec .f{grid-column:2;font-size:13.5px;line-height:1.6;color:var(--text2)}
 .rec .f a{color:var(--text);font-weight:600;text-decoration:none;border-bottom:1px solid var(--border)}
@@ -638,14 +643,32 @@ setInterval(()=>{if(!document.hidden)cargarCopias();},120000);
 // Se calculan en el servidor leyendo el tablero; acá solo se muestran y se tilda "Hecho".
 const API_CTL='/calculadora/api/control.php',escR=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let recYendo=false;
+// Un punto medio con un espacio duro antes: va pegado a lo de antes, y si el texto baja de renglón ninguno empieza con
+// "·" (como en los ingresos, IN_TIPO). El detalle viene del servidor con " · " entre sus partes.
+const REC_PT=' · ';
 function recFila(r,listo){
-  const quien=r.hecho?('Hecho'+(r.hecho.por?' por '+escR(r.hecho.por):'')+(r.hecho.at?' · '+escR(r.hecho.at.slice(11,16))+' hs':'')):'';
+  const quien=r.hecho?('Hecho'+(r.hecho.por?' por '+escR(r.hecho.por):'')+(r.hecho.at?REC_PT+escR(r.hecho.at.slice(11,16))+' hs':'')):'';
   return '<div class="rec'+(listo?' hecho':(r.falta<=1?' urge':''))+'">'
     +'<input type="checkbox" data-rec="'+escR(r.id)+'"'+(listo?' checked':'')+(r.completo&&!r.hecho?' disabled':'')+' aria-label="Hecho: '+escR(r.titulo)+'">'
     +'<div class="t">'+escR(r.titulo)+'</div><span class="c">'+(listo?'Hecho':escR(r.cuando))+'</span>'
-    +'<div class="d">'+escR(r.detalle)+(quien?' · '+quien:'')+' <span class="ir">· <a href="'+escR(r.link)+'">'+escR(r.link_txt||'Ver →')+'</a></span></div>'
-    +((r.fichas||[]).length?'<div class="f">'+escR(r.fichas_txt||'Fichas')+': '+r.fichas.map(x=>'<a href="'+escR(x.link)+'">'+escR(x.txt)+'</a>').join(' · ')+(r.fichas_mas?' y '+r.fichas_mas+' más':'')+'</div>':'')+'</div>';
+    +'<div class="d">'+escR(r.detalle).replace(/ · /g,REC_PT)+(quien?REC_PT+quien:'')+' <span class="ir"><span class="pt">· </span><a href="'+escR(r.link)+'">'+escR(r.link_txt||'Ver →')+'</a></span></div>'
+    +((r.fichas||[]).length?'<div class="f">'+escR(r.fichas_txt||'Fichas')+': '+r.fichas.map(x=>'<a href="'+escR(x.link)+'">'+escR(x.txt)+'</a>').join(REC_PT)+(r.fichas_mas?' y '+r.fichas_mas+' más':'')+'</div>':'')+'</div>';
 }
+// El link del recordatorio ("Ver la ruta →") va al final del detalle, después de un punto. Si con el punto no entra en
+// el renglón, baja a su propio renglón y sin el punto (dueño, 14/12/2026, del barrido: "1, 2, 4"). Se mide con el punto
+// puesto cada vez que se dibuja la lista, cuando cambia de ancho (se gira la tablet, se achica la ventana) y cuando
+// terminan de llegar las letras. Con "sola" el link es un bloque: no puede volver a subir al renglón de arriba.
+function recAjustar(){
+  document.querySelectorAll('#recLista .rec .d .ir').forEach(ir=>{
+    ir.classList.remove('sola');
+    const a=ir.getClientRects()[0],d=ir.parentNode.getBoundingClientRect();
+    if(a&&a.left-d.left<1)ir.classList.add('sola');
+  });
+}
+let recAncho=-1;
+const recMirar=()=>{const w=$('recLista').clientWidth;if(w!==recAncho){recAncho=w;recAjustar();}};
+if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(recMirar)).observe($('recLista'));else window.addEventListener('resize',recMirar);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(recAjustar);
 async function cargarRec(){
   if(recYendo)return;recYendo=true;
   try{
@@ -658,6 +681,7 @@ async function cargarRec(){
     let g='';const porGrupo=pend.map(x=>{const cab=(varios&&x.grupo&&x.grupo!==g)?'<div class="rec-grupo">'+escR(x.grupo)+'</div>':'';g=x.grupo||g;return cab+recFila(x,false);}).join('');
     $('recLista').innerHTML=(pend.length?porGrupo:'<div class="rec-vacio">'+(hechos.length?'Todo hecho. No queda nada pendiente.':'No hay nada para recordar hoy.')+'</div>')
       +(hechos.length?'<div class="rec-sep">Hechos</div>'+hechos.map(x=>recFila(x,true)).join(''):'');
+    recAjustar();
   }catch(e){$('recLista').innerHTML='<div class="rec-vacio">'+escR(e.message)+'</div>';}
   recYendo=false;
 }

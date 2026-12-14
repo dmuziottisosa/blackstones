@@ -2238,7 +2238,9 @@ function abrirFicha(id){
           // en ese número (data-fija). Si no se sabe de qué día es (las guardadas antes de ese día no lo anotaban), lo
           // decide el oficial de ese día cuando llega (data-ver, en pintarPagos): el mismo número es "Dólar del día";
           // otro número es "Manual", y el botón de al lado ofrece el del día. El campo lo carga abrirSena(), con senaDe().
-          +'<input id="fSenC" inputmode="decimal" placeholder="1.575" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
+          // Vacío, no muestra nada: hasta el 14/12/2026 tenía un "1.575" gris de ejemplo, que se leía como una cotización
+          // guardada (el de "Nuevo pago" también, y se sacó igual).
+          +'<input id="fSenC" inputmode="decimal" autocomplete="off" aria-label="Cotización del dólar para la seña"></div></div>'
         +'<div class="pista baja" id="fSenP" hidden></div>'
         +'<div class="pista" id="fSenT" hidden></div>'
         // El pie del recuadro, como el pie de la ventana: lo que borra a la izquierda; a la derecha, cancelar y el botón que guarda.
@@ -2253,7 +2255,7 @@ function abrirFicha(id){
         +'<div class="tres"><label class="campo">Monto<input id="pMonto" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
         +'<label class="campo">Cómo<select id="pComo">'+comoOpciones('')+'</select></label>'
         +'<label class="campo">Fecha<input id="pFecha" type="date" value="'+val(HOY)+'"></label></div>'
-        +'<label class="campo cot" id="cPagC" hidden><span id="pCotT">Cotización del dólar para este pago</span> <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
+        +'<label class="campo cot" id="cPagC" hidden><span id="pCotT">Cotización del dólar para este pago</span> <i id="pCotI"></i><input id="pCot" inputmode="decimal" autocomplete="off"></label>'
         // Al pie: a la izquierda, la aclaración del dólar del contrato (solo cuando hay algo que aclarar) o lo que borra;
         // a la derecha, los botones. Corrigiendo un pago, la aclaración va en su propio renglón, arriba (con-nota).
         +'<div class="reg-b" id="regPB"><span class="reg-q" id="pQC" hidden><button type="button" class="lnk pel" id="pQ" data-pago-quitar>Quitar el pago</button><button type="button" class="lnk" id="pQN" data-pago-quitar-no hidden>No, dejarlo</button></span>'
@@ -2685,9 +2687,18 @@ const cobPc=(fr,debe)=>!debe?100:Math.max(fr>0?1:0,Math.min(99,Math.round(fr*100
 // dos si no se pueden juntar) · cobEspera: ese número todavía no es el del contrato (no se muestra) · tot: [[monto,
 // moneda]], el total como se escribe (uno, o dos si no se pueden juntar) · totEq: [monto, moneda], el total en la otra
 // moneda · totEspera, totEqEspera: esos números todavía no son los del contrato (no se muestran).
-function cobCuenta(tot,sal,dc){
+// crudo: lo que falta sin redondear (rep.falta, de repartir()). Sin él, se usa sal.
+// 14/12/2026 · LO QUE SE PASA A LA OTRA MONEDA, SIN REDONDEAR ANTES (dueño, del barrido: "1, 2, 4"). Con pesos que
+// iban al total en dólares, "Cobrado" y "Falta" se corrían unos pesos y mostraban centavos: el resumen redondeaba al
+// centavo los dólares que faltan y después los multiplicaba por el dólar, y medio centavo de dólar a $ 1.537 son casi
+// $ 8. Un contrato de USD 1.800 + $ 250.000, al dólar 1.537, con $ 1.211.111 cobrados decía "Cobrado $ 1.211.116,84"
+// y "Falta = $ 1.805.483,16"; dice $ 1.211.111 y $ 1.805.489. xu y xa son lo que falta sin redondear, y se usan solo
+// para pasar a la otra moneda; lo que se dice en dólares, y si se debe o no, siguen con lo redondeado (sal), como la
+// franja de arriba, la planilla y el servidor. No cambió ningún saldo ni la cuenta (repartir()).
+function cobCuenta(tot,sal,dc,crudo){
   if(!(tot.USD>0||tot.ARS>0))return null;
   const r=x=>Math.round(x*100)/100,d=dc>0?dc:0,fu=Math.max(sal.USD,0),fa=Math.max(sal.ARS,0),du=fu>0.004,da=fa>0.004;
+  const c=crudo||sal,xu=du?Math.max(c.USD,0):0,xa=da?Math.max(c.ARS,0):0;
   const debe=du||da,fr=debe?fraccion({tot:tot,sal:sal},d):1,k={fr:fr,pc:fr===null?null:cobPc(fr,debe),debe:debe,falta:[],eq:null,espera:false,favor:[],cob:[],cobEspera:false,tot:[],totEq:null,totEspera:false,totEqEspera:false};
   // de: el dólar con el que se juntan las dos monedas. Mientras se pide el del contrato, el de hoy guarda el lugar.
   const de=d||(dc===null&&DOLAR>0?DOLAR:0);
@@ -2706,13 +2717,13 @@ function cobCuenta(tot,sal,dc){
   const cu=tot.USD>0?r(tot.USD-fu):0,ca=tot.ARS>0?r(tot.ARS-fa):0;
   if(!(tot.USD>0&&tot.ARS>0))k.cob=[tot.USD>0?[cu,'USD']:[ca,'ARS']];
   else if(!debe&&!(de>0))k.cob=[[tot.USD,'USD'],[tot.ARS,'ARS']];
-  else if(de>0){k.cob=[[r(ca+cu*de),'ARS']];k.cobEspera=!d;}
+  else if(de>0){k.cob=[[r(tot.ARS-xa+(tot.USD-xu)*de),'ARS']];k.cobEspera=!d;}
   else{k.cob=[[cu,'USD'],[ca,'ARS']].filter(x=>x[0]>0.004);if(!k.cob.length)k.cob=[[0,'ARS']];}
   if(!k.debe){k.favor=['USD','ARS'].filter(m=>sal[m]<-0.004).map(m=>[-sal[m],m]);return k;}
   if(du&&da&&!d){k.falta=[[fu,'USD'],[fa,'ARS']];return k;}
   const soloU=du&&!da; // se deben solo dólares: primero los dólares. Si no (pesos, o las dos monedas): primero los pesos
-  k.falta=[soloU?[fu,'USD']:[r(fa+fu*d),'ARS']];
-  const eq=de>0?(soloU?r(fu*de):r(fu+fa/de)):0;
+  k.falta=[soloU?[fu,'USD']:[r(xa+xu*d),'ARS']];
+  const eq=de>0?(soloU?r(xu*de):r(xu+xa/de)):0;
   if(eq>=0.01){k.eq=[eq,soloU?'ARS':'USD'];k.espera=!d;}
   return k;
 }
@@ -2929,7 +2940,7 @@ function pintarPagos(){
       reg==='pago'&&F.pagoEd===x.id?'':'<button type="button" class="ic" data-pago-editar="'+esc(x.id)+'" aria-label="Editar este pago">'+ICO_LAPIZ+'</button>')));
     // Arriba de la lista, el resumen: cuánto va cobrado y cuánto falta. Un contrato sin total no tiene de qué decir el
     // porcentaje: dice lo que entró y "Sin total".
-    const kc=cobCuenta(tot,sal,dc);
+    const kc=cobCuenta(tot,sal,dc,rep.falta);
     h='<div class="cobros" role="group" aria-label="Cobros">'+cobResumen(kc,{USD:r(p.USD),ARS:r(p.ARS)})+'<div class="pagos">'+(filas.length?filas.join(''):'<div class="nada">Todavía no hay cobros registrados.</div>')+'</div></div>';
     if(S&&S.auto)h+='<div class="pista baja" id="fSenAuto">'+(pideS.pasa?'La seña pasa del total en '+enLetras(S.moneda)+': lo que sobra se descuenta de los '+enLetras(otraDe(S.moneda))+' con el dólar de su día':'La seña se cobró en '+enLetras(S.moneda)+' y el contrato está en '+enLetras(otraDe(S.moneda))+': va con el dólar de su día')+', '+enCampo(S.cotizacion)+'. Queda guardado con "Guardar".</div>';
     else if(S&&faltaS&&reg!=='sena')h+='<div class="pista baja" id="fSenSin">La seña necesita la cotización del dólar y del '+esc(fch(S.fecha))+' no hay dato del oficial: tocá el lápiz de la seña y escribila.</div>';
