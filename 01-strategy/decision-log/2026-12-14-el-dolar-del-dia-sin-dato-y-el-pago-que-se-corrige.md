@@ -38,7 +38,7 @@ Lo que queda es el día. Una seña de antes del 10/12/2026, o de un día en que 
 - **Lo visto manda:** el navegador pregunta solo si el servidor no lo tiene.
 - **Sirve para dos cosas:** el "Dólar del día" de la seña y la cotización que se propone para un pago sin seña. Las dos quedan guardadas con su número.
 - **El dólar del contrato sigue siendo el que sabe el servidor.** Si la seña no tiene cotización y el servidor no tiene ese día, el contrato sigue sin dólar hasta que alguien toque "Dólar del día" y registre la seña: desde ahí, ese número es el dólar del contrato.
-- **Si tampoco el navegador lo consigue, no se inventa,** y debajo del botón dice por qué:
+- **Si tampoco el navegador lo consigue, no se inventa,** y arriba de los botones, junto a "Cotización del dólar para la seña", dice por qué:
   - "· del dom 29/11 no hay dato del oficial: escribilo a mano";
   - mientras busca: "· buscando el oficial del vie 27/11…";
   - con una fecha que todavía no llegó: "· el … todavía no llegó: revisá la fecha".
