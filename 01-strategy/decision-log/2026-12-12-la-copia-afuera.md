@@ -2,7 +2,7 @@
 
 **Fecha:** 12/12/2026
 **Quién decide:** el dueño
-**Estado:** publicado, con la contraseña puesta; la primera copia salió el 12/12/2026 a las 06:54. El formato que no se llena ("Más tarde ese día", abajo): hecho y probado, también en una máquina de GitHub; falta el deploy. Muchos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
+**Estado:** publicado, con la contraseña puesta; la primera copia salió el 12/12/2026 a las 06:54. El formato que no se llena ("Más tarde ese día", abajo): publicado; las copias salen con bzip2 desde el 13/12/2026 a las 02:57. Un corte de minutos del hosting ya no manda el mail ("14/12/2026", abajo): está en el repo privado y no lleva deploy, porque no toca el sitio. Muchos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
 
 ## Qué dijo el dueño
 
@@ -137,8 +137,8 @@ Siguen la lista de arriba:
 
 ### Known unknowns
 
-- **Si el PHP del hosting tiene bzip2.** Si no, sale con deflate, que achica menos (1,3 MB en la prueba). La vuelta lo dice ("comprimidos: ...") y queda anotado en `estado/ultima.json`.
-- **Cuánto pesa de verdad la copia de datos de producción con bzip2,** y cuánto tarda en armarse en el hosting.
+- **Si el PHP del hosting tiene bzip2.** Si no, sale con deflate, que achica menos (1,3 MB en la prueba). La vuelta lo dice ("comprimidos: ...") y queda anotado en `estado/ultima.json`. → **Lo tiene** (14/12/2026): las copias salen con bzip2 desde el 13/12 a las 02:57.
+- **Cuánto pesa de verdad la copia de datos de producción con bzip2,** y cuánto tarda en armarse en el hosting. → **616 KB** (14/12/2026: 630.573 bytes, con 2.438 archivos y 127 MB sin comprimir, contando los registros). La vuelta entera, con un archivo nuevo para subir, tardó 30 segundos.
 - **A qué ritmo entran fotos.** La cuenta de 0,5 GB por año supone que cada mes entra lo mismo que se juntó hasta hoy.
 
 ### Unknown unknowns
@@ -151,3 +151,64 @@ Siguen la lista de arriba:
 - **De punta a punta:** 335 (eran 296), con una vuelta del servidor de antes en el medio, el registro que crece y más de 100 copias en un release.
 - **La caja de Control** (431), **el respaldo de 24 horas** (16) y **la regresión del sistema**, sin fallas.
 - **En una máquina de GitHub de verdad,** con un proceso de prueba que se borró al terminar, con sus releases: todos los pasos bien. La regla de producción rechazó al proceso de prueba; la copia nueva salió con bzip2 y con otra contraseña no abre; el registro que crece no sumó tandas; con 113 copias en un release, la lista de a páginas, bajar y borrar llegaron a todas, y borrar las viejas dejó las 8 que tenía que dejar; Recuperar eligió la última, y la del formato nuevo y la del viejo volvieron iguales, cada archivo con su hora. El detalle, en `04-operations/copia-afuera.md`, "Pruebas".
+
+## 14/12/2026: un corte de minutos del hosting
+
+El dueño reenvió el mail de GitHub de la vuelta de la madrugada ("Copia workflow run", "Copia: All jobs have failed") y escribió: **"Me llegó esto. Dejo que te encargues."**
+
+### Qué pasó
+
+- A las 2:40 GitHub largó la vuelta y el servidor no contestó: cuatro intentos de 20 segundos, con 20 entre uno y otro (de 2:40:32 a 2:42:52), todos "Connection timed out". La vuelta falló y llegó el mail.
+- A las 2:46 el sitio contestaba desde acá. Se volvió a correr la vuelta que falló y salió bien (de 2:47:40 a 2:48:10): la copia de datos, 616 KB con bzip2, y un archivo nuevo (foto, plano o PDF). Ese día no faltó la copia.
+- No se sabe qué cortó la conexión: el hosting, la red entre GitHub y el hosting, o algo en el medio. Desde acá no se ven los registros del hosting.
+
+### Cómo quedó
+
+Solo cambió el repo privado (`herramientas/copia.sh` y su README). El sitio no cambia: no hay deploy.
+
+- **Si el servidor no contesta nada,** la vuelta espera 3 minutos y prueba otra vez; si sigue, espera 6 más y prueba de nuevo.
+- **Si ni así contesta y la última copia guardada tiene menos de 30 horas,** termina sin falla y con un aviso amarillo en Actions. La próxima lo vuelve a intentar. No llega el mail.
+- **Con la última de 30 horas o más, o sin saber de cuándo es,** falla como antes y llega el mail.
+- **Cualquier otra respuesta del servidor** (401, 404 después de la primera copia, 500) falla en el momento, como antes.
+
+El detalle, en `04-operations/copia-afuera.md`, "Cuando el servidor no contesta".
+
+### Lo que eligió quien lo hizo (esperan al dueño)
+
+Siguen la lista de arriba:
+
+31. **Dos intentos más, después de 3 minutos y de 6 más.** El corte del 14/12 duró menos de seis minutos: a las 2:42:52 no contestaba y a las 2:46 sí. Con estas esperas, el último intento arranca unos 14 minutos después del primero.
+32. **30 horas sin copia para que llegue el mail.** Es un poco más que un día, porque la primera copia de cada día sale siempre y GitHub no larga las vueltas a la hora justa. Con 24 o 26, una sola vuelta perdida podría mandar el mail. El costo: si el servidor deja de contestar de verdad, el mail llega entre 30 y 39 horas después de la última copia, según a qué hora salió. Control se pone en rojo a las 36.
+33. **Solo se espera cuando no contesta nada** ("HTTP 000": sin conexión, sin nombre o cortado). Un error del servidor falla en el momento, también un 502, 503 o 504 del hosting. Lo que se vio fue un 000. El servidor de la copia nunca contesta 502, 503 ni 504, así que si en otro corte el hosting contestara eso, se podría sumar sin confundir nada.
+34. **Sin respuesta, falla si no hay copia anotada o si su fecha no se entiende:** no se sabe cuánto hace de la última.
+35. **El aviso de que no contestó queda solo en la vuelta,** en amarillo en Actions: no va a Control ni a un mail. Control sigue diciendo cuándo salió la última y se pone en rojo a las 36 horas.
+36. **El tiempo para subir fotos (25 minutos) se cuenta desde que arrancó la vuelta, también si se esperó.** Así la vuelta entera no pasa de los 40 minutos que le da GitHub. Si esperó, esa vez sube menos fotos, y lo que falte sigue en la próxima.
+
+### Knowns
+
+- La vuelta que falló: cuatro intentos sin respuesta, de 2:40:32 a 2:42:52. A las 2:46 el sitio contestaba desde acá, y la vuelta que se volvió a correr arrancó a las 2:47:40 y salió bien.
+- Las vueltas de GitHub no salen a la hora justa. El 13/12 arrancaron a las 2:56, a las 6:06 y a las 18:27, y el 14/12 a las 2:40. Las horas puestas son 3:17, 12:17 y 18:17.
+- Lo que quedaba por saber del formato (arriba, en "Known unknowns" de "Más tarde ese día"): el hosting tiene bzip2. La copia de datos de producción pesa 616 KB.
+
+### Known unknowns
+
+- **Qué cortó la conexión, y si se repite.** Si pasa seguido, los avisos amarillos en Actions lo van a mostrar.
+- **Si en otro corte el hosting contesta 502, 503 o 504 en lugar de nada.** Hoy eso falla en el momento y manda el mail.
+- **Si el hosting empezara a bloquear a las máquinas de GitHub** (un firewall que corte por dirección), se vería igual que este corte, y el mail tardaría hasta 39 horas.
+
+### Unknown unknowns
+
+- Que GitHub cambie cómo larga las vueltas programadas, o deje de largar alguna, sin avisar. El 13/12 no hubo ninguna cerca de las 12:17.
+
+### Cómo se probó
+
+- **Con un servidor de mentira:** un `curl` que no contesta las primeras veces y después contesta lo que se le pide. Las esperas se cuentan, no se esperan. Fueron 17 casos:
+  - no contesta nunca, con la última copia de hace 2, 29, 30 y 40 horas, sin copia anotada y con una fecha que no se entiende;
+  - vuelve después de 1 y de 2 intentos, también antes de la primera copia;
+  - contesta de entrada;
+  - contesta 500, 401 y 404 (antes y después de la primera copia);
+  - sin esperas, y con tres.
+
+  En cada uno se miró cómo termina, cuánto espera, cuántas veces pregunta y qué dice. Los 17, bien.
+- **shellcheck,** sin avisos.
+- **En GitHub, una vuelta a mano con el código nuevo** (14/12, de 2:55:01 a 2:55:30): salió bien, con 616 KB de datos y bzip2. No había fotos por subir: quedaron 605 en GitHub y 0 por subir. Lo nuevo no se pudo ver andando ahí, porque el servidor contestó; esa parte la prueban los 17 casos.

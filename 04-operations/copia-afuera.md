@@ -48,7 +48,7 @@ El servidor nunca devuelve la contraseña: solo dice si hay. Poner o cambiar la 
 
 ## Cuándo sale una copia
 
-- GitHub pregunta tres veces por día: **03:17, 12:17 y 18:17** de Argentina (la hora la maneja GitHub y a veces se atrasa unos minutos).
+- GitHub pregunta tres veces por día: **03:17, 12:17 y 18:17** de Argentina (la hora la maneja GitHub y no es justa: el 13 y el 14/12 la vuelta de la madrugada arrancó a las 2:56 y a las 2:40).
 - **La de las 03:17 sale siempre** (es la primera del día). Las otras dos salen solo si cambió algo (un dato o un archivo, también una foto nueva) y la última tiene más de 3 horas. Un día sin trabajo deja una sola copia.
 - **Por qué 3 horas y no 6:** la hora de la última copia es la de cuando terminó. Si la del mediodía termina 12:18 y la de la tarde pregunta 18:17, todavía no pasaron 6 horas, y con 6 la de la tarde casi nunca saldría (la primera versión lo tenía así y se corrigió antes de entregarla, con su prueba). Con 3 sale aunque GitHub atrase una vuelta, y si poco antes se corrió una a mano, la programada no la repite.
 - Si en una vuelta quedaron archivos por subir, la siguiente sale aunque no haya cambios, hasta que esté todo.
@@ -123,17 +123,32 @@ Desde una sesión de Claude con acceso al repo privado se puede hacer sin el sec
 
 | Qué se ve | Qué hacer |
 |---|---|
-| Un mail de GitHub "Run failed: Copia" (en inglés) | Abrir la corrida en Actions: el renglón rojo dice por qué. Una vuelta que falla se reintenta sola en la próxima. Si se repite, avisar |
+| Un mail de GitHub "Run failed: Copia" o "Copia workflow run · All jobs have failed" (en inglés) | Abrir la corrida en Actions: el renglón rojo dice por qué. Una vuelta que falla se reintenta sola en la próxima. Si se repite, avisar. Si dice "HTTP 000", el servidor no contestó nada: ya se volvió a probar dos veces y la última copia tiene 30 horas o más (ver abajo) |
 | Rojo en Control: "hace más de un día y medio que no sale ninguna" | Mirar Actions → Copia en el repo privado. Lo más probable: el servidor no contesta, se borró `copia-afuera.php`, o se cambió el nombre del repo, de la rama o del proceso (ver abajo) |
 | "Este servidor no puede cerrar archivos con contraseña" | Al PHP del hosting le falta el cifrado del ZIP. Avisar |
 | Se perdió la contraseña | Las copias cerradas con ella no se abren. Poner una nueva en Control: desde ahí todo sale con la nueva (y las fotos se suben todas de nuevo) |
 | "Recuperar" dice que la contraseña no es la de esa copia | Cada versión tiene la suya: probar con el papel de la contraseña que estaba puesta ese día |
 
+### Cuando el servidor no contesta (desde el 14/12/2026)
+
+El 14/12/2026 a las 2:40 la vuelta no pudo conectar con el hosting: cuatro intentos, de 2:40:32 a 2:42:52, todos "Connection timed out". Falló y al dueño le llegó el mail. A las 2:46 el sitio contestaba: se volvió a correr la vuelta y la copia del día salió a las 2:48.
+
+Desde ese día, si el servidor no contesta nada (ni un error: "HTTP 000"), `copia.sh` espera 3 minutos y vuelve a probar, y si sigue, espera 6 más y prueba otra vez. Si ni así contesta:
+
+- **La última copia guardada tiene menos de 30 horas** (`estado/ultima.json` del repo privado): la vuelta termina sin falla, con un aviso amarillo en Actions ("El servidor no contestó en ningún intento..."), y la próxima lo vuelve a intentar. No llega mail.
+- **Tiene 30 horas o más, o no se sabe de cuándo es:** falla y llega el mail, como antes.
+
+Cualquier otra respuesta del servidor que no sea la esperada (401, 404 después de la primera copia, 500) falla en el momento, sin esperar, como antes.
+
+**Por qué 30 horas:** la primera copia de cada día sale siempre, así que en un día sin cambios la última puede tener 24 horas o un poco más (GitHub no larga las vueltas a la hora justa). Con 30, una vuelta que no conecta no manda el mail. Si el servidor deja de contestar de verdad, el mail llega en la primera vuelta que encuentra la última copia con 30 horas o más: según a qué hora salió esa copia, entre 30 y 39 horas después. Control se pone en rojo a las 36.
+
+**Cuánto puede durar una vuelta:** cada intento sin respuesta tarda unos 2 minutos y 20 segundos (curl prueba cuatro veces, 20 segundos cada una, con 20 entre una y otra), así que con las dos esperas, unos 16 minutos. El proceso tiene 40, y el tiempo para subir fotos (25 minutos) se sigue contando desde que arrancó la vuelta: esperar no la alarga.
+
 ## Si se cambia algo de esto
 
 El servidor solo le da la copia a `.github/workflows/copia.yml` del repo `dmuziottisosa/blackstones-copias`, en la rama `main`, y conoce al repo por su número. Si se le cambia el nombre al repo, al archivo del proceso o a la rama, o se hace otro repo, hay que cambiarlo también en las constantes de `_afuera.php` (`BS_AFUERA_REPO`, `BS_AFUERA_REPO_ID`, `BS_AFUERA_DUENO_ID`, `BS_AFUERA_WORKFLOW`, `BS_AFUERA_EVENTOS`). El repo privado tiene que seguir siendo privado.
 
-Las demás constantes, en `_afuera.php`: `BS_AFUERA_MIN` y `BS_AFUERA_MAX` (largo de la contraseña), `BS_AFUERA_TANDA` y `BS_AFUERA_TANDA_N` (tope de una tanda), `BS_AFUERA_ATRASO` (36 horas: el rojo de Control), `BS_AFUERA_RETOMAR` (3 horas), `BS_AFUERA_FUERA` (carpetas que no entran) y `BS_AFUERA_TEXTO`, `BS_AFUERA_TEXTO_DIAS` y `BS_AFUERA_TEXTO_MAX` (qué registros van con los datos: `.log` y `.txt`, de los últimos 35 días, hasta 64 MB). Los horarios, el tamaño de las tandas y los 30 días están en el repo privado (`copia.yml` y `herramientas/copia.sh`).
+Las demás constantes, en `_afuera.php`: `BS_AFUERA_MIN` y `BS_AFUERA_MAX` (largo de la contraseña), `BS_AFUERA_TANDA` y `BS_AFUERA_TANDA_N` (tope de una tanda), `BS_AFUERA_ATRASO` (36 horas: el rojo de Control), `BS_AFUERA_RETOMAR` (3 horas), `BS_AFUERA_FUERA` (carpetas que no entran) y `BS_AFUERA_TEXTO`, `BS_AFUERA_TEXTO_DIAS` y `BS_AFUERA_TEXTO_MAX` (qué registros van con los datos: `.log` y `.txt`, de los últimos 35 días, hasta 64 MB). Los horarios, el tamaño de las tandas, los 30 días y lo que se espera cuando el servidor no contesta (`ESPERAS`, 3 y 6 minutos, y `SIN_COPIA_HORAS`, 30 horas) están en el repo privado (`copia.yml` y `herramientas/copia.sh`).
 
 ## Archivos
 
@@ -167,3 +182,15 @@ No se probó en producción: desde acá no se puede. La primera copia de verdad 
 - **De punta a punta:** 335 comprobaciones. Además de las de antes: una vuelta con el servidor de antes (formato viejo) en el medio, que Recuperar arma igual; el registro que crece y no sube ninguna tanda nueva; y más de 100 copias de datos en el release, con la lista pedida de a páginas, para borrar las viejas y para recuperar la última. El GitHub de mentira da las listas de a 100, como el de verdad.
 - **La caja de Control** (431), **el respaldo de 24 horas** (16) y **la regresión del sistema**, sin fallas.
 - **En una máquina de GitHub de verdad**, con el código del servidor de ese commit y el de antes, datos inventados y un token real. La regla de producción rechazó al proceso de prueba. Con los mismos datos, la copia del servidor de antes ocupó 139 KB, sin comprimir; la del nuevo, 23 KB, con bzip2 (7-Zip dice "AES-256 BZip2"), y con otra contraseña no abre. El registro que crece no sumó tandas (9 antes, 9 después). Con 113 copias en un release: la lista de a 100 traía 100 y pedida de a páginas, las 113; bajar por nombre trajo las 113, y borrar las viejas borró 106 y dejó las 8 que tenía que dejar (4 primeras de mes de 2025, inventadas, y las 4 de esa prueba). Recuperar sin decir cuál eligió la última, y la copia del formato nuevo y la del viejo volvieron con sus 432 archivos iguales, cada uno con su hora. Sin errores del PHP. Allá corren PHP 8.5, libzip 1.11 y 7-Zip 26; acá, PHP 8.3, libzip 1.7 y 7-Zip 23. El proceso de prueba y sus releases se borraron al terminar.
+
+**Cuando el servidor no contesta** (14/12/2026):
+
+- **Con un servidor de mentira:** 17 casos. Uno es un `curl` que no contesta las primeras veces y después contesta lo que se le pide. Las esperas se cuentan, no se esperan. Cubren:
+  - sin respuesta nunca, con la última copia de hace 2, 29, 30 y 40 horas, sin copia anotada y con una fecha que no se entiende;
+  - vuelve después de 1 y de 2 intentos;
+  - contesta de entrada;
+  - contesta 500, 401 y 404 (antes y después de la primera copia);
+  - sin esperas, y con tres.
+
+  En cada uno se miró cómo termina, cuánto espera, cuántas veces pregunta y qué dice. Los 17, bien, y shellcheck sin avisos.
+- **En GitHub, una vuelta a mano con el código nuevo:** salió bien en 29 segundos. Copió los datos (616 KB, bzip2) y no había fotos por subir.
