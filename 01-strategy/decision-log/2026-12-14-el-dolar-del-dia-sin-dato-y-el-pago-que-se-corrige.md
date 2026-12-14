@@ -125,8 +125,11 @@ Todo en el banco de pruebas, con contratos inventados. El historial público es 
 - **Una prueba nueva del pago, de 57 controles.** Cubre:
   - en el servidor: queda en su lugar y con su clave; la nota no se toca; el registro sin montos; el aviso si cambió o lo borraron en otra pantalla; las validaciones; el permiso (Planos y bacha no puede); el dólar propio que se conserva aunque la página mande otro; el que sigue al dólar del contrato; el cambio de moneda; el tilde "Anotado" de Control, que se cae y dice cómo era;
   - en la página: los lápices sin cruz; los textos; "Guardar pago", "Cancelar" y "Quitar el pago" con su confirmación; guardar sin cambios; el lápiz de la seña; el aviso de "Guardar" del contrato; el dólar del pago al pie; el pago en dólares; el pago "sin cotización" que se arregla con el lápiz; el cómo "Sin anotar"; los botones de 44 px en un iPhone 13 y un iPad.
-- **Una prueba del pago sin fecha, de 13 controles:** se abre sin fecha; sin tocarlo, no frena "Guardar"; "Guardar pago" sin cambios no escribe; un cambio sin fecha pide la fecha; con la fecha se guarda en su lugar y sale de los cobros sin fecha de Control, que dice cómo ponérsela.
-- **Las pruebas de siempre:** ver el resultado en la entrega. Siete pruebas apretaban la cruz del pago o la nombraban; se pasaron al lápiz. Las de antes quedaron guardadas al lado, para comparar.
+- **Una prueba del pago sin fecha, de 12 controles:** se abre sin fecha; sin tocarlo, no frena "Guardar"; "Guardar pago" sin cambios no escribe; un cambio sin fecha pide la fecha; con la fecha se guarda en su lugar y sale de los cobros sin fecha de Control, que dice cómo ponérsela.
+- **Las pruebas de siempre: 22 pruebas y 22.328 controles.** Dos dan diferencias, y son las buscadas:
+  - **la que compara lo que se guarda contra la página publicada** encuentra la misma diferencia que con la seña en pesos (un contrato nuevo con seña en pesos guarda su dólar del día). Es de ese cambio, no de este;
+  - **la que compara la ventana con la publicada, letra por letra,** da 120 controles distintos, todos por el lápiz del pago y el pie nuevo del recuadro del pago. Dejando esas dos cosas de lado, da 296 de 296: lo que dice la ventana, lo que tienen los campos y el resto de los botones son idénticos en los 18 estados de "Plata" y en los cuatro anchos.
+  - Todo lo demás pasa sin cambios. Siete pruebas apretaban la cruz del pago o la nombraban; se pasaron al lápiz. Las de antes quedaron guardadas al lado, para comparar.
 - **Se miraron las capturas** en computadora y celular, en claro y oscuro: el recuadro del pago se arma igual que el de la seña.
 
 ## Known unknowns
