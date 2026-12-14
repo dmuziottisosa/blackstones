@@ -65,7 +65,7 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
         case 'tablero-importar.php': return 'Importó fichas';
         case 'state.php': $n = $d['nuevo_estado'] ?? ''; return $n === 'entregado' ? 'Archivó la obra' : ($n === 'aprobado' ? 'Devolvió la obra al tablero' : 'Cambió el estado del presupuesto a ' . $n);
         case 'contratos.php':
-            $t = ['crear' => 'Creó un contrato', 'editar' => 'Editó un contrato', 'sena' => 'Cargó o cambió la seña', 'pago' => 'Cargó un pago', 'borrar_pago' => 'Borró un pago', 'borrar' => 'Borró un contrato', 'borrar_enlazado' => 'Borró el contrato de una ficha borrada',
+            $t = ['crear' => 'Creó un contrato', 'editar' => 'Editó un contrato', 'sena' => 'Cargó o cambió la seña', 'pago' => 'Cargó un pago', 'editar_pago' => 'Corrigió un pago', 'borrar_pago' => 'Borró un pago', 'borrar' => 'Borró un contrato', 'borrar_enlazado' => 'Borró el contrato de una ficha borrada',
                 'restaurar' => 'Recuperó un contrato de la papelera', 'restaurar_enlazado' => 'Recuperó el contrato de una ficha', 'mudar_enlazado' => 'El contrato siguió a su ficha (cambio de N°)', 'de_ficha' => 'El contrato tomó la seña, la nota o los datos de su ficha', 'de_fichas' => 'Los contratos tomaron la seña, la nota o los datos de sus fichas', 'enlazar' => 'Enlazó un contrato con el tablero', 'desenlazar' => 'Desenlazó un contrato',
                 'prueba' => 'Cargó contratos de prueba', 'borrar_prueba' => 'Borró los contratos de prueba'];
             return $t[$a] ?? 'Cambió un contrato';

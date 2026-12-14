@@ -679,6 +679,8 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .reg .tres{margin-top:10px}
 .reg .tres>.campo{margin-top:0}
 .campo.cot.en-nota{display:none} /* el pago va al dólar del contrato: lo dice la aclaración del pie (pNota) */
+/* Corrigiendo un pago, el pie lleva "Quitar el pago" a la izquierda: la aclaración del dólar sube a su propio renglón. */
+.reg-b.con-nota .reg-nota{order:-1;flex-basis:100%;max-width:none;margin-right:0}
 /* El pie: lo que aclara o lo que borra, a la izquierda; los botones, a la derecha (como el pie de la ventana). */
 .reg-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px}
 .reg-nota{flex:1 1 240px;max-width:380px;margin-right:auto;font-size:12.5px;line-height:18px;color:var(--text2)}
@@ -1395,8 +1397,10 @@ function destino(moneda,tot,sal){
   return tot[otra]>0?otra:moneda;
 }
 // El dólar del día, el mismo que usa la calculadora: es solo el valor que se propone; se puede cambiar.
-let DOLAR=0;
-fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DOLAR=Math.round(+j.venta||0);if(F)pintarPagos();else if(document.querySelector('#lista .fila')&&!document.querySelector('.menu'))dibujar();}).catch(()=>{});
+// DOLAR_LISTO: dolar.php ya contestó, con el número o sin él. Si no lo consiguió, el de hoy se le pide al servidor,
+// que lo tiene anotado si hoy ya lo vio desde otra pantalla (dolarDe).
+let DOLAR=0,DOLAR_LISTO=false;
+fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DOLAR=Math.round(+j.venta||0);DOLAR_LISTO=true;if(F)pintarPagos();else if(document.querySelector('#lista .fila')&&!document.querySelector('.menu'))dibujar();}).catch(()=>{DOLAR_LISTO=true;if(F)pintarPagos();});
 // EL DÓLAR DE CADA DÍA (dueño, 10/12/2026). "Dólar del día" es el oficial venta DEL DÍA DE LA SEÑA, aunque se cargue
 // después, y los pagos del contrato toman ese mismo dólar. Encontró dos señas del 2/11 con "Dólar del día · 1.565" y "· 1.575": "¿cómo el mismo día
 // tiene 2 USD diferente? ¿Es una diferencia intradía? ¿O tenemos otro problema?". Era otro problema: la segunda había
@@ -1404,15 +1408,36 @@ fetch('/calculadora/dolar.php',{cache:'no-store'}).then(r=>r.json()).then(j=>{DO
 // El de hoy es DOLAR. El de un día que ya pasó se le pide al servidor (dolar-dia.php), que lo tiene anotado de ese
 // día o lo trae del historial del oficial. dolarDe(fecha) devuelve el número; 0 si de ese día no hay dato (la
 // cotización se escribe a mano: no se usa el de otro día); null mientras se está pidiendo.
-const API_DOLAR='/calculadora/api/dolar-dia.php',DOLAR_DE={};
-function dolarDe(f){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(f||'')||!HOY||f>HOY)return 0;
-  if(f===HOY)return DOLAR||null;
-  const d=DOLAR_DE[f];
-  if(d&&(d.p||d.v>0||Date.now()-d.t<30000))return d.p?null:d.v; // lo que no se pudo traer se vuelve a pedir a los 30 segundos
-  DOLAR_DE[f]={p:fetch(API_DOLAR+'?fecha='+f,{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(j=>Math.round(+(j&&j.ok&&j.venta)||0)).catch(()=>0)
-    .then(v=>{DOLAR_DE[f]={v:v,t:Date.now()};if(F)pintarPagos();})};
+// SI EL SERVIDOR NO LO CONSIGUE, LO PIDE EL NAVEGADOR (14/12/2026). El dueño, en una seña en pesos: "no me deja poner
+// cambio del día, pero hay otros que sí me deja". Pasa con un día que el servidor no vio y para el que el historial
+// no le contestó: el botón quedaba apagado. Con dolarDe(fecha, true) el navegador le pide ese día al mismo historial
+// público (argentinadatos.com, que deja pedirlo desde una página), con los mismos controles que el servidor. Solo para
+// el "Dólar del día" de la seña y la cotización que se propone para un pago sin seña: los dos quedan guardados con
+// su número. El dólar del contrato (dc) sigue siendo el que sabe el servidor, así la ventana y el servidor no dicen
+// dos cosas distintas. Lo visto manda: el navegador pregunta solo si el servidor no tiene ese día.
+const API_DOLAR='/calculadora/api/dolar-dia.php',HIST_DOLAR='https://api.argentinadatos.com/v1/cotizaciones/dolares/oficial/',DOLAR_DE={},DOLAR_AF={};
+const corte=ms=>typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined; // que un pedido colgado no deje "buscando" para siempre
+// Un pedido por día y por lugar: lo que no se pudo traer se vuelve a pedir a los 30 segundos.
+function dolarPedido(cache,f,traer){
+  const d=cache[f];
+  if(d&&(d.p||d.v>0||Date.now()-d.t<30000))return d.p?null:d.v;
+  cache[f]={p:traer().catch(()=>0).then(v=>{cache[f]={v:v,t:Date.now()};if(F)pintarPagos();})};
   return null;
+}
+function dolarDe(f,afuera){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f||'')||!HOY||f>HOY)return 0;
+  if(f===HOY){if(DOLAR)return DOLAR;if(!DOLAR_LISTO)return null;}
+  if(afuera&&f!==HOY&&DOLAR_AF[f]&&DOLAR_AF[f].v>0)return DOLAR_AF[f].v; // ya lo trajo el navegador: el servidor no lo tenía
+  const s=dolarPedido(DOLAR_DE,f,()=>fetch(API_DOLAR+'?fecha='+f,{cache:'no-store',credentials:'same-origin',signal:corte(20000)}).then(r=>r.json()).then(j=>Math.round(+(j&&j.ok&&j.venta)||0)));
+  if(s!==0||!afuera||f===HOY)return s; // el historial llega con uno o dos días de atraso: el de hoy no lo tiene
+  return dolarPedido(DOLAR_AF,f,()=>fetch(HIST_DOLAR+f.replace(/-/g,'/'),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:corte(10000)})
+    .then(r=>r.ok?r.json():null).then(j=>j&&j.fecha===f&&j.casa==='oficial'&&+j.venta>=1&&+j.venta<=1000000?Math.round(+j.venta):0));
+}
+// Por qué no hay "Dólar del día" de ese día (dd: lo que devolvió dolarDe), para decirlo al lado del botón apagado.
+function sinDolar(f,dd,cosa){
+  if(dd>0)return '';
+  if(f>HOY)return ' · el '+fch(f)+' todavía no llegó: revisá la fecha';
+  return dd===null?' · buscando el oficial del '+fch(f)+'…':' · del '+fch(f)+' no hay dato del oficial: '+cosa;
 }
 // El día de la seña que dice el recuadro (sin fecha, el del contrato; si tampoco, hoy): es el día de su dólar.
 function fechaSena(){const a=$('fSenF'),b=$('fFecha');return (a&&a.value)||(b&&b.value)||HOY;}
@@ -2221,14 +2246,20 @@ function abrirFicha(id){
           +'<button type="button" class="btn" id="fSenNo" data-sena-cancelar hidden>Cancelar</button>'
           +'<button type="button" class="btn pri" id="fSenOk" data-sena-ok>Registrar seña</button></div>'
       +'</div>'
-      // El pago: solo en un contrato ya guardado (se guarda en el momento, con su botón).
+      // El pago: solo en un contrato ya guardado (se guarda en el momento, con su botón). El mismo recuadro corrige un
+      // pago ya registrado (el lápiz de su renglón: abrirPago), como el de la seña: "Guardar pago", "Cancelar" y
+      // "Quitar el pago", que pide confirmar.
       +(c?'<div id="regP" hidden>'
         +'<div class="tres"><label class="campo">Monto<input id="pMonto" inputmode="decimal" placeholder="0" autocomplete="off"></label>'
-        +'<label class="campo">Cómo<select id="pComo"><option value="efectivo|ARS">Efectivo $</option><option value="efectivo|USD">Efectivo USD</option><option value="transferencia|ARS">Transferencia</option><option value="punto_venta|ARS">Punto de venta</option></select></label>'
+        +'<label class="campo">Cómo<select id="pComo">'+comoOpciones('')+'</select></label>'
         +'<label class="campo">Fecha<input id="pFecha" type="date" value="'+val(HOY)+'"></label></div>'
         +'<label class="campo cot" id="cPagC" hidden><span id="pCotT">Cotización del dólar para este pago</span> <i id="pCotI"></i><input id="pCot" inputmode="decimal" placeholder="1.575" autocomplete="off"></label>'
-        // Al pie: a la izquierda, la aclaración del dólar del contrato (solo cuando hay algo que aclarar); a la derecha, el botón.
-        +'<div class="reg-b"><p class="reg-nota" id="pNota" hidden></p><button type="button" class="btn pri" data-pago>Agregar pago</button></div>'
+        // Al pie: a la izquierda, la aclaración del dólar del contrato (solo cuando hay algo que aclarar) o lo que borra;
+        // a la derecha, los botones. Corrigiendo un pago, la aclaración va en su propio renglón, arriba (con-nota).
+        +'<div class="reg-b" id="regPB"><span class="reg-q" id="pQC" hidden><button type="button" class="lnk pel" id="pQ" data-pago-quitar>Quitar el pago</button><button type="button" class="lnk" id="pQN" data-pago-quitar-no hidden>No, dejarlo</button></span>'
+          +'<p class="reg-nota" id="pNota" hidden></p>'
+          +'<button type="button" class="btn" id="pNo" data-pago-cancelar hidden>Cancelar</button>'
+          +'<button type="button" class="btn pri" id="pOk" data-pago>Agregar pago</button></div>'
       +'</div>':'')
       +'<div class="m-err" id="regErr" hidden></div>'
     +'</div>';
@@ -2322,6 +2353,7 @@ const senaVale=()=>F?(F.id?F.sena:senaBorrador()):null;
 // Abre el recuadro de la seña: vacío, para registrarla, o con la seña registrada, para corregirla (el lápiz).
 function abrirSena(){
   const s=F.id?F.sena:null,c=$('fSenC'),sel=$('fSenComo');
+  if(F.pagoEd)pagoLimpiar(); // se estaba corrigiendo un pago: queda como estaba
   F.reg='sena';F.senaTocada=false;F.senaEdTocada=false;F.senaFTocada=false;F.senaQuitar=false;
   // "Cómo": los cuatro de "Nuevo pago". Arriba, sin elegir: en una seña nueva dice "Elegir…" (no es obligatorio: la que
   // queda así figura "falta cómo se pagó"); en una registrada que no lo tiene anotado, queda como está.
@@ -2345,6 +2377,55 @@ function abrirSena(){
 }
 // "Cancelar": la seña queda como estaba registrada y el recuadro vuelve a "Nuevo pago".
 function cerrarSena(){F.reg=regInicial();F.senaTocada=false;F.senaEdTocada=false;F.senaQuitar=false;regError('');pintarPagos();}
+// ===================== UN PAGO REGISTRADO SE CORRIGE (dueño, 14/12/2026) =====================
+// "No me deja editar los pagos agregados post seña." Hasta ese día un pago se borraba con la cruz de su renglón, sin
+// preguntar, y se cargaba de nuevo. Ahora cada pago lleva el lápiz, como la seña, y abre el mismo recuadro de "Nuevo
+// pago" con sus datos: "Guardar pago" lo corrige en el momento (contratos.php, editar_pago), "Cancelar" lo deja como
+// estaba y "Quitar el pago" lo borra, con confirmación. El pago queda en su lugar y con su id, así Control lo sigue
+// como el mismo cobro (si estaba anotado y cambió, el tilde se cae, como con cualquier cobro). Lo que no se ve en el
+// recuadro (la nota de un pago importado) no se toca.
+// El "Cómo": los cuatro de siempre. Un pago que no tiene anotado cómo se pagó, o que vino con otra combinación (de una
+// planilla importada), suma el suyo arriba: corregir otra cosa no le cambia el cómo.
+const COMO_PAGO=[['efectivo|ARS','Efectivo $'],['efectivo|USD','Efectivo USD'],['transferencia|ARS','Transferencia'],['punto_venta|ARS','Punto de venta']];
+function comoOpciones(v){
+  const p=String(v||'').split('|'),m=p[1]==='USD'?'USD':'ARS';
+  const extra=v&&!COMO_PAGO.some(o=>o[0]===v)?[[v,p[0]&&MEDIO[p[0]]?MEDIO[p[0]]+(m==='USD'?' USD':' $'):(m==='USD'?'USD · sin anotar':'Sin anotar')]]:[];
+  return extra.concat(COMO_PAGO).map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join('');
+}
+const comoDe=x=>(MEDIO[x.medio]?x.medio:'')+'|'+(x.moneda==='USD'?'USD':'ARS');
+const pagoEd=()=>F&&F.pagoEd?F.pagos.find(x=>x.id===F.pagoEd)||null:null;
+// El lápiz de un pago: el recuadro pasa a ser "Editar el pago", con lo que está guardado.
+function abrirPago(id){
+  const x=F.pagos.find(p=>p.id===id);
+  if(!x||!$('pComo'))return;
+  F.reg='pago';F.pagoEd=id;F.pagoQuitar=false;
+  F.senaTocada=false;F.senaEdTocada=false;F.senaQuitar=false; // si estaba abierta la seña, queda como estaba
+  const v=comoDe(x);
+  $('pComo').innerHTML=comoOpciones(v);$('pComo').value=v;
+  $('pMonto').value=enCampo(+x.monto||0);
+  $('pFecha').value=x.fecha||''; // uno sin fecha (de la planilla vieja) se abre sin fecha: no se le propone la de hoy
+  const pc=$('pCot');pc.value=+x.cotizacion>0?enCampo(+x.cotizacion):'';delete pc.dataset.auto;
+  regError('');
+  pintarPagos();
+}
+// El recuadro vuelve a "Nuevo pago", vacío.
+function pagoLimpiar(){
+  if(!F)return;
+  F.pagoEd='';F.pagoQuitar=false;
+  if(!$('pComo'))return;
+  $('pComo').innerHTML=comoOpciones('');$('pComo').value=COMO_PAGO[0][0];
+  $('pMonto').value='';$('pFecha').value=HOY;$('pCot').value='';delete $('pCot').dataset.auto;
+}
+// "Cancelar": el pago queda como estaba.
+function cerrarPago(){pagoLimpiar();regError('');pintarPagos();}
+// ¿La persona cambió algo del pago en el recuadro? El monto, el cómo, la fecha o la cotización que escribió (la que se
+// pone sola no cuenta). Es lo que frena "Guardar" con un pago a medio corregir.
+function pagoEscrito(x){
+  if(!x||!$('pComo'))return false;
+  const pc=$('pCot'),campo=!$('cPagC').hidden&&!$('cPagC').classList.contains('en-nota')&&!pc.dataset.auto;
+  return Math.abs(num($('pMonto').value)-(+x.monto||0))>=0.005||$('pComo').value!==comoDe(x)||$('pFecha').value!==(x.fecha||'')
+    ||(campo&&Math.abs(num(pc.value)-(+x.cotizacion||0))>=0.005);
+}
 // "Registrar seña" y "Guardar seña": la seña del recuadro pasa a ser la del contrato, en el momento.
 async function registrarSena(){
   const g=id=>$(id).value.trim(),tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))};
@@ -2675,7 +2756,7 @@ function pintarPagos(){
   if(S){
     pideS=senaPide(S,tot);
     if(pideS.cambio&&!S.cotizacion){
-      const dd=dolarDe(S.fecha||g('fFecha')||HOY);
+      const dd=dolarDe(S.fecha||g('fFecha')||HOY,true);
       if(dd>0){S.cotizacion=dd;S.modo='dia';S.fija=0;S.ver=false;S.auto=true;}
       else faltaS=dd===0;
     }else if(S.auto&&!pideS.cambio){S.cotizacion=0;S.modo='';S.auto=false;}
@@ -2701,7 +2782,7 @@ function pintarPagos(){
     if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';delete campoC.dataset.fija;} // el que se tomó solo se va con el campo
     // EL DÓLAR DEL DÍA ES EL DEL DÍA DE LA SEÑA (dueño, 10/12/2026), no el del día en que se carga: el oficial venta de
     // la fecha que dice el recuadro. dd: ese número; 0 si de ese día no hay dato; null si se está pidiendo.
-    const fechaS=fechaSena(),dd=seVe?dolarDe(fechaS):0;
+    const fechaS=fechaSena(),dd=seVe?dolarDe(fechaS,true):0;
     // Una cotización guardada que no dice de qué día es: es "Dólar del día" si es el oficial de ese día y, si no,
     // "Manual". Mientras no se sabe, ninguno de los dos botones queda marcado.
     if(campoC.dataset.ver&&seVe&&dd!==null){
@@ -2726,12 +2807,13 @@ function pintarPagos(){
     const dS=B?repartir(tot,[B].concat(F.pagos)).det[0]:null;
     $('fSenCI').textContent=!B?'':opcS
       ?(B.cotizacion>0?'· '+junto(B.monto,sm)+' =\u00a0'+junto(aOtra(B.monto,sm,B.cotizacion),otraDe(sm))+(sm==='USD'?'. Queda anotada con la seña':'. Es el dólar del contrato')
-        :(sm==='USD'?'· opcional: a cuánto se tomó el dólar':'· opcional: es el dólar del contrato'))
+        :(sm==='USD'?'· opcional: a cuánto se tomó el dólar':'· opcional: es el dólar del contrato')+(campoC.dataset.modo!=='manual'?sinDolar(fechaS,dd,'escribilo a mano'):''))
       :pasaS
       ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
       :(cruza&&B.cotizacion?'· '+junto(B.monto,sm)+' =\u00a0'+junto(aOtra(B.monto,sm,B.cotizacion),B.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
     // Si la cuenta necesita la cotización y de ese día no hay dato del oficial, se dice: va a mano (no se usa el de otro día).
-    if(conCambio&&dd===0&&!num(campoC.value))$('fSenCI').textContent+=fechaS>HOY?' · el '+fch(fechaS)+' todavía no llegó: revisá la fecha':' · del '+fch(fechaS)+' no hay dato del oficial: escribila a mano';
+    // Mientras se busca, también se dice: el botón apagado no queda sin explicación (14/12/2026).
+    if(conCambio&&!(dd>0)&&!num(campoC.value))$('fSenCI').textContent+=sinDolar(fechaS,dd,'escribila a mano');
     // Lo que va a pasar al tocar el botón, dicho antes: el contrato toma el día de la seña (la regla la aplica el
     // servidor al guardarla) y, si la ficha está en Por medir sin su seña, queda tildada también allá.
     const fB=g('fSenF'),mueve=!nuevo&&montoB>0&&!!F.fechaAntes&&/^\d{4}-\d{2}-\d{2}$/.test(fB)&&fB!==F.fechaAntes;
@@ -2770,7 +2852,16 @@ function pintarPagos(){
     // Igual que la seña: pide la cotización si entra en una moneda y se descuenta de la otra (cruza), o si pasa de lo
     // que falta en su moneda mientras se debe la otra (pasa). Ahí "aplica" sigue siendo su moneda: el reparto lo hace
     // repartir() con la cotización.
-    const pm=$('pComo').value.split('|')[1],dst=destino(pm,tot,sal),pmon=num($('pMonto').value),cruzaP=dst!==pm,pasaP=!cruzaP&&pasaDeSuMoneda(pmon,pm,tot,sal),cc=cruzaP||pasaP;
+    // AL CORREGIR UN PAGO (14/12/2026) la cuenta es la de ese pago: con lo que faltaba antes de él (la seña y los pagos
+    // cargados antes; repartir() va en ese orden), no con lo que falta hoy. Mientras siga en su moneda, va al mismo
+    // total que iba y conserva su dólar: corregirlo no cambia saldos que nadie tocó (el servidor hace lo mismo:
+    // contratos.php, editar_pago). Si cambia de moneda, es como uno nuevo.
+    const ed=pagoEd(),antes=ed?(sena?[sena]:[]).concat(F.pagos.slice(0,F.pagos.indexOf(ed))):cobros;
+    const salA=ed?(z=>({USD:r(z.USD),ARS:r(z.ARS)}))(repartir(tot,antes).falta):sal;
+    const pm=$('pComo').value.split('|')[1],misma=!!ed&&pm===(ed.moneda==='USD'?'USD':'ARS');
+    const dst=misma&&(ed.aplica==='USD'||ed.aplica==='ARS')?ed.aplica:destino(pm,tot,salA),pmon=num($('pMonto').value),cruzaP=dst!==pm,pasaP=!cruzaP&&pasaDeSuMoneda(pmon,pm,tot,salA),cc=cruzaP||pasaP;
+    // su propia cotización: la que se anotó al cargarlo, de antes de que los pagos fueran al dólar del contrato
+    const propia=misma&&+ed.cotizacion>0&&!ed.cot_contrato?+ed.cotizacion:0;
     $('cPagC').hidden=!cc;$('cPagC').dataset.aplica=dst;
     // EL PAGO NO PIDE COTIZACIÓN: VA AL DÓLAR DEL CONTRATO, QUE ES EL DE LA SEÑA (dueño, 10/12/2026: "cuando se registra
     // un pago de no tipo seña, acá podríamos pensar que la fecha de ese pago toma el dólar de la fecha del pago. Pero
@@ -2781,23 +2872,26 @@ function pintarPagos(){
     // servidor guarda el pago con el dólar del contrato mande lo que mande la página (contratos.php, "pago"). Sin dc
     // (el contrato no tiene seña, o de su día no hay dato) la cotización se escribe, como antes; sin seña se propone
     // la del día del pago.
+    // Un pago que se corrige y tenía su propia cotización (fijaP) sigue con esa mientras se convierta en su misma
+    // moneda: no se escribe, se dice cuál es. Sin dólar del contrato el campo aparece con ella, y se puede cambiar.
     const pC=$('pCot');
-    const alCto=cc&&dc>0,esperando=cc&&!!sena&&dc===null;
-    $('pCotT').textContent=alCto||esperando?'Dólar del contrato':'Cotización del dólar para este pago';
-    pC.hidden=alCto||esperando;
-    if(alCto){pC.value=enCampo(dc);pC.dataset.auto='sena';}
+    const fijaP=cc&&propia>0&&dc!==0,alCto=cc&&!fijaP&&dc>0,esperando=cc&&!fijaP&&!!sena&&dc===null;
+    $('pCotT').textContent=fijaP?'Dólar de este pago':(alCto||esperando?'Dólar del contrato':'Cotización del dólar para este pago');
+    pC.hidden=alCto||esperando||fijaP;
+    if(fijaP){pC.value=enCampo(propia);delete pC.dataset.auto;}
+    else if(alCto){pC.value=enCampo(dc);pC.dataset.auto='sena';}
     else if(esperando){pC.value='';pC.dataset.auto='sena';}
     else if(cc&&document.activeElement!==pC&&(!pC.value||pC.dataset.auto)){
-      const dp=sena?0:dolarDe($('pFecha').value||HOY);
+      const dp=sena?0:dolarDe($('pFecha').value||HOY,true);
       if(dp>0){pC.value=enCampo(dp);pC.dataset.auto='pago';}
       else if(pC.dataset.auto){pC.value='';delete pC.dataset.auto;}
     }
     if(!cc&&pC.dataset.auto){pC.value='';delete pC.dataset.auto;} // la que se puso sola se va con el campo
-    const deDonde=alCto?'· el de la seña: '+enCampo(dc)+' ':(esperando?'· un momento… ':(cc&&pC.dataset.auto==='pago'&&pC.value?'· la del día del pago ':''));
+    const deDonde=fijaP?'· el que tiene anotado: '+enCampo(propia)+' ':alCto?'· el de la seña: '+enCampo(dc)+' ':(esperando?'· un momento… ':(cc&&pC.dataset.auto==='pago'&&pC.value?'· la del día del pago ':''));
     const pc=num($('pCot').value);
     let expl; // lo que va a pasar con ese pago, en una frase
     if(pasaP){
-      const dP=pc?repartir(tot,cobros.concat([{monto:pmon,moneda:pm,aplica:pm,cotizacion:pc}])).det[cobros.length]:null;
+      const dP=pc?repartir(tot,antes.concat([{monto:pmon,moneda:pm,aplica:pm,cotizacion:pc}])).det[antes.length]:null;
       expl=dP&&dP.pasa>0.004?junto(dP.pasa,pm)+' pasan de lo que falta en '+enLetras(pm)+' y se descuentan de los '+enLetras(otraDe(pm))+': '+junto(dP.en,otraDe(pm)):'pasa de lo que falta en '+enLetras(pm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(pm));
     }else expl=cc&&pmon&&pc?junto(pmon,pm)+' =\u00a0'+junto(aOtra(pmon,pm,pc),dst):(pm==='USD'?'entra en dólares y se descuenta de los pesos':'entra en pesos y se descuenta de los dólares');
     $('pCotI').textContent=deDonde+'· '+expl;
@@ -2805,10 +2899,12 @@ function pintarPagos(){
     // (diseño del dueño, 11/12/2026: "Dólar del contrato: $ 1.600, el de la seña. Entra en pesos y se descuenta de los
     // dólares."). El rótulo del campo queda escrito igual, sin verse (.en-nota): "Agregar pago" sigue leyendo de ahí
     // si el pago lleva cotización. Sin dólar del contrato el campo aparece, con su rótulo, como siempre.
-    const enNota=alCto||esperando,nt=$('pNota');
+    const enNota=alCto||esperando||fijaP,nt=$('pNota'),Expl=expl.charAt(0).toUpperCase()+expl.slice(1);
     $('cPagC').classList.toggle('en-nota',enNota);
     nt.hidden=!enNota;
-    nt.innerHTML=!enNota?'':'<b>Dólar del contrato'+(alCto?': $\u00a0'+esc(enCampo(dc)):'')+'</b>'+(alCto?', el de la seña. ':'. Un momento… ')+esc(expl.charAt(0).toUpperCase()+expl.slice(1))+'.';
+    nt.innerHTML=!enNota?'':fijaP
+      ?'<b>Dólar de este pago: $\u00a0'+esc(enCampo(propia))+'</b>, el que se anotó al cargarlo. '+esc(Expl)+'.'
+      :'<b>Dólar del contrato'+(alCto?': $\u00a0'+esc(enCampo(dc)):'')+'</b>'+(alCto?', el de la seña. ':'. Un momento… ')+esc(Expl)+'.';
   }
 
   if($('pNota')&&reg!=='pago')$('pNota').hidden=true;
@@ -2827,16 +2923,19 @@ function pintarPagos(){
     // la seña que no tiene anotado cómo se pagó lo dice, en ámbar: es lo mismo que marca Control ("Falta cómo se pagó")
     if(S)filas.push(fila('Seña',esc(fch(S.fecha)),(S.medio?'':'<span class="aviso">Falta cómo se pagó</span>')+txt([S.medio?MEDIO[S.medio]:'',cambioTxt(sena,rep.det[0])]),plata(S.monto,S.moneda),
       reg==='sena'?'':'<button type="button" class="ic" data-sena-editar aria-label="Editar la seña">'+ICO_LAPIZ+'</button>'));
+    // Cada pago lleva el lápiz, como la seña (14/12/2026): abre el recuadro para corregirlo, y ahí se quita. El que se
+    // está corrigiendo no lo lleva, como la seña mientras se corrige.
     F.pagos.forEach((x,i)=>filas.push(fila('Pago',esc(fch(x.fecha)),txt([MEDIO[x.medio]||'Cobro',cambioTxt(x,rep.det[d0+i]),x.nota]),plata(x.monto,x.moneda),
-      '<button type="button" class="ic bor" data-borrar-pago="'+esc(x.id)+'" aria-label="Borrar este pago">'+ICO_CRUZ+'</button>')));
+      reg==='pago'&&F.pagoEd===x.id?'':'<button type="button" class="ic" data-pago-editar="'+esc(x.id)+'" aria-label="Editar este pago">'+ICO_LAPIZ+'</button>')));
     // Arriba de la lista, el resumen: cuánto va cobrado y cuánto falta. Un contrato sin total no tiene de qué decir el
     // porcentaje: dice lo que entró y "Sin total".
     const kc=cobCuenta(tot,sal,dc);
     h='<div class="cobros" role="group" aria-label="Cobros">'+cobResumen(kc,{USD:r(p.USD),ARS:r(p.ARS)})+'<div class="pagos">'+(filas.length?filas.join(''):'<div class="nada">Todavía no hay cobros registrados.</div>')+'</div></div>';
     if(S&&S.auto)h+='<div class="pista baja" id="fSenAuto">'+(pideS.pasa?'La seña pasa del total en '+enLetras(S.moneda)+': lo que sobra se descuenta de los '+enLetras(otraDe(S.moneda))+' con el dólar de su día':'La seña se cobró en '+enLetras(S.moneda)+' y el contrato está en '+enLetras(otraDe(S.moneda))+': va con el dólar de su día')+', '+enCampo(S.cotizacion)+'. Queda guardado con "Guardar".</div>';
     else if(S&&faltaS&&reg!=='sena')h+='<div class="pista baja" id="fSenSin">La seña necesita la cotización del dólar y del '+esc(fch(S.fecha))+' no hay dato del oficial: tocá el lápiz de la seña y escribila.</div>';
-    // Un pago ya cargado no tiene dónde ponerle la cotización: se dice cómo resolverlo (al cargarlo de nuevo, va con la del contrato).
-    if(F.pagos.some((x,i)=>rep.det[d0+i].sin))h+='<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, borralo y cargalo de nuevo: al cargarlo va con el dólar del contrato.</div>';
+    // Un pago que pasa de lo que faltaba en su moneda y no tiene cotización: se dice cómo resolverlo. Con el lápiz se
+    // guarda de nuevo y toma el dólar del contrato (o se le escribe la cotización, si el contrato no tiene dólar).
+    if(F.pagos.some((x,i)=>rep.det[d0+i].sin))h+='<div class="pista baja" id="fPagSin">El pago que dice "sin cotización" pasa de lo que faltaba en su moneda. Para descontar lo que sobra del otro total, tocá su lápiz y '+(dc>0?'guardalo: toma el dólar del contrato.':'poné la cotización.')+'</div>';
   }
   $('fCobros').innerHTML=h;
   // La seña que no coincide con la del tablero (senaDif): se mira con lo guardado, así que cambia en cuanto la seña se registra.
@@ -2852,10 +2951,10 @@ function pintarPagos(){
   $('fReg').hidden=false;
   $('regS').hidden=reg!=='sena';
   if($('regP'))$('regP').hidden=reg!=='pago';
-  $('regT').textContent=reg==='sena'?(S?'Editar la seña':'Seña'):'Nuevo pago';
+  $('regT').textContent=reg==='sena'?(S?'Editar la seña':'Seña'):(F.pagoEd?'Editar el pago':'Nuevo pago');
   $('regN').hidden=!nuevo;
   const otro=$('regOtro');
-  otro.hidden=nuevo||!!S;
+  otro.hidden=nuevo||!!S||!!F.pagoEd;
   if(!otro.hidden)otro.textContent=reg==='sena'?'Cargar un pago sin seña':'Registrar la seña';
   $('regSB').hidden=nuevo; // en un contrato nuevo la seña no tiene botón: se registra con "Guardar"
   const ok=$('fSenOk'),qb=$('fSenQ');
@@ -2864,6 +2963,16 @@ function pintarPagos(){
   $('fSenQC').hidden=!S;
   if(!qb.disabled)qb.textContent=F.senaQuitar?'Sí, quitar la seña':'Quitar la seña';
   $('fSenQN').hidden=!F.senaQuitar;
+  // corrigiendo un pago: "Guardar pago", "Cancelar" y "Quitar el pago" (pide confirmar), como la seña
+  if($('regP')){
+    const pe=reg==='pago'&&!!F.pagoEd,pok=$('pOk'),pq=$('pQ');
+    if(!pok.disabled)pok.textContent=pe?'Guardar pago':'Agregar pago';
+    $('pNo').hidden=!pe;
+    $('pQC').hidden=!pe;
+    if(!pq.disabled)pq.textContent=F.pagoQuitar?'Sí, quitar el pago':'Quitar el pago';
+    $('pQN').hidden=!F.pagoQuitar;
+    $('regPB').classList.toggle('con-nota',pe&&!$('pNota').hidden);
+  }
   cobAjustar();pagAjustar();
 }
 // ============================================================
@@ -2918,7 +3027,9 @@ async function guardar(){
     const pend=F.reg==='sena'
       ?(F.sena?(F.senaEdTocada?'Estás cambiando la seña: tocá "Guardar seña", o "Cancelar" para dejarla como estaba.':'')
               :(num($('fSen').value)>0?'Hay una seña escrita sin registrar: tocá "Registrar seña", o borrá el monto.':''))
-      :($('pMonto')&&num($('pMonto').value)>0?'Hay un pago escrito sin agregar: tocá "Agregar pago", o borrá el monto.':'');
+      :F.pagoEd
+        ?(pagoEscrito(pagoEd())?'Estás cambiando un pago: tocá "Guardar pago", o "Cancelar" para dejarlo como estaba.':'')
+        :($('pMonto')&&num($('pMonto').value)>0?'Hay un pago escrito sin agregar: tocá "Agregar pago", o borrá el monto.':'');
     if(pend){$('fReg').scrollIntoView({block:'nearest'});throw new Error(pend);}
   }
   const d=datosForm(),id=F.id,empujar=F.empujarSena&&d.sena_monto>0,key=F.key,abrio=id?F.base:null; // con qué se abrió (baseDe)
@@ -3303,7 +3414,7 @@ document.addEventListener('click',ev=>{
   if(t.closest('[data-quitar-archivo]')&&F){if(F.archivoNuevo)F.archivoNuevo=null;else F.quitarArchivo=true;$('fArchivo').value='';pintarPres();return;}
   if((b=t.closest('[data-cot-modo]'))&&F){
     // Los dos caminos de la cotización de la seña. "Dólar del día" pone el oficial del día de la seña; "Manual" deja escribirla.
-    const campo=$('fSenC'),modo=b.dataset.cotModo,dd=dolarDe(fechaSena());
+    const campo=$('fSenC'),modo=b.dataset.cotModo,dd=dolarDe(fechaSena(),true);
     if(modo===campo.dataset.modo){if(modo==='manual'){campo.focus();campo.select();}return;} // el que ya está elegido no cambia nada
     if(modo==='dia'&&!(dd>0))return;
     campo.dataset.modo=modo;F.senaEdTocada=true;
@@ -3330,26 +3441,48 @@ document.addEventListener('click',ev=>{
     else{if($('pMonto'))$('pMonto').value='';abrirSena();}
     return;
   }
-  if((b=t.closest('[data-pago]'))){
-    conBotonReg(b,async()=>{
-      const m=num($('pMonto').value),como=$('pComo').value.split('|');
-      if(!m)throw new Error('Cargá el monto del pago.');
-      const conCambio=!$('cPagC').hidden,cot=conCambio?num($('pCot').value):0;
-      if(conCambio&&!cot)throw new Error('Poné la cotización del dólar de ese pago.');
-      await pedir(API,Object.assign({accion:'pago',id:F.id,monto:m,moneda:como[1],medio:como[0],fecha:$('pFecha').value},conCambio?{cotizacion:cot,aplica:$('cPagC').dataset.aplica}:{}));
-      const a=await pedir(API);CONTRATOS=a.contratos;
-      const c=CONTRATOS.find(x=>x.id===F.id);if(c)F.pagos=(c.pagos||[]).slice();
-      $('pMonto').value='';$('pCot').value='';delete $('pCot').dataset.auto;pintarPagos();dibujar();
-    });
+  // Un pago: el lápiz lo abre para corregirlo; "Cancelar" lo deja como estaba; "Quitar el pago" pide confirmar en el mismo lugar.
+  if((b=t.closest('[data-pago-editar]'))&&F&&F.id){
+    abrirPago(b.dataset.pagoEditar);
+    $('fReg').scrollIntoView({block:'nearest'});
+    if(!matchMedia('(pointer:coarse)').matches&&$('pMonto')){$('pMonto').focus();$('pMonto').select();}
     return;
   }
-  if((b=t.closest('[data-borrar-pago]'))){
-    const pid=b.dataset.borrarPago;
+  if(t.closest('[data-pago-cancelar]')&&F&&F.pagoEd){cerrarPago();return;}
+  if((b=t.closest('[data-pago-quitar]'))&&F&&F.id&&F.pagoEd){
+    if(!F.pagoQuitar){F.pagoQuitar=true;pintarPagos();return;}
+    const pid=F.pagoEd;
     conBotonReg(b,async()=>{
       await pedir(API,{accion:'borrar_pago',id:F.id,pago_id:pid});
       F.pagos=F.pagos.filter(x=>x.id!==pid);
       const c=CONTRATOS.find(x=>x.id===F.id);if(c)c.pagos=F.pagos.slice();
-      pintarPagos();dibujar();
+      pagoLimpiar();pintarPagos();dibujar();toast('Pago quitado.');
+    });
+    return;
+  }
+  if(t.closest('[data-pago-quitar-no]')&&F){F.pagoQuitar=false;pintarPagos();return;}
+  // "Agregar pago" y, corrigiendo uno, "Guardar pago": se guarda en el momento.
+  if((b=t.closest('[data-pago]'))){
+    conBotonReg(b,async()=>{
+      const m=num($('pMonto').value),como=$('pComo').value.split('|'),ed=pagoEd();
+      if(F.pagoEd&&!ed)throw new Error('Ese pago ya no está. Cerrá la ventana y volvé a abrirla.');
+      if(!m)throw new Error('Cargá el monto del pago.');
+      const conCambio=!$('cPagC').hidden,cot=conCambio?num($('pCot').value):0;
+      if(conCambio&&!cot)throw new Error('Poné la cotización del dólar de ese pago.');
+      const cuerpo=Object.assign({accion:ed?'editar_pago':'pago',id:F.id,monto:m,moneda:como[1],medio:como[0],fecha:$('pFecha').value},conCambio?{cotizacion:cot,aplica:$('cPagC').dataset.aplica}:{});
+      if(ed){
+        // nada distinto de lo guardado (ni lo escrito ni la cotización que va a llevar): no hay nada que guardar
+        const mo=ed.moneda==='USD'?'USD':'ARS';
+        if(!pagoEscrito(ed)&&(!conCambio||(Math.abs(cot-(+ed.cotizacion||0))<0.005&&cuerpo.aplica===(ed.aplica||mo)))){cerrarPago();return;}
+        // con qué datos se abrió: si mientras tanto cambió en otra pantalla, el servidor no lo pisa
+        cuerpo.pago_id=ed.id;cuerpo.antes={fecha:String(ed.fecha||''),monto:+ed.monto||0,moneda:mo,medio:String(ed.medio||'')};
+        if(!cuerpo.fecha)throw new Error('Poné la fecha del pago.');
+      }
+      await pedir(API,cuerpo);
+      const a=await pedir(API);CONTRATOS=a.contratos;
+      const c=CONTRATOS.find(x=>x.id===F.id);if(c)F.pagos=(c.pagos||[]).slice();
+      if(ed){pagoLimpiar();pintarPagos();dibujar();toast('Pago guardado.');return;}
+      $('pMonto').value='';$('pCot').value='';delete $('pCot').dataset.auto;pintarPagos();dibujar();
     });
     return;
   }

@@ -143,7 +143,7 @@ Dueño, con la planilla del contador en la mano: "En tab Control necesitamos hac
   - **Si el cobro cambia después de anotado** (fecha, monto, moneda o cómo se pagó), el renglón lo dice, con cómo estaba cuando se anotó, y vuelve a contar como sin anotar: lo que quedó en la planilla ya no es lo que dice el sistema.
   - **Si el cobro se borra** (o su contrato va a la papelera), queda abajo en "anotados que ya no están en el sistema", para sacarlo también de la planilla. "Ya lo saqué" lo quita de la lista. Si el contrato vuelve de la papelera antes de eso, vuelve con su tilde.
 - **Un cobro sin "cómo se pagó"** dice "Falta cómo se pagó", en ámbar. Se completa en su contrato. No es obligatorio para guardar.
-- **Un cobro sin fecha** (puede venir de la planilla vieja) no cae en ningún mes: se avisa abajo, en todos los meses.
+- **Un cobro sin fecha** (puede venir de la planilla vieja) no cae en ningún mes: se avisa abajo, en todos los meses. Para ponerle la fecha se toca el lápiz de ese cobro en su contrato (desde el 14/12/2026; antes había que borrar el pago y cargarlo de nuevo: ver `relacion-contrato.md`, "Un pago registrado se corrige").
 - **Más abajo, dos listas:**
   - **Entraron en el mes:** los contratos con fecha de ese mes, con su total, lo abonado hasta hoy y lo que falta (o "Pagado"). Desde el 9/12/2026 la fecha de un contrato con seña es la de su seña.
   - **Terminaron de pagar en el mes, de otros meses:** de qué mes es cada uno y qué día terminó.

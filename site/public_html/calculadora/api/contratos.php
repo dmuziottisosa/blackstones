@@ -25,6 +25,12 @@
 //                  "en nuevo pago, en el cómo, debemos agregar la opción punto de venta"). Otro valor queda vacío.
 //                  La lista es cerrada y vive en _contratos.php (bs_contrato_medio).
 //   borrar_pago    { id, pago_id }
+//   editar_pago    { id, pago_id, fecha, monto, moneda, medio, cotizacion?, aplica?, antes: { fecha, monto, moneda, medio } }
+//                  Corrige un pago ya cargado (dueño, 14/12/2026: "no me deja editar los pagos agregados post seña").
+//                  Valida como "pago" y conserva el mismo id, así Control lo sigue como el mismo cobro (el tilde
+//                  "Anotado" se cae si cambió, como con cualquier cobro). "antes" es el pago como lo vio la ventana:
+//                  si mientras tanto cambió en otra pantalla, no se pisa (409). Lo que el pedido no trae (la nota)
+//                  queda como estaba, y el dólar que tenía no cambia por corregirlo (ver "editar_pago", más abajo).
 //   borrar         { id }
 //   enlazar        { id, cliente_nro, sub }           (la ficha ya existe en el tablero)
 //   desenlazar     { id }
@@ -850,7 +856,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') bs_error('Solo GET o POST', 405);
 $body = json_decode(@file_get_contents('php://input'), true);
 if (!is_array($body)) bs_error('Body JSON inválido');
 $accion = (string)($body['accion'] ?? '');
-$acciones = ['crear', 'editar', 'sena', 'pago', 'borrar_pago', 'borrar', 'borrar_enlazado', 'restaurar', 'restaurar_enlazado', 'mudar_enlazado', 'nro_de_ficha', 'de_ficha', 'de_fichas', 'enlazar', 'desenlazar', 'prueba', 'borrar_prueba'];
+$acciones = ['crear', 'editar', 'sena', 'pago', 'editar_pago', 'borrar_pago', 'borrar', 'borrar_enlazado', 'restaurar', 'restaurar_enlazado', 'mudar_enlazado', 'nro_de_ficha', 'de_ficha', 'de_fichas', 'enlazar', 'desenlazar', 'prueba', 'borrar_prueba'];
 if (!in_array($accion, $acciones, true)) bs_error('accion inválida');
 
 // Todo lo que puede fallar por datos mal cargados se valida ANTES de tomar el lock.
@@ -870,7 +876,12 @@ if ($accion === 'sena') {
 }
 
 $pago = null;
-if ($accion === 'pago') {
+$pago_id = '';
+if ($accion === 'editar_pago') {
+    $pago_id = (string)($body['pago_id'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{1,40}$/', $pago_id)) bs_error('Falta cuál pago corregir.');
+}
+if ($accion === 'pago' || $accion === 'editar_pago') {
     $monto = bs_contrato_monto($body, 'monto', 'Monto');
     if ($monto <= 0) bs_error('Cargá el monto del pago.');
     $fecha = trim((string)($body['fecha'] ?? ''));
@@ -879,13 +890,15 @@ if ($accion === 'pago') {
     if ($fecha > date('Y-m-d')) bs_error('La fecha del pago es de un día que todavía no llegó. Corregila.');
     $medio = (string)($body['medio'] ?? '');
     $pago = [
-        'id'     => 'p' . bin2hex(random_bytes(4)),
+        'id'     => $accion === 'editar_pago' ? $pago_id : 'p' . bin2hex(random_bytes(4)),
         'fecha'  => $fecha,
         'monto'  => $monto,
         'moneda' => (($body['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS',
         'medio'  => bs_contrato_medio($medio),
         'nota'   => bs_contrato_texto($body, 'nota', 200, 'Nota del pago'),
     ];
+    // Al corregir un pago, la nota no viaja (la ventana no la muestra): queda la que tenía.
+    if ($accion === 'editar_pago' && !array_key_exists('nota', $body)) unset($pago['nota']);
     // EL PAGO TOMA EL DÓLAR DEL CONTRATO (dueño, 10/12/2026: "ya no se pide cotización del dólar para ese pago, sino
     // que ya el dólar que se guardó cuando se puso la seña y su fecha, ese es el dólar de cotización del contrato").
     // Si el pago se convierte (entra en una moneda y se descuenta de la otra, o pasa de lo que falta en la suya) y
@@ -902,6 +915,7 @@ if ($accion === 'pago') {
         if ($bs_dc > 0) { $bs_cot = $bs_dc; $pago['cot_contrato'] = true; }
     }
     $pago = array_merge($pago, bs_contrato_cambio($pago['moneda'], $bs_cot, $bs_ap, 'Pago'));
+    $pago_lleva = $bs_lleva; // al corregir: si no trae cotización, la que tenía se queda mientras siga en su moneda
 }
 
 // Enlazar con una ficha del tablero. "crear" también puede traer el enlace: es el contrato que
@@ -1198,6 +1212,42 @@ try {
             if (!is_array($c['pagos'] ?? null)) $c['pagos'] = [];
             if (count($c['pagos']) >= 200) bs_contratos_salir($fp, 'Demasiados pagos en un mismo contrato.');
             $c['pagos'][] = $pago;
+        } elseif ($accion === 'editar_pago') {
+            // CORREGIR UN PAGO (dueño, 14/12/2026: "no me deja editar los pagos agregados post seña"). Queda en su
+            // lugar y con su id. Si la ventana lo vio distinto de como está guardado, cambió en otra pantalla
+            // mientras tanto: no se pisa. Lo que la ventana no cambia (la nota, lo que traiga de un import) queda.
+            $bs_i = null;
+            foreach ((array)($c['pagos'] ?? []) as $k => $p) { if ((string)($p['id'] ?? '') === $pago_id) { $bs_i = $k; break; } }
+            if ($bs_i === null) bs_contratos_salir($fp, 'Ese pago ya no está: lo borraron desde otra pantalla. Cerrá la ventana y volvé a abrirla.', 409);
+            $bs_v = $c['pagos'][$bs_i];
+            $bs_antes = is_array($body['antes'] ?? null) ? $body['antes'] : null;
+            if ($bs_antes !== null && ((string)($bs_antes['fecha'] ?? '') !== (string)($bs_v['fecha'] ?? '')
+                || abs(floatval($bs_antes['monto'] ?? 0) - floatval($bs_v['monto'] ?? 0)) >= 0.005
+                || (((string)($bs_antes['moneda'] ?? '')) === 'USD' ? 'USD' : 'ARS') !== ((($bs_v['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS')
+                || bs_contrato_medio((string)($bs_antes['medio'] ?? '')) !== bs_contrato_medio((string)($bs_v['medio'] ?? '')))) {
+                bs_contratos_salir($fp, 'Ese pago cambió en otra pantalla mientras lo corregías. Cerrá la ventana y volvé a abrirla para ver cómo quedó.', 409);
+            }
+            // EL DÓLAR DEL PAGO NO CAMBIA POR CORREGIRLO. Mientras siga en su moneda:
+            //   - si no se convierte (el pedido no trae cotización ni otro total), la cotización que tenía anotada y a
+            //     qué total iba quedan como estaban;
+            //   - si se convierte y tenía su propia cotización (cargada antes del 10/12/2026, cuando cada pago llevaba
+            //     la suya), sigue con esa y no pasa al dólar del contrato: cambiaría el saldo sin que nadie lo pida.
+            // Los pagos al dólar del contrato (cot_contrato) lo siguen tomando, y uno que cambia de moneda es como uno
+            // nuevo. Sin dólar del contrato, la cotización es la que se escribió en la ventana, como al cargarlo.
+            $bs_n = $pago;
+            $bs_misma = $bs_n['moneda'] === ((($bs_v['moneda'] ?? '') === 'USD') ? 'USD' : 'ARS');
+            $bs_cv = floatval($bs_v['cotizacion'] ?? 0);
+            if ($bs_misma && $bs_cv > 0 && !$pago_lleva) {
+                unset($bs_n['cotizacion'], $bs_n['aplica']);
+            } else {
+                if ($bs_misma && $bs_cv > 0 && empty($bs_v['cot_contrato']) && !empty($bs_n['cot_contrato'])) {
+                    $bs_n['cotizacion'] = round($bs_cv, 2);
+                    unset($bs_n['cot_contrato']);
+                }
+                unset($bs_v['cotizacion'], $bs_v['aplica'], $bs_v['cot_contrato']);
+            }
+            $c['pagos'][$bs_i] = array_merge($bs_v, $bs_n);
+            $c['pagos'] = array_values($c['pagos']);
         } elseif ($accion === 'borrar_pago') {
             $pid = (string)($body['pago_id'] ?? '');
             $c['pagos'] = array_values(array_filter((array)($c['pagos'] ?? []), function ($p) use ($pid) { return ($p['id'] ?? '') !== $pid; }));

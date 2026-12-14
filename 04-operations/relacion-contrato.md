@@ -567,7 +567,7 @@ Dueño: "El día que se seña, y el cambio del día USD, es el cambio con el cua
 
 - **"Dólar del día" es el oficial venta del día de la seña**, aunque se cargue después. Al escribir "Fecha de la seña" el botón dice el de ese día y, si la fecha cambia, cambia con ella. Lo escrito a mano ("Manual") no se toca.
 - **El sistema sabe el dólar de cada día** (`calculadora/api/_dolar.php`). Sale de dos lados: lo que vio ese mismo día (cada vez que `dolar.php` consigue el dólar lo deja anotado en `bs-data/dolar/dias.json`, un renglón por día) y, para un día que no vio, el historial público del oficial (argentinadatos.com; para el 2/11/2026 da 1.515 / 1.565, lo mismo que DolarHoy). Lo visto manda sobre el historial. La ventana lo pide con `dolar-dia.php?fecha=`.
-- **Si de un día no hay dato, no se inventa:** "Dólar del día" queda apagado, la ventana lo dice y la cotización se escribe a mano. No se usa el de otro día.
+- **Si de un día no hay dato, no se inventa:** "Dólar del día" queda apagado, la ventana lo dice y la cotización se escribe a mano. No se usa el de otro día. (Desde el 14/12/2026, si el servidor no consigue ese día, lo pide el navegador: ver "'Dólar del día' cuando el servidor no consigue ese día".)
 - **Una cotización guardada dice lo que es.** "Dólar del día", si es la de su día (el servidor lo deja anotado en `sena.cot_dia`, y solo cuando puede dar fe: la seña es de hoy, o el número es el oficial que tiene anotado de ese día). "Manual", si se escribió a mano o si el número no es el de su día; el botón de al lado ofrece el del día, y con un toque queda corregida.
 - **El dólar del contrato** (`bs_contrato_dolar()` en `_contratos.php`): la cotización de la seña; si no tiene (una seña en pesos no la necesita; desde el 14/12/2026 se le puede poner, ver "La seña en pesos también lleva su dólar"), el dólar que el servidor anotó el día de la seña; si tampoco, el oficial anotado de ese día. Sin seña, o con la seña de un día sin dato, el contrato no tiene dólar.
 - **Un pago ya no pide cotización.** Si se convierte (entra en una moneda y se descuenta de la otra, o pasa de lo que falta en la suya), va al dólar del contrato. En "Nuevo pago" no hay campo: dice "Dólar del contrato · el de la seña: 1.565 · USD 100 = $ 156.500". El servidor guarda el pago con ese dólar mande lo que mande la página. El campo aparece solo cuando el contrato no tiene dólar; sin seña propone el del día del pago.
@@ -625,7 +625,7 @@ Dueño, sobre "Plata", adentro de la ventana del contrato: "Pensaba reorganizar 
 **Cómo quedó "Plata", de arriba abajo:**
 
 1. **Los dos totales** (dólares y pesos).
-2. **"Cobros":** lo que ya está registrado, un renglón por cobro. Primero la seña ("Seña · mar 01/12 · Transferencia · $ 490.000") con "Editar"; después cada pago, con su ×. Sin cobros dice "Todavía no hay cobros registrados." **Desde el 11/12/2026 los cobros van en una caja, la seña se edita con un lápiz y cada pago se borra con una cruz** (ver "Plata: la caja de cobros, con el diseño del dueño", al final). Donde acá abajo dice "Editar", es ese lápiz.
+2. **"Cobros":** lo que ya está registrado, un renglón por cobro. Primero la seña ("Seña · mar 01/12 · Transferencia · $ 490.000") con "Editar"; después cada pago, con su ×. Sin cobros dice "Todavía no hay cobros registrados." **Desde el 11/12/2026 los cobros van en una caja, la seña se edita con un lápiz y cada pago se borra con una cruz** (ver "Plata: la caja de cobros, con el diseño del dueño", al final). Donde acá abajo dice "Editar", es ese lápiz. **Desde el 14/12/2026 cada pago también lleva un lápiz, en el lugar de la cruz, y se borra desde adentro** (ver "Un pago registrado se corrige", al final).
 3. **Un recuadro para registrar lo que sigue,** un formulario por vez: "Seña" mientras el contrato no tiene ningún cobro y, con la seña registrada, "Nuevo pago". No hay "otra seña".
 
 - **"Registrar seña" la guarda en el momento,** como "Agregar pago". La ventana sigue abierta y el recuadro pasa a "Nuevo pago". Es la misma acción del servidor por la que llega la seña que se tilda en el tablero (`contratos.php`, `sena`): el servidor no cambió.
@@ -793,7 +793,7 @@ El dueño, al ver publicada la barra en el título de "Cobros": "La estética no
 - **Arriba, el resumen, en dos columnas espejadas.** A la izquierda, "Cobrado": el porcentaje en grande y, debajo, la plata. A la derecha, "Falta": lo que falta en grande y, debajo, lo mismo en la otra moneda, al dólar del contrato ("= USD 1.576,92"). Una escribe desde la izquierda y la otra termina en el borde derecho, donde terminan los botones de la lista.
 - **La barra va debajo del resumen, de borde a borde:** es la raya que lo separa de la lista. Mide 4 px, lo que la barra de cada renglón de la planilla. Sigue siendo una sola barra para todo el contrato.
 - **Un renglón por cobro, con cinco columnas que miden lo mismo en todos:** qué es ("Seña", "Pago"), el día, el detalle (cómo se pagó, la cotización, la nota), el monto y el botón.
-- **La seña lleva un lápiz y cada pago una cruz.** Son dos botones iguales, de 30 px (32 en la tablet y en el celular). El lápiz abre el recuadro con la seña registrada (lo que antes hacía "Editar"); la cruz borra el pago.
+- **La seña lleva un lápiz y cada pago una cruz.** Son dos botones iguales, de 30 px (32 en la tablet y en el celular). El lápiz abre el recuadro con la seña registrada (lo que antes hacía "Editar"); la cruz borra el pago. *Desde el 14/12/2026 el pago lleva también un lápiz, en el lugar de la cruz, y se borra desde adentro: ver "Un pago registrado se corrige".*
 - **"Falta cómo se pagó"** va en una pastilla ámbar, al principio del detalle de la seña.
 - **Con todo pagado,** la derecha dice "Saldo" y "Pagado", en verde, y debajo "Sin nada pendiente" (o "$ 8.575 a favor"). La barra, entera.
 
@@ -888,7 +888,7 @@ El dueño pidió "un check de la lógica de la ficha, integral y completo". De l
 
 - el resto de unos pesos que deja cobrar en dólares lo que falta;
 - la seña en dólares que llega a la ficha sin su cotización;
-- la cruz del pago, que borra sin preguntar.
+- la cruz del pago, que borra sin preguntar (resuelto el 14/12/2026: el pago se borra desde su lápiz, con "Quitar el pago", que pide confirmar; ver "Un pago registrado se corrige").
 
 **1. Guardar una ventana abierta desde antes ya no borra lo que cambió en otra pantalla.** Antes, "Guardar" escribía todo lo que tenía la ventana. Si mientras estaba abierta había llegado una seña del tablero, el contrato quedaba sin seña. Lo mismo pasaba con el renglón "Tablero: ..." de la nota y con el N° cambiado en "Editar obra", y no volvían solos.
 
@@ -955,3 +955,61 @@ Dueño: "En la página Relación-Contrato, si la seña fue en pesos debo poder p
 **Dónde vive:** en `relacion-contrato.php`: `pintarPagos()` (el recuadro, en el punto 2, y la cuenta, en el punto 3), `registrarSena()` y `datosForm()`. El servidor no cambió.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-14-la-sena-en-pesos-lleva-su-dolar.md`.
+
+## "Dólar del día" cuando el servidor no consigue ese día (14/12/2026)
+
+Dueño, sobre una seña en pesos: "no me deja poner cambio del día. Pero hay otros que sí me deja. Hay que chequear eso."
+
+**Qué pasaba.** "Dólar del día" se apaga cuando el sistema no tiene el oficial del día de la seña (ver "El dólar del contrato es el de la seña"). El servidor lo tiene si lo vio ese día (`bs-data/dolar/dias.json`, que se llena desde el 10/12/2026) o si lo consigue del historial público del oficial (argentinadatos.com). Una seña de antes del 10/12, o de un día en que nadie abrió el sistema, depende del historial. Si el hosting no le llega (no sale, lo frenan o tarda más de 8 segundos), el botón queda apagado. En una seña en pesos, donde la cotización es optativa, la ventana no decía por qué. En el banco de pruebas se reprodujo tal cual. En producción no se puede ver, así que la causa es la más probable, no una certeza: el 10/12 quedó anotado como pregunta abierta qué hace Hostinger si no puede salir a ese historial.
+
+**Cómo quedó:**
+
+- **Si el servidor no tiene ese día, lo pide el navegador** al mismo historial público. Es un pedido con la fecha sola: sin datos del cliente, sin cookies y sin decir de qué página viene. Se acepta solo si es el oficial de esa fecha y un número razonable, con los mismos controles que el servidor (`dolarDe(fecha, true)` en `relacion-contrato.php`).
+- **Lo visto manda:** el navegador pregunta solo si el servidor no lo tiene.
+- **Solo para dos cosas:** el "Dólar del día" de la seña y la cotización que se propone para un pago sin seña. Las dos quedan guardadas con su número, que es lo que pasa a valer.
+- **El dólar del contrato sigue siendo el que sabe el servidor** (`dc`). Así la ventana y el servidor no dicen dos cosas distintas.
+- **Si tampoco el navegador lo consigue, no se inventa:** el botón queda apagado y debajo dice por qué: "· del dom 29/11 no hay dato del oficial: escribilo a mano". Mientras se busca dice "· buscando el oficial del vie 27/11…". Hasta ese día, en una seña en pesos el botón se apagaba sin decir nada.
+- **El servidor no cambió:** no anota lo que trae el navegador. Una seña guardada así queda con su número y "Dólar del día" (`cot_auto`), sin `cot_dia`, porque el servidor no puede dar fe del día. Al volver a abrirla se reconoce igual, comparándola con el oficial de ese día.
+
+**Para comprobarlo en producción,** después de subirlo: abrir la seña que no dejaba. Si "Dólar del día" ahora se prende, era el hosting que no llegaba al historial. Si dice "no hay dato del oficial", no lo consiguió nadie, y va a mano.
+
+**Dónde vive:** `dolarDe()`, `dolarPedido()` y `sinDolar()` en `relacion-contrato.php`.
+
+Decision log: `01-strategy/decision-log/2026-12-14-el-dolar-del-dia-sin-dato-y-el-pago-que-se-corrige.md`.
+
+## Un pago registrado se corrige (14/12/2026)
+
+Dueño: "no me deja editar los pagos agregados post seña". Hasta ese día un pago ya registrado no se corregía: se borraba con la cruz de su renglón (sin preguntar) y se cargaba de nuevo.
+
+**Cómo quedó:**
+
+- **Cada pago lleva el lápiz, como la seña, en el lugar donde iba la cruz.** Mide lo mismo (30 px; 32 en la tablet y en el celular, que se tocan en 44) y se llama "Editar este pago".
+- **El lápiz abre el mismo recuadro de "Nuevo pago" con los datos del pago:** el título dice "Editar el pago" y se cambian el monto, el cómo y la fecha. El renglón que se está corrigiendo no lleva el lápiz, como la seña mientras se corrige.
+- **Abajo, como en la seña:**
+  - "Guardar pago" lo guarda en el momento;
+  - "Cancelar" lo deja como estaba y el recuadro vuelve a "Nuevo pago";
+  - "Quitar el pago" pide confirmar en el mismo lugar ("Sí, quitar el pago" / "No, dejarlo").
+- **Borrar un pago ahora pide confirmar.** Era uno de los tres hallazgos del check del 12/12 que esperaban al dueño ("la cruz del pago, que borra sin preguntar").
+- **El pago queda en su lugar y con su id.** Control lo sigue como el mismo cobro: si estaba "Anotado" y cambió, el tilde se cae y dice cómo era, como con cualquier cobro.
+- **Lo que el recuadro no muestra no se toca:** la nota de un pago (la traen los importados) y un "cómo" que no está entre los cuatro (por ejemplo, un pago sin anotar, que aparece como "Sin anotar").
+- **Guardar sin cambiar nada no escribe nada.**
+- **Un pago sin fecha (de la planilla vieja) se abre sin fecha:** no se le propone la de hoy. Se le pone desde ahí; un cambio sin fecha no se guarda ("Poné la fecha del pago."). Control, en "cobros sin fecha", ahora dice "Para ponerle la fecha, en su contrato se toca el lápiz de ese cobro." (antes: "se borra ese pago y se carga de nuevo").
+- **"Guardar" del contrato avisa** si quedó un pago a medio corregir: 'Estás cambiando un pago: tocá "Guardar pago", o "Cancelar" para dejarlo como estaba.'
+- **Si el pago cambió en otra pantalla mientras se corregía, no se pisa.** La ventana manda con qué datos lo abrió (`antes`). Si ya no son esos, el servidor contesta que cambió y pide volver a abrir. Si lo borraron, dice que ya no está.
+
+**El dólar del pago no cambia por corregirlo.** La cuenta es la del pago: se hace con lo que faltaba antes de él (la seña y los pagos cargados antes), no con lo que falta hoy. Mientras siga en su moneda:
+
+- **va al mismo total que iba;**
+- **si tenía su propia cotización** (los cargados antes del 10/12/2026, cuando cada pago llevaba la suya), **sigue con esa.** Se dice al pie ("Dólar de este pago: $ 1.400, el que se anotó al cargarlo") y no se escribe. Pasarlo al dólar del contrato cambiaría el saldo sin que nadie lo pidiera. Si el contrato no tiene dólar, aparece el campo con su cotización, y se puede cambiar;
+- **si no se convierte y tenía un dólar anotado, queda.**
+
+**Los que van al dólar del contrato** (`cot_contrato`) lo siguen tomando. **Uno que cambia de moneda** es como uno nuevo.
+
+**El pago que dice "sin cotización"** (pasa de lo que faltaba en su moneda y no tiene cotización) **se arregla con el lápiz:** se abre y se guarda, y toma el dólar del contrato. La pista de abajo ya no dice "borralo y cargalo de nuevo", sino "tocá su lápiz y guardalo".
+
+**Dónde vive:**
+
+- **El servidor:** `contratos.php`, acción `editar_pago`. Tiene las mismas validaciones que `pago` y el permiso `contratos_editar` (Administrador y Operador). El registro dice "Corrigió un pago" (`registro.php`), sin montos.
+- **La ventana:** `abrirPago()`, `pagoLimpiar()`, `cerrarPago()`, `pagoEscrito()` y el punto 4 de `pintarPagos()`, en `relacion-contrato.php`.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-14-el-dolar-del-dia-sin-dato-y-el-pago-que-se-corrige.md`.

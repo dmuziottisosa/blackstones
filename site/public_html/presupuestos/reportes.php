@@ -757,7 +757,7 @@ function inPintar(j){
   // lo que no cierra: anotados que ya no están en el sistema, y cobros sin fecha (no caen en ningún mes)
   if(j.no_estan.length)b+='<div class="in-av" id="inNoEstan"><b>'+(j.no_estan.length===1?'Hay 1 cobro anotado que ya no está en el sistema.':'Hay '+j.no_estan.length+' cobros anotados que ya no están en el sistema.')+'</b> Se borró, o su contrato está en la papelera. Si está en la planilla, hay que sacarlo de ahí también.<ul>'
     +j.no_estan.map(x=>'<li><span>'+escI(inCorta(x.fecha))+' · '+escI(x.cliente||'Sin nombre')+(x.nro?' · N° '+escI(x.nro):'')+' · '+escI(inPlata(x.monto,x.moneda))+'</span><button class="btn" type="button" data-olvidar="'+escI(x.key)+'">Ya lo saqué</button></li>').join('')+'</ul></div>';
-  if(j.sin_fecha.length)b+='<div class="in-av" id="inSinFecha"><b>'+(j.sin_fecha.length===1?'Hay 1 cobro sin fecha:':'Hay '+j.sin_fecha.length+' cobros sin fecha:')+'</b> no figura en ningún mes. Para ponerle la fecha, en su contrato se borra ese pago y se carga de nuevo.<ul>'
+  if(j.sin_fecha.length)b+='<div class="in-av" id="inSinFecha"><b>'+(j.sin_fecha.length===1?'Hay 1 cobro sin fecha:':'Hay '+j.sin_fecha.length+' cobros sin fecha:')+'</b> no figura en ningún mes. Para ponerle la fecha, en su contrato se toca el lápiz de ese cobro.<ul>'
     +j.sin_fecha.map(x=>'<li><a href="'+escI(inCto(x.contrato))+'">'+escI(x.cliente||'Sin nombre')+'</a><span>'+(x.nro?'N° '+escI(x.nro)+' · ':'')+escI(inPlata(x.monto,x.moneda))+'</span></li>').join('')+'</ul></div>';
   $('inAbajo').innerHTML=b;
 }
