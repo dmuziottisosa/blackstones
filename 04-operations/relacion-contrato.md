@@ -569,7 +569,7 @@ Dueño: "El día que se seña, y el cambio del día USD, es el cambio con el cua
 - **El sistema sabe el dólar de cada día** (`calculadora/api/_dolar.php`). Sale de dos lados: lo que vio ese mismo día (cada vez que `dolar.php` consigue el dólar lo deja anotado en `bs-data/dolar/dias.json`, un renglón por día) y, para un día que no vio, el historial público del oficial (argentinadatos.com; para el 2/11/2026 da 1.515 / 1.565, lo mismo que DolarHoy). Lo visto manda sobre el historial. La ventana lo pide con `dolar-dia.php?fecha=`.
 - **Si de un día no hay dato, no se inventa:** "Dólar del día" queda apagado, la ventana lo dice y la cotización se escribe a mano. No se usa el de otro día.
 - **Una cotización guardada dice lo que es.** "Dólar del día", si es la de su día (el servidor lo deja anotado en `sena.cot_dia`, y solo cuando puede dar fe: la seña es de hoy, o el número es el oficial que tiene anotado de ese día). "Manual", si se escribió a mano o si el número no es el de su día; el botón de al lado ofrece el del día, y con un toque queda corregida.
-- **El dólar del contrato** (`bs_contrato_dolar()` en `_contratos.php`): la cotización de la seña; si no tiene (una seña en pesos no la necesita), el dólar que el servidor anotó el día de la seña; si tampoco, el oficial anotado de ese día. Sin seña, o con la seña de un día sin dato, el contrato no tiene dólar.
+- **El dólar del contrato** (`bs_contrato_dolar()` en `_contratos.php`): la cotización de la seña; si no tiene (una seña en pesos no la necesita; desde el 14/12/2026 se le puede poner, ver "La seña en pesos también lleva su dólar"), el dólar que el servidor anotó el día de la seña; si tampoco, el oficial anotado de ese día. Sin seña, o con la seña de un día sin dato, el contrato no tiene dólar.
 - **Un pago ya no pide cotización.** Si se convierte (entra en una moneda y se descuenta de la otra, o pasa de lo que falta en la suya), va al dólar del contrato. En "Nuevo pago" no hay campo: dice "Dólar del contrato · el de la seña: 1.565 · USD 100 = $ 156.500". El servidor guarda el pago con ese dólar mande lo que mande la página. El campo aparece solo cuando el contrato no tiene dólar; sin seña propone el del día del pago.
 - **Si a la seña se le corrige la cotización, los pagos cargados al dólar del contrato la siguen** (llevan la marca `cot_contrato`). Los pagos cargados antes de este cambio, con su propia cotización, no llevan la marca y no cambian.
 - **Ningún contrato ya cargado cambia sus números solo.** La seña que quedó con el dólar de otro día se corrige abriéndola: un toque en "Dólar del día" y Guardar.
@@ -914,7 +914,7 @@ La ventana no mira la fecha por su cuenta: el aviso es el del servidor, en el mi
 
 Ahora, en un contrato que ya existe, la cotización escrita a mano de la seña (la que la ventana muestra como "Manual") viaja siempre con "Guardar". La cuenta no cambia: si nada pasa del total de su moneda, la cotización no se usa.
 
-La que la ventana tomó sola ("Dólar del día") no cambió: se sigue yendo cuando la cuenta deja de necesitarla, como desde el 8/12/2026. Es el oficial de su día, que el sistema tiene anotado, así que el dólar del contrato sigue siendo el mismo.
+La que la ventana tomó sola ("Dólar del día") no cambió: se sigue yendo cuando la cuenta deja de necesitarla, como desde el 8/12/2026. Es el oficial de su día, que el sistema tiene anotado, así que el dólar del contrato sigue siendo el mismo. **Desde el 14/12/2026 se queda también la de "Dólar del día" una vez guardada:** una seña en pesos lleva su dólar aunque la cuenta no lo necesite. Ver "La seña en pesos también lleva su dólar".
 
 **7. Un contrato borrado va siempre a la papelera.** El servidor aceptaba "definitivo", que borraba de verdad sin pasar por la papelera. Ninguna pantalla lo mandaba, pero quien edita contratos podía pedirlo. Ya no existe. Solo los renglones de prueba se borran de verdad, como antes.
 
@@ -930,3 +930,28 @@ La que la ventana tomó sola ("Dólar del día") no cambió: se sigue yendo cuan
   - la cotización, en `datosForm()`.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-12-cuatro-arreglos-del-check-de-la-ficha.md`.
+
+## La seña en pesos también lleva su dólar (14/12/2026)
+
+Dueño: "En la página Relación-Contrato, si la seña fue en pesos debo poder poner también el dólar del día o manual. Pues el día de la seña es el día del cambio dólar del contrato."
+
+**Qué había.** Con la seña en dólares, el recuadro de la seña mostraba siempre "Dólar del día" y "Manual" (desde el 8/12/2026). Con la seña en pesos, solo cuando la cuenta necesitaba la cotización: el contrato está en dólares, o la seña pasa del total en pesos y el contrato tiene también dólares. El servidor ya la aceptaba y ya era lo primero que miraba para el dólar del contrato (`bs_contrato_dolar()`). Lo que faltaba era la pantalla: no la mostraba y, al guardar el contrato, la dejaba afuera.
+
+**Cómo quedó:**
+
+- **Con la seña en pesos, el recuadro muestra los dos botones y el campo**, como con la seña en dólares: "Dólar del día · 1.538" (el oficial venta del día de la seña) y "Manual".
+- **Viene elegido "Dólar del día"** en los mismos casos que en dólares: al cargar o cambiar la seña en esa ventana, cuando la seña es de hoy y cuando la cuenta la necesita. A una seña de otro día que no tiene cotización ni la necesita no se le pone nada sola: el campo queda vacío y sin elegir.
+- **Debajo dice para qué es.** Sin número: "· opcional: es el dólar del contrato". Con número, la seña pasada a dólares, para ver de un vistazo si está bien escrito: "· $ 300.000 = USD 195,06. Es el dólar del contrato".
+- **Para no anotarla:** "Manual" y borrar el número. La seña se registra sin cotización.
+- **Es el dólar del contrato.** Con ella van los pagos que se convierten (los que llevan `cot_contrato` la siguen si se corrige); "Nuevo pago" la dice ("Dólar del contrato · el de la seña") y el resumen de los cobros la usa para el total pesificado y para lo que falta en la otra moneda.
+- **No cambia ninguna cuenta.** Si la seña no cruza de moneda ni pasa del total en pesos, la cotización no convierte nada (`repartir()` y `bs_contrato_falta()`).
+- **"Guardar" ya no la deja afuera.** Se quedan las dos: la de "Dólar del día" y la escrita a mano. Hasta ese día, en pesos, la escrita a mano se quedaba (12/12/2026) y la de "Dólar del día" se iba cuando la cuenta no la necesitaba. Lo único que se sigue yendo es la que la ventana tomó sola porque la cuenta la necesitaba y todavía no se guardó, si en la misma ventana deja de hacer falta.
+- **El renglón de la seña lo dice:** "· dólar a $ 1.538", como ya lo decía el renglón de la planilla.
+- **Ningún contrato ya cargado cambia solo.** Una seña en pesos sin cotización sigue sin cotización aunque se abra el contrato y se guarde, o se abra el lápiz y se cancele. Su dólar del contrato es el de siempre: el que el servidor anotó el día de la seña, o el oficial de ese día. Para ponérselo: el lápiz de la seña, "Dólar del día" o "Manual", y "Guardar seña".
+- **El tablero no cambió:** la seña en pesos que se tilda allá no pide dólar. Si el contrato ya tiene su cotización y llega del tablero otro monto en pesos, la cotización se queda (ya era así).
+- **Un caso raro, sin resolver:** si en el tablero se destilda la seña y se vuelve a tildar otro día, el contrato toma el día nuevo y se queda con el dólar que tenía anotado. La ventana lo muestra como "Manual", con el del día nuevo al lado ("Dólar del día · 1.566"), y se cambia con un toque. Ya pasaba con las señas en pesos que tenían cotización; ahora van a ser más. No se tocó el servidor porque no se sabe qué fue: si fue una seña nueva, va el dólar del día nuevo, y si fue una corrección, el anotado. Está en el decision log, en "Known unknowns".
+- **Control y el cierre impreso no cambiaron su código.** Un cobro con cotización ya decía "dólar a 1.538" en los ingresos del mes (y en la columna NOTA del Exportar) y "(cotiz. 1538)" en la hoja del cierre; ahora lo dicen también las señas en pesos que la tengan. El tilde "Anotado" no se cae: la cotización no es parte de lo que se compara.
+
+**Dónde vive:** en `relacion-contrato.php`: `pintarPagos()` (el recuadro, en el punto 2, y la cuenta, en el punto 3), `registrarSena()` y `datosForm()`. El servidor no cambió.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-14-la-sena-en-pesos-lleva-su-dolar.md`.

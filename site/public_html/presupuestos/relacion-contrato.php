@@ -2348,10 +2348,11 @@ function cerrarSena(){F.reg=regInicial();F.senaTocada=false;F.senaEdTocada=false
 // "Registrar seña" y "Guardar seña": la seña del recuadro pasa a ser la del contrato, en el momento.
 async function registrarSena(){
   const g=id=>$(id).value.trim(),tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))};
-  const como=senaComo(),monto=num(g('fSen')),fecha=g('fSenF'),campo=$('fSenC'),pesos=como.moneda!=='USD';
+  const como=senaComo(),monto=num(g('fSen')),fecha=g('fSenF'),campo=$('fSenC');
   if(!(monto>0))throw new Error('Cargá el monto de la seña.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha))throw new Error('Poné la fecha de la seña.');
-  const pide=senaPide({monto:monto,moneda:como.moneda},tot),cot=pide.cambio||!pesos?num(campo.value):0;
+  // la cotización viaja en las dos monedas: en pesos también es el dólar del contrato (14/12/2026)
+  const pide=senaPide({monto:monto,moneda:como.moneda},tot),cot=num(campo.value);
   if(pide.cambio&&!cot)throw new Error(senaFaltaCot(pide,como.moneda));
   const c=CONTRATOS.find(x=>x.id===F.id);
   if(!c)throw new Error('Ese contrato ya no está. Actualizá la página.');
@@ -2465,17 +2466,20 @@ function datosForm(){
   // no viaja. En un contrato nuevo, que todavía no tiene dónde registrarla, viaja la escrita.
   // A qué total va y si lleva cotización: la lleva si se cobró en una moneda y el contrato está en la otra, o si pasa
   // del total de su moneda y el contrato tiene también total en la otra (lo que sobra se descuenta de esa). Y una
-  // seña en dólares la puede llevar siempre (dueño, 8/12/2026: "si la seña es en dólares debería poder añadir la
-  // cotización del dólar"): queda anotada con la seña.
+  // seña la puede llevar siempre: en dólares desde el 8/12/2026 ("si la seña es en dólares debería poder añadir la
+  // cotización del dólar") y en pesos desde el 14/12/2026 ("pues el día de la seña es el día del cambio dólar del
+  // contrato"): queda anotada con la seña y es el dólar del contrato.
   const tot={USD:num(g('fTotU')),ARS:num(g('fTotA'))},sn=senaVale(),pide=senaPide(sn||{monto:0,moneda:'ARS'},tot);
   const o={nro:g('fNro'),fecha:g('fFecha'),cliente:g('fCliente'),telefono:telLindo(g('fTel')),direccion:g('fDir'),vendedor:g('fVend'),procedencia:g('fProc'),
     contrato:F.contrato||'',material:g('fMat'),medidas:g('fMed'),total_usd:tot.USD,total_ars:tot.ARS,
     sena_monto:sn?sn.monto:0,sena_moneda:sn?sn.moneda:'ARS',sena_fecha:sn?sn.fecha:'',sena_medio:sn?sn.medio:'',
-    // En un contrato que ya existe, la cotización escrita a mano que la seña tiene guardada viaja siempre, también
-    // cuando la cuenta ya no la necesita (12/12/2026: una seña en pesos la perdía al subir el total en pesos, y con ella
-    // el contrato se quedaba sin su dólar). La cuenta no cambia: sin nada que pase de su moneda, no se usa. La que se
-    // tomó sola ("Dólar del día", modo 'dia') se sigue yendo cuando deja de hacer falta, como desde el 8/12/2026.
-    sena_aplica:pide.aplica,sena_cotizacion:sn&&(pide.cambio||sn.moneda==='USD'||(!!F.id&&sn.cotizacion>0&&sn.modo!=='dia'))?(sn.cotizacion||''):'',
+    // La cotización que tiene la seña viaja siempre, también cuando la cuenta no la necesita: en pesos también es el
+    // dólar del contrato (dueño, 14/12/2026: "si la seña fue en pesos debo poder poner también el dólar del día o
+    // manual"). Hasta ese día, en pesos viajaba solo la escrita a mano (desde el 12/12/2026), y la de "Dólar del día"
+    // se iba cuando dejaba de hacer falta. La cuenta no cambia: sin nada que pase de su moneda, no se usa. La que esta
+    // ventana tomó sola porque la cuenta la necesitaba, y todavía no se guardó (auto), se va si deja de hacer falta
+    // (pintarPagos, punto 1).
+    sena_aplica:pide.aplica,sena_cotizacion:sn&&(pide.cambio||sn.cotizacion>0)?(sn.cotizacion||''):'',
     sena_cot_modo:sn&&sn.modo==='dia'?'dia':'manual', // de dónde salió la cotización: se guarda con ella
     factura:F.factura,muebles:F.muebles,retira:F.retira,bacha:F.bacha,
     bacha_modelo:conModelo(F.bacha)?g('fModelo').replace(/\s+/g,' '):'',medicion:g('fMedicion'),nota:g('fNota')};
@@ -2681,15 +2685,18 @@ function pintarPagos(){
   // una moneda y el contrato está en la otra (cruza), o si pasa del total de su moneda y el contrato tiene también
   // total en la otra (pasa): lo que sobra se descuenta de esa.
   // Con la seña en dólares la cotización se puede anotar siempre (dueño, 8/12/2026: "si la seña es en dólares
-  // debería poder añadir la cotización del dólar"). Y tiene dos caminos ("debo tener 2: tomar día automático,
-  // cotización dólar manual"): "Dólar del día" pone el oficial venta del día de la seña; "Manual" es el que escribe
-  // la persona. El modo va en el campo (data-modo: dia o manual) y se guarda con el número.
+  // debería poder añadir la cotización del dólar"), y con la seña en pesos también (dueño, 14/12/2026: "si la seña
+  // fue en pesos debo poder poner también el dólar del día o manual, pues el día de la seña es el día del cambio
+  // dólar del contrato"): la cotización de la seña es el dólar del contrato (bs_contrato_dolar), con el que van los
+  // pagos que se convierten. Tiene dos caminos ("debo tener 2: tomar día automático, cotización dólar manual"):
+  // "Dólar del día" pone el oficial venta del día de la seña; "Manual" es el que escribe la persona. El modo va en el
+  // campo (data-modo: dia o manual) y se guarda con el número.
   //   - Escribir en el campo pasa a Manual. Manual y vacío es "sin cotización" (si la cuenta la necesita, no guarda).
   let B=null;
   const campoC=$('fSenC');
   if(reg==='sena'){
     const sm=senaComo().moneda,montoB=num(g('fSen')),pideB=senaPide({monto:montoB,moneda:sm},tot),conCambio=pideB.cambio,pasaS=pideB.pasa,cruza=pideB.cruza;
-    const opcS=montoB>0&&sm==='USD'&&!conCambio,seVe=conCambio||opcS;
+    const opcS=montoB>0&&!conCambio,seVe=conCambio||opcS;
     $('cSenC').hidden=!seVe;
     if(!seVe&&campoC.dataset.modo==='dia'){campoC.value='';campoC.dataset.modo='';delete campoC.dataset.fija;} // el que se tomó solo se va con el campo
     // EL DÓLAR DEL DÍA ES EL DEL DÍA DE LA SEÑA (dueño, 10/12/2026), no el del día en que se carga: el oficial venta de
@@ -2718,7 +2725,8 @@ function pintarPagos(){
     B=montoB>0?{monto:montoB,moneda:sm,aplica:pideB.aplica,cotizacion:seVe?num(campoC.value):0}:null;
     const dS=B?repartir(tot,[B].concat(F.pagos)).det[0]:null;
     $('fSenCI').textContent=!B?'':opcS
-      ?(B.cotizacion>0?'· '+junto(B.monto,'USD')+' =\u00a0'+junto(aOtra(B.monto,'USD',B.cotizacion),'ARS')+'. Queda anotada con la seña':'· opcional: a cuánto se tomó el dólar')
+      ?(B.cotizacion>0?'· '+junto(B.monto,sm)+' =\u00a0'+junto(aOtra(B.monto,sm,B.cotizacion),otraDe(sm))+(sm==='USD'?'. Queda anotada con la seña':'. Es el dólar del contrato')
+        :(sm==='USD'?'· opcional: a cuánto se tomó el dólar':'· opcional: es el dólar del contrato'))
       :pasaS
       ?(dS.pasa>0.004?'· '+junto(dS.pasa,sm)+' pasan del total en '+enLetras(sm)+' y se descuentan de los '+enLetras(otraDe(sm))+': '+junto(dS.en,otraDe(sm)):'· la seña pasa del total en '+enLetras(sm)+'; lo que sobra se descuenta de los '+enLetras(otraDe(sm)))
       :(cruza&&B.cotizacion?'· '+junto(B.monto,sm)+' =\u00a0'+junto(aOtra(B.monto,sm,B.cotizacion),B.aplica):'· '+(sm==='USD'?'se cobró en dólares y el contrato está en pesos':'se cobró en pesos y el contrato está en dólares'));
@@ -2736,10 +2744,12 @@ function pintarPagos(){
 
   // 3. LA CUENTA. Con la seña registrada; en un contrato nuevo, con la que está escrita. La que se está escribiendo en
   // un contrato que ya existe no cuenta hasta que se registra, igual que el pago que todavía no se agregó.
-  const sena=nuevo?B:(S?{monto:S.monto,moneda:S.moneda,aplica:pideS.aplica,cotizacion:pideS.cambio||S.moneda==='USD'?S.cotizacion:0}:null);
+  // La cotización de la seña va siempre, en las dos monedas: también en pesos es el dólar del contrato (14/12/2026).
+  // La cuenta la usa solo si la seña se cobró en la otra moneda o pasa del total de la suya (repartir).
+  const sena=nuevo?B:(S?{monto:S.monto,moneda:S.moneda,aplica:pideS.aplica,cotizacion:S.cotizacion}:null);
   const fechaS=nuevo?fechaSena():(S?(S.fecha||g('fFecha')||HOY):'');
   // dc: EL DÓLAR DEL CONTRATO, que es el de la seña (dueño, 10/12/2026). Es la cotización que la seña tiene anotada;
-  // si no tiene (una seña en pesos no la necesita), el que el servidor tiene para el contrato mientras la seña siga
+  // si no tiene (una seña en pesos puede no tenerla), el que el servidor tiene para el contrato mientras la seña siga
   // siendo del mismo día, o el oficial venta de ese día. 0: el contrato no tiene (sin seña, o de su día no hay dato);
   // null: se está pidiendo. Lo usan "Nuevo pago" (punto 4) y el título de "Cobros" (punto 5). En un contrato nuevo
   // ninguno de los dos está: no se pide.
