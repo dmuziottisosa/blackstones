@@ -331,19 +331,19 @@ El bloque de más de 25 archivos se probó ese mismo día con 39 (38 fotos y la 
 
 ## ⚡ Receta 10 — Las reglas de acceso de la calculadora (`calculadora/.htaccess`), con vuelta atrás
 
-**Qué cierran.** `site/public_html/calculadora/.htaccess` hace que el servidor responda 403 a quien pida directo `calc.html` (la calculadora entera, con la lista de precios), `.auth_attempts.json` (los ingresos fallidos: IP y usuario), `auth_check.php`, `auth_config.php` y cualquier archivo que empiece con punto. Nada del sistema los pide por la web: `index.php` y `colors-db.php` leen `calc.html` del disco.
+**Qué cierran.** `site/public_html/calculadora/.htaccess` hace que el servidor responda 403 a quien pida directo `.auth_attempts.json` (los ingresos fallidos: IP y usuario), `auth_check.php`, `auth_config.php` y cualquier archivo que empiece con punto. **A quien pida directo `calc.html` (la calculadora entera, con la lista de precios) lo manda a `/calculadora/`, que pide el usuario como el resto del sistema** y, con usuario, abre la calculadora (dueño, 15/12/2026: "que pida el mismo login que si hace presupuestos, relacion-contrato y todos los demas"; hasta ese día, `calc.html` también daba 403). Nada del sistema los pide por la web: `index.php` y `colors-db.php` leen `calc.html` del disco.
 
 **Qué pasó (28/11/2026).** Las reglas estaban en el repo desde junio, pero en el servidor no aplicaban: `/calculadora/calc.html` y `/calculadora/.auth_attempts.json` respondían 200 sin usuario. Se encontró al comparar la calculadora publicada con el repo. Ese día se entregó el bloque de esta receta; si se pegó, lo dice la comprobación de abajo.
 
-**El 15/12/2026 seguía abierta.** La comprobación de abajo dio 200 en los cuatro. `calc.html` era idéntica, byte por byte, a la del repo, y `.auth_attempts.json` se entregaba entero (50 bytes). `auth_check.php` y `auth_config.php` daban 200 pero vacíos: el servidor los ejecuta y no muestran nada. Las reglas de `calculadora/api/` sí aplicaban (`_config.php` y `_tablero.php`, 403). Lo más probable es que el `.htaccess` de `calculadora/` no esté en el servidor, pero desde afuera no se puede saber: pedirlo da 403 igual, porque el servidor no entrega ningún `.ht*`. Se encontró al ir a comparar los precios de una cotización con los de la calculadora publicada. El bloque de esta receta cubre cualquiera de los casos.
+**El 15/12/2026 seguía abierta.** La comprobación de abajo dio 200 en los cuatro. `calc.html` era idéntica, byte por byte, a la del repo, y `.auth_attempts.json` se entregaba entero (50 bytes). `auth_check.php` y `auth_config.php` daban 200 pero vacíos: el servidor los ejecuta y no muestran nada. Las reglas de `calculadora/api/` sí aplicaban (`_config.php` y `_tablero.php`, 403). Lo más probable es que el `.htaccess` de `calculadora/` no esté en el servidor, pero desde afuera no se puede saber: pedirlo da 403 igual, porque el servidor no entrega ningún `.ht*`. Se encontró al ir a comparar los precios de una cotización con los de la calculadora publicada. El bloque de esta receta cubre cualquiera de los casos. Ese mismo día el dueño vio la captura de la calculadora abierta sin usuario y pidió que pidiera el ingreso: las reglas cambiaron (commit `96868be`, decision log `01-strategy/decision-log/2026-12-15-calc-html-pide-el-usuario.md`) y se le entregó el bloque.
 
 **Cómo se comprueba desde afuera** (sin usuario; conviene después de cualquier deploy de la calculadora):
 
 ```
-for u in calc.html .auth_attempts.json auth_check.php auth_config.php login.php; do curl -s -o /dev/null -w "%{http_code} $u\n" https://blackstones.com.ar/calculadora/$u; done
+for u in calc.html .auth_attempts.json auth_check.php auth_config.php login.php; do curl -s -o /dev/null -w "%{http_code} %{redirect_url} $u\n" https://blackstones.com.ar/calculadora/$u; done
 ```
 
-Los cuatro primeros tienen que dar 403, y `login.php`, 200.
+`calc.html` tiene que dar 302 a `https://blackstones.com.ar/calculadora/`; los tres siguientes, 403; y `login.php`, 200.
 
 **Por qué no va con `bloque-deploy.py`.** Un `.htaccess` con una regla que el servidor no acepta deja todo `/calculadora/` con error 500: nadie entra al sistema. Y desde acá no se puede probar contra el LiteSpeed de Hostinger. Por eso tiene su programa:
 
@@ -356,7 +356,7 @@ python3 04-operations/tools/bloque-htaccess.py <commit> <salida.ps1>
 1. Baja las reglas de GitHub y las revisa (tamaño exacto y una marca).
 2. Anota cómo responde el sitio antes: el ingreso, `/calculadora/`, un endpoint y el tablero. Si el ingreso no da 200, no toca nada. Si lo que hay que cerrar ya está cerrado, tampoco.
 3. Baja por FTP las reglas que haya en el servidor. Si hay, deja una copia en el servidor, fuera de la web (`respaldo-htaccess/`, al lado de `bs-data/`). Si no puede saber si hay, no toca nada.
-4. Sube las reglas nuevas y comprueba: lo que había que cerrar da 403 y todo lo demás responde igual que antes. Si algo cambió, vuelve atrás solo.
+4. Sube las reglas nuevas y comprueba: `calc.html` manda a `/calculadora/`, los otros tres dan 403 y todo lo demás responde igual que antes. Si algo cambió, vuelve atrás solo.
 5. Abre la calculadora y le pregunta a la persona si le abre con su usuario (`S` o `N`). Con `N`, vuelve atrás.
 
 Volver atrás es subir de nuevo las reglas que había; si no había, un archivo con un solo comentario, que es lo mismo que no tener reglas. **El bloque no borra nada del servidor.**
@@ -365,9 +365,9 @@ Volver atrás es subir de nuevo las reglas que había; si no había, un archivo 
 
 | Dice | Qué es |
 |---|---|
-| `LISTO: quedo cerrado.` | Subió, cerró y la persona confirmó que la calculadora abre |
+| `LISTO: quedo cerrado. Para verlo: …` | Subió, cerró (`calc.html` manda al ingreso y los otros tres dan 403) y la persona confirmó que la calculadora abre |
 | `LISTO: ya estaba cerrado. No se cambio nada.` | Las reglas ya aplicaban |
-| `OJO: … sigue abriendo sin usuario…` y después `LISTO: las reglas quedaron subidas, pero falta que cierren.` | Subieron y no rompieron nada, pero el servidor no las aplica. Comprobar desde afuera en unos minutos; si sigue igual, el servidor no acepta reglas en esa carpeta |
+| `OJO: … pero falta esto: …` y después `LISTO: las reglas quedaron subidas, pero falta que cierren.` | Subieron y no rompieron nada, pero el servidor no las aplica, o no todas: dice cuáles (por ejemplo, `calc.html abre sin usuario (200)`). Comprobar desde afuera en unos minutos; si sigue igual, el servidor no acepta esa regla en esa carpeta |
 | `Se volvio atras…` y `ERROR: Con las reglas nuevas cambio la respuesta de…` | El servidor respondió distinto con las reglas (por ejemplo, 500). Quedó como estaba |
 | `Se volvio atras…` y `ERROR: Dijiste que la calculadora no abre.` | La persona contestó `N`. Quedó como estaba |
 | `No se pudo escribir en el servidor (curl N), pero el sistema responde igual que antes.` | El FTP no dejó subir. No cambió nada |
@@ -380,6 +380,25 @@ Volver atrás es subir de nuevo las reglas que había; si no había, un archivo 
 - **El bloque.** Pegado tecla por tecla en una consola con PSReadLine, contra un FTP local con la forma del de Hostinger y el sitio servido por ese Apache. Doce casos: todo bien; contesta cualquier cosa y después `N`; había reglas viejas (queda la copia y, con `N`, vuelven); el servidor da 500 con las reglas (vuelve solo, sin preguntar); el servidor las ignora; el FTP rechaza la subida, con y sin reglas viejas; el ingreso no responde antes de empezar; ya estaba cerrado; el FTP no contesta; hay reglas que el FTP no deja bajar; falta el `.env`. En todos, lo que quedó en el servidor es lo que dice el mensaje, y no quedan temporales.
 
 Lo que no se pudo probar es el LiteSpeed de Hostinger. Lo que se sabe de él: las reglas de `calculadora/api/.htaccess`, escritas igual, sí aplican (los `_*.php` responden 403).
+
+**Cómo se probó la regla que manda al ingreso (15/12/2026).** Igual que el 28/11: Apache 2.4 y PHP 8.3, sobre el sistema de prueba con usuarios de prueba.
+
+- **Las reglas.** Las 68 páginas y endpoints de `calculadora/` y `presupuestos/`, sin usuario y con usuario, sin reglas (como el servidor hoy), con las de antes y con las nuevas. Lo único que cambia son los cuatro archivos. Ninguna dirección entrega la calculadora sin usuario; con usuario, `/calculadora/` la abre.
+- **Formas raras de pedir `calc.html`.** Fueron 19: barras dobles, `./`, `../`, letras codificadas (`%63alc.html`, `calc%2Ehtml`), una `/` al final, mayúsculas, `?x=1`, y los métodos HEAD y POST. Todas mandan al ingreso o dan 404.
+- **El bloque.** Corrido en PowerShell 7.4, contra un FTP local sobre ese Apache. Fueron diez casos:
+  - el servidor de hoy, sin reglas, con S;
+  - ya cerrado;
+  - con las reglas de noviembre, con S (queda la copia);
+  - con las reglas de noviembre, con N (vuelven las de noviembre);
+  - sin reglas, con N;
+  - el servidor da 500 con las reglas (vuelve solo);
+  - el servidor las ignora (dice qué falta);
+  - el FTP no deja escribir, con reglas antes y sin reglas;
+  - falta el `.env`.
+
+  En todos, lo que quedó en el servidor es lo que dice el mensaje, y no quedan temporales.
+
+Sigue sin poder probarse el LiteSpeed de Hostinger. Por eso el patrón de la regla, `(^|/)calc\.html(/.*)?$`, vale tanto si compara la dirección entera como si compara solo el nombre. El bloque tampoco se probó en el PowerShell de Windows (5.1). Las partes nuevas usan lo mismo que las que ya estaban.
 
 **Los precios también están en el repo.** `calc.html` vive en GitHub y el repo es público: el deploy baja de ahí sin llave. Cerrar la web le cierra la puerta a quien prueba direcciones en el sitio, no a quien conozca el repo. `.auth_attempts.json` no está en el repo: ese queda cerrado del todo.
 
