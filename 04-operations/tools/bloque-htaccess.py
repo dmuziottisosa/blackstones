@@ -16,8 +16,9 @@ contra el servidor de verdad. Por eso este bloque no es el de bloque-deploy.py:
   3. Baja por FTP las reglas que haya hoy en el servidor. Si hay, deja una copia en el servidor,
      fuera de la web (respaldo-htaccess/, al lado de bs-data/). Si no puede saber si hay, no toca nada.
   4. Sube las reglas nuevas.
-  5. Comprueba que lo que habia que cerrar responde 403 y que todo lo demas responde igual que antes.
-     Si algo cambio, vuelve atras solo.
+  5. Comprueba que calc.html pedida directo manda al ingreso (un 302 a /calculadora/, que sin usuario
+     lleva a login.php), que .auth_attempts.json, auth_check.php y auth_config.php responden 403 y que
+     todo lo demas responde igual que antes. Si algo cambio, vuelve atras solo.
   6. Abre la calculadora y le pregunta a la persona si le abre con su usuario. Con N, vuelve atras.
 
 Volver atras es subir de nuevo las reglas que habia. Si no habia, sube un archivo con un solo
@@ -45,9 +46,21 @@ PLANTILLA = r'''# === BlackStones - cerrar lo que abre sin usuario en /calculado
   $carpeta = "ftp://${env:FTP_HOST}/${env:FTP_REMOTE_BASE}/calculadora/"
   $ftp = $carpeta + ".htaccess"
   $sanas = @("calculadora/login.php", "calculadora/", "calculadora/api/tablero.php", "presupuestos/tablero.php")
-  $cerrar = @("calculadora/calc.html", "calculadora/.auth_attempts.json", "calculadora/auth_check.php", "calculadora/auth_config.php")
+  $suelta = "calculadora/calc.html"
+  $cerrar = @("calculadora/.auth_attempts.json", "calculadora/auth_check.php", "calculadora/auth_config.php")
   $cuerpo = Join-Path $env:TEMP ("bs_" + [guid]::NewGuid().ToString().Substring(0,8) + ".bin"); $tmps += $cuerpo
   function Cod($ruta) { $c = curl.exe -s -m 25 -o $cuerpo -w "%{http_code}" ($sitio + $ruta + "?v=" + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()); return "$c" }
+  function Va($ruta) { $c = curl.exe -s -m 25 -o $cuerpo -w "%{http_code} %{redirect_url}" ($sitio + $ruta + "?v=" + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()); return "$c" }
+  function Faltan {
+    $f = @()
+    foreach ($r in $cerrar) { $c = Cod $r; if ($c -ne "403" -and $c -ne "404") { $f += ($r + " abre sin usuario (" + $c + ")") } }
+    $v = (Va $suelta) -split " ", 2
+    if ($v[0] -notmatch '^30[12378]$' -or $v[1] -notmatch '/calculadora/(\?.*)?$') {
+      if ($v[0] -eq "403" -or $v[0] -eq "404") { $f += ($suelta + " da " + $v[0] + " en vez de mandar al ingreso") }
+      else { $f += ($suelta + " abre sin usuario (" + $v[0] + ")") }
+    }
+    return ,$f
+  }
   # 1) Bajar de GitHub las reglas nuevas y revisarlas ANTES de tocar nada
   $nuevo = Join-Path $env:TEMP ("bs_" + [guid]::NewGuid().ToString().Substring(0,8) + ".bin"); $tmps += $nuevo
   curl.exe -s -L -f -o $nuevo "https://raw.githubusercontent.com/@@GITHUB@@/$sha/@@RUTA@@"
@@ -56,8 +69,8 @@ PLANTILLA = r'''# === BlackStones - cerrar lo que abre sin usuario en /calculado
   # 2) Como responde el sitio ANTES de tocar nada
   foreach ($r in $sanas) { $antes[$r] = Cod $r }
   if ($antes[$sanas[0]] -ne "200") { throw ("La pagina de ingreso no responde bien ahora (codigo " + $antes[$sanas[0]] + "). No se cambio nada.") }
-  $abiertos = @(); foreach ($r in $cerrar) { $c = Cod $r; if ($c -ne "403" -and $c -ne "404") { $abiertos += $r } }
-  if (-not $abiertos.Count) { Write-Host "LISTO: ya estaba cerrado. No se cambio nada." -ForegroundColor Green; return }
+  $faltan = Faltan
+  if (-not $faltan.Count) { Write-Host "LISTO: ya estaba cerrado. No se cambio nada." -ForegroundColor Green; return }
   # 3) Bajar las reglas que hay hoy en el servidor. Si hay, dejar una copia en el servidor, fuera de la web
   $viejo = Join-Path $env:TEMP ("bs_" + [guid]::NewGuid().ToString().Substring(0,8) + ".bin"); $tmps += $viejo
   curl.exe -s -m 60 --user $cred -o $viejo $ftp
@@ -79,25 +92,25 @@ PLANTILLA = r'''# === BlackStones - cerrar lo que abre sin usuario en /calculado
   curl.exe -s -m 60 --user $cred -T $nuevo $ftp
   if ($LASTEXITCODE -ne 0) { throw ("Fallo la subida de las reglas (curl " + $LASTEXITCODE + ").") }
   Write-Host "Reglas subidas. Comprobando..." -ForegroundColor Cyan
-  # 5) Comprobar: lo que habia que cerrar, cerrado; y todo lo demas, igual que antes
+  # 5) Comprobar: calc.html manda al ingreso, lo demas que habia que cerrar da 403, y todo lo demas responde igual que antes
   $mal = @(); $seguidas = 0
   for ($i = 0; $i -lt 6; $i++) {
     Start-Sleep -Seconds 2
-    $abiertos = @(); foreach ($r in $cerrar) { $c = Cod $r; if ($c -ne "403" -and $c -ne "404") { $abiertos += ($r + " (" + $c + ")") } }
+    $faltan = Faltan
     $mal = @(); foreach ($r in $sanas) { $c = Cod $r; if ($c -ne $antes[$r]) { $mal += ($r + " (antes " + $antes[$r] + ", ahora " + $c + ")") } }
     if ($mal.Count) { $seguidas++ } else { $seguidas = 0 }
-    if ($seguidas -ge 2 -or (-not $mal.Count -and -not $abiertos.Count)) { break }
+    if ($seguidas -ge 2 -or (-not $mal.Count -and -not $faltan.Count)) { break }
   }
   if ($mal.Count) { throw ("Con las reglas nuevas cambio la respuesta de: " + ($mal -join ", ") + ".") }
-  if ($abiertos.Count) { Write-Host ("OJO: las reglas se subieron y el sistema responde igual que antes, pero esto sigue abriendo sin usuario: " + ($abiertos -join ", ") + ".") -ForegroundColor Yellow }
-  else { Write-Host "Cerrado: la calculadora suelta y el archivo de intentos ya no abren sin usuario. El ingreso y el sistema responden igual que antes." -ForegroundColor Green }
+  if ($faltan.Count) { Write-Host ("OJO: las reglas se subieron y el sistema responde igual que antes, pero falta esto: " + ($faltan -join "; ") + ".") -ForegroundColor Yellow }
+  else { Write-Host "Cerrado: calc.html suelta ahora pide el usuario, como el resto del sistema, y el archivo de intentos ya no abre. El ingreso y el sistema responden igual que antes." -ForegroundColor Green }
   # 6) Que lo confirme una persona, entrando con su usuario
   Start-Process ($sitio + "calculadora/?v=" + [DateTimeOffset]::Now.ToUnixTimeSeconds())
   Write-Host "Se abrio la calculadora en el navegador: entra con tu usuario como siempre y fijate que abre." -ForegroundColor Cyan
   do { $resp = ("" + (Read-Host "Abre bien? Escribi S y Enter. Si NO abre, escribi N y Enter (vuelve todo atras)")).Trim().ToUpper() } until ($resp -match "^[SN]")
   if ($resp -match "^N") { throw "Dijiste que la calculadora no abre." }
-  if ($abiertos.Count) { Write-Host "LISTO: las reglas quedaron subidas, pero falta que cierren. Avisame." -ForegroundColor Yellow }
-  else { Write-Host "LISTO: quedo cerrado." -ForegroundColor Green }
+  if ($faltan.Count) { Write-Host "LISTO: las reglas quedaron subidas, pero falta que cierren. Avisame." -ForegroundColor Yellow }
+  else { Write-Host "LISTO: quedo cerrado. Para verlo: abri blackstones.com.ar/calculadora/calc.html en una ventana de incognito; tiene que pedirte el usuario." -ForegroundColor Green }
 } catch {
   $msg = $_.Exception.Message
   if ($tocado) {

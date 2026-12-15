@@ -5,8 +5,14 @@
 # Prioridad de archivos: index.php (con auth) antes que cualquier index.html
 DirectoryIndex index.php index.html
 
+# calc.html pedida directo va a /calculadora/, que pide el usuario como el resto del
+# sistema (y con usuario abre la calculadora). Dueño, 15/12/2026. index.php y
+# api/colors-db.php leen calc.html del disco: esto no los toca. El patrón vale si el
+# servidor compara la dirección entera (/calculadora/calc.html) o solo el nombre.
+RedirectMatch 302 (^|/)calc\.html(/.*)?$ https://blackstones.com.ar/calculadora/
+
 # Bloquear acceso directo a archivos sensibles
-<FilesMatch "^(auth_config\.php|auth_check\.php|calc\.html|\.auth_attempts\.json)$">
+<FilesMatch "^(auth_config\.php|auth_check\.php|\.auth_attempts\.json)$">
     Require all denied
 </FilesMatch>
 
@@ -17,7 +23,7 @@ DirectoryIndex index.php index.html
 
 # Si Apache versión vieja, fallback (Hostinger es 2.4+ pero por las dudas)
 <IfModule !mod_authz_core.c>
-    <FilesMatch "^(auth_config\.php|auth_check\.php|calc\.html|\.auth_attempts\.json)$">
+    <FilesMatch "^(auth_config\.php|auth_check\.php|\.auth_attempts\.json)$">
         Order allow,deny
         Deny from all
     </FilesMatch>
