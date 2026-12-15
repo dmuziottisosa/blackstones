@@ -53,6 +53,10 @@ Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manua
 
 - **La ventana de la que se retira no movía la semana de la ficha al guardar** hasta que el tablero volvía a leer los datos, una fracción de segundo después. Se arregló de paso: ahora la mueve en el momento, como la nueva.
 - **En tablet y celular, un link escondido de una ventana del tablero se habría visto igual,** como le pasó al calendario el 9/12/2026. Lo que lo agranda para el dedo le gana al atributo que lo esconde. "Volver al plazo normal" lleva la regla que lo esconde de verdad (`.modal .lnk[hidden]`). La prueba lo mira en los dos tamaños.
+- **Tres comentarios quedaron viejos y no se tocaron,** para no subir tres archivos más por un comentario:
+  - el de la acción `plazo` en `calculadora/api/tablero.php` todavía dice que en el tablero la usa solo el tilde de la que se retira;
+  - los de `plazoDe()` en `calendario.php` y en `relacion-contrato.php` todavía dicen que el texto está dos veces ("si se toca una, se toca la otra").
+  Se corrigen la próxima vez que se toque cada archivo. Lo que vale es lo de este log, `tablero-obras.md` y `CLAUDE.md`: el tablero lo usa en cualquier ficha y el texto está tres veces.
 
 ## Lo que eligió quien lo hizo
 
