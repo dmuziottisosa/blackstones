@@ -493,6 +493,7 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .c-promesa.entrega{font-size:14px;font-weight:700;color:var(--text);margin-top:10px}
 .c-promesa.entrega.cerca{color:var(--amb)}
 .c-promesa.entrega.vencida{color:var(--red)}
+.c-promesa.orig{margin-top:2px}
 /* Quien opera toca ese renglón para cambiar el plazo de entrega (dueño, 15/12/2026). Se ve igual que antes. */
 button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:none;text-align:left;cursor:pointer}
 @media(hover:hover){button.c-promesa:hover{text-decoration:underline;text-underline-offset:3px}}
@@ -1798,6 +1799,12 @@ function htmlCard(c){
     // tiene su campo al lado de la ficha.
     const toca=OPERA&&!SOLO;
     if(!(ret&&!pl&&e.checks.some(k=>k.id==='plazo')))h+=(toca?'<button type="button" data-act="plazo" class=':'<div class=')+'"c-promesa entrega'+(pl?' '+pl:'')+'">'+esc(txt)+(toca?'</button>':'</div>');
+    // Con el plazo reprogramado, el vencimiento original queda a la vista, chico y en gris, debajo (dueño, 15/12/2026:
+    // "en alguna parte que no moleste se pueda visualizar su vencimiento original"). No cuenta para nada: el plazo
+    // que manda es el nuevo. La que se retira no tiene uno original, y en la ventana del calendario ya lo dice
+    // "Plazo normal", al lado del campo del plazo.
+    if(c.plazo_manual&&!c.retira&&c.limite_auto&&c.limite!==c.limite_auto&&!SOLO)
+      h+='<div class="c-promesa orig">Vencimiento original: '+esc(fechaCorta(c.limite_auto))+'</div>';
   }
   // Datos que se cargan al medir y quedan a la vista para el taller y el que instala.
   if(c.etapa!=='medir'&&c.etapa!=='archivar'){

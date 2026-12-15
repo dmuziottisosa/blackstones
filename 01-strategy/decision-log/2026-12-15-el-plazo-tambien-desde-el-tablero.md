@@ -12,6 +12,10 @@ Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manua
 
 Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo poder modificar el plazo de entrega, que es eso que hablamos de que sobrescribe siempre y cuando se ponga; si no, se obedecen los 20 días como ya está." Y: "O sea, no hay que inventar nada."
 
+Al recibirlo: "El plazo de entrega/vencimiento ordena el orden, ¿no?". Sí, y no hubo que cambiar nada: ver `orden.js` en "Knowns".
+
+Y enseguida: "Que haya un nuevo plazo reprogramado no debe invisibilizar su plazo vencido o no real." La primera lectura fue que la reprogramada siguiera contando como vencida, y el dueño la corrigió antes de que se entregara nada: "No, a ver: se puede reprogramar algo vencido o algo no vencido". Después: "Sí, exacto. Pero ojo, no es algo que se deba sobrepensar. Si algo vencía el 21 y antes de ese 21 reprogramo, listo, queda como quedaban los plazos nuevos; lo que te mencioné es en alguna parte que no moleste se pueda visualizar su vencimiento original." Y: "No estoy pidiendo una nueva feature o algo complejo; siempre la simplicidad y conveniencia debe reinar." Ver "El vencimiento original, a la vista", abajo.
+
 ## Cómo funcionaba
 
 - **El plazo ya era un solo dato:** el `plazo` de la ficha. El día puesto a mano pisa al plazo normal, que es medición + 20 días corridos. Lo escribían dos pantallas con la misma acción (`tablero.php`, `plazo`):
@@ -51,6 +55,18 @@ Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo 
 - **El servidor no cambió.** Todo está en `tablero.php` (la página): `plazoDe()`, `previsto()`, `pedirPlazo()` y `plazoEnMenu()`.
 - **El texto de la ventana está tres veces:** `plazoDe()` en `tablero.php`, en `calendario.php` y en `relacion-contrato.php` (esta última no dice el día previsto de una que no se midió). Si se toca uno, se tocan los tres. La prueba `plazo-t.js` compara el del tablero con el del calendario, ficha por ficha.
 
+## El vencimiento original, a la vista
+
+- **Reprogramar sigue como estaba:** el plazo nuevo ordena la cola, dice si vence o está vencida y entra en el aviso de arriba y en el filtro. No se cambió nada de eso.
+- **Lo único nuevo:** con el plazo reprogramado, la ficha abierta del tablero dice, debajo del renglón de la entrega, "Vencimiento original: jue 24/12". Va en gris y en la letra chica de los otros datos de la ficha, y no se toca.
+- **El original es el plazo normal** (medición + 20 días corridos), que el servidor ya le mandaba a la página (`limite_auto`). No se guarda nada nuevo y el servidor no cambió.
+- **Dónde no sale:**
+  - en la ficha cerrada;
+  - en la que se retira, cuyo plazo es siempre puesto a mano;
+  - en una sin medir, que no tiene plazo normal;
+  - en Por archivar, que no tiene renglón de entrega;
+  - en la ficha que abre el calendario, porque al lado ya dice "Plazo normal: …" (igual que la ventana del contrato y la del plazo del tablero).
+
 ## Lo que se encontró al hacerlo
 
 - **La ventana de la que se retira no movía la semana de la ficha al guardar** hasta que el tablero volvía a leer los datos, una fracción de segundo después. Se arregló de paso: ahora la mueve en el momento, como la nueva.
@@ -71,6 +87,15 @@ Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo 
 7. **Que no pida confirmación,** como en el calendario y en el contrato. El plazo no es uno de los cinco datos que la ficha comparte con su contrato (regla del 11/12/2026).
 8. **"Volver al plazo normal" en gris,** como en el calendario, y no en rojo como los links que borran algo en el tablero.
 9. **Que se pueda poner un día que ya pasó,** como en el calendario y en el contrato: el campo no se frena.
+
+Del vencimiento original:
+
+10. **Qué dice:** "Vencimiento original: jue 24/12", con las palabras del dueño. Las ventanas del plazo (tablero, calendario y contrato) dicen "Plazo normal": es el mismo día.
+11. **Dónde:** debajo del renglón de la entrega, en la ficha abierta del tablero, y en ningún otro lado: ni la ficha cerrada, ni el Exportar.
+12. **Cómo se ve:** gris, en la letra chica de los datos de la ficha ("Bacha … · Midió: …"), a 2 px del renglón de la entrega. Sin color, tampoco rojo cuando el original ya pasó: el rojo dice atraso y la ficha reprogramada ya no está atrasada.
+13. **Que no salga en la ficha que abre el calendario,** donde ya lo dice "Plazo normal", al lado del campo.
+14. **Que el original sea siempre el de los 20 días:** reprogramada dos veces, no dice el primer día puesto a mano. El sistema no lo guarda, y guardarlo sería un dato nuevo.
+15. **Que la que se retira no lo tenga:** su plazo es siempre puesto a mano y no tiene uno original.
 
 ## Knowns
 
@@ -94,12 +119,27 @@ Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo 
   - en la ventana de la ficha del calendario;
   - en el Cronograma.
   La que no se retira, de testigo, sí los pide.
+- **`orden.js`, 11 comprobaciones: el plazo puesto a mano ordena la cola como el normal.** Se puso cada plazo desde los tres puntitos, como lo haría el dueño:
+  - en Por cortar, uno más corto pasa la ficha a la semana de ese día, adelante de la que antes iba primero; "Volver al plazo normal" la devuelve; uno más largo la manda a una semana nueva, al final;
+  - dentro de la semana manda el color, como siempre: con un plazo un día antes que la Dekton de esa semana, la Blanco Puro quedó detrás, pegada a la Blanco Puro de la semana siguiente;
+  - en Por fabricar, una vencida con un día nuevo pasa a esa semana y deja de contar como vencida;
+  - en Por instalar, el plazo no movió nada: ahí la cola la ordena el turno.
+- **`orig.js`, 46 comprobaciones: el vencimiento original.** Con los plazos puestos desde los tres puntitos:
+  - al empezar, la línea sale justo en las fichas reprogramadas (en el banco, ninguna);
+  - reprogramada a un día más lejano, el renglón de la entrega dice lo de siempre, con su forma de siempre, y debajo va "Vencimiento original: jue 24/12", fuera del botón, gris, chica y en un renglón;
+  - más corta, el renglón avisa en ámbar como siempre y la línea sigue gris;
+  - una vencida reprogramada deja de contar como vencida y la línea dice "sáb 28/11", en gris;
+  - "Volver al plazo normal" la saca;
+  - no sale en la ficha cerrada, en la que se retira, en una sin medir, en Por archivar ni en la ficha del calendario, cuya ventana dice "Plazo normal: jue 24/12";
+  - tablet parada y acostada y celular: un renglón, adentro de la ficha, sin corrimiento de costado;
+  - contraste: 5,35 a 1 en claro y 5,50 a 1 en oscuro.
 - **Regresión completa:** ver "Resultado de la regresión", abajo.
 
 ## Known unknowns
 
 - **Si el dueño vio en alguna ficha que se le pedían instaladores a una que se retira.** Si fue así, lo más probable es que esa ficha no sepa que se retira. "Se retira" se marca en su contrato y viaja a la ficha al guardarlo, al cargarla en Por medir, al enlazarla y al abrir Relación-Contrato. Hace falta la captura de esa ficha.
 - **Si prefiere una sola puerta** (solo el menú o solo el renglón).
+- **Si la línea del original le alcanza donde está,** o la quiere también en otro lado (la ficha cerrada, el calendario, el contrato).
 
 ## Unknown unknowns
 
