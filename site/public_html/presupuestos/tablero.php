@@ -1547,7 +1547,8 @@ function materialNormal(texto){
 // Orden de la cola dentro de una etapa.
 // En las etapas con turno (medir, instalar) manda la fecha. En las que no tienen turno (cortar,
 // fabricar) manda la semana en que hay que entregar, y dentro de la semana van juntas las del mismo
-// color: así dos Negro Boreal de la misma semana se cortan una atrás de la otra.
+// color: así dos Negro Boreal de la misma semana se cortan una atrás de la otra. En Por instalar,
+// a igual turno y entre las que todavía no lo tienen, va primero la que vence antes (15/12/2026).
 // key de ficha → su grupo (semana + color). De lo que falta hacer: {lim, des}, el vencimiento y la llegada más
 // tempranos. De lo ya hecho (cortado, fabricado): {n, hlim, hat}, cuántas son, y su vencimiento y su día más tempranos.
 // {p}: cuántas faltan hacer. {ord}: el lugar del color dentro de su semana (0 = el primero).
@@ -1651,6 +1652,13 @@ function ordenCola(a,b){
     if(sa!==sb)return sa<sb?-1:1;                        // la semana que vence antes, arriba
     const la=a.limite||'9999',lb=b.limite||'9999';        // (el color ya se comparó arriba)
     if(la!==lb)return la<lb?-1:1;                        // mismo color: la que vence antes
+  }
+  // Por instalar: a igual turno (mismo día y hora) y entre las que todavía no tienen turno, la que vence antes; sin
+  // plazo, al final (dueño, 15/12/2026: "en Por instalar ahí sí: FIFO, fechas, horas, plazos"). Hasta ese día ahí, después
+  // del turno, iba solo el orden de llegada. Las que tienen turno siguen primero, por día y hora. Por medir, como estaba.
+  if(!ha&&a.etapa==='instalar'){
+    const la=a.limite||'9999',lb=b.limite||'9999';
+    if(la!==lb)return la<lb?-1:1;
   }
   if(a.desde!==b.desde)return a.desde<b.desde?-1:1;      // después, la cola: el que entró antes
   return a.key<b.key?-1:1;

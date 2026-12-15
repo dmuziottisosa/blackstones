@@ -123,7 +123,7 @@ Del vencimiento original:
   - en Por cortar, uno más corto pasa la ficha a la semana de ese día, adelante de la que antes iba primero; "Volver al plazo normal" la devuelve; uno más largo la manda a una semana nueva, al final;
   - dentro de la semana manda el color, como siempre: con un plazo un día antes que la Dekton de esa semana, la Blanco Puro quedó detrás, pegada a la Blanco Puro de la semana siguiente;
   - en Por fabricar, una vencida con un día nuevo pasa a esa semana y deja de contar como vencida;
-  - en Por instalar, el plazo no movió nada: ahí la cola la ordena el turno.
+  - en Por instalar, el plazo no movió nada: ahí la cola la ordena el turno. (Más tarde ese día, a pedido del dueño, el plazo pasó a ordenar Por instalar a igual turno y entre las que no tienen turno: `2026-12-15-por-instalar-tambien-por-vencimiento.md`. La ficha de esa prueba tiene turno, así que sigue sin moverse.)
 - **`orig.js`, 46 comprobaciones: el vencimiento original.** Con los plazos puestos desde los tres puntitos:
   - al empezar, la línea sale justo en las fichas reprogramadas (en el banco, ninguna);
   - reprogramada a un día más lejano, el renglón de la entrega dice lo de siempre, con su forma de siempre, y debajo va "Vencimiento original: jue 24/12", fuera del botón, gris, chica y en un renglón;
