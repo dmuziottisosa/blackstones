@@ -497,17 +497,13 @@ input::placeholder,textarea::placeholder{color:var(--text3);opacity:1;font-weigh
 .campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--gd);box-shadow:0 0 0 3px var(--gd-soft)}
 .campo input[readonly]{background:var(--card-alt);color:var(--text2)}
 .campo[hidden]{display:none}
-/* "Se retira" al lado de la dirección (dueño, 4/12/2026: contiguo, pero cuidando el microdetalle). Dos cosas:
-   - sus botones miden lo mismo que el campo de al lado. En la computadora un campo de texto es 3 px más alto que un
-     botón de opción; lado a lado, se notaba. No va un número fijo, que dependería de la letra: los dos controles
-     (el selector y el campo de al lado) se estiran al alto del renglón, así que miden igual gane cual gane. Con la
-     tipografía sin cargar el botón es el más alto, y también quedan parejos (medido).
-   - con "Sí" la dirección se esconde sin que el renglón cambie de alto: guarda su lugar (no se ve ni se puede
-     tocar). En el celular van uno debajo del otro: ahí sí se saca, para no dejar un hueco. */
+/* "Se retira" al lado de la dirección (dueño, 4/12/2026: contiguo, pero cuidando el microdetalle): sus botones miden
+   lo mismo que el campo de al lado. En la computadora un campo de texto es 3 px más alto que un botón de opción; lado a
+   lado, se notaba. No va un número fijo, que dependería de la letra: los dos controles (el selector y el campo de al
+   lado) se estiran al alto del renglón, así que miden igual gane cual gane. Con la tipografía sin cargar el botón es el
+   más alto, y también quedan parejos (medido). Hasta el 15/12/2026, con "Sí" la dirección se escondía (.campo.oculto). */
 .campo.junto,.campo.junto+.campo{display:flex;flex-direction:column}
 .campo.junto .opc,.campo.junto+.campo input{flex:1 0 auto}
-.campo.oculto{visibility:hidden}
-@media(max-width:639px){.campo.oculto,.campo.junto+.campo.oculto{display:none}} /* el segundo: le gana al display:flex de arriba */
 /* La cotización, a plomo con los tres campos de arriba (pasada del 11/12/2026; antes medía 220 px y no terminaba
    donde terminaba nada): la de un pago mide lo que una columna y termina donde termina "Monto"; la de la seña,
    que lleva sus dos botones adelante, llega hasta el borde y termina donde termina "Fecha". */
@@ -2192,9 +2188,11 @@ function abrirFicha(id){
     // "Se retira" va al lado de la dirección (dueño, 4/12/2026: "¿no debería ir contiguo a dirección? Si se retira, no nos
     // interesa su dirección"). El selector vive acá, en el contrato, para no cargar la ficha; enlazado, se puede cambiar
     // igual: al guardar viaja a la ficha, que en Por medir y en Por instalar pasa a tener los tildes de una mesada que se
-    // retira. Con "Sí" la dirección no se pide: el campo se esconde (lo que tuviera escrito no se borra). Ver ".campo.junto".
+    // retira. Con "Sí" la dirección no se pide, pero se puede cargar (dueño, 15/12/2026: "si el cliente retira, muchas veces
+    // necesitamos la dirección para medir; así que quede como una capacidad posible, no obligatoria"; hasta ese día el
+    // campo se escondía). Ver ".campo.junto".
     +'<div class="dos"><div class="campo junto"><span>Se retira <i>· el cliente pasa a buscar la mesada</i></span>'+opcHtml('retira',[['si','Sí'],['no','No']],F.retira)+'</div>'
-    +'<label class="campo'+(F.retira==='si'?' oculto':'')+'" id="cDir">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"></label></div>';
+    +'<label class="campo" id="cDir">Dirección<input id="fDir" value="'+val(v.direccion)+'" autocomplete="off"></label></div>';
   h+='<h4>Contrato</h4>'
     // "Ctto paralelo" ya no existe (dueño, 10/12/2026: "elimina este concepto de ctto paralelo"): el N° va solo, a todo el ancho.
     +'<label class="campo">Contrato <i>· N° de la calculadora</i><input id="fNro" value="'+val(c&&c.nro)+'" placeholder="0042" inputmode="numeric" autocomplete="off"></label>'
@@ -3509,7 +3507,6 @@ document.addEventListener('click',ev=>{
       if(conModelo(F.bacha))$('fModelo').value=F.modelos[F.bacha]||'';
       $('cModelo').hidden=!conModelo(F.bacha);$('fModeloI').hidden=F.bacha!=='cliente';
     }
-    if(campo==='retira')$('cDir').classList.toggle('oculto',F.retira==='si'); // si se retira, la dirección no hace falta
     return;
   }
   if(t===$('modalBg')&&!protegida){cerrarModal();return;}
