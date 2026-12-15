@@ -166,3 +166,10 @@ Del vencimiento original:
 - plazo-t, 79 (con Por archivar); ret-inst, 30; ir-rc, 59;
 - tab-sena-ph, 44; datos-api, 48; datos-tab, 75; datos-rc, 59; datos-mide, 306;
 - plata-t3, 65; arreglos, 45; sena-pesos, 43.
+
+**Con el vencimiento original** (commit `b539b7e`) se corrieron la prueba nueva, la del orden y todas las que abren el tablero o le escriben, más filtros e igual. Ninguna falló por el cambio:
+
+- orig, 46; orden, 11; plazo-t, 79; ret-inst, 30; ir-rc, 59;
+- tab-sena-ph, 44; datos-api, 48; datos-tab, 75; datos-rc, 59; datos-mide, 306;
+- filtros-t, 989;
+- igual-t, 64 bien y 1 mal: la misma falla, letra por letra, que antes del cambio (ver arriba).
