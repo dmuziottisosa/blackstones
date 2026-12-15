@@ -447,6 +447,7 @@ El dueño: "Cuando abro la ficha en calendario y se abre, debe haber botón ir a
 - **Si la obra no tiene contrato,** se abre una ventana que lo dice ("Esta obra todavía no tiene contrato"), con esa sola obra y su botón "Crear contrato", que lo crea enlazado y lo deja abierto. Es la ventana "Obras en el tablero sin contrato" de siempre, con una sola fila. A quien no puede editar contratos solo se le avisa.
 - **Si la obra ya no está en el tablero,** lo avisa y no abre nada. Si no se pudo leer el tablero, también lo dice.
 - `?contrato=<id>`, que es como llega "Con contrato" desde el tablero, sigue igual.
+- **Desde el 15/12/2026 también se llega así desde el tablero:** "Ir a Relación-Contrato →", lo último de los tres puntitos de la ficha, debajo de "Ir al calendario" (dueño: "bajo de ir al calendario poner ir a relación contrato"). Manda la misma dirección (`?ficha=<clave>`), así que hace lo mismo: abre el contrato, o la ventana para crearlo si la obra no tiene. Esta página no cambió. → `tablero-obras.md`, "Fechas y avisos".
 
 ## Lo que sobra de un cobro va al otro total (8/12/2026)
 

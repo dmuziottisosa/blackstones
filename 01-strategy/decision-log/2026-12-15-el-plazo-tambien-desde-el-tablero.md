@@ -10,6 +10,8 @@
 
 Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manual que debe estar habilitado, un vencimiento sobreescribiente."
 
+Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo poder modificar el plazo de entrega, que es eso que hablamos de que sobrescribe siempre y cuando se ponga; si no, se obedecen los 20 días como ya está." Y: "O sea, no hay que inventar nada."
+
 ## Cómo funcionaba
 
 - **El plazo ya era un solo dato:** el `plazo` de la ficha. El día puesto a mano pisa al plazo normal, que es medición + 20 días corridos. Lo escribían dos pantallas con la misma acción (`tablero.php`, `plazo`):
@@ -44,7 +46,7 @@ Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manua
   - El calendario sigue sin leer nada de contratos.
 - **Quién y dónde no.**
   - Lo tienen el Administrador y el Operador. Planos y bacha no: el renglón sigue siendo texto, el menú no lo ofrece y el servidor no se lo acepta.
-  - No se ofrece en Por archivar.
+  - **En cualquier etapa** (dueño, más tarde ese día). La primera versión lo dejaba afuera de Por archivar; ahora lo tiene también ahí. En Por archivar la ficha no muestra el renglón de la entrega (eso no cambió), así que la puerta es el menú.
   - En la ficha que abre el calendario no hay otra puerta: ahí el plazo tiene su campo al lado.
 - **El servidor no cambió.** Todo está en `tablero.php` (la página): `plazoDe()`, `previsto()`, `pedirPlazo()` y `plazoEnMenu()`.
 - **El texto de la ventana está tres veces:** `plazoDe()` en `tablero.php`, en `calendario.php` y en `relacion-contrato.php` (esta última no dice el día previsto de una que no se midió). Si se toca uno, se tocan los tres. La prueba `plazo-t.js` compara el del tablero con el del calendario, ficha por ficha.
@@ -63,7 +65,7 @@ Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manua
 1. **Las dos puertas en el tablero:** "Plazo de entrega" en los tres puntitos y el renglón de la entrega, que se toca. No se sumó nada a la vista de la ficha.
 2. **Que el renglón se vea igual que antes,** sin marco ni color. En la computadora solo se subraya al pasar el mouse. En el celular no tiene ninguna señal de que se toca: la puerta que se ve es la del menú.
 3. **Dónde va en el menú:** primero entre las acciones, con un ícono de calendario.
-4. **Que no se ofrezca en Por archivar,** donde el plazo ya no se muestra.
+4. ~~Que no se ofrezca en Por archivar.~~ **Lo decidió el dueño: en cualquier etapa.** Se lo habilitó también en Por archivar.
 5. **Que en la ficha que abre el calendario no haya otra puerta.**
 6. **El texto de la ventana:** la pregunta "¿Hasta qué día tiene que estar entregada?", lo de debajo copiado del calendario y "Es el mismo plazo que se ve en el calendario y en el contrato". También se le sumó "y en el contrato" al texto de la ventana de la que se retira.
 7. **Que no pida confirmación,** como en el calendario y en el contrato. El plazo no es uno de los cinco datos que la ficha comparte con su contrato (regla del 11/12/2026).
@@ -81,7 +83,7 @@ Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manua
   - la vencida reprogramada;
   - la sincronía con el calendario y con el contrato, en las dos direcciones;
   - la que se retira, desde el menú y desde su tilde;
-  - Por archivar;
+  - Por archivar: que lo ofrece, guarda el día y vuelve al normal;
   - los tres roles;
   - la ficha que abre el calendario;
   - que el renglón como botón mide y se ve igual que el texto de antes;
@@ -98,7 +100,6 @@ Y enseguida: "Claro, porque el plazo funciona también como un vencimiento manua
 
 - **Si el dueño vio en alguna ficha que se le pedían instaladores a una que se retira.** Si fue así, lo más probable es que esa ficha no sepa que se retira. "Se retira" se marca en su contrato y viaja a la ficha al guardarlo, al cargarla en Por medir, al enlazarla y al abrir Relación-Contrato. Hace falta la captura de esa ficha.
 - **Si prefiere una sola puerta** (solo el menú o solo el renglón).
-- **Si quiere poder cambiar el plazo también en Por archivar.**
 
 ## Unknown unknowns
 

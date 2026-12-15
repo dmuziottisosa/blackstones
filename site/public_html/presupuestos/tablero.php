@@ -330,7 +330,8 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .menu-c button svg{grid-column:2;grid-row:1/3;width:16px;height:16px;color:var(--text3)}
 @media(hover:hover){.menu-c button:hover{background:var(--card-alt)}.menu-c button:hover svg{color:var(--text)}}
 .menu-c a.ir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;color:var(--text);text-decoration:none}
-.menu-c button:not(.ac)+a.ir{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0 0 var(--radius-sm) var(--radius-sm);padding-top:12px}
+.menu-c button:not(.ac)+a.ir{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
+.menu-c button:not(.ac)+a.ir:last-child{border-radius:0 0 var(--radius-sm) var(--radius-sm)} /* con "Ir a Relación-Contrato" debajo (15/12/2026), el de arriba no redondea abajo */
 .menu-c a.ir span{color:var(--text3)}
 /* "Ver notas": lo primero del menú */
 .menu-c button.nt{display:block;padding:10px;font-size:14px;font-weight:700}
@@ -339,7 +340,8 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 /* "Imprimir plano" (dueño, 7/12/2026: "en los 3 puntitos del tablero agregar: copiar material, imprimir plano"). El
    material es un renglón más de "Copiar". Imprimir es una acción, como "Ir al calendario": las dos van juntas al
    final, con una sola raya arriba que las separa de lo que se copia. "Plazo de entrega" (dueño, 15/12/2026) es una
-   acción más y va primera en ese grupo: la raya va arriba de la primera acción, no entre una acción y otra. */
+   acción más y va primera en ese grupo, e "Ir a Relación-Contrato" (mismo día) va última, debajo de "Ir al
+   calendario": la raya va arriba de la primera acción, no entre una acción y otra. */
 .menu-c button.ac{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;font-size:14px;font-weight:700;line-height:inherit} /* el alto de renglón de "Ir al calendario": un botón no lo hereda solo, y sin las tipografías del sitio quedaba 3 px más bajo */
 .menu-c button.ac svg{flex:none;margin-right:2px}
 .menu-c button:not(.ac)+button.ac{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
@@ -1012,11 +1014,17 @@ function queCopiar(c){
 const planosDe=c=>(c.adjuntos||[]).filter(a=>a.tipo==='plano');
 const ICO_IMPRIMIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>';
 // "Plazo de entrega" (dueño, 15/12/2026): el plazo de la ficha también se define desde el tablero (pedirPlazo). Lo tiene
-// quien opera el tablero, en toda ficha que no esté en Por archivar (ahí el plazo ya no se mira).
-const plazoEnMenu=c=>OPERA&&!SOLO&&c.etapa!=='archivar';
+// quien opera el tablero, en cualquier etapa (dueño, mismo día: "en tablero en cualquier etapa debo poder modificar el
+// plazo de entrega"; también en Por archivar, donde la ficha ya no muestra el renglón de la entrega).
+const plazoEnMenu=c=>OPERA&&!SOLO;
 const ICO_PLAZO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-// "Ir al calendario" (dueño, 18/11/2026) va en el mismo menú, para quien tiene acceso al calendario.
+// "Ir al calendario" (dueño, 18/11/2026) va en el mismo menú, para quien tiene acceso al calendario. Debajo, "Ir a
+// Relación-Contrato" (dueño, 15/12/2026: "bajo de ir al calendario poner ir a relación contrato"), para quien ve los
+// contratos y si esa página existe (sin Relación-Contrato el tablero sigue andando). Es el mismo link que el botón
+// "Relación-Contrato →" de la ventana del calendario: manda la clave de la ficha y allá se abre su contrato (o, si
+// no tiene, la ventana para crearlo).
 const VE_CALENDARIO=!!YO.puede.calendario;
+const VE_CONTRATOS=<?= auth_puede('contratos') && is_file(__DIR__ . '/relacion-contrato.php') ? 'true' : 'false' ?>;
 // "Ver notas" (dueño, 25/11/2026) es lo primero del menú: las notas ya no se leen en la ficha, para no saturarla ni
 // tener que abrir "Más" y buscarlas abajo. Si la ficha tiene alguna, al lado de los tres puntitos va una notita que
 // las abre directo (el dueño la eligió entre tres propuestas, en lugar del punto negro de la primera versión). Quien
@@ -1026,9 +1034,9 @@ const conNotita=c=>!SOLO&&hayNotas(c); // la ficha lleva la notita (le hace luga
 const botonMenu=c=>{
   if(SOLO)return '';
   const hay=hayNotas(c);
-  if(!hay&&!OPERA&&!queCopiar(c).length&&!planosDe(c).length&&!VE_CALENDARIO)return '';
+  if(!hay&&!OPERA&&!queCopiar(c).length&&!planosDe(c).length&&!VE_CALENDARIO&&!VE_CONTRATOS)return '';
   return (hay?'<button type="button" class="c-nt" data-act="notas" aria-label="Ver las notas de la ficha">'+ICO_NOTA+'</button>':'')
-    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO?', e ir al calendario':'')+'"><i></i><i></i><i></i></button>';
+    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO||VE_CONTRATOS?', e ir '+[VE_CALENDARIO?'al calendario':'',VE_CONTRATOS?'a Relación-Contrato':''].filter(Boolean).join(' o '):'')+'"><i></i><i></i><i></i></button>';
 };
 let menuAbiertoAt=0; // cuándo se abrió: un desplazamiento que venía de antes no lo cierra
 function cerrarMenu(){const m=$('menuC');if(!m.hidden){m.hidden=true;m.innerHTML='';m.dataset.key='';}}
@@ -1042,7 +1050,9 @@ function abrirMenu(b,c){
     +(plazoEnMenu(c)?'<button type="button" class="ac" role="menuitem" data-plazo-ficha>Plazo de entrega'+ICO_PLAZO+'</button>':'')
     +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(fotos>1?'Imprimir los '+fotos+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
     // abre el calendario en el mes de esa obra, con su ficha abierta
-    +(VE_CALENDARIO?'<a class="ir" role="menuitem" href="/presupuestos/calendario.php?ficha='+encodeURIComponent(c.key)+'">Ir al calendario <span>→</span></a>':'');
+    +(VE_CALENDARIO?'<a class="ir" role="menuitem" href="/presupuestos/calendario.php?ficha='+encodeURIComponent(c.key)+'">Ir al calendario <span>→</span></a>':'')
+    // y su contrato, en Relación-Contrato (allá se busca por la clave de la ficha)
+    +(VE_CONTRATOS?'<a class="ir" role="menuitem" href="/presupuestos/relacion-contrato.php?ficha='+encodeURIComponent(c.key)+'">Ir a Relación-Contrato <span>→</span></a>':'');
   m.hidden=false;menuAbiertoAt=Date.now();
   // debajo de los puntitos, alineado a su derecha; si no entra, arriba. Siempre adentro de la pantalla.
   const r=b.getBoundingClientRect(),w=m.offsetWidth,al=m.offsetHeight;
