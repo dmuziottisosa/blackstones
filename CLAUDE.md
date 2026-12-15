@@ -140,7 +140,7 @@ Leé `02-marketing/whatsapp/como-cotizamos.md` antes de contestar: cómo se hace
 
 Desde el 22/11/2026, antes de cotizar se mira qué trajo el cliente y si tiene el mueble colocado: el que llega con la medida y el color se resuelve rápido, con una cotización corta; al que todavía no tiene el mueble no se le hace trabajo de más. Está al principio de `como-cotizamos.md`.
 
-Desde el 15/12/2026 la cuenta va siempre conservadora (dueño: "siempre conservador"). En cada duda se toma lo que cubre: todos los huecos cobrados, y los 4 cm del sinterizado en todas las piezas. Si el dueño pide el presupuesto en PDF, va con el diseño del PDF de la calculadora, ordenado por pieza; lo arma `04-operations/tools/presupuesto-pdf.js`, y el JSON con los datos del cliente no va al repo. Está en `como-cotizamos.md`.
+Desde el 15/12/2026 la cuenta va siempre conservadora (dueño: "siempre conservador"). En cada duda se toma lo que cubre: todos los huecos cobrados, y los 4 cm del sinterizado en todas las piezas. Si el dueño pide el presupuesto en PDF, va con el diseño del PDF de la calculadora, ordenado por pieza, y si una parte va en más de un material, un PDF completo por material, cada uno con un solo total (dueño: "así no lo confundimos"); lo arma `04-operations/tools/presupuesto-pdf.js`, y el JSON con los datos del cliente no va al repo. Está en `como-cotizamos.md`.
 
 ### Si dudás dónde poner algo
 Preguntá antes de adivinar. Una sola fuente de verdad por tema. El resto cross-linkea con paths relativos.

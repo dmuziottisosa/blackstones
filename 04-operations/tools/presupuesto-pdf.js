@@ -11,6 +11,9 @@
 // hojas y los otros colores van al final con un renglón por grupo. Por qué y cómo se
 // cuenta: 02-marketing/whatsapp/como-cotizamos.md, "Si el dueño pide el PDF".
 //
+// Con "opcion" en el JSON, la franja del N° la dice ("Presupuesto N° 0000 · Vanitorys en
+// Carrara"): sirve cuando cada material va en su propio PDF, sin alternativas al final.
+//
 // Los datos del cliente van en el JSON, que NO se sube al repo: se arma fuera (en el
 // scratchpad de la sesión). Necesita Playwright (en las sesiones en la nube ya está).
 //
@@ -139,16 +142,18 @@ td,th{padding:5px 8px}
 tr{break-inside:avoid;page-break-inside:avoid}
 tbody.g{break-inside:avoid;page-break-inside:avoid}
 .notes-block{break-inside:avoid;page-break-inside:avoid}
+.cierre{break-inside:avoid;page-break-inside:avoid}
 </style></head><body>
 <div style="background:#1A1816;padding:16px 20px">
   <div style="font-size:20px;font-weight:700;color:#FAF8F4">BlackStones</div>
   <div style="font-size:9px;color:#C4A77D;margin-top:2px">M A R M O L E R Í A  ·  Av. Juan Bautista Alberdi 3575 · CABA  ·  +54 9 11 2468-5820  ·  contacto@blackstones.com.ar  ·  blackstones.com.ar</div>
 </div>
 <div style="height:3px;background:#C4A77D"></div>
-<div style="background:#FAF8F4;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between"><b>Presupuesto N° ${D.nro}</b><span>${D.fecha}</span></div>
+<div style="background:#FAF8F4;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between">${D.opcion ? `<div><b>Presupuesto N° ${D.nro}</b> <span style="color:#7A6649">· ${D.opcion}</span></div>` : `<b>Presupuesto N° ${D.nro}</b>`}<span>${D.fecha}</span></div>
 <table style="margin:8px 0"><tr><td><b>CLIENTE:</b> ${D.cliente || '—'}</td><td><b>DNI/CUIT:</b> ${D.dni || '—'}</td></tr><tr><td><b>DIRECCIÓN:</b> ${D.direccion || '—'}</td><td><b>CELULAR:</b> ${D.celular || '—'}</td></tr></table>
 <table><thead><tr style="background:#1A1816;color:#FAF8F4"><th style="text-align:center;font-size:10px;width:6%">CANT</th><th style="text-align:left;font-size:10px;width:44%;padding-left:10px">DETALLE</th><th style="text-align:center;font-size:10px;width:10%">L (m)</th><th style="text-align:center;font-size:10px;width:12%">A (m)</th><th style="text-align:center;font-size:10px;width:15%">USD</th><th style="text-align:center;font-size:10px;width:13%">PESOS $</th></tr></thead><tbody>${items}</tbody></table>
 <div style="margin-top:12px;padding:8px;background:#FAF8F4;border-radius:4px;font-size:10px"><b>Tipo de cambio referencia${D.dolar > 0 ? ' al ' + fechaDMY : ''}:</b> ${D.dolar > 0 ? `USD 1 = ${ARS(D.dolar)} (Dólar Oficial Venta). Los importes en USD se convierten a esta cotización; sujeto al valor del día de pago.` : 'consultar al momento del pago'}</div>
+<div class="cierre">
 <div class="notes-block" style="margin-top:12px;padding:14px 16px;background:#FAF8F4;border-radius:4px;font-size:10px;color:#3A332E;line-height:1.5">
   ${H('FORMA DE PAGO Y PLAZOS', true)}
   <div style="margin-bottom:4px"><b>Con muebles listos para medir: seña del 50 %.</b> <b>Sin muebles listos: seña del 70 %.</b> Saldo restante contra entrega en obra.<br><span style="color:#6B6560;font-style:italic">La fabricación se inicia una vez acreditada la seña.</span></div>
@@ -172,14 +177,27 @@ tbody.g{break-inside:avoid;page-break-inside:avoid}
   <div>${B} Si por causas atribuibles al cliente la instalación no puede concluirse en la fecha pactada, la reprogramación implica un costo adicional de visita.</div>
 </div>
 <div style="text-align:center;font-size:8px;color:#6B6560;margin-top:12px;padding-top:8px;border-top:1px solid #F2EDE3">BlackStones Marmolería  ·  Cel: 11 2468-5820  ·  Of: 7536-1961  ·  contacto@blackstones.com.ar  ·  Av. J.B. Alberdi 3575, CABA  ·  blackstones.com.ar</div>
+</div>
 </body></html>`;
 
+// El pie va pegado a las condiciones, así nunca queda solo en una hoja. Y si achicando
+// apenas (hasta el 95 %) el presupuesto entra en una hoja menos, sale achicado: no queda
+// una última hoja casi vacía.
+const hojas = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();
   await p.setContent(html, { waitUntil: 'load' });
-  await p.pdf({ path: SALIDA, printBackground: true, preferCSSPageSize: true });
+  const imprimir = scale => p.pdf({ printBackground: true, preferCSSPageSize: true, scale });
+  let escala = 1, pdf = await imprimir(1);
+  const n = hojas(pdf);
+  for (let s = 99; n > 1 && s >= 95; s--) {
+    const otro = await imprimir(s / 100);
+    if (hojas(otro) < n) { pdf = otro; escala = s / 100; break; }
+  }
+  fs.writeFileSync(SALIDA, pdf);
   await b.close();
   for (const [k, v] of resumen) console.log(k.padEnd(60), USD(v));
   if (FLETE > 0) console.log('Flete y colocación'.padEnd(60), ARS(FLETE));
+  console.log(`${hojas(pdf)} hojas` + (escala < 1 ? `, achicado al ${Math.round(escala * 100)} %` : ''));
 })().catch(e => { console.error(e); process.exit(1); });
