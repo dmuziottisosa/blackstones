@@ -65,7 +65,8 @@
   - que los otros filtros siguen como antes;
   - que se ve y filtra en 1500 y 1280 px, en la tablet parada y acostada y en el celular, sin corrimiento de costado;
   - el contraste en claro y oscuro: 4,5:1 o más;
-  - que sin plazos a mano deja de filtrar, y que la página no da errores.
+  - que sin plazos a mano deja de filtrar, y que la página no da errores;
+  - que en la página no haya dos elementos con el mismo nombre, con la ventana de la ficha cerrada y abierta, y que el campo del plazo de esa ventana siga siendo el campo y traiga el día puesto.
 - Los resultados están en "Resultado de las pruebas", abajo.
 
 ## Known unknowns
@@ -80,5 +81,11 @@
 
 ## Resultado de las pruebas
 
-- **`cal-plazo.js`: 65 bien, ninguna mal.**
-- La regresión de ese día, con el arreglo de "Plata" del mismo commit, está en `2026-12-15-lo-que-sobra-de-un-pago-vuelve-a-su-moneda.md`.
+- **La regresión encontró un error antes de entregarlo.**
+  - El casillero se llamaba `fPlazo` por dentro, el mismo nombre que ya tenía el campo del plazo en la ventana de la ficha.
+  - Con dos elementos con ese nombre, el calendario agarraba el casillero en lugar del campo, y cambiar el plazo desde esa ventana dejaba de andar.
+  - Lo marcaron `plazo-t.js` y `orig.js`. El casillero pasó a llamarse `fMano`, y la prueba nueva comprueba que no haya nombres repetidos.
+- **Después del arreglo, todas pasan:**
+  - `cal-plazo.js`: 69 bien, ninguna mal;
+  - `plazo-t.js`: 79; `orig.js`: 46; `dir-retira.js`: 86; `ret-inst.js`: 30; `datos-tab.js`: 75. Ninguna mal.
+- La regresión de "Plata", que fue en el mismo commit, está en `2026-12-15-lo-que-sobra-de-un-pago-vuelve-a-su-moneda.md`.

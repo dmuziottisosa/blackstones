@@ -1058,13 +1058,17 @@ Al rato escribió "ahora se arregló": ese pago ya figuraba en dólares. Lo más
   - si en su moneda no se debía nada, también va entero al otro, y lo que pase queda a favor ahí;
   - ninguna otra regla del reparto, ni cuándo se pide la cotización, ni cómo se guarda un pago: el reparto se calcula cada vez;
   - el servidor no guarda nada distinto.
-- **Los contratos que ya estaban así se corrigen solos,** sin abrirlos: dejan de decir "a favor" en una moneda mientras se debe la otra.
+- **Los contratos que ya estaban así se corrigen solos,** sin abrirlos. Lo que sobraba del pago se descuenta de la otra moneda. "Cobrado" dice lo que entró, no el total de una moneda. "Falta" deja de decir que se debe entera la otra. Por dentro, esa plata quedaba "a favor", y la ventana no lo mostraba mientras se debía la otra moneda.
 - **Ninguno que estaba bien cambia lo que debe.** Se probó con 5.000 contratos armados al azar, en la página y en el servidor:
   - 3.490 quedaron exactamente iguales;
   - 860 tenían plata "a favor" en una moneda mientras se debía la otra. De esos, 418 terminaban de pagar con lo que les sobraba y figuraban debiendo;
   - el resto estaba cobrado de más: sigue a favor por lo mismo, ahora en la moneda en que se cobró;
   - ninguno que estaba pagado pasó a deber.
 - **Dónde vive:** en los dos lugares de la cuenta, que se tocan juntos: `repartir()` (y el texto del renglón, `cambioTxt()`) en `relacion-contrato.php`, y `bs_contrato_falta()` en `_contratos.php`, que usan el cierre impreso y los ingresos de Control. Con el contrato pagado, Control lo cuenta entre los que terminaron de pagar.
-- Probado con `plata-vuelve.mjs` (17 comprobaciones, con los mismos números de la captura y datos de mentira) y `reparto.js` (53: la página contra el servidor, antes y después, con los 5.000 contratos al azar).
+- Probado con:
+  - `plata-vuelve.mjs`: 17 comprobaciones, con los mismos números de la captura y datos de mentira.
+  - `reparto.js`: 53, la página contra el servidor, antes y después, con los 5.000 contratos al azar.
+  - `rc-vs-head.js`: cada contrato del banco abierto con la página publicada y con la nueva, en la computadora y en el celular. Solo cambia el del caso, y la planilla queda igual.
+  - Las pruebas de siempre de "Plata", Control y los datos compartidos, sin fallas nuevas. El detalle está en el decision log.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-15-lo-que-sobra-de-un-pago-vuelve-a-su-moneda.md`.

@@ -78,4 +78,16 @@ Ese día quedó una excepción: un cobro cargado para descontar del otro total i
 
 - **`reparto.js`: 53 bien, ninguna mal.**
 - **`plata-vuelve.mjs`: 17 bien, ninguna mal.**
-- La regresión, en el mismo banco y con el casillero del calendario del mismo día, se anota abajo cuando termina.
+- **`rc-vs-head.js`: 17 bien, ninguna mal.**
+  - Abre cada contrato del banco con la página publicada (da018c8) y con la nueva, en la computadora y en el celular.
+  - La ventana entera, resumen incluido, es idéntica en todos menos en el del caso, y la planilla queda igual.
+  - En el caso, la publicada decía "Cobrado $ 267.377" y "Falta USD 458"; la nueva dice "Cobrado $ 541.000" y "Falta USD 283,72".
+  - El "a favor" no se veía en la ventana: el resumen no lo muestra mientras se debe la otra moneda.
+- **La regresión de "Plata", Control y los datos compartidos, en el mismo banco:** ninguna falla nueva.
+  - `resumen-t` 10.359, `plata-t1` 87, `plata-t2` 60, `plata-t3` 65, `pulido-t` 288, `plata-mide` 1.022, `contraste2` 332, `marco-t` 60, `mide3` 225, `lupa-t` 922, `filtros-t` 989 y `coh-t` 5.072.
+  - `datos-api` 48, `datos-rc` 59, `datos-mide` 306, `arreglos` 45, `sena-pesos` 43, `editar-pago` 57, `dolar-navegador` 21 y `pago-sin-fecha` 12.
+  - Todas bien, ninguna mal.
+- **Tres que no pasaron, y ninguna por este cambio:**
+  - `igual-t`: 64 bien y 1 mal. Es la misma falla de las corridas anteriores ("contrato nuevo con seña en pesos, en efectivo"), que ya estaba antes de este cambio.
+  - `barrido-arr`: 244 bien y 2 mal, en el contrato del banco que se retira. Esa prueba compara contra la página de antes del barrido del 14/12 (2a0794b). Desde entonces, la página cambió en dos commits: el del barrido, que la prueba descuenta, y el de la dirección que queda a la vista con "Se retira: Sí" (da018c8, ya publicado). Contra lo publicado, ese contrato es idéntico (`rc-vs-head.js`).
+  - `barra-t`: se cae buscando el título de "Cobros" del 11/12, que el diseño del dueño reemplazó. Es una prueba vieja, que ya no corría en las regresiones de los días siguientes. Se sacó del corredor.

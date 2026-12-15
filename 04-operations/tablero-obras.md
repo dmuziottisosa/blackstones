@@ -560,4 +560,9 @@ El dueño, con la exportación del tablero de ese día: "le puse plazo de entreg
 - **Se combina** con los bloques y los días de instalación: se ven las de unos y las de otros ("Filtros · 2"). Con un bloque marcado la vista sigue arrancando en la medición; sin bloques, en lo primero entre el día de instalación y el primer plazo. "Ver todo" y "Volver al mes" lo destildan. No se guarda entre visitas. Si ya no queda ninguna obra con plazo a mano, deja de filtrar solo.
 - **Va primero en el panel** porque es uno solo y las listas de bloques y de días son largas: al final, en una notebook, quedaba fuera de la pantalla.
 - **Dónde vive:** `soloPlazo` y `plazoPuesto()` en `calendario.php`, que suman `hayFoco()` y `enFoco()`. El casillero se dibuja en `#fMano`; no se llama `fPlazo` porque ese es el campo del plazo en la ventana de la ficha, y con dos elementos del mismo nombre ese campo dejaba de andar (lo encontró la regresión antes de entregarlo). El servidor no cambió: el plazo puesto a mano ya llegaba como `plazo_manual`. El calendario sigue sin leer nada de contratos.
-- Probado con `cal-plazo.js` (65 comprobaciones: 1500 y 1280 px, tablet parada y acostada y celular; claro y oscuro, 4,5:1 o más; combinado con los otros filtros; sin plazos a mano).
+- Probado con `cal-plazo.js`: 69 comprobaciones.
+  - Pantallas: 1500 y 1280 px, la tablet parada y acostada, y el celular.
+  - Contraste: claro y oscuro, 4,5:1 o más.
+  - Combinado con los otros filtros, y sin plazos a mano.
+  - Ningún nombre repetido en la página, con la ventana de la ficha cerrada y abierta.
+  - Las del calendario y del plazo de siempre pasan: `plazo-t`, `orig`, `dir-retira`, `ret-inst` y `datos-tab`.
