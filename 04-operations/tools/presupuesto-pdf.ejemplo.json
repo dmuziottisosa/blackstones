@@ -1,0 +1,220 @@
+{
+  "nro": "0000",
+  "fecha": "2026-12-15",
+  "cliente": "Cliente de ejemplo",
+  "dni": "—",
+  "direccion": "—",
+  "celular": "11 5555-1234",
+  "dolar": 1655,
+  "flete": {
+    "monto": 400000,
+    "texto": "Envío material completo"
+  },
+  "traforo_usd": 80,
+  "materiales": {
+    "taj": {
+      "color": "Taj Mahal 12 mm",
+      "material": "Xtone",
+      "usd_m2": 616.62,
+      "regrueso_cm": 4
+    },
+    "trav": {
+      "color": "Travertino",
+      "material": "Mármol",
+      "usd_m2": 815,
+      "regrueso_cm": 0
+    },
+    "zeus": {
+      "color": "Blanco Zeus",
+      "material": "Silestone",
+      "usd_m2": 934.38,
+      "regrueso_cm": 0
+    },
+    "carr": {
+      "color": "Carrara",
+      "material": "Mármol",
+      "usd_m2": 831,
+      "regrueso_cm": 0
+    }
+  },
+  "secciones": [
+    {
+      "nombre": "Cocina",
+      "material": "taj",
+      "nota": "Regrueso de 4 cm: ya está sumado en los m² de cada pieza.",
+      "grupos": [
+        {
+          "titulo": "Mesada 1 · 2,40 × 0,63",
+          "detalle": "con alzada de 60 cm y zócalos laterales de 10 cm",
+          "piezas": [
+            [
+              1,
+              "Mesada",
+              "+ ag. anafe",
+              240,
+              63,
+              1
+            ],
+            [
+              1,
+              "Alzada",
+              "",
+              240,
+              60,
+              0
+            ],
+            [
+              2,
+              "Zócalos laterales",
+              "",
+              63,
+              10,
+              0
+            ]
+          ]
+        },
+        {
+          "titulo": "Mesada 2 · 1,80 × 0,63",
+          "detalle": "con alzada de 60 cm, repisa de 15 cm y zócalos laterales de 10 cm",
+          "piezas": [
+            [
+              1,
+              "Mesada",
+              "+ ag. bacha + perforación de grifería",
+              180,
+              63,
+              2
+            ],
+            [
+              1,
+              "Alzada",
+              "",
+              180,
+              60,
+              0
+            ],
+            [
+              1,
+              "Repisa",
+              "",
+              180,
+              15,
+              0
+            ],
+            [
+              2,
+              "Zócalos laterales",
+              "",
+              63,
+              10,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "Baño",
+      "material": "trav",
+      "nota": "Las alternativas en Blanco Zeus y en Carrara están al final.",
+      "alternativas": {
+        "materiales": [
+          "zeus",
+          "carr"
+        ],
+        "titulo": "para los vanitorys",
+        "aplicada": "los dos vanitorys",
+        "corto": "vanitorys"
+      },
+      "grupos": [
+        {
+          "titulo": "Vanitory 1 · 0,80 × 0,43",
+          "detalle": "frente y lateral de 20 cm, zócalos de 10 cm",
+          "resumen": "tapa, frente, lateral y 2 zócalos · + ag. bacha",
+          "piezas": [
+            [
+              1,
+              "Tapa",
+              "+ ag. bacha",
+              80,
+              43,
+              1
+            ],
+            [
+              1,
+              "Frente",
+              "",
+              80,
+              20,
+              0
+            ],
+            [
+              1,
+              "Lateral derecho",
+              "",
+              43,
+              20,
+              0
+            ],
+            [
+              1,
+              "Zócalo trasero",
+              "",
+              80,
+              10,
+              0
+            ],
+            [
+              1,
+              "Zócalo lateral izquierdo",
+              "",
+              43,
+              10,
+              0
+            ]
+          ]
+        },
+        {
+          "titulo": "Vanitory 2 · 1,10 × 0,40",
+          "detalle": "frente de 20 cm, zócalos de 10 cm",
+          "resumen": "tapa, frente y 3 zócalos · + ag. bacha",
+          "piezas": [
+            [
+              1,
+              "Tapa",
+              "+ ag. bacha",
+              110,
+              40,
+              1
+            ],
+            [
+              1,
+              "Frente",
+              "",
+              110,
+              20,
+              0
+            ],
+            [
+              1,
+              "Zócalo trasero",
+              "",
+              110,
+              10,
+              0
+            ],
+            [
+              2,
+              "Zócalos laterales",
+              "",
+              40,
+              10,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "total_nota": "Cocina en Taj Mahal y vanitorys en Travertino"
+}

@@ -25,6 +25,23 @@ Siempre tres cosas, en este orden:
 2. **"Para revisar antes de mandarlo"**: la cuenta (piezas, m², precio por m², traforos) y todo lo que se asumió. El dueño revisa y manda; nadie más le escribe al cliente.
 3. Si sirve, cómo cargarlo en la calculadora (qué piezas, qué agujeros, qué flete).
 
+## Si el dueño pide el PDF (15/12/2026)
+
+"Hazlo así en este formato más organizado, pasámelo en PDF". Lo pidió mandando de muestra un PDF de la calculadora. El PDF lleva el diseño del de la calculadora, el de `generarPDF()` en `calc.html`: la misma cabecera, la misma tabla, los mismos colores y las mismas condiciones. Cambia el orden:
+
+- cada mesada o vanitory es un grupo, con su medida y lo que lleva;
+- cada renglón dice qué pieza es (tapa, frente, alzada, zócalo);
+- el material va una vez, en el título de la sección;
+- un monto no se parte en dos renglones;
+- un grupo no queda partido entre dos hojas;
+- los otros colores van al final, como alternativas, con un renglón por grupo y el total eligiendo cada uno.
+
+El N°, el cliente, el flete y el dólar son los del presupuesto que mandó el dueño.
+
+Lo arma `04-operations/tools/presupuesto-pdf.js`, con los datos en un JSON aparte (hay un ejemplo con datos ficticios al lado). Ese JSON y el PDF llevan datos del cliente y **no van al repo**: se arman en el scratchpad de la sesión y se le manda el PDF al dueño.
+
+Lectura de quien lo armó, sin confirmar: qué es "más organizado" (todo lo de la lista).
+
 ## La cuenta
 
 - **m² = largo × ancho de cada pieza, sumados.** Una L se parte en sus tramos. Los recortes (columna, esquina) no se descuentan.
@@ -32,7 +49,7 @@ Siempre tres cosas, en este orden:
 - **Traforo:** USD 80 cada uno, o $ 100.000 si el material está en pesos. Bacha y anafe son dos.
 - **Bacha armada (hecha en el mismo material que la mesada):** no lleva traforo. Se cobra como m² al precio del material: la tapa, más el interior de la bacha (largo × ancho), más 0,60 m² fijos por cada bacha. Es la cuenta de la calculadora (sección Baño, "Bacha armada"; `03-product/calculadora/functional-map.md`, 6.1). Sale cerca del doble que con traforo y una bacha comprada aparte: si el cliente pidió algo económico, se le ofrecen las dos. Si no pasó la medida de la bacha, se calcula con una estándar y el mensaje dice cuál: de 50 a 60 cm de largo, de 35 a 45 de ancho y de 12 a 20 de profundidad (dueño, 1/12/2026). Se toma la más grande que entre en la mesada.
 - **Zócalo de 5 cm:** incluido, sin cargo. **Más alto que 5 cm se cobra** como m² (metros lineales × alto) al precio del material.
-- **Sinterizado: siempre con regrueso de 4 cm.** Se le suman 4 cm al largo y 4 cm al ancho de cada pieza antes de calcular, y se dice en el mensaje. Excepción hablada con el dueño: donde el peso importa, sin regrueso.
+- **Sinterizado: siempre con regrueso de 4 cm.** Se le suman 4 cm al largo y 4 cm al ancho de cada pieza antes de calcular, y se dice en el mensaje. Excepción hablada con el dueño: donde el peso importa, sin regrueso. **Cada pieza son todas: también la alzada, la repisa y los zócalos** (15/12/2026). La calculadora no se los suma a la alzada ni a los zócalos; a mano se suman igual. Ese día se le había mandado al dueño una cocina en Xtone con la alzada y los zócalos sin los 4 cm, y contestó "siempre conservador" (regla de abajo).
 - **Flete y colocación:** CABA $ 200.000, GBA $ 300.000. Si la zona no tiene valor conocido, va **`$ ____`** en el mensaje y el aviso abajo; el número lo pone el dueño.
 - **Pago en efectivo: 15 % de descuento sobre la mesada. No aplica al flete y la colocación (dueño, 1/12/2026).** El número se pasa sin el descuento. Si el cliente pregunta, se le dice cuánto queda: "decirle que el 15 % no aplica al flete y colocación; que si decide avanzar en efectivo sería el 15 % de descuento" del valor cotizado. Sale de las condiciones que el dueño manda con el presupuesto, que además dicen: hasta 3 cuotas sin interés más IVA; seña del 50 % si hay muebles y del 70 % si se espera por los muebles; el importado se cotiza en USD, al dólar oficial del día; flete y colocación aparte, según la zona; subida por escalera, $ 30.000 por pieza y por piso en granitos. Ese texto se vio pegado en un chat y cortado después de la escalera: lo que sigue no se conoce.
 - **Moneda:** importados en USD, nacionales en pesos, como salen de la calculadora. En USD se puede sumar una línea "Al dólar oficial de hoy son $ …" (el oficial de DolarHoy, el mismo de la calculadora).
@@ -41,6 +58,14 @@ Siempre tres cosas, en este orden:
 ## Reglas del dueño
 
 - **El que abre con medidas, material y color, aunque no sea exacto ("granito negro"): se cotiza conservador** (22/11/2026). Con bacha y anafe, en los dos más pedidos de ese color, y se pregunta el barrio o la zona. En granito negro, los dos más pedidos son Negro Boreal y Negro Brasil. El mensaje es breve y no dice qué incluye: "más largo no es mejor". El formato está en `flow.md`, sección 2. Vale también cuando dijo con exactitud qué agujeros lleva y un color concreto: el 26/11/2026, de una cotización así, el dueño mandó solo el saludo, el número y el plazo, y sacó la línea de "Incluye…", el aviso de manchas, lo de la garantía y las preguntas de la zona y del mueble. Eso va después, cuando el cliente sigue la charla.
+- **Siempre conservador, y la cuenta es nuestra (dueño, 15/12/2026).** Lo dijo al pedir en PDF el presupuesto de cuatro croquis, dos vanitorys y dos mesadas de cocina: "siempre conservador"; "el presupuesto que te mandé es una referencia"; "el cálculo lo tenemos que hacer nosotros conservador". El presupuesto que él había cargado en la calculadora y mandó de muestra era eso, una muestra del formato, y los números se hicieron de nuevo. Cómo se leyó "conservador" ese día, sin confirmar: en cada duda se toma lo que cubre.
+  - Se cobran todos los huecos que se ven en el croquis: bacha, anafe y la perforación de la grifería, USD 80 cada uno.
+  - El sinterizado lleva los 4 cm en todas las piezas.
+  - Entre dos lecturas del croquis va la que tiene más piedra.
+  - Va el precio por m² que dijo el dueño, aunque sea más alto que el de la calculadora.
+  - A lo que no lleva regrueso (cuarzo, mármol, granito) no se le suma.
+
+  Ese mismo día, a la pregunta de si se arreglaba cómo la sección Baño de la calculadora suma el frente y los laterales, contestó: "de la calculadora no hay que arreglar nada". No se tocó.
 - **El que manda las medidas o el plano y pide materiales y precios, sin decir color: el rango de cada material, y listo** (22/11/2026). Con los catálogos. Es la excepción a "sin color, sin número": no es un número, es un rango. El formato y de dónde sale cada rango están en `flow.md`, sección 2.
 - **Un arquitecto o un estudio que manda el plano y no dice material ni colores: se le pregunta** (5/12/2026: "lo profesional es preguntar por material y colores si no aparece"). No se le manda el rango. Antes se revisa que de verdad no esté en el plano: suele traer la terminación de los muebles (las melaminas), que no es la piedra. El mensaje es corto: que ya se tomaron las medidas del plano, y qué material y qué color va en cada mesada; el link de los colores, por si todavía no lo definieron. La cuenta (piezas, m², zócalos, traforos) se le deja hecha al dueño en "Para revisar", para contestar apenas responda. Lectura de quien escribió esto, sin confirmar: el rango por material queda para el particular que pide "materiales y precios" con esas palabras.
 
