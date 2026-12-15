@@ -59,4 +59,9 @@
 
 ## Resultado de las pruebas
 
-(Se completa al terminar la corrida.)
+- **`ir-rc.js`: 59 bien, ninguna mal.**
+- **Con el mismo código** (commit `847d571`) se corrieron también las del plazo y todas las de la regresión que abren el tablero o le escriben. Ninguna falló:
+  - plazo-t, 79; ret-inst, 30;
+  - tab-sena-ph, 44; datos-api, 48; datos-tab, 75; datos-rc, 59; datos-mide, 306;
+  - plata-t3, 65; arreglos, 45; sena-pesos, 43.
+- La regresión completa, con el tablero de la primera entrega del plazo, está en `2026-12-15-el-plazo-tambien-desde-el-tablero.md`.

@@ -74,7 +74,7 @@ Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo 
 
 ## Knowns
 
-- **`plazo-t.js`, 74 comprobaciones, en computadora, tablet y celular:**
+- **`plazo-t.js`, 79 comprobaciones, en computadora, tablet y celular** (74 en la primera entrega; ahora Por archivar tiene seis en lugar de una):
   - el menú: dónde va, la raya y el nombre del botón;
   - la ventana con el plazo normal, con uno a mano y sin medir;
   - "Volver al plazo normal", que aparece, se esconde de verdad y vuelve a los 20 días;
@@ -108,4 +108,21 @@ Más tarde ese día, mientras se terminaba: "En tablero en cualquier etapa debo 
 
 ## Resultado de la regresión
 
-(Se completa al terminar la corrida.)
+**La corrida completa** se hizo con el tablero de la primera entrega (commit `f2edc8a`) y se comparó con la del 14/12/2026 (los tres arreglos del barrido).
+
+- **Iguales a esa corrida, sin ninguna falla:**
+  - piezas-t, 1.887; resumen-t, 10.359; filtros-t, 989 (dos veces);
+  - contraste2, 324; pulido-t, 288; plata-t1, 87; plata-t2, 60; plata-t3, 65;
+  - mide3, 225; marco-t, 60; lupa-t, 922;
+  - datos-api, 48; datos-tab, 75; datos-rc, 59; datos-mide, 306;
+  - barra-flujo, 21; plata-mide, 1.022; coh-t, 5.072; igual-pub, 296;
+  - arreglos, 45; sena-pesos, 43; editar-pago, 57; dólar del navegador, 21; barrido-arr, 276;
+  - tab-sena-ph, 44; ret-inst, 30.
+- **igual-t: 64 bien y 1 mal, las dos veces.** Es la misma que daba el 14/12, también con el código de antes: "contrato nuevo con seña en pesos, en efectivo: queda guardado lo mismo". Compara contra la página publicada antes de que la seña en pesos llevara su dólar, así que no tiene que ver con el tablero.
+- **plazo-t** ya traía las comprobaciones de "en cualquier etapa" y el código todavía no. Falló donde tenía que fallar, en Por archivar.
+
+**Con el código final** (commit `847d571`: en cualquier etapa, e "Ir a Relación-Contrato") se volvieron a correr las pruebas nuevas y todas las de la regresión que abren el tablero o le escriben. Ninguna falló:
+
+- plazo-t, 79 (con Por archivar); ret-inst, 30; ir-rc, 59;
+- tab-sena-ph, 44; datos-api, 48; datos-tab, 75; datos-rc, 59; datos-mide, 306;
+- plata-t3, 65; arreglos, 45; sena-pesos, 43.
