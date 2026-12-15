@@ -34,12 +34,13 @@ Siempre tres cosas, en este orden:
 - el material va una vez, en el título de la sección;
 - un monto no se parte en dos renglones;
 - un grupo no queda partido entre dos hojas;
+- un grupo que está solo en su sección no repite el subtotal: el de la sección, justo debajo, dice lo mismo;
 - el pie no queda solo en una hoja: va pegado a las condiciones, y si achicando apenas (hasta el 95 %) el presupuesto entra en una hoja menos, sale achicado;
 - los otros colores van al final, como alternativas, con un renglón por grupo y el total eligiendo cada uno.
 
 **Un PDF por material (dueño, mismo día: "prefiero pasarle aparte el pdf con la opción zeus o carrara, así no lo confundimos").** Si una parte se cotiza en más de un material, cada material va en su propio PDF, completo (con el resto del presupuesto) y con un solo total, sin alternativas al final; la franja del N° dice cuál es ("Presupuesto N° 0000 · Vanitorys en Carrara": `opcion` en el JSON). El dueño preguntó "¿serían 2 PDF totales?" y fueron 3: el principal y uno por cada alternativa.
 
-El N°, el cliente, el flete y el dólar son los del presupuesto que mandó el dueño.
+El N°, el cliente, el flete y el dólar son los del presupuesto que mandó el dueño. Si no hay presupuesto de la calculadora (se cotizó por el chat), el PDF sale sin N° (la franja dice "Presupuesto") y sin dólar de referencia ("consultar al momento del pago"), con lo que dice el chat (el celular, el flete), y se le avisa al dueño. No se inventa un N°: podría ser el de otro cliente. Lo eligió quien lo armó el 15/12/2026, sin confirmar.
 
 Lo arma `04-operations/tools/presupuesto-pdf.js`, con los datos en un JSON aparte (hay un ejemplo con datos ficticios al lado). Ese JSON y el PDF llevan datos del cliente y **no van al repo**: se arman en el scratchpad de la sesión y se le manda el PDF al dueño.
 

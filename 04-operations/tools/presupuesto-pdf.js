@@ -79,7 +79,8 @@ D.secciones.forEach(sec => {
       gt += x.total;
       items += `<tr style="border-bottom:1px solid #F0ECE6"><td style="${TD}">${x.cant}</td><td style="vertical-align:top;padding:9px 10px;line-height:1.4"><strong style="color:#1A1816">${x.nombre}</strong>${subLinea(x.nota)}</td><td style="${TD}">${m(x.l)}</td><td style="${TD}">${m2Celda(m(x.a), x.cm2)}</td><td style="${TDN}"><span style="color:#1A1816;font-weight:700">${USD(x.total)}</span></td><td style="${TD}">${gris}</td></tr>`;
     });
-    items += `<tr style="background:#F5EFE2"><td colspan="4" style="text-align:right;font-style:italic;color:#8B7960;padding:5px 12px;font-size:9.5px;font-weight:500">Subtotal · ${g.titulo.split(' · ')[0]}</td><td style="${NW}text-align:center;font-weight:600;color:#7A6649;font-size:9.5px">${USD(gt)}</td><td></td></tr>`;
+    // Con un solo grupo, el subtotal de la sección (justo debajo) dice lo mismo: no se repite.
+    if (sec.grupos.length > 1) items += `<tr style="background:#F5EFE2"><td colspan="4" style="text-align:right;font-style:italic;color:#8B7960;padding:5px 12px;font-size:9.5px;font-weight:500">Subtotal · ${g.titulo.split(' · ')[0]}</td><td style="${NW}text-align:center;font-weight:600;color:#7A6649;font-size:9.5px">${USD(gt)}</td><td></td></tr>`;
     resumen.push([sec.nombre + ' / ' + g.titulo + ' (' + M.color + ')', gt]);
     tot += gt;
   });
@@ -130,9 +131,11 @@ D.secciones.filter(s => s.alternativas).forEach(sec => {
 });
 
 const fechaDMY = (D.fecha || '').split('-').reverse().join('/');
+// Sin N° (se cotizó por el chat, sin pasar por la calculadora) dice solo "Presupuesto": no se inventa un N°.
+const TITULO = D.nro ? 'Presupuesto N° ' + D.nro : 'Presupuesto';
 const B = '<b style="color:#C4A77D">●</b>';
 const H = (t, primero) => `<div style="font-family:'Fraunces',serif;font-weight:600;color:#1A1816;font-size:11px;letter-spacing:.04em;margin:${primero ? '0 0 6px' : '14px 0 6px'};border-bottom:1px solid rgba(196,167,125,.35);padding-bottom:4px">${t}</div>`;
-const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>BlackStones · Presupuesto N° ${D.nro}</title>
+const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>BlackStones · ${TITULO}</title>
 <style>
 @page{size:A4 portrait;margin:10mm}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
@@ -149,7 +152,7 @@ tbody.g{break-inside:avoid;page-break-inside:avoid}
   <div style="font-size:9px;color:#C4A77D;margin-top:2px">M A R M O L E R Í A  ·  Av. Juan Bautista Alberdi 3575 · CABA  ·  +54 9 11 2468-5820  ·  contacto@blackstones.com.ar  ·  blackstones.com.ar</div>
 </div>
 <div style="height:3px;background:#C4A77D"></div>
-<div style="background:#FAF8F4;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between">${D.opcion ? `<div><b>Presupuesto N° ${D.nro}</b> <span style="color:#7A6649">· ${D.opcion}</span></div>` : `<b>Presupuesto N° ${D.nro}</b>`}<span>${D.fecha}</span></div>
+<div style="background:#FAF8F4;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between">${D.opcion ? `<div><b>${TITULO}</b> <span style="color:#7A6649">· ${D.opcion}</span></div>` : `<b>${TITULO}</b>`}<span>${D.fecha}</span></div>
 <table style="margin:8px 0"><tr><td><b>CLIENTE:</b> ${D.cliente || '—'}</td><td><b>DNI/CUIT:</b> ${D.dni || '—'}</td></tr><tr><td><b>DIRECCIÓN:</b> ${D.direccion || '—'}</td><td><b>CELULAR:</b> ${D.celular || '—'}</td></tr></table>
 <table><thead><tr style="background:#1A1816;color:#FAF8F4"><th style="text-align:center;font-size:10px;width:6%">CANT</th><th style="text-align:left;font-size:10px;width:44%;padding-left:10px">DETALLE</th><th style="text-align:center;font-size:10px;width:10%">L (m)</th><th style="text-align:center;font-size:10px;width:12%">A (m)</th><th style="text-align:center;font-size:10px;width:15%">USD</th><th style="text-align:center;font-size:10px;width:13%">PESOS $</th></tr></thead><tbody>${items}</tbody></table>
 <div style="margin-top:12px;padding:8px;background:#FAF8F4;border-radius:4px;font-size:10px"><b>Tipo de cambio referencia${D.dolar > 0 ? ' al ' + fechaDMY : ''}:</b> ${D.dolar > 0 ? `USD 1 = ${ARS(D.dolar)} (Dólar Oficial Venta). Los importes en USD se convierten a esta cotización; sujeto al valor del día de pago.` : 'consultar al momento del pago'}</div>
