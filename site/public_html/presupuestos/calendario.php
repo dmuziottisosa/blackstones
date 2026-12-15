@@ -489,6 +489,9 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
     <aside class="filtros" id="filtros">
       <button type="button" class="f-tit" id="fTit" aria-expanded="false">Filtros</button>
       <div class="f-cuerpo">
+        <!-- El plazo puesto a mano va primero: es un solo casillero, y las listas de abajo son largas. -->
+        <h4>Plazo de entrega</h4>
+        <div class="ley" id="fMano"></div>
         <h4>Bloque de medición</h4>
         <div class="ley" id="fBloques"></div>
         <h4>Día de instalación</h4>
@@ -710,8 +713,14 @@ const instDe=c=>{
   if(i)return i.dia;                                               // ya instalada: el día de su turno
   return e&&e.boton==='instalado'&&c.fecha?c.fecha:'';             // por instalar: el día agendado
 };
-const hayFoco=()=>selB.size>0||selI.size>0;
-const enFoco=c=>coincide(c)&&(!hayFoco()||selB.has(bloqueDe(c))||(todosMarcados&&!bloqueDe(c))||(selI.size>0&&selI.has(instDe(c))));
+// Y por plazo de entrega puesto a mano (dueño, 15/12/2026: "lo único que vale la pena es un casillero plazos de
+// entregas"; "solo el de plazo entrega seteado"): las obras con el plazo puesto a mano, desde el tablero, el
+// calendario o el contrato, que todavía no se entregaron. Su "Vence" se ve igual que el de los 20 días; marcado
+// el casillero, quedan solo ellas. Con otros filtros marcados a la vez, se ven las de unos y las de otros.
+let soloPlazo=false;
+const plazoPuesto=c=>!!(c.plazo_manual&&c.limite&&!entregada(c));
+const hayFoco=()=>selB.size>0||selI.size>0||soloPlazo;
+const enFoco=c=>coincide(c)&&(!hayFoco()||selB.has(bloqueDe(c))||(todosMarcados&&!bloqueDe(c))||(selI.size>0&&selI.has(instDe(c)))||(soloPlazo&&plazoPuesto(c)));
 const diaMes=iso=>(+iso.slice(8,10))+'-'+MESES[+iso.slice(5,7)-1].slice(0,3);
 function bloques(todos){
   const m={};
@@ -1046,11 +1055,13 @@ function dibujar(){
   // desde el día de la medición hasta el día en que vence la entrega, aunque cruce de un mes a otro.
   [...selB].forEach(d=>{if(!CARDS.some(c=>bloqueDe(c)===d))selB.delete(d);}); // un bloque que ya no existe deja de filtrar
   [...selI].forEach(d=>{if(!CARDS.some(c=>instDe(c)===d))selI.delete(d);});
+  const P=CARDS.filter(plazoPuesto); // las obras con el plazo de entrega puesto a mano, sin entregar
+  if(!P.length)soloPlazo=false;      // si ya no queda ninguna, el casillero deja de filtrar
   todosMarcados=selB.size>0&&selB.size>=new Set(CARDS.map(bloqueDe).filter(Boolean)).size;
   const foco=hayFoco();
   let vDesde=isoDe(new Date(y,m-1,1)),vHasta=isoDe(new Date(y,m,0));
   const lunesDe=iso=>masDias(iso,-((partes(iso).getDay()+6)%7));
-  let ancla='';
+  let ancla='',anclaPlazo=false;
   if(foco){
     const sel=[...selB].sort(),tb=bloques(true);
     let rHasta=sel.map(d=>{const b=tb.find(x=>x.dia===d);return b?b.hasta:masDias(d,20);}).sort().pop()||'';
@@ -1058,7 +1069,12 @@ function dibujar(){
     CARDS.filter(enFoco).forEach(c=>{[c.fecha,c.limite,instDe(c)].forEach(f=>{if(f&&f>rHasta)rHasta=f;});});
     // Solo con días de instalación marcados, la vista arranca en la semana de la primera instalación
     // (lo de antes, la medición, queda a una flecha). Con bloques de medición, arranca en la medición.
-    if(!sel.length)sel.push([...selI].sort()[0]);
+    // Con el casillero del plazo puesto a mano y sin bloques, en el primero de esos plazos, si es el que va antes.
+    if(!sel.length){
+      const di=[...selI].sort()[0]||'',dp=soloPlazo?P.map(c=>c.limite).sort()[0]:'';
+      anclaPlazo=!!dp&&(!di||dp<di);
+      sel.push(anclaPlazo?dp:di);
+    }
     // Se ven semanas enteras: las que hacen falta para la historia completa (medición → vencimiento),
     // nunca menos de 5. Es un calendario corrido, sin recortes: con las flechas se sigue para atrás y adelante.
     ancla=lunesDe(sel[0]);
@@ -1098,7 +1114,12 @@ function dibujar(){
     const l=dI[d],h=l.filter(c=>instalada(c)).length,est=d<HOY&&h<l.length?'vencida':'';
     return '<button type="button" class="'+(selI.has(d)?'on ':'')+est+'" style="--fc:var(--et)" data-finst="'+d+'" role="checkbox" aria-checked="'+selI.has(d)+'" aria-label="'+esc('Instalación del '+fechaCorta(d)+' · '+l.length+(l.length===1?' obra':' obras')+(h?' · '+h+(h===1?' instalada':' instaladas'):''))+'">'+esc(diaMes(d))+' <b>'+l.length+'</b></button>';
   }).join(''):'<div class="nada">Todavía no hay instalaciones con día.</div>';
-  const nFil=selB.size+selI.size;
+  // El plazo de entrega puesto a mano: un solo casillero. El número va en rojo si alguno ya venció y en ámbar si
+  // alguno vence en los próximos 6 días, como el de los bloques.
+  const pv=P.filter(c=>estadoPlazo(c)==='vencida').length,pEst=pv?'vencida':(P.some(c=>estadoPlazo(c)==='cerca')?'cerca':'');
+  $('fMano').innerHTML=P.length?'<button type="button" class="'+(soloPlazo?'on ':'')+pEst+'" data-fplazo role="checkbox" aria-checked="'+soloPlazo+'" aria-label="'+esc('Plazo de entrega puesto a mano · '+P.length+(P.length===1?' obra':' obras')+(pv?' · '+pv+(pv===1?' vencida':' vencidas'):''))+'">Puesto a mano <b>'+P.length+'</b></button>'
+    :'<div class="nada">Ninguna obra tiene el plazo puesto a mano.</div>';
+  const nFil=selB.size+selI.size+(soloPlazo?1:0);
   $('fTodo').hidden=!nFil;
   // Resumen del foco, arriba de la grilla: qué se está siguiendo y cómo salir.
   let fo='';
@@ -1111,7 +1132,8 @@ function dibujar(){
     const d=[...selI][0],l=dI[d]||[],h=l.filter(c=>instalada(c)).length;
     fo+='<span><b>Instalación del '+esc(fechaCorta(d))+'</b> · '+l.length+(l.length===1?' obra':' obras')+(h===l.length&&h?(h===1?' · instalada':' · todas instaladas'):(h?' · '+h+(h===1?' instalada':' instaladas'):''))+'</span>';
   }else if(selI.size>1)fo+='<span><b>'+selI.size+' días de instalación en foco:</b> '+[...selI].sort().map(d=>esc(diaMes(d))).join(', ')+'</span>';
-  if(fo)fo+='<span class="fin">'+(vIni&&vIni!==ancla?'<button type="button" data-ancla>'+(selB.size?'Ir al bloque':'Ir a la instalación')+'</button>':'')+'<button type="button" data-salir>Volver al mes</button></span>';
+  if(soloPlazo)fo+='<span><b>Plazo de entrega puesto a mano</b> · '+P.length+(P.length===1?' obra':' obras')+(pv?' <span class="rojo">· '+pv+(pv===1?' vencida':' vencidas')+'</span>':'')+'</span>';
+  if(fo)fo+='<span class="fin">'+(vIni&&vIni!==ancla?'<button type="button" data-ancla>'+(selB.size?'Ir al bloque':(anclaPlazo?'Ir a los plazos':'Ir a la instalación'))+'</button>':'')+'<button type="button" data-salir>Volver al mes</button></span>';
   $('mesAnt').setAttribute('aria-label',foco?'4 semanas antes':'Mes anterior');
   $('mesSig').setAttribute('aria-label',foco?'4 semanas después':'Mes siguiente');
   $('focoB').innerHTML=fo;$('focoB').hidden=!fo;
@@ -1176,7 +1198,8 @@ function dibujar(){
     const que=[];
     if(selB.size)que.push(selB.size===1?'el bloque '+esc(diaMes([...selB][0])):'los '+selB.size+' bloques marcados');
     if(selI.size)que.push(selI.size===1?'la instalación del '+esc(diaMes([...selI][0])):'los '+selI.size+' días de instalación marcados');
-    p+='<div class="ayuda foco">Solo '+que.join(' y ')+'.</div>';
+    if(soloPlazo)que.push('los plazos puestos a mano');
+    p+='<div class="ayuda foco">Solo '+(que.length>1?que.slice(0,-1).join(', ')+' y '+que[que.length-1]:que[0])+'.</div>';
   }
   const ven=F.filter(c=>estadoPlazo(c)==='vencida'||(previsto(c)&&previsto(c)<HOY)).sort((x,z)=>venDia(x)<venDia(z)?-1:1);
   if(ven.length){hay=true;p+='<h4 class="rojo">Plazo vencido <b>'+ven.length+'</b></h4>'+ven.map(c=>chip({tipo:'vence',c:c,prev:!c.limite},true)).join('');}
@@ -1442,9 +1465,10 @@ document.addEventListener('click',ev=>{
     dibujar();
     return;
   }
+  if(ev.target.closest('[data-fplazo]')){soloPlazo=!soloPlazo;vIni='';dibujar();return;}
   if(ev.target.closest('[data-ancla]')){vIni='';dibujar();return;}
-  if(ev.target.closest('[data-salir]')){selB.clear();selI.clear();vIni='';dibujar();return;}
-  if(ev.target.closest('#fTodo')){selB.clear();selI.clear();vIni='';dibujar();return;}
+  if(ev.target.closest('[data-salir]')){selB.clear();selI.clear();soloPlazo=false;vIni='';dibujar();return;}
+  if(ev.target.closest('#fTodo')){selB.clear();selI.clear();soloPlazo=false;vIni='';dibujar();return;}
   const ft=ev.target.closest('#fTit');
   if(ft){const ab=$('filtros').classList.toggle('abierto');ft.setAttribute('aria-expanded',ab);return;}
 });

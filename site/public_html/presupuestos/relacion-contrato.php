@@ -1343,7 +1343,8 @@ const aOtra=(monto,moneda,cot)=>moneda==='USD'?monto*cot:monto/cot;
 // Cómo se reparte lo cobrado entre los dos totales de un contrato. El dueño, 8/12/2026, sobre un contrato en dólares
 // y pesos con una seña en pesos más grande que el total en pesos: "en vez de aportar al total, me dice que tengo a
 // favor; no debería ser así". Cada cobro, en el orden en que se cargó (primero la seña):
-//   - cobrado en una moneda para descontar de la otra (aplica): va entero a la otra, convertido. Como siempre.
+//   - cobrado en una moneda para descontar de la otra (aplica): va a la otra, convertido. Si pasa de lo que falta ahí
+//     y en su moneda todavía se debe, lo que sobra vuelve a su moneda (15/12/2026; hasta ese día quedaba a favor).
 //   - si no, cubre primero lo que falta en su moneda. Lo que sobra, si el cobro tiene cotización y el contrato tiene
 //     total en la otra moneda, se descuenta de la otra hasta cubrirla. Recién lo que pasa de las dos queda "a favor".
 //   - sin cotización no se convierte nada: lo que sobra queda en su moneda (saldoTxt lo dice "sin cotización" si
@@ -1356,7 +1357,17 @@ function repartir(tot,cobros){
   const falta={USD:tot.USD||0,ARS:tot.ARS||0};
   const det=cobros.map(x=>{
     const m=x.moneda==='USD'?'USD':'ARS',o=m==='USD'?'ARS':'USD',cot=x.cotizacion>0?x.cotizacion:0;
-    if(x.aplica&&x.aplica!==m&&cot){const todo=aOtra(x.monto,m,cot);falta[o]-=todo;return {pasa:x.monto,en:todo,sin:false};}
+    if(x.aplica&&x.aplica!==m&&cot){
+      // Cargado para el otro total: va a ese, convertido, hasta lo que falta ahí. Si pasa de eso mientras en su moneda
+      // todavía se debe, lo que sobra vuelve a su moneda (15/12/2026). El dueño, con la captura de un contrato de
+      // USD 458 + $ 267.377: un pago de USD 300 cargado para los pesos (el contrato todavía no tenía dólares) dejaba
+      // $ 273.623 "a favor" con los USD 458 sin tocar, y "Cobrado" decía $ 267.377 en vez de $ 541.000. Recién lo que
+      // pasa de los dos totales queda a favor, como dice la regla del 8/12. Si el pago entra en lo que falta del otro
+      // total, o en su moneda no se debe nada, va entero al otro, como siempre. vuelve: lo que volvió (en su moneda).
+      const todo=aOtra(x.monto,m,cot),cabe=Math.max(falta[o],0);
+      if(todo-cabe>0.004&&falta[m]>0.004){const vuelve=x.monto-aOtra(cabe,o,cot);falta[o]-=cabe;falta[m]-=vuelve;return {pasa:x.monto-vuelve,en:cabe,sin:false,vuelve:vuelve};}
+      falta[o]-=todo;return {pasa:x.monto,en:todo,sin:false};
+    }
     let pasa=0,en=0,sin=false;
     const sobra=x.monto-Math.max(falta[m],0);
     if(tot[o]>0&&sobra>0.004&&falta[o]>0.004){
@@ -1452,6 +1463,8 @@ function senaCambioDia(){
 const cambioTxt=(x,d)=>{
   if(d&&d.sin)return ' · sin cotización';
   if(!(x.cotizacion>0))return '';
+  // cargado para el otro total, pero una parte volvió a su moneda (repartir, 15/12/2026): se dice solo lo que pasó
+  if(x.aplica&&x.aplica!==x.moneda&&d&&d.vuelve>0.004)return d.pasa>0.004?' · '+plata(d.pasa,x.moneda)+' a $ '+NF.format(x.cotizacion)+' = '+plata(d.en,x.aplica):' · dólar a $ '+NF.format(x.cotizacion);
   if(x.aplica&&x.aplica!==x.moneda)return ' · a $ '+NF.format(x.cotizacion)+' = '+plata(aOtra(x.monto,x.moneda,x.cotizacion),x.aplica);
   if(d&&d.pasa>0.004)return ' · '+plata(d.pasa,x.moneda)+' a $ '+NF.format(x.cotizacion)+' = '+plata(d.en,x.moneda==='USD'?'ARS':'USD');
   return ' · dólar a $ '+NF.format(x.cotizacion); // anotada con el cobro: no convierte nada (8/12/2026)

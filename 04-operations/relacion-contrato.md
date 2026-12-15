@@ -461,7 +461,7 @@ El dueño, sobre un contrato con total en dólares y en pesos y una seña en pes
 - **Un pago ya cargado** no tiene dónde ponerle la cotización. Si es un pago el que quedó así (por ejemplo, porque después bajó el total en pesos), el pago dice "sin cotización" y debajo se explica: se borra y se carga de nuevo, que ahí la pide.
 - **"A favor" sigue existiendo** cuando de verdad se cobró de más: el contrato tiene una sola moneda, o los dos totales ya están cubiertos.
 - **El porcentaje de la seña.** Cuando la seña cubre su total y parte del otro, se mide contra los dos totales sumados con su cotización (en el ejemplo, 36 %; antes decía 250 %). En los demás casos se mide como siempre, contra el total del que se descuenta.
-- **Lo que no cambió.** Un cobro cargado para descontar del otro total (pesos contra un contrato en dólares, o al revés) va entero al otro, como siempre. Y ningún contrato ya cargado cambia sus números solo: sin cotización en el cobro, la cuenta es la de antes (probado con 4.000 contratos armados al azar).
+- **Lo que no cambió.** Un cobro cargado para descontar del otro total (pesos contra un contrato en dólares, o al revés) va entero al otro, como siempre (desde el 15/12/2026, hasta lo que falta ahí: si pasa de eso y en su moneda todavía se debe, lo que sobra vuelve a su moneda; ver "Lo que sobra de un pago cargado para el otro total vuelve a su moneda", al final). Y ningún contrato ya cargado cambia sus números solo: sin cotización en el cobro, la cuenta es la de antes (probado con 4.000 contratos armados al azar).
 - **Dónde vive.** La cuenta, en un solo lugar: `repartir()` en `relacion-contrato.php`; la usan la planilla, las cajas de arriba, la ventana, la de solo mirar y la exportación (`cuentas()`), y el formulario (`pintarPagos()`). En el servidor, `bs_contrato_cambio()` en `contratos.php` guarda la cotización también cuando el cobro se descuenta de su misma moneda. El cierre del mes ya escribía la cotización de cada cobro; la carga de la planilla no se tocó. **Desde el 8/12/2026 el servidor tiene una copia de esa cuenta** (`bs_contrato_falta()` y `bs_contrato_cobrado()`, en `_contratos.php`), solo para saber si un contrato está cobrado: el cierre impreso de un mes se habilita cuando todos sus contratos están pagados y archivados (`reportes.md`, "El cierre impreso de un mes"). No muestra ni manda montos; la plata se sigue viendo con la cuenta de la pantalla. Si se toca una, se toca la otra: una prueba (`saldoigual.js`) les pasa los mismos 613 contratos a las dos y compara.
 - **La cotización de la seña, con dos caminos (mismo día).** El dueño: "si la seña es en dólares debería poder añadir la cotización del dólar"; "debo tener 2: tomar día automático, cotización dólar manual"; y sobre un contrato que seguía diciendo "a favor": "va a seguir quedando así porque no pusimos a qué dólar se cotiza la seña, y no debería".
   - Donde la seña lleva cotización hay dos botones y el campo con el número: **"Dólar del día · 1.645"** (el automático: dice cuánto es y lo pone) y **"Manual"** (se escribe). Escribir en el campo ya es Manual. Se guarda el número, no el modo: un contrato guardado se abre con su número, como Manual.
@@ -1035,3 +1035,36 @@ Para pasar lo que falta a la otra moneda, el resumen usa ahora lo que falta sin 
 **Dónde vive:** `cobCuenta()` (el cuarto dato, `crudo`, es lo que falta sin redondear; sin él la cuenta es la de antes) y los campos `fSenC` y `pCot`, en `relacion-contrato.php`; el del tablero es `senaCotV`, en `tablero.php`.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-14-tres-arreglos-del-barrido.md`.
+
+## Lo que sobra de un pago cargado para el otro total vuelve a su moneda (15/12/2026)
+
+El dueño mandó la captura de un contrato y preguntó "¿esto está bien? ¿Veo un error grave acá?". Estaba mal. El contrato era de USD 458 + $ 267.377 y tenía dos cobros:
+
+- una seña de $ 70.000, con su dólar a $ 1.570;
+- un pago de USD 300.
+
+El pago se había cargado para descontarse de los pesos (`aplica: ARS`), seguramente cuando el contrato todavía no tenía total en dólares. Iba entero a los pesos: $ 471.000 contra $ 197.377 que faltaban. Los $ 273.623 que sobraban quedaban "a favor", y los USD 458 seguían sin tocar. Así, "Cobrado" decía $ 267.377 (lo que faltaba para el total, no lo que entró) y "Falta" decía USD 458.
+
+Al rato escribió "ahora se arregló": ese pago ya figuraba en dólares. Lo más probable es que lo haya borrado y cargado de nuevo. El arreglo es para que no vuelva a pasar, ni con ese contrato ni con otro.
+
+- **La regla.** Un cobro cargado para el otro total va a ese total, convertido, hasta lo que falta ahí. Si pasa de eso y en su moneda todavía se debe, lo que sobra vuelve a su moneda. Recién lo que pasa de los dos totales queda "a favor", como dice la regla del 8/12/2026.
+- **El caso del dueño, ahora:**
+  - de los USD 300, USD 125,72 (a $ 1.570) cubren los $ 197.377 que faltaban en pesos;
+  - los otros USD 174,28 se descuentan de los dólares;
+  - Total $ 986.437 = USD 628,30; Cobrado $ 541.000, el 55 %; Falta USD 283,72 = $ 445.437. Arriba, el saldo dice "USD 283,72", y nada a favor.
+- **El renglón del pago dice lo que pasó:** "Efectivo · USD 125,72 a $ 1.570 = $ 197.377", y USD 300 a la derecha. Es la misma forma que el de una seña que pasa de su total ("$ 300.000 a $ 1.500 = USD 200").
+- **Lo que no cambió:**
+  - si el pago entra en lo que falta del otro total, va entero ahí, como siempre;
+  - si en su moneda no se debía nada, también va entero al otro, y lo que pase queda a favor ahí;
+  - ninguna otra regla del reparto, ni cuándo se pide la cotización, ni cómo se guarda un pago: el reparto se calcula cada vez;
+  - el servidor no guarda nada distinto.
+- **Los contratos que ya estaban así se corrigen solos,** sin abrirlos: dejan de decir "a favor" en una moneda mientras se debe la otra.
+- **Ninguno que estaba bien cambia lo que debe.** Se probó con 5.000 contratos armados al azar, en la página y en el servidor:
+  - 3.490 quedaron exactamente iguales;
+  - 860 tenían plata "a favor" en una moneda mientras se debía la otra. De esos, 418 terminaban de pagar con lo que les sobraba y figuraban debiendo;
+  - el resto estaba cobrado de más: sigue a favor por lo mismo, ahora en la moneda en que se cobró;
+  - ninguno que estaba pagado pasó a deber.
+- **Dónde vive:** en los dos lugares de la cuenta, que se tocan juntos: `repartir()` (y el texto del renglón, `cambioTxt()`) en `relacion-contrato.php`, y `bs_contrato_falta()` en `_contratos.php`, que usan el cierre impreso y los ingresos de Control. Con el contrato pagado, Control lo cuenta entre los que terminaron de pagar.
+- Probado con `plata-vuelve.mjs` (17 comprobaciones, con los mismos números de la captura y datos de mentira) y `reparto.js` (53: la página contra el servidor, antes y después, con los 5.000 contratos al azar).
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-15-lo-que-sobra-de-un-pago-vuelve-a-su-moneda.md`.

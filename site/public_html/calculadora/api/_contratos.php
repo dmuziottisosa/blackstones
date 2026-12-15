@@ -57,7 +57,8 @@ function bs_contrato_medio($v) {
 // ¿Cuánto le falta cobrar a un contrato, en cada moneda? Es la misma cuenta que hace Relación-Contrato en la
 // pantalla (repartir() y cuentas(), en relacion-contrato.php): cada cobro, en el orden en que se cargó, cubre
 // primero lo que falta en su moneda; lo que sobra se descuenta del otro total con la cotización de ese cobro; y un
-// cobro cargado para el otro total va entero al otro. Sin cotización no se convierte nada.
+// cobro cargado para el otro total va a ese hasta cubrirlo, y lo que sobra vuelve a su moneda si ahí todavía se debe
+// (15/12/2026). Sin cotización no se convierte nada.
 // La pantalla sigue siendo la que muestra la plata. Esta copia existe para que el servidor pueda decir si un
 // contrato está cobrado (el cierre de un mes se imprime cuando todo ese mes está pagado y archivado: dueño,
 // 8/12/2026) sin mandar ni anotar ningún monto. SI SE TOCA UNA, SE TOCA LA OTRA: una prueba les pasa los mismos
@@ -75,7 +76,14 @@ function bs_contrato_falta($c, $hasta = null) {
         $monto = floatval($x['monto'] ?? 0); $cot = floatval($x['cotizacion'] ?? 0); if (!($cot > 0)) $cot = 0;
         $a_otra = function ($n, $mon) use ($cot) { return $mon === 'USD' ? $n * $cot : $n / $cot; };
         $aplica = (string)($x['aplica'] ?? '');
-        if ($aplica !== '' && $aplica !== $m && $cot) { $falta[$o] -= $a_otra($monto, $m); continue; }
+        if ($aplica !== '' && $aplica !== $m && $cot) {
+            // Cargado para el otro total: hasta lo que falta ahí. Si pasa de eso y en su moneda todavía se debe, lo que
+            // sobra vuelve a su moneda (15/12/2026; hasta ese día quedaba a favor). Igual que repartir() en la página.
+            $todo = $a_otra($monto, $m); $cabe = max($falta[$o], 0);
+            if ($todo - $cabe > 0.004 && $falta[$m] > 0.004) { $falta[$o] -= $cabe; $falta[$m] -= $monto - $a_otra($cabe, $o); }
+            else $falta[$o] -= $todo;
+            continue;
+        }
         $pasa = 0.0;
         $sobra = $monto - max($falta[$m], 0);
         if ($tot[$o] > 0 && $sobra > 0.004 && $falta[$o] > 0.004 && $cot) {
