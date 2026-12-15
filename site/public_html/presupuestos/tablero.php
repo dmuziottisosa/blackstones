@@ -338,11 +338,12 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 @media(hover:hover){.menu-c a.ir:hover{background:var(--card-alt)}}
 /* "Imprimir plano" (dueño, 7/12/2026: "en los 3 puntitos del tablero agregar: copiar material, imprimir plano"). El
    material es un renglón más de "Copiar". Imprimir es una acción, como "Ir al calendario": las dos van juntas al
-   final, con una sola raya arriba que las separa de lo que se copia. */
+   final, con una sola raya arriba que las separa de lo que se copia. "Plazo de entrega" (dueño, 15/12/2026) es una
+   acción más y va primera en ese grupo: la raya va arriba de la primera acción, no entre una acción y otra. */
 .menu-c button.ac{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;font-size:14px;font-weight:700;line-height:inherit} /* el alto de renglón de "Ir al calendario": un botón no lo hereda solo, y sin las tipografías del sitio quedaba 3 px más bajo */
 .menu-c button.ac svg{flex:none;margin-right:2px}
-.menu-c button+button.ac{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
-.menu-c button+button.ac:last-child{border-radius:0 0 var(--radius-sm) var(--radius-sm)}
+.menu-c button:not(.ac)+button.ac{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
+.menu-c button:not(.ac)+button.ac:last-child{border-radius:0 0 var(--radius-sm) var(--radius-sm)}
 /* Las hojas que se mandan a imprimir (imprimirPlanos). En la pantalla no existen; al imprimir, son lo único que sale:
    un plano por hoja, con un renglón arriba que dice de quién es. La hoja va acostada o parada según el plano (la
    orientación la pone imprimirPlanos, con @page) y el plano la llena: se achica o se agranda hasta entrar, sin
@@ -490,6 +491,9 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .c-promesa.entrega{font-size:14px;font-weight:700;color:var(--text);margin-top:10px}
 .c-promesa.entrega.cerca{color:var(--amb)}
 .c-promesa.entrega.vencida{color:var(--red)}
+/* Quien opera toca ese renglón para cambiar el plazo de entrega (dueño, 15/12/2026). Se ve igual que antes. */
+button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:none;text-align:left;cursor:pointer}
+@media(hover:hover){button.c-promesa:hover{text-decoration:underline;text-underline-offset:3px}}
 /* La nota ya no va adentro de la ficha en ningún lado: en el tablero se lee con "Ver notas" (25/11/2026; ver .nt-x,
    más abajo) y en la ventana de la ficha que abre el calendario, debajo de la ficha (10/12/2026; ver .solo-notas). */
 
@@ -559,6 +563,8 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .modal .sena [data-op]{flex:1 1 28%;white-space:nowrap}
 [data-theme="dark"] .modal .sena button.on{background:var(--gd);color:#1A1816;border-color:var(--gd)}
 .modal .lnk{background:none;border:none;padding:0;font-size:12.5px;font-weight:700;color:var(--red);text-decoration:underline;cursor:pointer}
+.modal .lnk.suave{color:var(--text2)} /* "Volver al plazo normal": no borra nada, va en gris como en el calendario */
+.modal .lnk[hidden]{display:none} /* en tablet y celular el estilo que lo agranda para el dedo le ganaba al atributo */
 .modal .m-error{margin:16px 0 0;padding:10px 12px;border-radius:var(--radius-sm);background:var(--red-soft);color:var(--red);font-weight:700}
 .modal .btns button:disabled{opacity:.6;cursor:default}
 /* LA CONFIRMACIÓN de un dato que la ficha comparte con su contrato (dueño, 11/12/2026: "siempre con confirmación").
@@ -1005,6 +1011,10 @@ function queCopiar(c){
 // Los planos de la ficha: fotos, PDF o links de Drive. Con alguno, el menú ofrece "Imprimir plano".
 const planosDe=c=>(c.adjuntos||[]).filter(a=>a.tipo==='plano');
 const ICO_IMPRIMIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>';
+// "Plazo de entrega" (dueño, 15/12/2026): el plazo de la ficha también se define desde el tablero (pedirPlazo). Lo tiene
+// quien opera el tablero, en toda ficha que no esté en Por archivar (ahí el plazo ya no se mira).
+const plazoEnMenu=c=>OPERA&&!SOLO&&c.etapa!=='archivar';
+const ICO_PLAZO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
 // "Ir al calendario" (dueño, 18/11/2026) va en el mismo menú, para quien tiene acceso al calendario.
 const VE_CALENDARIO=!!YO.puede.calendario;
 // "Ver notas" (dueño, 25/11/2026) es lo primero del menú: las notas ya no se leen en la ficha, para no saturarla ni
@@ -1018,7 +1028,7 @@ const botonMenu=c=>{
   const hay=hayNotas(c);
   if(!hay&&!OPERA&&!queCopiar(c).length&&!planosDe(c).length&&!VE_CALENDARIO)return '';
   return (hay?'<button type="button" class="c-nt" data-act="notas" aria-label="Ver las notas de la ficha">'+ICO_NOTA+'</button>':'')
-    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono, dirección o material'+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO?', e ir al calendario':'')+'"><i></i><i></i><i></i></button>';
+    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO?', e ir al calendario':'')+'"><i></i><i></i><i></i></button>';
 };
 let menuAbiertoAt=0; // cuándo se abrió: un desplazamiento que venía de antes no lo cierra
 function cerrarMenu(){const m=$('menuC');if(!m.hidden){m.hidden=true;m.innerHTML='';m.dataset.key='';}}
@@ -1029,6 +1039,7 @@ function abrirMenu(b,c){
   const q=queCopiar(c),hay=hayNotas(c),pl=planosDe(c),fotos=pl.filter(a=>!a.link&&!a.pdf).length; // se imprimen las fotos; un PDF o un link se abre
   m.innerHTML=(hay||OPERA?'<button type="button" class="nt" role="menuitem" data-notas>'+(hay?'Ver notas':'Agregar nota')+'</button>':'')
     +(q.length?'<div class="mt">Copiar</div>'+q.map(x=>'<button type="button" role="menuitem" data-copiar="'+esc(x[0])+'" data-que="'+x[2]+'"><span>'+x[1]+'</span><b>'+esc(x[0])+'</b>'+ICO_COPIAR+'</button>').join(''):'')
+    +(plazoEnMenu(c)?'<button type="button" class="ac" role="menuitem" data-plazo-ficha>Plazo de entrega'+ICO_PLAZO+'</button>':'')
     +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(fotos>1?'Imprimir los '+fotos+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
     // abre el calendario en el mes de esa obra, con su ficha abierta
     +(VE_CALENDARIO?'<a class="ir" role="menuitem" href="/presupuestos/calendario.php?ficha='+encodeURIComponent(c.key)+'">Ir al calendario <span>→</span></a>':'');
@@ -1049,6 +1060,7 @@ async function copiarTexto(txt,que){
 }
 document.getElementById('menuC').addEventListener('click',ev=>{ // ($ se define más abajo)
   if(ev.target.closest('[data-notas]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)verNotas(c);return;}
+  if(ev.target.closest('[data-plazo-ficha]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)pedirPlazo(c);return;}
   if(ev.target.closest('[data-imprimir]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)imprimirPlanos(c);return;}
   const b=ev.target.closest('[data-copiar]');if(!b)return;
   copiarTexto(b.dataset.copiar,b.dataset.que);cerrarMenu();
@@ -1772,7 +1784,10 @@ function htmlCard(c){
     // Y en Por medir, lejos del plazo, ya lo dice su tilde "Plazo de entrega": no se repite.
     const ret=c.retira&&c.plazo_manual;
     const txt=pl==='vencida'?'Plazo vencido el '+fechaCorta(c.limite):(pl==='cerca'?'Vence '+(c.limite===HOY?'hoy':'el '+fechaCorta(c.limite)):(ret?'Plazo de entrega: '+fechaCorta(c.limite):'Entrega estimada: semana del '+ddmm(c.semana)))+(c.plazo_manual&&!ret?' · plazo modificado':'');
-    if(!(ret&&!pl&&e.checks.some(k=>k.id==='plazo')))h+='<div class="c-promesa entrega'+(pl?' '+pl:'')+'">'+esc(txt)+'</div>';
+    // Quien opera lo toca para cambiar el plazo (dueño, 15/12/2026). En la ventana del calendario no: ahí el plazo
+    // tiene su campo al lado de la ficha.
+    const toca=OPERA&&!SOLO;
+    if(!(ret&&!pl&&e.checks.some(k=>k.id==='plazo')))h+=(toca?'<button type="button" data-act="plazo" class=':'<div class=')+'"c-promesa entrega'+(pl?' '+pl:'')+'">'+esc(txt)+(toca?'</button>':'</div>');
   }
   // Datos que se cargan al medir y quedan a la vista para el taller y el que instala.
   if(c.etapa!=='medir'&&c.etapa!=='archivar'){
@@ -2160,6 +2175,8 @@ wrap.addEventListener('click',ev=>{
     else guardar(c,{accion:'mover',hacia:'atras'},()=>{}); // desde Retiro: el server sabe de dónde vino
   }else if(act==='retiro'){
     mover(c,'retiro');
+  }else if(act==='plazo'){
+    if(!SOLO)pedirPlazo(c); // el renglón de la entrega (en la ventana del calendario no se toca: el plazo está al lado)
   }else if(act==='fecha'&&defDe(c).pide_hora){
     pedirTurno(c);
   }else if(act==='fecha'){
@@ -2594,25 +2611,70 @@ function pedirTurno(c){
   (c.fecha?$('tuHora'):$('tuDia')).focus();
 }
 
-// "Plazo de entrega" de una ficha que se retira (dueño, 4/12/2026): es el mismo plazo que se pone desde el
-// calendario, no un dato nuevo; acá se define sin salir de la ficha. Para retirar se prometen 12 días corridos:
-// es el día que se propone la primera vez, y se puede cambiar. Vacío, la ficha queda sin plazo definido.
+// "Plazo de entrega" de la ficha, también desde el tablero (dueño, 15/12/2026: "es importante que desde el tablero, de
+// forma sincronizada con calendario y relación contrato, pueda definir un plazo de entrega"; "el plazo funciona también
+// como un vencimiento manual"). No es un dato nuevo: es el 'plazo' de la ficha, el mismo que se pone en la ventana del
+// calendario y en la del contrato (accion "plazo"). El día que se pone a mano pisa al plazo normal, que sigue siendo el
+// de siempre: 20 días corridos desde la medición. Se abre con "Plazo de entrega", en los tres puntitos, o tocando el
+// renglón de la entrega; en la que se retira, también con su tilde. Solo quien opera el tablero (el servidor lo exige).
+// Qué muestra el campo y qué dice debajo (plazoDe) está copiado del calendario (plazoDe en calendario.php) y casi igual
+// en relacion-contrato.php, que no dice el día previsto de una que no se midió: si se toca uno, se tocan los tres.
+function plazoDe(c){
+  if(c.retira){
+    const sug=masDias(c.medido_at||HOY,PLAZO_RET);
+    return {valor:c.plazo_manual?c.limite:'',sug:sug,boton:'Usar ese día',
+      txt:'Para retirar se prometen '+PLAZO_RET+' días corridos desde '+(c.medido_at?'la medición':'hoy')+': '+fechaCorta(sug)+'.'};
+  }
+  return {valor:c.limite,sug:c.limite_auto,boton:'Volver al plazo normal',
+    txt:c.limite_auto?'Plazo normal: '+fechaCorta(c.limite_auto)+' ('+c.plazo_dias+' días corridos desde la medición).'
+      :'Todavía no se midió: el plazo normal se calcula al medir ('+c.plazo_dias+' días corridos).'+(previsto(c)?' Si se mide el '+fechaCorta(c.fecha)+', vence el '+fechaCorta(previsto(c))+'.':'')};
+}
+// El día en que vencería una que todavía no se midió, si se mide el día de su turno (previsto() del calendario).
+function previsto(c){
+  const e=defDe(c);
+  return (!c.limite&&e&&e.boton==='medido'&&c.fecha&&!(e.cierra&&c.checks[e.cierra]))?masDias(c.fecha,c.plazo_dias):'';
+}
 function pedirPlazo(c){
-  const desde=c.medido_at||HOY,sug=masDias(desde,PLAZO_RET),tiene=c.plazo_manual&&c.limite;
+  if(c.retira){
+    // La que se retira (dueño, 4/12/2026) no tiene plazo normal: para retirar se prometen 12 días corridos. Es el día
+    // que se propone la primera vez, y se puede cambiar. Vacío, la ficha queda sin plazo definido.
+    const desde=c.medido_at||HOY,sug=masDias(desde,PLAZO_RET),tiene=c.plazo_manual&&c.limite;
+    abrirModal('Plazo de entrega · '+nroTxt(c),
+      '<p>¿Hasta qué día tiene que estar lista para retirar?</p><div class="sena"><input type="date" id="plDia" value="'+esc(tiene?c.limite:sug)+'"></div>'
+      +'<p>'+(tiene?'Es el mismo plazo que se ve en el calendario y en el contrato. Para sacarlo, dejá el día vacío.':'Propuesto: '+PLAZO_RET+' días corridos desde '+(c.medido_at?'la medición':'hoy')+'. Se puede cambiar; es el mismo plazo que se ve en el calendario y en el contrato.')+'</p>',
+      'Guardar',
+      ()=>{
+        const dia=$('plDia').value;
+        cerrarModal();
+        if(dia===(tiene?c.limite:''))return;
+        guardar(c,{accion:'plazo',fecha:dia},()=>{
+          c.plazo_manual=!!dia;c.limite=dia||c.limite_auto;c.semana=c.limite?lunesDe(c.limite):'';
+          if(dia)c.checks.plazo=true;else delete c.checks.plazo;
+        });
+      });
+    $('plDia').focus();
+    return;
+  }
+  // Las demás: el campo dice el plazo que tiene hoy, el normal o el puesto a mano. Un día distinto del normal queda
+  // puesto a mano; vacío, o justo el normal, vuelve al normal (como en el calendario; la regla la aplica el servidor).
+  const pl=plazoDe(c),antes=c.plazo_manual?c.limite:'';
   abrirModal('Plazo de entrega · '+nroTxt(c),
-    '<p>¿Hasta qué día tiene que estar lista para retirar?</p><div class="sena"><input type="date" id="plDia" value="'+esc(tiene?c.limite:sug)+'"></div>'
-    +'<p>'+(tiene?'Es el mismo plazo que se ve en el calendario. Para sacarlo, dejá el día vacío.':'Propuesto: '+PLAZO_RET+' días corridos desde '+(c.medido_at?'la medición':'hoy')+'. Se puede cambiar; es el mismo plazo que se ve en el calendario.')+'</p>',
+    '<p>¿Hasta qué día tiene que estar entregada?</p><div class="sena"><input type="date" id="plDia" value="'+esc(pl.valor)+'"></div>'
+    +'<p>'+esc(pl.txt)+' <button type="button" class="lnk suave" id="plNormal">'+pl.boton+'</button></p>'
+    +'<p>Es el mismo plazo que se ve en el calendario y en el contrato.</p>',
     'Guardar',
     ()=>{
-      const dia=$('plDia').value;
+      const dia=$('plDia').value,manual=dia&&dia!==c.limite_auto?dia:'';
       cerrarModal();
-      if(dia===(tiene?c.limite:''))return;
-      guardar(c,{accion:'plazo',fecha:dia},()=>{
-        c.plazo_manual=!!dia;c.limite=dia||c.limite_auto;
-        if(dia)c.checks.plazo=true;else delete c.checks.plazo;
-      });
+      if(manual===antes)return;
+      guardar(c,{accion:'plazo',fecha:manual},()=>{c.plazo_manual=!!manual;c.limite=manual||c.limite_auto;c.semana=c.limite?lunesDe(c.limite):'';});
     });
-  $('plDia').focus();
+  // "Volver al plazo normal" lleva el campo al normal; se esconde cuando el campo ya dice ese día, o está vacío.
+  const campo=$('plDia'),normal=$('plNormal'),ver=()=>{normal.hidden=!campo.value||campo.value===pl.sug;};
+  campo.addEventListener('input',ver);campo.addEventListener('change',ver);
+  normal.addEventListener('click',()=>{campo.value=pl.sug;ver();campo.focus();});
+  ver();
+  campo.focus();
 }
 
 // Editar una obra ya cargada: corregir sus datos o cambiarle el N° de presupuesto, en cualquier etapa.

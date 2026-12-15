@@ -513,7 +513,7 @@ Dueño: "Tanto en calendario como ficha relación de contrato debo poder definir
 - Debajo dice lo mismo que la ventana del calendario: "Plazo normal: mar 29/12 (20 días corridos desde la medición)", o "Todavía no se midió: …". Con un día distinto del normal aparece "Volver al plazo normal".
 - **La que se retira** propone 12 días ("Para retirar se prometen 12 días corridos desde la medición: …", botón "Usar ese día"), y el campo va vacío hasta que el plazo se define. → `tablero-obras.md`, "Se retira".
 - Un contrato sin ficha no tiene el campo. Quien no puede editar contratos, tampoco.
-- Las reglas del texto están dos veces, una en cada página (`plazoDe()` en `relacion-contrato.php` y en `calendario.php`): si se toca una, se toca la otra. La prueba `senadia.js` compara lo que dicen las dos.
+- Las reglas del texto están dos veces, una en cada página (`plazoDe()` en `relacion-contrato.php` y en `calendario.php`): si se toca una, se toca la otra. La prueba `senadia.js` compara lo que dicen las dos. **Desde el 15/12/2026 están tres veces:** el tablero también define el plazo de cualquier ficha (los tres puntitos, o tocando el renglón de la entrega) y tiene su propio `plazoDe()`, copiado del calendario; la prueba `plazo-t.js` compara esas dos. Lo que se pone en el tablero se ve en este campo, y al revés. La página del contrato no cambió. → `tablero-obras.md`, "El plazo de entrega, también desde el tablero".
 - En pantallas táctiles el botón de al lado del texto mide 44 px de alto. De paso se arregló que ahí se veía aunque estuviera escondido.
 
 ## Cómo se pagó la seña (9/12/2026)
