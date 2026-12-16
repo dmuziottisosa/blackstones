@@ -324,7 +324,7 @@ Convenciones que se vienen usando:
 - Debajo del mensaje va siempre una lista "Para revisar antes de mandarlo", con lo que se asumió.
 
 **Reglas de la cotización:**
-- **Cerrada.** No "estimativo, después confirmamos."
+- **Estimada, y se dice.** "La fortaleza del mensaje es que es un presupuesto estimativo, el medidor rectifica las medidas en obra" (dueño, 15/12/2026). Va la línea "Es un presupuesto estimado: …" del formato de arriba. Hasta ese día esta regla decía "Cerrada. No 'estimativo, después confirmamos'", que ya no valía desde el 25/11/2026 ("nada de presupuesto cerrado": `como-cotizamos.md`).
 - **Por escrito.** Reenvíable. Compartible con la pareja / arquitecta.
 - **Excluyentes explícitos.** No esconder.
 - **Plazo en días corridos.** No "3-4 semanas".
