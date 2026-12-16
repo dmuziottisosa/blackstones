@@ -365,7 +365,9 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
   #hojas .hoja[data-hoja="pa"]{page:hoja-pa}
   #hojas .dato{display:flex;justify-content:space-between;gap:8mm;margin:0 0 3mm;font:500 10pt/1.3 'Manrope',Arial,sans-serif;color:#000;white-space:nowrap}
   #hojas .dato b{min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-  #hojas .dato span{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+  #hojas .dato span{flex:none;display:flex;max-width:60%;min-width:0}
+  #hojas .dato i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis} /* el material: si no entra, se acorta él */
+  #hojas .dato em{flex:none;font-style:normal} /* "Plano 2 de 3 · pág. 1 de 4": entero siempre */
   #hojas img{display:block;width:100%;object-fit:contain;object-position:center top}
   #hojas .hoja[data-hoja="ac"] img{height:178mm}
   #hojas .hoja[data-hoja="pa"] img{height:245mm}
@@ -581,6 +583,8 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 .modal .conf li>div{min-width:0;overflow-wrap:anywhere}
 .modal .conf li i{font-style:normal;color:var(--text2)}
 .modal .conf li b{font-weight:700}
+.modal .conf>ul:first-child{margin-top:0} /* la caja de los planos que no entran, cuando va sin título (avisoPlanos) */
+.modal .conf a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .modal .btns{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-1*var(--mp));z-index:1;background:var(--card);margin:12px calc(-1*var(--mp)) calc(-1*var(--mp));padding:14px var(--mp) var(--mp);border-radius:0 0 var(--radius) var(--radius)}
 .modal .btns button{padding:9px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card)}
 .modal .btns .ok{background:var(--dk);color:var(--cr);border-color:var(--dk)}
@@ -716,6 +720,7 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
   .limpiar-f{padding:9px 15px 9px 11px}
   .modal .btns button{padding:11px 18px;font-size:14px}
   .modal .lnk,.visor .borrar,.visor a{padding:8px 0;display:inline-block}
+  .modal .conf a{display:table;padding:6px 0 7px} /* los planos que no entran (avisoPlanos): el link, en su renglón, para el dedo; adentro del renglón lo corría y "Plano 2" quedaba más arriba que su texto */
   /* Con menos de 16 px, el iPhone y el iPad hacen zoom solos al tocar un campo. */
   .modal .campo input,.modal .campo textarea,.c-det input,.buscar input{font-size:16px}
   .toggle{width:54px;height:30px}
@@ -1045,11 +1050,11 @@ function abrirMenu(b,c){
   const m=$('menuC');
   if(!m.hidden&&m.dataset.key===c.key){cerrarMenu();return;} // tocar los puntitos otra vez lo cierra
   m.dataset.key=c.key;
-  const q=queCopiar(c),hay=hayNotas(c),pl=planosDe(c),fotos=pl.filter(a=>!a.link&&!a.pdf).length; // se imprimen las fotos; un PDF o un link se abre
+  const q=queCopiar(c),hay=hayNotas(c),pl=planosDe(c),papel=pl.filter(a=>!a.link).length; // se imprimen las fotos y los PDF; un link de Drive se abre
   m.innerHTML=(hay||OPERA?'<button type="button" class="nt" role="menuitem" data-notas>'+(hay?'Ver notas':'Agregar nota')+'</button>':'')
     +(q.length?'<div class="mt">Copiar</div>'+q.map(x=>'<button type="button" role="menuitem" data-copiar="'+esc(x[0])+'" data-que="'+x[2]+'"><span>'+x[1]+'</span><b>'+esc(x[0])+'</b>'+ICO_COPIAR+'</button>').join(''):'')
     +(plazoEnMenu(c)?'<button type="button" class="ac" role="menuitem" data-plazo-ficha>Plazo de entrega'+ICO_PLAZO+'</button>':'')
-    +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(fotos>1?'Imprimir los '+fotos+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
+    +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(papel>1?'Imprimir los '+papel+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
     // abre el calendario en el mes de esa obra, con su ficha abierta
     +(VE_CALENDARIO?'<a class="ir" role="menuitem" href="/presupuestos/calendario.php?ficha='+encodeURIComponent(c.key)+'">Ir al calendario <span>→</span></a>':'')
     // y su contrato, en Relación-Contrato (allá se busca por la clave de la ficha)
@@ -1080,55 +1085,172 @@ document.getElementById('menuC').addEventListener('click',ev=>{ // ($ se define 
 document.addEventListener('click',ev=>{if(!ev.target.closest('#menuC,.c-menu'))cerrarMenu();});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cerrarMenu();});
 window.addEventListener('scroll',ev=>{if(ev.target&&ev.target.id==='menuC')return;if(Date.now()-menuAbiertoAt>350)cerrarMenu();},true);window.addEventListener('resize',cerrarMenu); // deslizar el menú mismo (en una pantalla baja no entra entero) no lo cierra
-// "Imprimir plano" (dueño, 7/12/2026): manda a la impresora los planos de la ficha que son fotos, uno por hoja, cada
-// uno tan grande como entra, con la hoja acostada o parada según el plano. Arriba de cada hoja, un renglón dice de
-// quién es: N°, nombre y material. No abre otra ventana: arma las hojas en esta misma página, donde no se ven, y al
-// imprimir sale solo eso (los estilos de #hojas). Un PDF o un link de Drive no se pueden poner en una hoja: se abren
-// en otra pestaña y se imprimen desde ahí.
-let imprimiendo=false,tituloDeAntes=null;
+// "Imprimir plano" (dueño, 7/12/2026): manda a la impresora los planos de la ficha, uno por hoja, cada uno tan grande
+// como entra, con la hoja acostada o parada según el plano. Arriba de cada hoja, un renglón dice de quién es: N°,
+// nombre y material. No abre otra ventana: arma las hojas en esta misma página, donde no se ven, y al imprimir sale
+// solo eso (los estilos de #hojas).
+// Los PDF también (dueño, 16/12/2026: "si la ficha tiene más de 1 plano creo que solo toma 1"; hasta ese día un PDF se
+// abría en otra pestaña y, de varios, solo el primero). Cada página pasa a imagen con PDF.js, una copia que vive en el
+// sistema (presupuestos/pdfjs-6.5.438/, se carga la primera vez que hace falta), y sale en su hoja, con las fotos, en
+// la misma impresión. Lo que no se puede traer (un link de Drive, un PDF que no abre, uno muy largo) no queda afuera
+// callado: antes de imprimir, una ventana dice cuál es, con su link para abrirlo e imprimirlo desde ahí.
+const PDFJS='/presupuestos/pdfjs-6.5.438/';
+const PDF_MAX_PAGS=30; // un PDF más largo (el juego entero de planos de una obra) se abre e imprime desde ahí
+const HOJAS_MAX=60;    // tope de hojas de una impresión: el PDF que lo pasa va a la ventana, con su link
+const PDF_ESPERA=60000; // ms: un paso de PDF.js que tarda más se da por fallado (un navegador viejo puede no contestar nunca)
+let imprimiendo=false,tituloDeAntes=null,urlsHojas=[],pdfjsCarga=null;
+function aTiempo(p,ms){let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('tardó demasiado')),ms);})]).finally(()=>clearTimeout(t));}
+function cargarPdfjs(){
+  if(!pdfjsCarga)pdfjsCarga=import(PDFJS+'pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return m;},e=>{pdfjsCarga=null;throw e;});
+  return pdfjsCarga;
+}
 function soltarHojas(){
   document.documentElement.classList.remove('imprime');
   document.getElementById('hojas').innerHTML='';
   const s=document.getElementById('hojasPag');if(s)s.remove();
   if(tituloDeAntes!==null){document.title=tituloDeAntes;tituloDeAntes=null;}
+  urlsHojas.forEach(u=>URL.revokeObjectURL(u));urlsHojas=[];
+}
+const cargarImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.alt='';i.src=src;});
+// Las páginas de un PDF ya abierto, cada una en una imagen con su lado más largo de `lado` píxeles (unos 270 por
+// pulgada en una hoja A4), sin pasar de 12 millones de píxeles (el lienzo de un iPhone llega a 16,7).
+async function paginasDePdf(doc,lado,avance){
+  const out=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const pg=await aTiempo(doc.getPage(p),PDF_ESPERA),v1=pg.getViewport({scale:1});
+    const v=pg.getViewport({scale:Math.min(lado/Math.max(v1.width,v1.height),Math.sqrt(12e6/(v1.width*v1.height)))});
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(v.width));cv.height=Math.max(1,Math.round(v.height));
+    const t=pg.render({canvas:cv,viewport:v,intent:'print'});
+    try{await aTiempo(t.promise,PDF_ESPERA);}catch(e){try{t.cancel();}catch(e2){}cv.width=cv.height=0;throw e;}
+    pg.cleanup();
+    let b=await new Promise(res=>cv.toBlob(res,'image/png')); // un plano dibujado: sin perder nada
+    if(b&&b.size>4e6)b=await new Promise(res=>cv.toBlob(res,'image/jpeg',.9)); // uno escaneado es una foto: en JPEG pesa mucho menos
+    cv.width=cv.height=0; // suelta la memoria del lienzo
+    const u=b?URL.createObjectURL(b):'';if(u)urlsHojas.push(u);
+    const i=u?await cargarImg(u):null;
+    if(!i)throw new Error('No se pudo pasar a imagen la página '+p);
+    out.push(i);avance();
+  }
+  return out;
 }
 async function imprimirPlanos(c){
-  const pl=planosDe(c),fotos=pl.filter(a=>!a.link&&!a.pdf),otros=pl.length-fotos.length;
-  if(!pl.length||imprimiendo)return;
-  if(!fotos.length){
-    // el navegador deja abrir una sola pestaña por toque: se abre el primero
-    window.open(pl[0].link||urlAdj(c,pl[0]),'_blank','noopener,noreferrer');
-    toast(otros>1?'Los planos son PDF o están en Drive: se abrió el primero para imprimirlo desde ahí. Los demás se abren desde la ficha.':(pl[0].link?'El plano está en Drive: se abrió en otra pestaña para imprimirlo desde ahí.':'El plano es un PDF: se abrió en otra pestaña para imprimirlo desde ahí.'),true);
+  const pl=planosDe(c),papel=pl.filter(a=>!a.link).length; // fotos y PDF: lo que entra en la impresión
+  if(!pl.length)return;
+  if(imprimiendo){toast('Los planos ya se están preparando para imprimir.',true);return;}
+  if(!papel){
+    if(pl.length===1){ // un solo plano, en Drive: se abre (el navegador deja abrir una sola pestaña por toque)
+      window.open(pl[0].link,'_blank','noopener,noreferrer');
+      toast('El plano está en Drive: se abrió en otra pestaña para imprimirlo desde ahí.',true);
+    }else avisoPlanos(c,pl.map((a,k)=>({a,k,falta:'drive'})),[]); // varios en Drive: la ventana, con un link para cada uno
     return;
   }
   imprimiendo=true;
-  toast(fotos.length>1?'Preparando los planos para imprimir…':'Preparando el plano para imprimir…',true);
+  soltarHojas();
+  toast(papel>1?'Preparando los planos para imprimir…':'Preparando el plano para imprimir…',true);
   try{
-    const imgs=(await Promise.all(fotos.map(a=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.alt='';i.src=urlAdj(c,a);})))).filter(Boolean);
-    if(!imgs.length){toast('No se pudo cargar el plano. Probá de nuevo.');return;}
-    soltarHojas();
-    const n=nroTxt(c),quien=[n==='Sin N°'?'':'N° '+n,String(c.nombre||'').trim()].filter(Boolean).join(' · '),mat=[c.material,c.concepto].filter(Boolean).join(' · ');
-    // La hoja de cada plano: acostada si el plano es más ancho que alto. Si el navegador no sabe darle a cada hoja
-    // su orientación, van todas como la mayoría, y el tope de alto de cada plano es el de la hoja en la que sale.
-    const lado=i=>i.naturalWidth>i.naturalHeight?'ac':'pa',base=imgs.filter(i=>lado(i)==='ac').length*2>=imgs.length?'ac':'pa';
-    const porHoja=!!(window.CSS&&CSS.supports&&CSS.supports('page','hoja-ac'));
-    const h=document.getElementById('hojas');
-    h.classList.toggle('una',!porHoja||imgs.every(i=>lado(i)===base)); // todas las hojas para el mismo lado
-    h.innerHTML=imgs.map((i,k)=>'<div class="hoja" data-hoja="'+(porHoja?lado(i):base)+'"><div class="dato"><b>'+esc(quien)+'</b><span>'+esc(mat)+(imgs.length>1?(mat?' · ':'')+'Plano '+(k+1)+' de '+imgs.length:'')+'</span></div></div>').join('');
-    [...h.children].forEach((d,k)=>d.appendChild(imgs[k]));
-    const st=document.createElement('style');st.id='hojasPag';
-    st.textContent='@page{size:'+(base==='ac'?'landscape':'portrait')+';margin:10mm}@page hoja-ac{size:landscape;margin:10mm}@page hoja-pa{size:portrait;margin:10mm}';
-    document.head.appendChild(st);
-    document.documentElement.classList.add('imprime');
-    // el título de la página es el nombre que el navegador le propone al archivo si se guarda como PDF
-    tituloDeAntes=document.title;document.title=(imgs.length>1?'Planos ':'Plano ')+[n==='Sin N°'?'':n,String(c.nombre||'').trim()].filter(Boolean).join(' - ');
-    window.print();
-    // Las hojas se sacan al primer toque o tecla de después, no apenas vuelve print(): en el celular print() vuelve
-    // antes de que la hoja esté armada, y sacarlas ahí la dejaría en blanco.
-    const soltar=()=>{document.removeEventListener('pointerdown',soltar,true);document.removeEventListener('keydown',soltar,true);soltarHojas();};
-    setTimeout(()=>{if(document.getElementById('hojasPag')===st){document.addEventListener('pointerdown',soltar,true);document.addEventListener('keydown',soltar,true);}},600);
-    if(otros)toast(otros>1?'Hay '+otros+' planos más, en PDF o en Drive: se imprimen abriéndolos desde la ficha.':'Hay un plano más, en PDF o en Drive: se imprime abriéndolo desde la ficha.',true);
+    // falta: por qué un plano no entra ('drive', 'foto' que no carga, 'pdf' que no abre, 'largo')
+    const res=pl.map((a,k)=>({a,k,imgs:[],falta:a.link?'drive':'',pags:0}));
+    const fotos=res.filter(r=>!r.a.link&&!r.a.pdf),pdfs=res.filter(r=>r.a.pdf);
+    // las fotos, todas a la vez (ya están achicadas)
+    await Promise.all(fotos.map(async r=>{const i=await cargarImg(urlAdj(c,r.a));if(i)r.imgs=[i];else r.falta='foto';}));
+    if(pdfs.length){
+      let pdfjs=null,wk=null;const tareas=[];
+      try{
+        try{pdfjs=await aTiempo(cargarPdfjs(),PDF_ESPERA);wk=new pdfjs.PDFWorker({verbosity:0});}catch(e){pdfs.forEach(r=>{r.falta='pdf';});}
+        // Primero se abren todos, para saber cuántas hojas son: cuantas más, cada una sale un poco más liviana.
+        if(wk)for(const r of pdfs){
+          try{
+            const resp=await fetch(urlAdj(c,r.a),{credentials:'same-origin'});
+            if(!resp.ok)throw new Error('HTTP '+resp.status);
+            const tarea=pdfjs.getDocument({data:new Uint8Array(await resp.arrayBuffer()),worker:wk,wasmUrl:PDFJS+'wasm/',verbosity:0,disableWorkerRendering:true});
+            tareas.push(tarea);
+            r.doc=await aTiempo(tarea.promise,PDF_ESPERA);r.pags=r.doc.numPages;
+            if(r.pags>PDF_MAX_PAGS)r.falta='largo';
+          }catch(e){r.falta='pdf';}
+        }
+        let total=fotos.filter(r=>!r.falta).length;
+        pdfs.forEach(r=>{if(!r.falta){if(total+r.pags>HOJAS_MAX)r.falta='largo';else total+=r.pags;}});
+        let hechas=fotos.filter(r=>!r.falta).length;
+        const avance=()=>{hechas++;toast('Preparando los planos para imprimir… '+hechas+' de '+total+' hojas',true);};
+        for(const r of pdfs){
+          if(r.falta)continue;
+          try{r.imgs=await paginasDePdf(r.doc,total>30?1600:total>10?2200:3000,avance);}catch(e){r.imgs=[];r.falta='pdf';}
+        }
+      }finally{
+        tareas.forEach(t=>{try{t.destroy();}catch(e){}});
+        if(wk)try{wk.destroy();}catch(e){}
+        pdfs.forEach(r=>{delete r.doc;});
+      }
+    }
+    const hojas=[];
+    res.forEach(r=>{if(!r.falta)r.imgs.forEach((img,p)=>hojas.push({img,k:r.k,pag:p+1,de:r.imgs.length}));});
+    const faltan=res.filter(r=>r.falta);
+    if(!hojas.length){
+      if(faltan.every(r=>r.falta==='foto'))toast(pl.length>1?'No se pudieron cargar los planos. Probá de nuevo.':'No se pudo cargar el plano. Probá de nuevo.');
+      else avisoPlanos(c,faltan,[]);
+      return;
+    }
+    const base=armarHojas(c,hojas,pl.length);
+    // Si alguno no entra, o el navegador ya no deja imprimir sin otro toque (en el celular, después de una espera
+    // larga), la ventana pregunta antes; si no, sale directo, como siempre.
+    const activo=!navigator.userActivation||navigator.userActivation.isActive;
+    if(faltan.length||!activo)avisoPlanos(c,faltan,hojas,base);
+    else imprimirHojas(c,new Set(hojas.map(x=>x.k)).size,base);
+  }catch(e){
+    soltarHojas();toast(pl.length>1?'No se pudieron preparar los planos. Probá de nuevo.':'No se pudo preparar el plano. Probá de nuevo.');
   }finally{imprimiendo=false;}
+}
+// Las hojas, una por foto o por página de PDF, en #hojas (en la pantalla no se ven). Devuelve para qué lado va la
+// mayoría. La hoja de cada plano va acostada si el plano es más ancho que alto; si el navegador no sabe darle a cada
+// hoja su orientación, van todas como la mayoría, y el tope de alto de cada plano es el de la hoja en la que sale.
+function armarHojas(c,hojas,n){
+  const nr=nroTxt(c),quien=[nr==='Sin N°'?'':'N° '+nr,String(c.nombre||'').trim()].filter(Boolean).join(' · '),mat=[c.material,c.concepto].filter(Boolean).join(' · ');
+  const lado=i=>i.naturalWidth>i.naturalHeight?'ac':'pa',imgs=hojas.map(x=>x.img),base=imgs.filter(i=>lado(i)==='ac').length*2>=imgs.length?'ac':'pa';
+  const porHoja=!!(window.CSS&&CSS.supports&&CSS.supports('page','hoja-ac'));
+  const h=document.getElementById('hojas');
+  h.classList.toggle('una',!porHoja||imgs.every(i=>lado(i)===base)); // todas las hojas para el mismo lado
+  // Qué plano es, si la ficha tiene varios, y qué página, si es un PDF de varias. Va al final del renglón y no se
+  // corta nunca: si no entra, lo que se acorta es el material.
+  const cual=x=>{const t=[n>1?'Plano '+(x.k+1)+' de '+n:'',x.de>1?'pág. '+x.pag+' de '+x.de:''].filter(Boolean).join(' · ');return t.charAt(0).toUpperCase()+t.slice(1);};
+  h.innerHTML=hojas.map(x=>{const q=cual(x);return '<div class="hoja" data-hoja="'+(porHoja?lado(x.img):base)+'"><div class="dato"><b>'+esc(quien)+'</b><span>'+(mat?'<i>'+esc(mat)+'</i>':'')+(q?'<em>'+(mat?'\u00a0· ':'')+esc(q)+'</em>':'')+'</span></div></div>';}).join('');
+  [...h.children].forEach((d,k)=>d.appendChild(hojas[k].img));
+  return base;
+}
+function imprimirHojas(c,np,base){ // np: cuántos planos salen (un PDF de varias páginas es un plano)
+  const st=document.createElement('style');st.id='hojasPag';
+  st.textContent='@page{size:'+(base==='ac'?'landscape':'portrait')+';margin:10mm}@page hoja-ac{size:landscape;margin:10mm}@page hoja-pa{size:portrait;margin:10mm}';
+  document.head.appendChild(st);
+  document.documentElement.classList.add('imprime');
+  toastFuera();
+  // el título de la página es el nombre que el navegador le propone al archivo si se guarda como PDF
+  const n=nroTxt(c);
+  tituloDeAntes=document.title;document.title=(np>1?'Planos ':'Plano ')+[n==='Sin N°'?'':n,String(c.nombre||'').trim()].filter(Boolean).join(' - ');
+  window.print();
+  // Las hojas se sacan al primer toque o tecla de después, no apenas vuelve print(): en el celular print() vuelve
+  // antes de que la hoja esté armada, y sacarlas ahí la dejaría en blanco.
+  const soltar=()=>{document.removeEventListener('pointerdown',soltar,true);document.removeEventListener('keydown',soltar,true);soltarHojas();};
+  setTimeout(()=>{if(document.getElementById('hojasPag')===st){document.addEventListener('pointerdown',soltar,true);document.addEventListener('keydown',soltar,true);}},600);
+}
+// La ventana de antes de imprimir. Dice qué plano no entra y por qué, con su link para abrirlo e imprimirlo desde ahí
+// (tocar un link abre la pestaña: es un toque). Con hojas armadas, "Imprimir" las manda; cerrarla de cualquier otra
+// forma las suelta. Sin hojas (todos en Drive, o ninguno se pudo preparar) solo informa.
+function avisoPlanos(c,faltan,hojas,base){
+  const n=planosDe(c).length,sale=new Set(hojas.map(x=>x.k)).size;
+  toastFuera(); // el "Preparando…" ya terminó: que no quede abajo de la ventana
+  const POR={drive:'Está en Drive.',foto:'La foto no se pudo cargar.',pdf:'El PDF no se pudo abrir acá.'};
+  const li=faltan.map(r=>'<li><span>Plano'+(n>1?' '+(r.k+1):'')+'</span><div>'+(r.falta==='largo'?'Es un PDF de '+r.pags+' páginas: se imprime desde ahí, con las que hagan falta.':POR[r.falta])+' <a href="'+esc(r.a.link||urlAdj(c,r.a))+'" target="_blank" rel="noopener noreferrer">'+(r.falta==='drive'?'Abrir en Drive':r.falta==='foto'?'Abrirla':'Abrirlo')+'</a></div></li>').join('');
+  const caja=b=>'<div class="conf">'+b+'<ul>'+li+'</ul></div>';
+  const titulo=(n>1?'Planos · ':'Plano · ')+nroTxt(c);
+  if(!hojas.length){
+    abrirModal(titulo,'<p>'+(faltan.every(r=>r.falta==='drive')?'Los planos están en Drive: se imprimen desde ahí.':(n>1?'No se pudo preparar ningún plano para imprimir.':'No se pudo preparar el plano para imprimir.'))+'</p>'+caja(''),'Cerrar',cerrarModal);
+    $('mCancelar').style.display='none';
+    return;
+  }
+  const p=!faltan.length?(hojas.length>1?'Las '+hojas.length+' hojas están listas.':'La hoja está lista.')
+    :(sale>1?'Se imprimen '+sale:'Se imprime '+sale)+' de los '+n+' planos'+(hojas.length>sale?' ('+hojas.length+' hojas)':'')+'.';
+  abrirModal(titulo,'<p>'+p+'</p>'+(faltan.length?caja('<b>'+(faltan.length>1?'No entran en esta impresión':'No entra en esta impresión')+'</b>'):''),'Imprimir',()=>{modalAlCerrar=null;cerrarModal();imprimirHojas(c,sale,base);});
+  modalAlCerrar=soltarHojas;
 }
 const ICO_ENL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>';
 async function cargarEnlaces(){
@@ -1254,6 +1376,7 @@ function toast(msg,ok){ // ok=true: aviso bueno (verde); si no, algo falta o fal
   const t=$('toast');t.textContent=msg;t.classList.toggle('ok',!!ok);t.classList.add('show');
   clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),4500);
 }
+function toastFuera(){clearTimeout(toast._t);$('toast').classList.remove('show');}
 
 async function pedir(url,body){
   // keepalive: un guardado que ya salió termina aunque la página o la ventana del calendario se cierre enseguida.
@@ -2458,6 +2581,8 @@ document.addEventListener('contextmenu',ev=>{if(drag)ev.preventDefault();});
 // ============================================================
 let modalOk=null;
 let modalProtegido=null; // si devuelve true, tocar afuera no cierra la ventana (hay datos sin guardar)
+let modalAlCerrar=null;  // lo que se hace si la ventana se cierra sin su botón, o si otra la reemplaza (avisoPlanos: soltar las hojas armadas)
+function modalSoltar(){if(modalAlCerrar){const f=modalAlCerrar;modalAlCerrar=null;f();}}
 // ¿Se usa con el dedo? Celular y tablet. Es la misma pregunta que hacen los estilos con (pointer: coarse).
 function pantallaTactil(){return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);}
 // ============================================================
@@ -2499,6 +2624,7 @@ function confQuitar(){
   const e=$('mConf');if(e)e.remove();
 }
 function abrirModal(titulo,cuerpo,boton,alAceptar){
+  modalSoltar();
   confQuitar();
   $('modalBg').firstElementChild.classList.remove('m-foto'); // solo la foto abierta agranda la ventana (verAdjunto)
   $('mCancelar').style.display='';
@@ -2509,7 +2635,7 @@ function abrirModal(titulo,cuerpo,boton,alAceptar){
   modalOk=alAceptar;
   $('modalBg').classList.add('show');
 }
-function cerrarModal(){$('modalBg').classList.remove('show');modalOk=null;modalProtegido=null;$('mOk').disabled=false;confQuitar();}
+function cerrarModal(){$('modalBg').classList.remove('show');modalOk=null;modalProtegido=null;$('mOk').disabled=false;confQuitar();modalSoltar();}
 // Con la confirmación a la vista, si se escribe algo o se elige otra opción, lo mostrado ya no es lo que se va a guardar.
 $('mCuerpo').addEventListener('input',()=>{if(confFirma)confQuitar();});
 $('mCuerpo').addEventListener('click',ev=>{if(confFirma&&ev.target.closest&&ev.target.closest('[data-op]'))confQuitar();});

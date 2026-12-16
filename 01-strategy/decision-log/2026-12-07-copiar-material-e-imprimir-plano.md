@@ -1,7 +1,7 @@
 ---
 fecha: 2026-12-07
 tema: Los tres puntitos de la ficha suman "Material" (copiar) e "Imprimir plano"
-status: decidido (dueño); varios detalles los eligió quien lo hizo y esperan al dueño (ver "Lo que eligió quien lo hizo")
+status: decidido (dueño); varios detalles los eligió quien lo hizo y esperan al dueño (ver "Lo que eligió quien lo hizo"). El punto 4 (los PDF se abrían en otra pestaña) cambió el 16/12/2026: ver `2026-12-16-imprimir-todos-los-planos.md`
 ---
 
 # Copiar material e imprimir plano
@@ -29,7 +29,7 @@ El menú de la ficha, de arriba a abajo: **Ver notas** · **Copiar** (N° de pre
 - **Arriba de cada hoja, un renglón dice de quién es:** "N° 0048-1 · Nombre y apellido" a la izquierda, y el material con el ambiente a la derecha. Con varios planos suma "Plano 1 de 3". Una ficha "Sin N°" lleva solo el nombre.
 - **Varios planos:** el renglón del menú dice "Imprimir los 3 planos" y salen todos, uno por hoja, cada hoja para el lado de su plano.
 - **Si se elige "Guardar como PDF"** en el cuadro de impresión, el archivo se propone como "Plano 0048-1 - Nombre y apellido".
-- **Un PDF o un link de Drive no se imprimen desde el tablero:** se abren en otra pestaña y se imprimen desde ahí, y un aviso lo dice. Si la ficha tiene fotos y además un PDF o un link, se imprimen las fotos y el aviso dice que queda uno para abrir desde la ficha.
+- **Un PDF o un link de Drive no se imprimen desde el tablero:** se abren en otra pestaña y se imprimen desde ahí, y un aviso lo dice. Si la ficha tiene fotos y además un PDF o un link, se imprimen las fotos y el aviso dice que queda uno para abrir desde la ficha. *(Hasta el 16/12/2026: desde ese día los PDF salen en la misma impresión, una hoja por página, y lo que no entra lo dice una ventana antes de imprimir. Ver `2026-12-16-imprimir-todos-los-planos.md`.)*
 - No abre otra ventana ni sale del tablero. En la pantalla no cambia nada.
 
 ### El menú
@@ -55,7 +55,7 @@ El dueño pidió las dos opciones. Esto no lo dijo; si prefiere otra cosa, cada 
 1. **Que "Material" copie solo el material, sin el ambiente.** Lo que se le pasa a un proveedor o a un cortador es el material; "Cocina recta" es de la obra.
 2. **Qué dice el renglón de arriba de la hoja:** N°, nombre y material. No lleva teléfono ni dirección (es una hoja que queda en el taller) ni el modelo de la bacha.
 3. **Que se impriman todos los planos de la ficha**, uno por hoja, sin preguntar cuál. En el cuadro de impresión se puede elegir qué hojas salen.
-4. **Que un PDF o un link de Drive se abran** en lugar de imprimirse desde el tablero. Un PDF no se puede poner adentro de una hoja armada por la página, y mandarlo directo a la impresora anda distinto en cada navegador y en el celular lo baja en vez de imprimirlo.
+4. **Que un PDF o un link de Drive se abran** en lugar de imprimirse desde el tablero. Un PDF no se puede poner adentro de una hoja armada por la página, y mandarlo directo a la impresora anda distinto en cada navegador y en el celular lo baja en vez de imprimirlo. *(Cambió el 16/12/2026, cuando el dueño vio que de varios planos salía uno: los PDF se pasan a imagen con PDF.js y salen en la misma impresión. Ver `2026-12-16-imprimir-todos-los-planos.md`.)*
 5. **Que un plano chico se agrande** hasta llenar la hoja.
 6. **El nombre que se le propone al archivo** si se guarda como PDF.
 7. **El lugar en el menú** y el texto "Imprimir los 3 planos".
