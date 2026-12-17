@@ -22,6 +22,11 @@
 // centavos), redondeado al centavo, mitad para arriba. El regrueso lo dice el material
 // ("regrueso_cm": 4 en un sinterizado, 0 en el resto). En las alternativas cada grupo se
 // cuenta entero, con las mismas piezas y el regrueso del material alternativo.
+//
+// Bacha armada (la bacha hecha en el mismo material): un séptimo dato en la pieza,
+// {"bacha": [largo, ancho]} en cm. Es la cuenta de la calculadora (sección Baño, "Bacha
+// armada"): la tapa, más el interior de la bacha, más 0,60 m² fijos por cada una. No lleva
+// traforo. Ej.: [2, "Mesada", "+ bacha armada de 0,50 × 0,40", 60, 50, 0, {"bacha": [50, 40]}]
 const fs = require('fs');
 const { chromium } = require('playwright');
 
@@ -42,12 +47,13 @@ const USD = c => 'USD ' + (c / 100).toLocaleString('es-AR', { minimumFractionDig
 const ARS = n => '$ ' + n.toLocaleString('es-AR', { maximumFractionDigits: 0 });
 const FLETE = D.flete && D.flete.monto > 0 ? D.flete.monto : 0;
 
-function fila([cant, nombre, nota, l, a, tr], M) {
-  const cm2 = area(l, a, M.reg) * cant;
+const bacha = x => x && x.bacha ? x.bacha[0] * x.bacha[1] + 6000 : 0;  // cm²: interior + 0,60 m²
+function fila([cant, nombre, nota, l, a, tr, x], M) {
+  const cm2 = (area(l, a, M.reg) + bacha(x)) * cant;
   return { cant, nombre, nota, l, a, cm2, total: piedra(cm2, M.p) + (tr || 0) * TRAFORO };
 }
 function grupoEntero(g, M) {
-  const cm2 = g.piezas.reduce((s, [c, , , l, a]) => s + area(l, a, M.reg) * c, 0);
+  const cm2 = g.piezas.reduce((s, [c, , , l, a, , x]) => s + (area(l, a, M.reg) + bacha(x)) * c, 0);
   const tr = g.piezas.reduce((s, p) => s + (p[5] || 0), 0);
   return { cm2, total: piedra(cm2, M.p) + tr * TRAFORO };
 }
