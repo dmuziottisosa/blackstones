@@ -2,7 +2,7 @@
 
 **Fecha:** 17/12/2026
 **Quién decide:** el dueño
-**Estado:** hecho a pedido del dueño. Algunos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
+**Estado:** publicado el 17/12/2026. El dueño, al verlo: "ya deployé, se ve todo bien". La tinta queda; los otros detalles que eligió quien lo hizo están numerados abajo y no se le nombraron uno por uno.
 
 ## Qué dijo el dueño
 
@@ -10,6 +10,7 @@
 - Enseguida: "Yo pondría abajo de la opción 'Agregar notas', en las opciones de los 3 puntitos."
 - Otro cambio, el mismo día: "Sacamos la vista Kanban. La vista que quedará por defecto es la de Por etapa, la que ya existe."
 - Mientras se hacía: "Cuando la ficha se marque como ya cortada, entonces debería volver a su color normal"; "o sea, se desactivaría el switch on de 'Cortando ahora'". Así estaba armado, y desde ese momento es decisión suya.
+- Al entregarlo se le preguntó si la ficha en tinta quedaba así o probaba una más suave. Lo publicó él y contestó: "ya deployé, se ve todo bien".
 
 ## Sin vista en columnas
 
@@ -82,7 +83,7 @@
 
 Todo es de "Cortando ahora". De la vista en columnas no hubo nada que elegir: se usó la vista por etapa que ya existía.
 
-1. **El color:** la ficha cerrada entera en tinta (crema en el modo oscuro). Es la voz más fuerte que ya tiene el sistema, y por eso se encuentra de un vistazo. Si la quiere más suave, lo que sigue para abajo es la ficha blanca con el marco y una franja en tinta, como la abierta.
+1. **El color:** la ficha cerrada entera en tinta (crema en el modo oscuro). Es la voz más fuerte que ya tiene el sistema, y por eso se encuentra de un vistazo. Si la quiere más suave, lo que sigue para abajo es la ficha blanca con el marco y una franja en tinta, como la abierta. **Se le preguntó y, ya publicada, contestó "se ve todo bien": la tinta queda.**
 2. **La ficha abierta:** la franja y el marco en tinta, no la ficha entera. Así los tildes y los botones se leen como en las demás.
 3. **Que se ofrezca solo en Por cortar,** y no con "Cortado" tildado.
 4. **Que se apague sola al salir de Por cortar,** también si la ficha vuelve a Por medir.
@@ -95,6 +96,8 @@ Todo es de "Cortando ahora". De la vista en columnas no hubo nada que elegir: se
 11. **Que quede en el registro y no en el historial de la ficha.**
 12. **Que no cambie el orden de la cola, que no tenga filtro y que no salga en Exportar tablero.**
 13. **Que al arrastrarla, la ficha que se levanta se vea como cualquier otra,** no en tinta.
+
+Del 2 al 13 no se le preguntó uno por uno: aprobó el resultado entero ("se ve todo bien"), no cada punto. No darlos por decididos.
 
 ## Knowns
 
@@ -110,7 +113,7 @@ Todo es de "Cortando ahora". De la vista en columnas no hubo nada que elegir: se
 
 ## Known unknowns
 
-- **Si la tinta le resulta fuerte** al lado de las otras fichas, o si la quiere así de marcada.
+- ~~Si la tinta le resulta fuerte al lado de las otras fichas.~~ Contestado el mismo día, al verla publicada: "se ve todo bien". Queda saber cómo se ve con varias prendidas a la vez.
 - **Si en la mesa de corte se trabaja una ficha a la vez.** Si fuera así, prender una podría apagar la que estaba prendida.
 - **Si quiere verla también en el calendario o en Relación-Contrato.**
 - **Si alguien extraña la vista en columnas** para mirar todo el taller de un vistazo. La pidió sacar el dueño; no quedó ninguna forma de volver a verla.

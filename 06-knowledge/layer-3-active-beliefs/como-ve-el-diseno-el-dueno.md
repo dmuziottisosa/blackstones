@@ -3,6 +3,7 @@
 > **Status:** `high-confidence`. El dueño la leyó y la confirmó el 11/12/2026: "Perfecto, estaría bueno que lo tengas en cuenta."
 > **Origen:** sus propias frases sobre el sistema interno y la landing, entre el 19/11 y el 11/12/2026. Cada una está citada con su fecha en `CLAUDE.md`, sección 5 bis, y en el decision log de ese día.
 > **Para qué sirve:** antes de proponer o entregar algo que se ve (una pantalla, una ventana, una ficha, una sección de la landing), leer esto. Dice con qué ojo lo va a mirar.
+> **Agregado después de su confirmación:** una nota en el punto 6 (17/12/2026), de un solo caso. Él no la leyó como regla.
 
 ---
 
@@ -77,6 +78,8 @@ Serio y elegante, con el color solo donde dice algo. Pero el patrón tiene que s
 - El test de la marca: ¿podría aparecer en La Nación Living sin desentonar?
 
 **Cómo se aplica:** desaturar es sacar el color que no dice nada, no todo el color. Un énfasis nuevo empieza por el más suave que se entienda.
+
+*Agregado el 17/12/2026, de un solo caso; no es una frase suya:* cuando él pide que algo sea "distintivo para ubicar rápidamente" (la ficha que está en la mesa de corte), lo más suave que se entiende puede ser la voz más fuerte que el sistema ya tiene. Para "Cortando ahora" se usó la ficha entera en tinta, sin sumar un color nuevo. Se le preguntó si la quería más suave y, al verla publicada, dijo "se ve todo bien". → `01-strategy/decision-log/2026-12-17-sin-vista-en-columnas-y-cortando-ahora.md`
 
 ---
 
