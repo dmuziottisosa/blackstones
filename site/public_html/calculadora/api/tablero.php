@@ -42,6 +42,9 @@
 //     accion "retira" → { "valor": true | false }  la mesada se retira (dueño, 4/12/2026). El dato es del
 //                      contrato: lo manda Relación-Contrato. Cambia los tildes de Por medir y de Por
 //                      instalar de esa ficha (ver $BS_ETAPAS_RETIRA en _tablero.php).
+//     accion "cortando" → { "valor": true | false }  "Cortando ahora" (dueño, 17/12/2026): la ficha está en la
+//                      mesa de corte y se ve de otro color. Solo en Por cortar y sin "Cortado"; se apaga solo al
+//                      marcar "Cortado" y al salir de Por cortar.
 //     accion "bacha" → { "origen": "nuestra" | "cliente" | "no", "modelo": "Johnson E37" }
 //                      Anota de quién es la bacha SIN tildar "Tenemos la bacha"
 //                      (lo usa "Cargar obra"). Con "no" sí queda tildado.
@@ -169,6 +172,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     'nro_contrato' => !empty($cot['manual']) ? (string)($obra['nro_contrato'] ?? '') : '',
                     'tiene_detalle' => empty($cot['manual']) && isset($cot['presupuesto']) && is_array($cot['presupuesto']),
                     'etapa'       => $obra['etapa'],
+                    // "Cortando ahora" (17/12/2026): en la mesa de corte. Solo vale en Por cortar y sin "Cortado".
+                    'cortando'    => $obra['etapa'] === 'cortar' && !empty($obra['cortando']) && empty($obra['checks']['cortado']),
                     // La mesada se retira (lo dice su contrato): sus tildes salen de 'etapas_retira'.
                     'retira'      => bs_tablero_retira($obra),
                     'fecha'       => bs_tablero_fecha_valida($obra['fecha']) ? $obra['fecha'] : '',
@@ -266,7 +271,7 @@ $accion = (string)($body['accion'] ?? '');
 
 if (intval($cliente_nro) <= 0) bs_error('cliente_nro inválido');
 if ($sub <= 0) bs_error('sub inválido');
-if (!in_array($accion, ['check', 'fecha', 'plazo', 'sena_fecha', 'nota', 'bacha', 'nro_contrato', 'retira', 'mover', 'borrar'], true)) bs_error('accion inválida');
+if (!in_array($accion, ['check', 'fecha', 'plazo', 'sena_fecha', 'nota', 'bacha', 'nro_contrato', 'retira', 'cortando', 'mover', 'borrar'], true)) bs_error('accion inválida');
 
 // La obra tiene que existir como cotización aprobada: el tablero no crea
 // obras, solo acompaña a las que el hub ya aprobó.
@@ -525,6 +530,8 @@ try {
         if ($clave === 'cortado' || $clave === 'fabricado' || $clave === 'instalado') {
             $obra[$clave . '_at'] = $valor ? $hoy : '';
         }
+        // Cortada, ya no está en la mesa de corte: "Cortando ahora" se apaga solo (ver la acción "cortando").
+        if ($clave === 'cortado' && $valor) unset($obra['cortando']);
 
     } elseif ($accion === 'fecha') {
         // El Cronograma del calendario manda en qué etapa cree que está la obra ("en_etapa"). Si ya
@@ -615,6 +622,28 @@ try {
         }
         if ($bs_r) $obra['retira'] = true;
         else unset($obra['retira']);
+
+    } elseif ($accion === 'cortando') {
+        // "Cortando ahora" (dueño, 17/12/2026: "un switch binario"; "debe ser distintivo para ubicar rápidamente cuál
+        // está en mesa de corte"). Un interruptor en los tres puntitos de la ficha: prendido, la ficha cambia de color.
+        // Es de Por cortar y de una ficha que todavía no está cortada. Se apaga solo cuando se marca "Cortado" o
+        // cuando la ficha sale de Por cortar. No es un tilde: no frena nada ni ordena la cola.
+        $bs_v = !empty($body['valor']);
+        if ($etapa !== 'cortar') {
+            bs_lock_release($fp);
+            bs_error('Esa obra ya no está en Por cortar: ahora está en ' . ($BS_ETAPAS[$etapa]['titulo'] ?? 'otra etapa') . '.', 409);
+        }
+        if ($bs_v && !empty($obra['checks']['cortado'])) {
+            bs_lock_release($fp);
+            bs_error('Esa obra ya está cortada. Si vuelve a la mesa de corte, primero sacale el tilde "Cortado".', 409);
+        }
+        if ($bs_v === !empty($obra['cortando'])) {
+            bs_lock_release($fp);
+            $GLOBALS['bs_no_registrar'] = true;
+            bs_ok(['key' => $key, 'etapa' => $etapa, 'sin_cambios' => true]);
+        }
+        if ($bs_v) $obra['cortando'] = true;
+        else unset($obra['cortando']);
 
     } elseif ($accion === 'nota') {
         $nota = bs_tablero_nota($body['nota'] ?? ''); // con sus saltos de línea
@@ -766,6 +795,7 @@ try {
         $obra['fecha'] = '';
         $obra['hora'] = '';
         $obra['desde'] = date('c'); // entra última a la cola de la etapa nueva
+        unset($obra['cortando']); // "Cortando ahora" es de Por cortar: fuera de ahí no queda prendido
     }
 
     $obra['upd'] = date('c');

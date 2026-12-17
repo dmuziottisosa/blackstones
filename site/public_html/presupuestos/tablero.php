@@ -3,8 +3,9 @@
 // /presupuestos/tablero.php — Tablero de obras
 // ============================================================
 // Las obras entran solas: una tarjeta por cada presupuesto "aprobado".
-// Cinco columnas + cuadro de retiro en local. La tarjeta se arrastra de
-// una columna a otra, o se avanza con el botón Siguiente.
+// Cinco etapas, una a la vez, con sus pestañas arriba (desde el 17/12/2026 no hay
+// vista en columnas). La tarjeta se arrastra a la pestaña de otra etapa, o se
+// avanza con el botón Siguiente.
 // Datos y reglas: /calculadora/api/tablero.php
 //
 // Acceso: sesión de auth_check.php + permiso 'tablero' (ver AUTH_PERMISOS).
@@ -127,7 +128,7 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 @media(hover:hover){.vista-b:hover{border-color:var(--gd);color:var(--text)}}
 .hoy{font-size:13.5px;color:var(--text3);white-space:nowrap}
 .hoy b{font-weight:600;color:var(--text2)}
-/* "Abrir todas / Plegar": sin marco, para que el único control con marco sea el interruptor de vista. */
+/* "Abrir todas / Plegar": sin marco (hasta el 17/12/2026 el único control con marco era el interruptor de vista). */
 .vista-b.quieto{border-color:transparent;background:none;padding-left:8px;padding-right:8px}
 /* "⋯" de la barra: lo que se usa de vez en cuando (exportar, archivadas, papelera). */
 .tope-mas{position:relative}
@@ -184,18 +185,14 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 /* CADA ETAPA, SU CARRIL (comentario del dueño, 19/11/2026: "si todas las etapas tienen el mismo color, todo parece parte
    de lo mismo y hay que forzar el orden en vez de que venga natural"). El color de la etapa tiñe la columna entera, muy
    suave, y vuelve en su línea de arriba y en su contador. Así el ojo separa cinco carriles sin leer nada; las fichas
-   siguen blancas y sin color propio, que es lo que evitaba el empaste. La primera línea es para navegadores sin color-mix. */
+   siguen blancas y sin color propio, que es lo que evitaba el empaste. La primera línea es para navegadores sin color-mix.
+   Desde el 17/12/2026 no hay vista en columnas (dueño: "sacamos la vista kanban"): el tablero se ve siempre por etapa
+   y el carril no se ve en ninguna pantalla (lo tapan las reglas de la vista por etapa, más abajo, y las del modo una
+   ficha). Queda como la base que esas reglas pisan; el color de la etapa lo dice su pestaña. */
 .col{background:var(--card-alt);background:color-mix(in srgb,var(--et) 11%,var(--bg));border-top:3px solid var(--et);border-radius:var(--radius);padding:12px;min-height:120px;transition:background .15s,opacity .15s}
 [data-theme="dark"] .col{background:color-mix(in srgb,var(--et) 13%,var(--bg))}
 .col-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 12px}
 .col .card:last-child{margin-bottom:0}
-/* En computadora la columna tiene alto fijo y se recorre por dentro; su título queda siempre a la vista. */
-@media(min-width:1100px){
-  .board .col{max-height:var(--col-max,none);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-  .board .col-h{position:sticky;top:-12px;z-index:3;background:inherit;margin:-12px -12px 0;padding:14px 16px 10px;border-radius:var(--radius) var(--radius) 0 0}
-  .board .col::-webkit-scrollbar{width:8px}
-  .board .col::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
-}
 /* Papelera: lista de fichas borradas, cada una con su botón para recuperarla */
 .pap{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-sm);max-height:52vh;overflow-y:auto}
 .pap-f{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--border-soft)}
@@ -205,37 +202,11 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .pap-f small{display:block;margin-top:2px;font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pap-f button{flex-shrink:0;padding:8px 14px;border:1px solid var(--gr);border-radius:999px;background:var(--card);font-family:inherit;font-size:13px;font-weight:700;color:var(--gr);cursor:pointer}
 .pap-f button:disabled{opacity:.6;cursor:default}
-/* Plegar una etapa: se cierra hacia arriba y queda solo su título, con el contador (y un "!" si
-   tiene algo por avanzar). No cambia de ancho ni mueve a las demás. Solo en computadora: en tablet
-   y celular ya se ve de a una etapa por vez. */
-.col-pl,.col-al{display:none}
-@media(min-width:1100px){
-  .col-h{gap:8px}
-  .col-h h2{flex:1;min-width:0}
-  .col-pl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:-4px;border:none;border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;flex-shrink:0}
-  .col-pl svg{width:16px;height:16px}
-  .col-pl:focus-visible{outline:2px solid var(--gd);outline-offset:1px}
-  .board .col.cerrada{min-height:0;padding-bottom:0;overflow:hidden;cursor:pointer}
-  .board .col.cerrada>:not(.col-h){display:none}
-  .board .col.cerrada .col-h{position:static;padding-bottom:14px}
-  .board .col.cerrada .col-al{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex-shrink:0;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800}
-}
-@media(min-width:1100px) and (hover:hover){
-  .col-pl:hover{background:var(--card);color:var(--text)}
-  .board .col.cerrada:hover{background:var(--et-soft)}
-}
-@media(min-width:1100px) and (pointer:coarse){
-  .col-pl{width:40px;height:40px}
-}
-/* Tablet acostada y notebooks chicas: columnas más angostas, así que se ajustan los márgenes. */
+/* Notebooks chicas: el margen de la página, un poco más chico. (Se pensó para las columnas angostas de la vista en
+   columnas, que ya no existe, y se dejó para que nada cambie de medida. El mismo bloque achicaba el relleno de la
+   ficha, pero la regla de .card de más abajo lo pisaba y no aplicaba: medido el 17/12/2026, se sacó.) */
 @media(min-width:1100px) and (max-width:1279px){
   .wrap{padding:16px 16px 48px}
-  .board{gap:10px}
-  .col{padding:8px}
-  .board .col-h{top:-8px;margin:-8px -8px 0;padding:12px 12px 10px}
-  .col-h h2{font-size:16px}
-  .card{padding:12px 11px}
-  .card.plegada{padding:10px 11px 11px}
 }
 /* EL ORDEN DE LECTURA DEL TABLERO (barrido de diseño, 19/11/2026). Tres escalones, y cada uno pesa distinto:
      1. la etapa: el título de la columna, lo más grande de la pantalla, con su contador;
@@ -335,7 +306,19 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .menu-c a.ir span{color:var(--text3)}
 /* "Ver notas": lo primero del menú */
 .menu-c button.nt{display:block;padding:10px;font-size:14px;font-weight:700}
-.menu-c button.nt+.mt,.menu-c button.nt+a.ir{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
+.menu-c button.nt+.mt,.menu-c button.nt+a.ir,.menu-c button.sw+.mt{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
+/* "Cortando ahora" (dueño, 17/12/2026: "un switch binario", "abajo de la opción agregar notas"): se lee como "Ver notas"
+   y a la derecha lleva el interruptor. Apagado, un riel con borde y la perilla a la izquierda; prendido, el riel lleno,
+   en tinta (en crema con el tema oscuro, como la ficha prendida) y la perilla a la derecha. Entre "Ver notas" y este no
+   va raya: los dos son de la ficha; la raya va debajo, como siempre. */
+.menu-c button.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;font-size:14px;font-weight:700} /* el alto de renglón, el de "Ver notas": los dos renglones miden lo mismo */
+.menu-c button.sw i{position:relative;flex:none;width:30px;height:18px;margin-right:-2px;border:1.5px solid var(--text3);border-radius:999px;transition:background-color .15s,border-color .15s}
+.menu-c button.sw i::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--text3);transition:transform .15s,background-color .15s}
+.menu-c button.sw.on i{background:#1A1816;border-color:#1A1816}
+.menu-c button.sw.on i::after{transform:translateX(12px);background:#FAF8F4}
+[data-theme="dark"] .menu-c button.sw.on i{background:#FAF8F4;border-color:#FAF8F4}
+[data-theme="dark"] .menu-c button.sw.on i::after{background:#1A1816}
+@media(prefers-reduced-motion:reduce){.menu-c button.sw i,.menu-c button.sw i::after{transition:none}}
 @media(hover:hover){.menu-c a.ir:hover{background:var(--card-alt)}}
 /* "Imprimir plano" (dueño, 7/12/2026: "en los 3 puntitos del tablero agregar: copiar material, imprimir plano"). El
    material es un renglón más de "Copiar". Imprimir es una acción, como "Ir al calendario": las dos van juntas al
@@ -410,6 +393,33 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .card.primera .c-pos{background:var(--et);border-color:var(--et);color:var(--et-on)}
 .c-prox{margin-bottom:5px;color:var(--text2);font-size:10px;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase}
 .fantasma .c-prox{display:none}
+/* "CORTANDO AHORA" (dueño, 17/12/2026: "si es on, la ficha cambia de color, al menos en el sin desplegar"; "cuidar siempre
+   la estética en el cambio de color"; "debe ser distintivo para ubicar rápidamente cuál está en mesa de corte").
+   La ficha cerrada se invierte entera: en claro va en tinta con la letra crema (la voz de "Hoy", que en el tablero ya es
+   la del ahora) y en oscuro, en crema con la letra en tinta. No suma un color: adentro, rojo, ámbar y verde dicen lo
+   suyo con los valores de su par (los del tema oscuro sobre la tinta, los del claro sobre la crema), medidos a 4,5:1.
+   La ficha abierta lleva la misma inversión en su cabeza (N°, nombre y material, envueltos en .c-cab) y un marco del
+   mismo color; el resto queda como siempre. Se prende y se apaga en los tres puntitos, y se apaga solo al marcar
+   "Cortado" (dueño, mismo día: "cuando la ficha se marque como ya cortada, entonces debería volver a su color normal";
+   "o sea, se desactivaría el switch on de cortando ahora") y al salir de Por cortar. El hueco que deja mientras se
+   arrastra y la ficha en el aire se ven como los de cualquier ficha. */
+.card.cortando.plegada:not(.arrastrando),.card.cortando>.c-cab,.card.cortando:not(.plegada)>.c-plegar,.card.cortando:not(.plegada)>.c-menu,.card.cortando:not(.plegada)>.c-nt{
+  --card:#1A1816;--card-alt:#2A2522;--text:#F5F0E5;--text2:#C4B596;--text3:#9C8A6E;--border:#2D2820;--border-soft:#221E18;
+  --gr:#34D670;--gr-soft:#0E2A18;--red:#E26666;--red-soft:#2A1414;--amb:#E8B95C;--amb-soft:#3A2A14;--et:#A8B3C4;--et-on:#14110D}
+[data-theme="dark"] .card.cortando.plegada:not(.arrastrando),[data-theme="dark"] .card.cortando>.c-cab,[data-theme="dark"] .card.cortando:not(.plegada)>.c-plegar,[data-theme="dark"] .card.cortando:not(.plegada)>.c-menu,[data-theme="dark"] .card.cortando:not(.plegada)>.c-nt{
+  --card:#FAF8F4;--card-alt:#F0EAD8;--text:#1A1816;--text2:#5A4A35;--text3:#7A6850;--border:#E5DECF;--border-soft:#F0EAD8;
+  --gr:#1A7A3C;--gr-soft:#E4F4E8;--red:#B03A3A;--red-soft:#FBEAEA;--amb:#8A5A0B;--amb-soft:#FBF1DC;--et:#4B5563;--et-on:#fff}
+.card.cortando.plegada:not(.arrastrando){color:var(--text)}
+.card.cortando.plegada .c-res .r.hoy{background:#FAF8F4;color:#1A1816}
+[data-theme="dark"] .card.cortando.plegada .c-res .r.hoy{background:#1A1816;color:#FAF8F4}
+.card.cortando>.c-cab{margin:-14px -14px 12px;padding:14px 14px 12px;border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;background:var(--card);color:var(--text)}
+.card.cortando:not(.plegada):not(.arrastrando){border-color:#1A1816}
+[data-theme="dark"] .card.cortando:not(.plegada):not(.arrastrando){border-color:#FAF8F4}
+@media(hover:hover){.card.cortando:not(.plegada):not(.arrastrando):hover{border-color:var(--gd)}}
+.card.cortando.nope:not(.plegada),[data-theme="dark"] .card.cortando.nope:not(.plegada){border-color:var(--red)}
+.fantasma.mini>.c-cab{display:block}
+/* Lo que se lee y no se ve: "Cortando ahora", para quien usa un lector de pantalla. */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .c-id b{font-weight:700;font-variant-numeric:tabular-nums}
 .c-id .zona{color:var(--text3);font-weight:500}
 .c-id .zona.nb{white-space:nowrap} /* "· Retira": si no entra al lado del nombre, baja entero */
@@ -683,7 +693,7 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 @media(hover:hover){.modal .adjuntar:hover{border-color:var(--gd);color:var(--text)}}
 
 /* === PANTALLAS TÁCTILES: todo lo que se toca mide lo que mide un dedo ===
-   Vale para celular y tablet, y también para una tablet acostada que muestra las 5 columnas. */
+   Vale para celular y tablet, también acostada, aunque mida lo que una computadora. */
 @media(max-width:1099px),(pointer:coarse){
   .chk{padding:10px 13px 10px 10px;font-size:13px}
   .chk::before{width:18px;height:18px}
@@ -701,7 +711,7 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
   .c-nt svg{width:18px;height:18px}
   .card:not(.plegada) .c-nt{right:80px}
   .menu-c button{padding:12px 10px}
-  .menu-c button.nt{padding:14px 10px}
+  .menu-c button.nt,.menu-c button.sw{padding:14px 10px}
   .menu-c a.ir{padding:14px 10px}
   .menu-c button.ac{padding:14px 10px}
   .card:not(.plegada) .c-id{padding-right:34px}
@@ -730,8 +740,8 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 }
 
 /* === CELULAR Y TABLET PARADA: una etapa a la vez, con pestañas === */
-/* Pestañas de etapa: cómo se ven. Solo aparecen donde la vista es "una etapa a la vez" (tablet y celular siempre;
-   computadora, si se elige "Por etapa"). */
+/* Pestañas de etapa: cómo se ven. Aparecen donde la vista es "una etapa a la vez", que desde el 17/12/2026 es en todas
+   las pantallas (hasta ese día, en computadora, solo si se elegía "Por etapa"). */
 .col-tabs button{min-height:44px}
 .col-tabs button{flex:1 1 0;min-width:0;padding:7px 2px 6px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);font-size:10.5px;letter-spacing:-.01em;font-weight:700;color:var(--text2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .col-tabs button{border-bottom:3px solid var(--et)}
@@ -802,16 +812,13 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 @media(min-width:960px) and (max-width:1099px){
   .col.on{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-/* === VISTA POR ETAPA EN COMPUTADORA (dueño, 19/11/2026) ===
-   La misma vista de la tablet, a elección: una etapa a la vez con sus pestañas, y las fichas en varias columnas.
-   Se elige con el interruptor "Columnas | Por etapa" de arriba y se recuerda en este navegador. La clase
-   .por-etapa la pone el script solo en pantallas de 1100 px o más: por debajo de eso la vista ya es esta. */
-.vista-sw{display:none}
+/* === VISTA POR ETAPA EN COMPUTADORA (dueño, 19/11/2026; la única desde el 17/12/2026) ===
+   La misma vista de la tablet: una etapa a la vez con sus pestañas, y las fichas en varias columnas. Hasta el
+   17/12/2026 se elegía con un interruptor "Columnas | Por etapa"; ese día el dueño sacó la de columnas ("sacamos
+   la vista kanban; la vista que quedará por defecto es la de por etapa"). La clase .por-etapa la pone el script
+   siempre, menos en la ficha suelta que abre el calendario; estas reglas valen desde 1100 px: por debajo de eso
+   la vista ya es esta. */
 @media(min-width:1100px){
-  .vista-sw{display:inline-flex;padding:2px;border:1px solid var(--border);border-radius:999px;background:var(--card)}
-  .vista-sw button{padding:5px 12px;border:none;border-radius:999px;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text2);cursor:pointer;white-space:nowrap}
-  .vista-sw button.on{background:var(--dk);color:var(--cr)}
-  [data-theme="dark"] .vista-sw button.on{background:var(--gd);color:#1A1816}
   .por-etapa .col-tabs{display:flex;gap:8px;position:sticky;top:0;z-index:50;background:var(--bg);padding:12px 0;margin-bottom:2px}
   .por-etapa .col-tabs button{padding:9px 4px 8px;font-size:13px;letter-spacing:0}
   .por-etapa .col-tabs button i{font-size:15px}
@@ -825,8 +832,6 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
   .por-etapa .board .col-h{display:none}
   .por-etapa .col-barra{padding:0 0 10px}
 }
-@media(min-width:1100px) and (hover:hover){.vista-sw button:not(.on):hover{color:var(--text)}}
-@media(min-width:1100px) and (pointer:coarse){.vista-sw button{padding:10px 15px;font-size:13px}}
 /* Rol que solo adjunta fotos: la ficha se ve entera pero no se cambia. */
 .solo-fotos .c-hecho,.solo-fotos .c-fecha,.solo-fotos .chk{pointer-events:none}
 .solo-fotos .c-avanzar,.solo-fotos input[data-nota],.solo-fotos .c-det .acciones,.solo-fotos #exportB,.solo-fotos .c-fecha.vacia{display:none}
@@ -863,11 +868,11 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
       <span id="buscarN"></span>
     </div>
     <!-- Barra de arriba (dueño, 19/11/2026: "organizar esto mejor, orden y desaturación"): la fecha, y a la derecha lo
-         que se usa todo el tiempo (la vista y abrir/plegar). Lo de vez en cuando (exportar, archivadas, papelera) va en "⋯". -->
+         que se usa todo el tiempo (abrir/plegar; hasta el 17/12/2026, también la vista). Lo de vez en cuando (exportar,
+         archivadas, papelera) va en "⋯". -->
     <div class="tope-d">
       <div class="hoy" id="hoyTxt"></div>
       <div class="tope-b">
-        <div class="vista-sw" id="vistaSw" role="group" aria-label="Vista del tablero"><button type="button" data-vista="columnas">Columnas</button><button type="button" data-vista="etapa">Por etapa</button></div>
         <button type="button" class="vista-b quieto" id="vistaB"></button>
         <div class="tope-mas">
           <button type="button" class="tope-mas-b" id="topeMas" aria-haspopup="menu" aria-expanded="false" aria-controls="topeMenu" aria-label="Más acciones del tablero: exportar, archivadas y papelera"><i></i><i></i><i></i></button>
@@ -1037,12 +1042,21 @@ const VE_CONTRATOS=<?= auth_puede('contratos') && is_file(__DIR__ . '/relacion-c
 // opera tiene el menú siempre (puede agregar una nota); quien solo mira, si hay algo para copiar o para leer.
 const ICO_NOTA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v9l-7 7H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/><path d="M7.5 8.5h9M7.5 12.5h5"/></svg>';
 const conNotita=c=>!SOLO&&hayNotas(c); // la ficha lleva la notita (le hace lugar en el renglón del nombre)
+// "Cortando ahora" (dueño, 17/12/2026: "en los 3 puntos necesito agregar una opción que diga cortando ahora; ese botón es
+// un switch binario"; "yo pondría abajo de la opción agregar notas"): pinta la ficha para ubicar de un vistazo cuál está
+// en la mesa de corte. Va debajo de "Ver notas", solo en Por cortar y mientras no está "Cortado", para quien opera el
+// tablero; no en la ficha suelta que abre el calendario, que no tiene menú. Se apaga solo al marcar "Cortado" (dueño,
+// mismo día: "o sea, se desactivaría el switch on de cortando ahora") y al pasar de etapa: lo hace el servidor, y la
+// pantalla lo adelanta (en el tilde y en mover). Pueden estar prendidas varias a la vez, y no cambia el orden de la cola.
+const cortandoEnMenu=c=>OPERA&&!SOLO&&c.etapa==='cortar'&&!c.checks.cortado;
+const CORTANDO_SR='<span class="sr">Cortando ahora. </span>'; // la ficha lo dice con el color; esto, para un lector de pantalla
+function marcarCortando(c,v){guardar(c,{accion:'cortando',valor:v},()=>{c.cortando=v;});}
 const botonMenu=c=>{
   if(SOLO)return '';
   const hay=hayNotas(c);
   if(!hay&&!OPERA&&!queCopiar(c).length&&!planosDe(c).length&&!VE_CALENDARIO&&!VE_CONTRATOS)return '';
   return (hay?'<button type="button" class="c-nt" data-act="notas" aria-label="Ver las notas de la ficha">'+ICO_NOTA+'</button>':'')
-    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO||VE_CONTRATOS?', e ir '+[VE_CALENDARIO?'al calendario':'',VE_CONTRATOS?'a Relación-Contrato':''].filter(Boolean).join(' o '):'')+'"><i></i><i></i><i></i></button>';
+    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+(cortandoEnMenu(c)?'marcar si se está cortando, ':'')+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO||VE_CONTRATOS?', e ir '+[VE_CALENDARIO?'al calendario':'',VE_CONTRATOS?'a Relación-Contrato':''].filter(Boolean).join(' o '):'')+'"><i></i><i></i><i></i></button>';
 };
 let menuAbiertoAt=0; // cuándo se abrió: un desplazamiento que venía de antes no lo cierra
 function cerrarMenu(){const m=$('menuC');if(!m.hidden){m.hidden=true;m.innerHTML='';m.dataset.key='';}}
@@ -1052,6 +1066,7 @@ function abrirMenu(b,c){
   m.dataset.key=c.key;
   const q=queCopiar(c),hay=hayNotas(c),pl=planosDe(c),papel=pl.filter(a=>!a.link).length; // se imprimen las fotos y los PDF; un link de Drive se abre
   m.innerHTML=(hay||OPERA?'<button type="button" class="nt" role="menuitem" data-notas>'+(hay?'Ver notas':'Agregar nota')+'</button>':'')
+    +(cortandoEnMenu(c)?'<button type="button" class="sw'+(c.cortando?' on':'')+'" role="menuitemcheckbox" aria-checked="'+(c.cortando?'true':'false')+'" data-cortando>Cortando ahora<i aria-hidden="true"></i></button>':'')
     +(q.length?'<div class="mt">Copiar</div>'+q.map(x=>'<button type="button" role="menuitem" data-copiar="'+esc(x[0])+'" data-que="'+x[2]+'"><span>'+x[1]+'</span><b>'+esc(x[0])+'</b>'+ICO_COPIAR+'</button>').join(''):'')
     +(plazoEnMenu(c)?'<button type="button" class="ac" role="menuitem" data-plazo-ficha>Plazo de entrega'+ICO_PLAZO+'</button>':'')
     +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(papel>1?'Imprimir los '+papel+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
@@ -1076,6 +1091,8 @@ async function copiarTexto(txt,que){
 }
 document.getElementById('menuC').addEventListener('click',ev=>{ // ($ se define más abajo)
   if(ev.target.closest('[data-notas]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)verNotas(c);return;}
+  // el menú se cierra en el acto: lo que cambia es la ficha, y queda a la vista
+  if(ev.target.closest('[data-cortando]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c&&cortandoEnMenu(c))marcarCortando(c,!c.cortando);return;}
   if(ev.target.closest('[data-plazo-ficha]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)pedirPlazo(c);return;}
   if(ev.target.closest('[data-imprimir]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)imprimirPlanos(c);return;}
   const b=ev.target.closest('[data-copiar]');if(!b)return;
@@ -1284,35 +1301,14 @@ let ultimoArrastre=0;// para que soltar una ficha arrastrada no cuente como "toc
 // de su ventana. Es esta misma página sin encabezado ni columnas: una única ficha, con todo lo suyo.
 const SOLO=(()=>{const k=new URLSearchParams(location.search).get('solo')||'';return /^\d{4,}-\d+$/.test(k)?k:'';})();
 if(SOLO)document.documentElement.classList.add('solo');
-// Los filtros de cada columna vienen guardados detrás del botón "Filtrar", para que el encabezado no
-// se coma la columna. Lo que se abre queda recordado; un filtro prendido siempre se ve.
-// Etapas plegadas hacia arriba (solo en computadora). Se recuerda en este navegador.
-let colCerr={};
-try{(JSON.parse(localStorage.getItem('bs-tablero-cerradas')||'[]')||[]).forEach(k=>{colCerr[k]=true;});}catch(e){}
-const ESCRITORIO=window.matchMedia('(min-width:1100px)');
-// Vista del tablero en computadora (dueño, 19/11/2026): "columnas" (las cinco etapas juntas, la de siempre) o
-// "etapa" (la de la tablet: una etapa a la vez, con pestañas). Se recuerda en este navegador. En pantallas de menos
-// de 1100 px la vista ya es por etapa y el interruptor no se muestra. No cambia ningún dato: es solo cómo se mira.
-let vistaTab='columnas';
-// (clave propia: 'bs-tablero-vista' ya la usa "Abrir todas las fichas")
-try{if(localStorage.getItem('bs-tablero-disposicion')==='etapa')vistaTab='etapa';}catch(e){}
-const porEtapa=()=>!SOLO&&vistaTab==='etapa'&&ESCRITORIO.matches;
-function aplicarVista(){
-  document.documentElement.classList.toggle('por-etapa',porEtapa());
-  document.querySelectorAll('#vistaSw button').forEach(b=>{const on=b.dataset.vista===vistaTab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-}
-aplicarVista();
-document.getElementById('vistaSw').addEventListener('click',ev=>{ // ($ se define más abajo)
-  const b=ev.target.closest('button[data-vista]');
-  if(!b||b.dataset.vista===vistaTab)return;
-  vistaTab=b.dataset.vista;
-  try{localStorage.setItem('bs-tablero-disposicion',vistaTab);}catch(e){}
-  aplicarVista();dibujar();ajustarAlto();
-});
-// Si la ventana cruza los 1100 px (se achica o se agranda), la vista se acomoda sola.
-ESCRITORIO.addEventListener('change',()=>{aplicarVista();if(ETAPAS.length)dibujar();});
-const ICO_PLEGAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
-const ICO_DESPLEGAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+// Vista del tablero: una etapa a la vez, con sus pestañas, en todas las pantallas (dueño, 17/12/2026: "sacamos la
+// vista kanban; la vista que quedará por defecto es la de por etapa"). Hasta ese día la computadora tenía además la
+// vista en columnas (las cinco etapas juntas), con su interruptor, etapas que se plegaban y un alto fijo por columna;
+// lo que este navegador recordaba de eso ('bs-tablero-disposicion', 'bs-tablero-cerradas') ya no se lee. La ficha
+// suelta que abre el calendario (SOLO) no lleva pestañas.
+if(!SOLO)document.documentElement.classList.add('por-etapa');
+// Los filtros de cada etapa vienen guardados detrás del botón "Filtrar", para que el encabezado no
+// se coma la etapa. Lo que se abre queda recordado; un filtro prendido siempre se ve.
 let filtrosAb={};
 try{(JSON.parse(localStorage.getItem('bs-tablero-filtros')||'[]')||[]).forEach(k=>{filtrosAb[k]=true;});}catch(e){}
 const falta={}; // filtros "le falta…" encendidos: plano, foto de bacha y fecha (Por medir), turno (Por instalar)
@@ -1813,16 +1809,16 @@ const bajoSemanaVencida=(c,e)=>!SOLO&&conSemanas(e)&&!hecho(c)&&!!c.semana&&masD
 const zonaHtml=c=>c.retira?' <span class="zona nb">· Retira</span>':(c.zona?' <span class="zona">· '+esc(c.zona)+'</span>':'');
 // Cuántos días lleva la ficha en su etapa (dueño, 4/12/2026: "el tiempo que ha estado una ficha en una etapa, medido por
 // días"; "lo que me preocupa es saturar la ficha"). Se ve solo donde se mira una etapa a la vez ("mejor que se vea en la
-// vista por etapas, no en la vista de columnas del tablero"; "ahí sí se puede agregar magistralmente sin saturar"): en la
-// tablet y el celular, que siempre son así, y en computadora con "Por etapa". Ahí la ficha es ancha y el dato entra al
-// final del renglón del material, en gris: "5 días". En la vista de columnas no va: la ficha es angosta y a las de
-// material largo les sumaba un renglón. El dato ya lo mandaba el servidor (etapa_dias) y sigue estando con palabras en el
-// historial de "Más" ("está hace 5 días"). El día en que la ficha entra a la etapa dice "Entró hoy" (dueño, mismo día:
-// "los que entraron hoy, debe decir entró hoy"; la primera versión no decía nada): así ninguna ficha queda sin el dato.
-// Solo no dice nada la ficha de la que no se sabe desde cuándo está (etapa_dias viene vacío). En la ventana de la ficha
-// que abre el calendario tampoco va: ahí el historial está siempre a la vista. El espacio después del número es para
-// quien lo lee de corrido (un lector de pantalla, o copiar y pegar): al principio del renglón no ocupa lugar.
-const unaEtapa=()=>!SOLO&&(vistaTab==='etapa'||!ESCRITORIO.matches);
+// vista por etapas, no en la vista de columnas del tablero"; "ahí sí se puede agregar magistralmente sin saturar"), que
+// desde el 17/12/2026 es el tablero entero, en cualquier pantalla (la vista de columnas ya no existe). Ahí la ficha es
+// ancha y el dato entra al final del renglón del material, en gris: "5 días". En la vista de columnas no iba: la ficha era
+// angosta y a las de material largo les sumaba un renglón. El dato ya lo mandaba el servidor (etapa_dias) y sigue estando
+// con palabras en el historial de "Más" ("está hace 5 días"). El día en que la ficha entra a la etapa dice "Entró hoy"
+// (dueño, mismo día: "los que entraron hoy, debe decir entró hoy"; la primera versión no decía nada): así ninguna ficha
+// queda sin el dato. Solo no dice nada la ficha de la que no se sabe desde cuándo está (etapa_dias viene vacío). En la
+// ventana de la ficha que abre el calendario tampoco va: ahí el historial está siempre a la vista. El espacio después del
+// número es para quien lo lee de corrido (un lector de pantalla, o copiar y pegar): al principio del renglón no ocupa lugar.
+const unaEtapa=()=>!SOLO;
 const diasTxt=n=>n>0?n+(n===1?' día':' días'):'Entró hoy';
 const diasHtml=c=>unaEtapa()&&c.etapa_dias!=null?'<span class="c-dias">'+diasTxt(c.etapa_dias)+'</span> ':'';
 // La ficha plegada: N°, cliente, material y una fila de etiquetas con lo que hay que saber de un vistazo.
@@ -1830,7 +1826,7 @@ function htmlPlegada(c,e,cls,estilo,pos){
   let h='<article class="'+cls+(conNotita(c)?' con-nt':'')+' plegada"'+estilo+' data-key="'+esc(c.key)+'" data-act="abrir">';
   h+=botonMenu(c);
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
-  h+='<div class="c-id">'+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
+  h+='<div class="c-id">'+(c.cortando?CORTANDO_SR:'')+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1876,7 +1872,7 @@ function htmlCard(c){
   const idx=cols.findIndex(x=>x.id===c.etapa);
   const sig=idx>=0?cols[idx+1]:null;
   const pos=POS[c.key]||0;
-  let cls='card'+(atrasada(c)?' alerta':(sinTurno(c)?' sin-turno':(sePisa(c)?' choque':'')))+(pos===1?' primera':''),estilo='';
+  let cls='card'+(atrasada(c)?' alerta':(sinTurno(c)?' sin-turno':(sePisa(c)?' choque':'')))+(pos===1?' primera':'')+(c.cortando?' cortando':''),estilo='';
   if(recien&&recien.key===c.key){
     const dt=Math.max(0,Date.now()-recien.t); // si se redibuja en el medio, la animación sigue donde iba
     if(dt<1000){cls+=' '+recien.tipo;estilo=' style="animation-delay:-'+dt+'ms"';}
@@ -1886,8 +1882,11 @@ function htmlCard(c){
   if(!SOLO)h+='<button type="button" class="c-plegar" data-act="plegar" aria-label="Plegar la ficha"></button>';
   h+=botonMenu(c);
 
+  // "Cortando ahora": la cabeza de la ficha abierta (lo que se ve de ella cerrada) va en su propio bloque, invertido
+  // como la ficha cerrada; el resto de la ficha queda como siempre.
+  if(c.cortando)h+='<div class="c-cab">';
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
-  h+='<div class="c-id">'+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
+  h+='<div class="c-id">'+(c.cortando?CORTANDO_SR:'')+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1895,6 +1894,7 @@ function htmlCard(c){
   // dice cerrada ("Sin material"): un número solo en un renglón quedaba suelto.
   const dh=diasHtml(c);
   if(mat||dh)h+='<div class="c-mat'+(mat?'':' falta')+'">'+dh+(esc(mat)||'Sin material')+'</div>';
+  if(c.cortando)h+='</div>';
   if(ENLACES[c.key])h+='<a class="c-contrato" href="/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(ENLACES[c.key])+'" target="_top">'+ICO_ENL+'Con contrato</a>';
 
   // El botón de la etapa (Medido / Cortado) es lo que más se ve en la tarjeta:
@@ -2070,11 +2070,10 @@ function dibujar(){
     tabs+='<button type="button" class="et-'+esc(e.id)+(on?' on':'')+(llega?' llego':'')+(sinT?' con-aviso':'')+'" data-col="'+esc(e.id)+'">'+esc(corto)+'<i>'+lista.length+'</i></button>';
     // Avisos de la columna, siempre sobre TODAS sus fichas (no cambian al filtrar). Tocarlos prende su filtro.
     const nSinF=deEtapa.filter(sinTurno).length,nUrg=e.boton?deEtapa.filter(urgente).length:0;
-    const cerr=!SOLO&&!porEtapa()&&!e.aparte&&!!colCerr[e.id]; // plegar etapas es de la vista en columnas
-    let h='<section class="col et-'+esc(e.id)+(on?' on':'')+(cerr?' cerrada':'')+'" data-col="'+esc(e.id)+'">';
-    h+='<div class="col-h"><h2>'+esc(e.titulo)+'</h2><span class="col-n">'+lista.length+'</span>'
-      +(nSinF||nUrg||nPisan?'<i class="col-al" role="img" aria-label="Tiene obras por avanzar o sin fecha">!</i>':'')
-      +(e.aparte||SOLO?'':'<button type="button" class="col-pl" data-plegar="'+esc(e.id)+'" aria-expanded="'+!cerr+'" aria-label="'+(cerr?'Desplegar ':'Plegar ')+esc(e.titulo)+'">'+(cerr?ICO_DESPLEGAR:ICO_PLEGAR)+'</button>')+'</div>';
+    let h='<section class="col et-'+esc(e.id)+(on?' on':'')+'" data-col="'+esc(e.id)+'">';
+    // El título de la etapa no se ve en ninguna pantalla (lo dice su pestaña); se dejó para no mover lo que viene
+    // debajo. Hasta el 17/12/2026, en la vista de columnas, llevaba además el botón para plegar la etapa.
+    h+='<div class="col-h"><h2>'+esc(e.titulo)+'</h2><span class="col-n">'+lista.length+'</span></div>';
     // Debajo del título, un solo renglón: a la izquierda lo que hay para hacer (cada aviso prende su filtro) y a
     // la derecha "Filtrar". (Acá estaba "+ Cargar obra": las obras se cargan desde su contrato, en Relación-Contrato.)
     const nAct=filtros.filter(f=>falta[f[0]]).length,verF=filtros.length>0&&(!!filtrosAb[e.id]||nAct>0);
@@ -2126,18 +2125,9 @@ function dibujar(){
   document.querySelectorAll('#board .col[data-col]').forEach(x=>{if(sc[x.dataset.col])x.scrollTop=sc[x.dataset.col];});
   $('aparte').innerHTML=aparte;
   $('vistaB').innerHTML=(vistaTodas?'Plegar':'Abrir todas')+'<span class="sob"> las fichas</span>';
-  ajustarAlto();
   if(SOLO&&!visibles.length)$('board').innerHTML='<div class="aviso">Esta obra ya no está en el tablero.</div>';
   else if(SOLO)$('board').insertAdjacentHTML('beforeend',notasSolo(visibles[0]));
 }
-
-// Alto de las columnas (computadora): lo que queda de pantalla debajo del encabezado. Así el tablero
-// entra en una pantalla y cada columna se recorre por dentro, en vez de crecer sin fin hacia abajo.
-function ajustarAlto(){
-  const t=$('board').getBoundingClientRect().top+window.scrollY;
-  document.documentElement.style.setProperty('--col-max',Math.max(380,window.innerHeight-t-16)+'px');
-}
-window.addEventListener('resize',ajustarAlto);
 
 // Guarda un cambio: primero lo aplica en pantalla, después lo confirma el server.
 async function guardar(c,body,aplicar){
@@ -2192,6 +2182,7 @@ function mover(c,destino){
   }
   guardar(c,{accion:'mover',a:destino},()=>{
     c.etapa=destino;c.fecha='';c.hora='';c.desde=new Date().toISOString();
+    c.cortando=false; // "Cortando ahora" es de Por cortar (el servidor también lo apaga)
     recien={key:c.key,tipo:'llego',t:Date.now()};
   });
 }
@@ -2239,15 +2230,6 @@ $('colTabs').addEventListener('click',ev=>{
 });
 
 wrap.addEventListener('click',ev=>{
-  // Plegar / desplegar una etapa: con su botón, o tocando el título de la etapa plegada.
-  const bpl=ev.target.closest('[data-plegar]'),tira=!bpl&&ESCRITORIO.matches?ev.target.closest('#board .col.cerrada'):null;
-  if(bpl||tira){
-    const k=bpl?bpl.dataset.plegar:tira.dataset.col;
-    colCerr[k]=!colCerr[k];
-    try{localStorage.setItem('bs-tablero-cerradas',JSON.stringify(Object.keys(colCerr).filter(x=>colCerr[x])));}catch(e){}
-    dibujar();
-    return;
-  }
   if(ev.target.closest('[data-limpiar]')){limpiarFiltros();return;}
   if(ev.target.closest('[data-sincto]')){soloSinCto=!soloSinCto;dibujar();return;}
   const bp=ev.target.closest('[data-plazo]');
@@ -2315,6 +2297,8 @@ wrap.addEventListener('click',ev=>{
       // Medido / Cortado: los botones de etapa guardan el día. No dependen de ningún otro tilde.
       if(clave==='medido'){c.medido_at=valor?((c.fecha&&c.fecha<=HOY)?c.fecha:HOY):'';c.boton_at=c.medido_at;}
       if(clave==='cortado'||clave==='fabricado'||clave==='instalado')c.boton_at=valor?HOY:'';
+      // cortada, sale de la mesa de corte: "Cortando ahora" se apaga solo (el servidor hace lo mismo)
+      if(clave==='cortado'&&valor)c.cortando=false;
     });
   }else if(act==='avanzar'){
     mover(c,cols[idx+1].id);

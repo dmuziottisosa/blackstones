@@ -57,6 +57,7 @@ function bs_registro_que($script, $d, $tildes, $etapas, $ADJ) {
             if ($a === 'borrar') return 'Borró la ficha';
             if ($a === 'nro_contrato') return 'Pasó el N° del contrato a la ficha';
             if ($a === 'retira') return ($d['valor'] ?? '') === 'no' ? 'La ficha dejó de ser "se retira" (lo dice su contrato)' : 'Marcó la ficha como "se retira" (lo dice su contrato)';
+            if ($a === 'cortando') return ($d['valor'] ?? '') === 'no' ? 'Apagó "Cortando ahora"' : 'Prendió "Cortando ahora"';
             return 'Cambió la ficha';
         case 'tablero-cargar.php': return 'Cargó una obra en Por medir';
         case 'tablero-editar.php': return !empty($d['auto']) ? 'Se completaron datos de la ficha desde su contrato (automático)' : (($d['desde'] ?? '') === 'contrato' ? 'Cambió datos de la ficha desde su contrato' : 'Editó los datos de la obra');

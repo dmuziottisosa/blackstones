@@ -6,6 +6,8 @@ status: decidido (dueño); un detalle lo eligió quien lo hizo (ver "Lo que elig
 
 # Días en la etapa
 
+> **17/12/2026:** ya no hay vista en columnas (dueño: "sacamos la vista Kanban"). Desde ese día los días en la etapa se ven en todas las pantallas. → `2026-12-17-sin-vista-en-columnas-y-cortando-ahora.md`
+
 ## Qué pidió el dueño (4/12/2026)
 
 "Quiero algo que en implementación es sencillo, pero lo que me preocupa es saturar la ficha. Es simplemente el tiempo que ha estado una ficha en una etapa, medido por días."
