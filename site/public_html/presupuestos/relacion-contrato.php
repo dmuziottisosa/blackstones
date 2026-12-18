@@ -754,8 +754,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
 @media(max-width:1099px),(pointer:coarse){
   .toggle{width:54px;height:30px}
   .toggle::after{top:3px}
-  .logout-link{width:36px;height:36px;opacity:.7}
+  .logout-link{width:44px;height:44px;opacity:.7}
   .logout-link svg{width:16px;height:16px}
+  /* Desde el 17/12/2026 lo que se toca en la página mide 44, como en el tablero; la computadora con mouse no cambia.
+     La ventana del contrato no se tocó: sus medidas son las que se midieron con el dueño. */
+  .toggle::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)} /* claro/oscuro: mide 30 de alto y se toca en 44 */
+  .h-tabs a{min-height:44px;display:flex;align-items:center}
+  #bsLinea{min-height:44px;position:relative} /* quién está trabajando (lo dibuja el menú común: acá solo se le da el alto del dedo) */
+  #bsLinea::after{content:'';position:absolute;top:0;bottom:0;right:-7px;width:max(100%,44px)} /* y el ancho: el círculo mide 26 o 32 y se toca en 44, sin correrse; a la derecha crece hasta 7, y el interruptor está a 8 */
+  #lista .btn.chico,#avisoP .btn.chico,#avisoS .btn.chico{min-height:44px}
+  /* Los "···" de cada contrato y los títulos que ordenan la planilla: se dibujan igual y se tocan en 44. */
+  .mas,.cab button{position:relative}
+  .mas::after{content:'';position:absolute;inset:-2px}
+  .cab button::after{content:'';position:absolute;inset:-14px -6px}
 }
 @media(max-width:1099px){
   .header{padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
@@ -770,7 +781,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .modal .btns button{min-height:44px;padding:11px 18px;font-size:14px}
   .btn{padding:12px 18px}
   .btn.chico{padding:10px 14px;font-size:13px}
-  .mes button{height:42px;min-width:42px}
+  .mes button{height:44px;min-width:44px}
   .f-btn,.f-chip,.f-quitar{min-height:44px}
   .f-op{min-height:44px;font-size:14.5px}
   .opc button{padding:12px 6px}
@@ -792,7 +803,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,.toggle:focus-visible
   .btn{padding:12px 18px}
   .btn.chico,.tab .btn.chico{padding:10px 14px;font-size:13px}
   .mas{width:40px;height:40px}
-  .mes button{height:42px;min-width:42px}
+  .mes button{height:44px;min-width:44px}
   .pago{padding-top:13px;padding-bottom:13px} /* el renglón de un cobro mide lo que un campo: 46 */
   .pago .ic{width:32px;height:32px}
   .pago .ic::after{content:'';position:absolute;inset:-7px} /* el botón mide 32 y se toca en 44: los 7 px se cuentan desde adentro del borde, que mide 1 */

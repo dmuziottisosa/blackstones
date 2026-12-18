@@ -1072,3 +1072,15 @@ Al rato escribió "ahora se arregló": ese pago ya figuraba en dólares. Lo más
   - Las pruebas de siempre de "Plata", Control y los datos compartidos, sin fallas nuevas. El detalle está en el decision log.
 
 Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-15-lo-que-sobra-de-un-pago-vuelve-a-su-moneda.md`.
+
+## En la tablet, lo que se toca mide 44 px (17/12/2026)
+
+El dueño: "El supervisor usa tablet, nosotros PC. Asegurate de que en la tablet el responsive, lo adaptado, esté perfecto, en todo sentido, sobre todo el tablero." Relación-Contrato se midió en siete tablets, con la pantalla táctil. No se salía nada de la pantalla ni había errores; lo que había eran cosas chicas para el dedo.
+
+- **Solo en pantallas táctiles** (`@media(max-width:1099px),(pointer:coarse)`). La computadora con mouse no cambió: se midió la caja de cada elemento antes y después, y se compararon las reglas de estilo una por una.
+- **Miden 44:** las flechas del mes, "Cargar en Por medir" y los botones chicos de los avisos, la barra de páginas, el cerrar sesión y quién está trabajando (antes, 36 a 42).
+- **Se dibujan igual y se tocan en 44:** los "···" de cada contrato, los títulos que ordenan la planilla, el interruptor claro/oscuro (mide 30 de alto) y el círculo de quién está trabajando (26 o 32 de ancho).
+- **El teléfono y la etapa de cada renglón quedan como links de texto.** El renglón entero se toca y abre el contrato; agrandarlos le sacaría lugar a ese toque.
+- **La ventana del contrato no se tocó.** Sus medidas, y las de "Plata", son las que se midieron con el dueño.
+
+Decision log, con lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-17-tablero-en-vivo-fabricando-y-tablet.md`.

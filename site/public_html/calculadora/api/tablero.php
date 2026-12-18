@@ -45,6 +45,9 @@
 //     accion "cortando" → { "valor": true | false }  "Cortando ahora" (dueño, 17/12/2026): la ficha está en la
 //                      mesa de corte y se ve de otro color. Solo en Por cortar y sin "Cortado"; se apaga solo al
 //                      marcar "Cortado" y al salir de Por cortar.
+//     accion "fabricando" → { "valor": true | false }  "Fabricando ahora" (dueño, 17/12/2026: "lo del on/off que
+//                      hicimos para por cortar también lo quiero para fabricar"): lo mismo, en Por fabricar y sin
+//                      "Fabricado"; se apaga solo al marcar "Fabricado" y al salir de Por fabricar.
 //     accion "bacha" → { "origen": "nuestra" | "cliente" | "no", "modelo": "Johnson E37" }
 //                      Anota de quién es la bacha SIN tildar "Tenemos la bacha"
 //                      (lo usa "Cargar obra"). Con "no" sí queda tildado.
@@ -81,6 +84,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     bs_require_permiso((is_array($bs_pre) && ($bs_pre['accion'] ?? '') === 'bacha') ? 'tablero_bacha' : 'tablero_operar');
 }
 bs_check_csrf();
+
+// EL TABLERO EN VIVO (dueño, 17/12/2026: "varios lo usamos, pero hay que hacer refresh por actualizaciones"). La pantalla
+// pregunta cada pocos segundos si algo cambió: GET ?v=1 → { v, vc, pagina }, sin leer las fichas (bs_tablero_sello() en
+// _tablero.php). "v" cambia con las fichas, los presupuestos, los clientes y el día; "vc", con los contratos; "pagina",
+// cuando se sube una página del tablero nueva. Solo si cambia "v" la pantalla trae todo (el GET de siempre, que también
+// manda "v").
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['v'])) {
+    bs_ok(['v' => bs_tablero_sello(), 'vc' => bs_tablero_sello_contratos(), 'pagina' => bs_tablero_sello_pagina()]);
+}
+
 bs_ensure_dirs();
 
 date_default_timezone_set('America/Argentina/Buenos_Aires');
@@ -92,6 +105,9 @@ date_default_timezone_set('America/Argentina/Buenos_Aires');
 // GET — listar tarjetas
 // ============================================================
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    // El sello se saca ANTES de leer: si algo se escribe mientras tanto, la pantalla ve un sello viejo y vuelve a pedir.
+    $bs_sello = bs_tablero_sello();
+    $bs_sello_c = bs_tablero_sello_contratos();
     $tablero = bs_tablero_leer();
     $cards = [];
     $en_papelera = 0; // fichas borradas que todavía se pueden recuperar
@@ -174,6 +190,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     'etapa'       => $obra['etapa'],
                     // "Cortando ahora" (17/12/2026): en la mesa de corte. Solo vale en Por cortar y sin "Cortado".
                     'cortando'    => $obra['etapa'] === 'cortar' && !empty($obra['cortando']) && empty($obra['checks']['cortado']),
+                    // "Fabricando ahora" (17/12/2026): lo mismo en Por fabricar, mientras no tenga "Fabricado".
+                    'fabricando'  => $obra['etapa'] === 'fabricar' && !empty($obra['fabricando']) && empty($obra['checks']['fabricado']),
                     // La mesada se retira (lo dice su contrato): sus tildes salen de 'etapas_retira'.
                     'retira'      => bs_tablero_retira($obra),
                     'fecha'       => bs_tablero_fecha_valida($obra['fecha']) ? $obra['fecha'] : '',
@@ -247,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         usort($archivadas, function ($a, $b) { return strcmp($b['archivada'], $a['archivada']); });
         bs_ok(['dias' => BS_ARCHIVADAS_DAYS, 'obras' => $archivadas]);
     }
-    bs_ok(['hoy' => date('Y-m-d'), 'papelera' => auth_puede('tablero_operar') ? $en_papelera : 0, 'archivadas' => auth_puede('tablero_operar') ? count($archivadas) : 0, 'ventana' => BS_PLAZO_VENTANA, 'etapas' => $etapas_out,
+    bs_ok(['v' => $bs_sello, 'vc' => $bs_sello_c, 'hoy' => date('Y-m-d'), 'papelera' => auth_puede('tablero_operar') ? $en_papelera : 0, 'archivadas' => auth_puede('tablero_operar') ? count($archivadas) : 0, 'ventana' => BS_PLAZO_VENTANA, 'etapas' => $etapas_out,
         // "Se retira": sus etapas, la opción "Sin medición" del medidor y los días que se proponen para el plazo.
         'etapas_retira' => $etapas_retira, 'sin_medicion' => BS_SIN_MEDICION, 'plazo_retira' => BS_PLAZO_RETIRA_DIAS,
         'instaladores' => $BS_INSTALADORES, 'fabricadores' => $BS_FABRICADORES, 'cortadores' => $BS_CORTADORES, 'medidores' => $BS_MEDIDORES,
@@ -271,7 +289,7 @@ $accion = (string)($body['accion'] ?? '');
 
 if (intval($cliente_nro) <= 0) bs_error('cliente_nro inválido');
 if ($sub <= 0) bs_error('sub inválido');
-if (!in_array($accion, ['check', 'fecha', 'plazo', 'sena_fecha', 'nota', 'bacha', 'nro_contrato', 'retira', 'cortando', 'mover', 'borrar'], true)) bs_error('accion inválida');
+if (!in_array($accion, ['check', 'fecha', 'plazo', 'sena_fecha', 'nota', 'bacha', 'nro_contrato', 'retira', 'cortando', 'fabricando', 'mover', 'borrar'], true)) bs_error('accion inválida');
 
 // La obra tiene que existir como cotización aprobada: el tablero no crea
 // obras, solo acompaña a las que el hub ya aprobó.
@@ -532,6 +550,8 @@ try {
         }
         // Cortada, ya no está en la mesa de corte: "Cortando ahora" se apaga solo (ver la acción "cortando").
         if ($clave === 'cortado' && $valor) unset($obra['cortando']);
+        // Lo mismo con "Fabricado" y "Fabricando ahora".
+        if ($clave === 'fabricado' && $valor) unset($obra['fabricando']);
 
     } elseif ($accion === 'fecha') {
         // El Cronograma del calendario manda en qué etapa cree que está la obra ("en_etapa"). Si ya
@@ -644,6 +664,28 @@ try {
         }
         if ($bs_v) $obra['cortando'] = true;
         else unset($obra['cortando']);
+
+    } elseif ($accion === 'fabricando') {
+        // "Fabricando ahora" (dueño, 17/12/2026: "lo del on/off que hicimos para por cortar también lo quiero para
+        // fabricar; en vez de cortando ahora, sería fabricando ahora"). El mismo interruptor, en Por fabricar: prendido,
+        // la ficha se ve como la que está en la mesa de corte. Se apaga solo cuando se marca "Fabricado" o cuando la
+        // ficha sale de Por fabricar. No es un tilde: no frena nada ni ordena la cola.
+        $bs_v = !empty($body['valor']);
+        if ($etapa !== 'fabricar') {
+            bs_lock_release($fp);
+            bs_error('Esa obra ya no está en Por fabricar: ahora está en ' . ($BS_ETAPAS[$etapa]['titulo'] ?? 'otra etapa') . '.', 409);
+        }
+        if ($bs_v && !empty($obra['checks']['fabricado'])) {
+            bs_lock_release($fp);
+            bs_error('Esa obra ya está fabricada. Si vuelve al taller, primero sacale el tilde "Fabricado".', 409);
+        }
+        if ($bs_v === !empty($obra['fabricando'])) {
+            bs_lock_release($fp);
+            $GLOBALS['bs_no_registrar'] = true;
+            bs_ok(['key' => $key, 'etapa' => $etapa, 'sin_cambios' => true]);
+        }
+        if ($bs_v) $obra['fabricando'] = true;
+        else unset($obra['fabricando']);
 
     } elseif ($accion === 'nota') {
         $nota = bs_tablero_nota($body['nota'] ?? ''); // con sus saltos de línea
@@ -795,7 +837,8 @@ try {
         $obra['fecha'] = '';
         $obra['hora'] = '';
         $obra['desde'] = date('c'); // entra última a la cola de la etapa nueva
-        unset($obra['cortando']); // "Cortando ahora" es de Por cortar: fuera de ahí no queda prendido
+        // "Cortando ahora" es de Por cortar y "Fabricando ahora", de Por fabricar: fuera de ahí no quedan prendidos.
+        unset($obra['cortando'], $obra['fabricando']);
     }
 
     $obra['upd'] = date('c');

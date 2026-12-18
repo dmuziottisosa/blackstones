@@ -146,6 +146,9 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 /* Fecha de hoy y semana en curso: versión larga en pantallas anchas, corta en celular. */
 .hoy .f-c,.hoy .s-c{display:none}
 .hoy .sem{color:var(--text3);font-weight:500}
+/* "Sin conexión" (tablero en vivo, 17/12/2026): va en el lugar de la semana mientras el servidor no contesta. Rojo, porque
+   frena: lo que se ve puede estar viejo y lo que se toque no se guarda. */
+.hoy .vivo-off{color:var(--red);font-weight:700}
 @media(max-width:699px){
   .hoy .f-l,.hoy .s-l{display:none}
   .hoy .f-c,.hoy .s-c{display:inline}
@@ -292,7 +295,7 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 .card.con-nt.plegada .c-id{padding-right:58px}
 .card.con-nt:not(.plegada) .c-id{padding-right:92px}
 .fantasma .c-nt{display:none}
-.menu-c{position:fixed;z-index:60;min-width:230px;max-width:min(330px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-lg)}
+.menu-c{position:fixed;z-index:60;min-width:230px;max-width:min(330px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-lg)}
 .menu-c[hidden]{display:none}
 .menu-c .mt{padding:6px 10px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
 .menu-c button{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:1px 12px;width:100%;padding:9px 10px;border:none;border-radius:var(--radius-sm);background:none;font-family:inherit;text-align:left;color:var(--text);cursor:pointer}
@@ -307,8 +310,8 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 /* "Ver notas": lo primero del menú */
 .menu-c button.nt{display:block;padding:10px;font-size:14px;font-weight:700}
 .menu-c button.nt+.mt,.menu-c button.nt+a.ir,.menu-c button.sw+.mt{margin-top:4px;border-top:1px solid var(--border-soft);border-radius:0;padding-top:12px}
-/* "Cortando ahora" (dueño, 17/12/2026: "un switch binario", "abajo de la opción agregar notas"): se lee como "Ver notas"
-   y a la derecha lleva el interruptor. Apagado, un riel con borde y la perilla a la izquierda; prendido, el riel lleno,
+/* "Cortando ahora" (dueño, 17/12/2026: "un switch binario", "abajo de la opción agregar notas"), y "Fabricando ahora" en
+   Por fabricar (dueño, mismo día): se lee como "Ver notas" y a la derecha lleva el interruptor. Apagado, un riel con borde y la perilla a la izquierda; prendido, el riel lleno,
    en tinta (en crema con el tema oscuro, como la ficha prendida) y la perilla a la derecha. Entre "Ver notas" y este no
    va raya: los dos son de la ficha; la raya va debajo, como siempre. */
 .menu-c button.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;font-size:14px;font-weight:700} /* el alto de renglón, el de "Ver notas": los dos renglones miden lo mismo */
@@ -382,6 +385,14 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .card.llego{animation:llego 1s ease-out;background:var(--et-soft)}
 .card.nope{animation:nope .45s;border-color:var(--red)}
 @media(prefers-reduced-motion:reduce){.card.llego,.card.nope{animation:none}}
+/* EN VIVO (17/12/2026): la ficha que cambió en otra pantalla se marca un instante con el color de su etapa, un anillo que
+   se abre y se apaga sin tocar su fondo ni sus marcas (por eso es un contorno y no una sombra). El color sale de la
+   columna (--anillo), así también la que está en tinta lo lleva igual que las demás. Deslizarse a su lugar y aparecer lo
+   hace la página (dibujarVivo). Con "reducir movimiento", nada se mueve ni se marca. */
+.col{--anillo:var(--et)}
+.card.vivo{animation:vivo .9s ease-out}
+@keyframes vivo{0%{outline:2px solid var(--anillo);outline-offset:0}100%{outline:2px solid transparent;outline-offset:8px}}
+@media(prefers-reduced-motion:reduce){.card.vivo{animation:none}}
 .c-id{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 /* Lugar en la cola: 1, 2, 3… La 1 es la próxima a atender y va enmarcada en el color de la etapa. */
 .c-pos{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin-right:7px;border-radius:999px;border:1px solid var(--border);color:var(--text3);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;vertical-align:1px}
@@ -402,23 +413,30 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
    mismo color; el resto queda como siempre. Se prende y se apaga en los tres puntitos, y se apaga solo al marcar
    "Cortado" (dueño, mismo día: "cuando la ficha se marque como ya cortada, entonces debería volver a su color normal";
    "o sea, se desactivaría el switch on de cortando ahora") y al salir de Por cortar. El hueco que deja mientras se
-   arrastra y la ficha en el aire se ven como los de cualquier ficha. */
-.card.cortando.plegada:not(.arrastrando),.card.cortando>.c-cab,.card.cortando:not(.plegada)>.c-plegar,.card.cortando:not(.plegada)>.c-menu,.card.cortando:not(.plegada)>.c-nt{
+   arrastra y la ficha en el aire se ven como los de cualquier ficha.
+   "FABRICANDO AHORA" (dueño, mismo día: "lo del on/off que hicimos para por cortar también lo quiero para fabricar; en
+   vez de cortando ahora, sería fabricando ahora") es lo mismo en Por fabricar: la clase .ahora pinta a las dos, y
+   .cortando o .fabricando dicen cuál es. Se apaga solo al marcar "Fabricado" y al salir de Por fabricar. El color de la
+   etapa adentro de la ficha (el número de la próxima) sigue la misma regla que el resto: sobre la tinta, el de la etapa
+   en el tema oscuro (--et-tinta); sobre la crema, el del claro (--et-crema). */
+.et-cortar{--et-tinta:#A8B3C4;--et-crema:#4B5563}
+.et-fabricar{--et-tinta:#E8A548;--et-crema:#AC6309}
+.card.ahora.plegada:not(.arrastrando),.card.ahora>.c-cab,.card.ahora:not(.plegada)>.c-plegar,.card.ahora:not(.plegada)>.c-menu,.card.ahora:not(.plegada)>.c-nt{
   --card:#1A1816;--card-alt:#2A2522;--text:#F5F0E5;--text2:#C4B596;--text3:#9C8A6E;--border:#2D2820;--border-soft:#221E18;
-  --gr:#34D670;--gr-soft:#0E2A18;--red:#E26666;--red-soft:#2A1414;--amb:#E8B95C;--amb-soft:#3A2A14;--et:#A8B3C4;--et-on:#14110D}
-[data-theme="dark"] .card.cortando.plegada:not(.arrastrando),[data-theme="dark"] .card.cortando>.c-cab,[data-theme="dark"] .card.cortando:not(.plegada)>.c-plegar,[data-theme="dark"] .card.cortando:not(.plegada)>.c-menu,[data-theme="dark"] .card.cortando:not(.plegada)>.c-nt{
+  --gr:#34D670;--gr-soft:#0E2A18;--red:#E26666;--red-soft:#2A1414;--amb:#E8B95C;--amb-soft:#3A2A14;--et:var(--et-tinta,#A8B3C4);--et-on:#14110D}
+[data-theme="dark"] .card.ahora.plegada:not(.arrastrando),[data-theme="dark"] .card.ahora>.c-cab,[data-theme="dark"] .card.ahora:not(.plegada)>.c-plegar,[data-theme="dark"] .card.ahora:not(.plegada)>.c-menu,[data-theme="dark"] .card.ahora:not(.plegada)>.c-nt{
   --card:#FAF8F4;--card-alt:#F0EAD8;--text:#1A1816;--text2:#5A4A35;--text3:#7A6850;--border:#E5DECF;--border-soft:#F0EAD8;
-  --gr:#1A7A3C;--gr-soft:#E4F4E8;--red:#B03A3A;--red-soft:#FBEAEA;--amb:#8A5A0B;--amb-soft:#FBF1DC;--et:#4B5563;--et-on:#fff}
-.card.cortando.plegada:not(.arrastrando){color:var(--text)}
-.card.cortando.plegada .c-res .r.hoy{background:#FAF8F4;color:#1A1816}
-[data-theme="dark"] .card.cortando.plegada .c-res .r.hoy{background:#1A1816;color:#FAF8F4}
-.card.cortando>.c-cab{margin:-14px -14px 12px;padding:14px 14px 12px;border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;background:var(--card);color:var(--text)}
-.card.cortando:not(.plegada):not(.arrastrando){border-color:#1A1816}
-[data-theme="dark"] .card.cortando:not(.plegada):not(.arrastrando){border-color:#FAF8F4}
-@media(hover:hover){.card.cortando:not(.plegada):not(.arrastrando):hover{border-color:var(--gd)}}
-.card.cortando.nope:not(.plegada),[data-theme="dark"] .card.cortando.nope:not(.plegada){border-color:var(--red)}
+  --gr:#1A7A3C;--gr-soft:#E4F4E8;--red:#B03A3A;--red-soft:#FBEAEA;--amb:#8A5A0B;--amb-soft:#FBF1DC;--et:var(--et-crema,#4B5563);--et-on:#fff}
+.card.ahora.plegada:not(.arrastrando){color:var(--text)}
+.card.ahora.plegada .c-res .r.hoy{background:#FAF8F4;color:#1A1816}
+[data-theme="dark"] .card.ahora.plegada .c-res .r.hoy{background:#1A1816;color:#FAF8F4}
+.card.ahora>.c-cab{margin:-14px -14px 12px;padding:14px 14px 12px;border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;background:var(--card);color:var(--text)}
+.card.ahora:not(.plegada):not(.arrastrando){border-color:#1A1816}
+[data-theme="dark"] .card.ahora:not(.plegada):not(.arrastrando){border-color:#FAF8F4}
+@media(hover:hover){.card.ahora:not(.plegada):not(.arrastrando):hover{border-color:var(--gd)}}
+.card.ahora.nope:not(.plegada),[data-theme="dark"] .card.ahora.nope:not(.plegada){border-color:var(--red)}
 .fantasma.mini>.c-cab{display:block}
-/* Lo que se lee y no se ve: "Cortando ahora", para quien usa un lector de pantalla. */
+/* Lo que se lee y no se ve: "Cortando ahora" o "Fabricando ahora", para quien usa un lector de pantalla. */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .c-id b{font-weight:700;font-variant-numeric:tabular-nums}
 .c-id .zona{color:var(--text3);font-weight:500}
@@ -557,7 +575,7 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 /* === MODAL + TOAST === */
 .modal-bg{position:fixed;inset:0;background:rgba(10,9,7,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:900}
 .modal-bg.show{display:flex}
-.modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);--mp:24px;padding:var(--mp);max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);--mp:24px;padding:var(--mp);max-width:440px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto} /* dvh: en el iPad y en Android, el alto que se ve de verdad, con las barras del navegador (17/12/2026) */
 .modal h3{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin-bottom:16px}
 .modal p{color:var(--text2);font-size:13.5px;line-height:1.55;margin-bottom:8px}
 .modal .sena{display:flex;gap:8px;margin-top:4px}
@@ -693,49 +711,74 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 @media(hover:hover){.modal .adjuntar:hover{border-color:var(--gd);color:var(--text)}}
 
 /* === PANTALLAS TÁCTILES: todo lo que se toca mide lo que mide un dedo ===
-   Vale para celular y tablet, también acostada, aunque mida lo que una computadora. */
+   Vale para celular y tablet, también acostada, aunque mida lo que una computadora.
+   Desde el 17/12/2026 (dueño: "el supervisor usa tablet; asegurate que para tablet esté perfecto, en todo sentido,
+   sobre todo el tablero") lo que se toca mide 44 px como mínimo, lo que pide Apple para un dedo (hasta ese día, 36 a
+   42). Se agranda lo que se toca, no el dibujo: los tres botones de la esquina de la ficha son transparentes y su
+   dibujo queda donde estaba (el de la derecha, en el mismo lugar; los otros dos se corren 6 y 12 px para que las
+   zonas no se pisen); el link "Con contrato" y el renglón de la entrega crecen hacia arriba y hacia abajo sin mover
+   nada. La computadora, con mouse, no cambia. */
 @media(max-width:1099px),(pointer:coarse){
-  .chk{padding:10px 13px 10px 10px;font-size:13px}
+  .chk{min-height:44px;padding:10px 13px 10px 10px;font-size:13px}
   .chk::before{width:18px;height:18px}
   .c-hecho{padding:14px 12px;font-size:16px}
-  .c-fecha{padding:9px 12px;font-size:13px}
+  .c-fecha{min-height:44px;padding:9px 12px;font-size:13px}
   .c-avanzar{padding:13px 12px;font-size:14px}
-  .c-mas{padding:10px 16px;font-size:13px}
-  .c-plegar{width:36px;height:36px;top:4px;right:4px}
-  .c-plegar::before{left:14px;top:16px}
-  .c-menu{width:36px;height:36px;top:4px;right:4px}
-  .card:not(.plegada) .c-menu{right:42px}
+  .c-mas{min-height:44px;padding:10px 16px;font-size:13px}
+  .c-plegar{width:44px;height:44px;top:0;right:0}
+  .c-plegar::before{left:18px;top:20px}
+  .c-menu{width:44px;height:44px;top:0;right:0}
+  .card:not(.plegada) .c-menu{right:44px}
   .card.plegada .c-id{padding-right:34px}
-  .card.con-menu:not(.plegada) .c-id{padding-right:76px}
-  .c-nt{width:36px;height:36px;top:4px;right:42px}
+  .card.con-menu:not(.plegada) .c-id{padding-right:82px}
+  .c-nt{width:44px;height:44px;top:0;right:44px}
   .c-nt svg{width:18px;height:18px}
-  .card:not(.plegada) .c-nt{right:80px}
+  .card:not(.plegada) .c-nt{right:88px}
   .menu-c button{padding:12px 10px}
   .menu-c button.nt,.menu-c button.sw{padding:14px 10px}
   .menu-c a.ir{padding:14px 10px}
   .menu-c button.ac{padding:14px 10px}
   .card:not(.plegada) .c-id{padding-right:34px}
-  .card.con-nt.plegada .c-id{padding-right:76px}
-  .card.con-nt:not(.plegada) .c-id{padding-right:116px}
-  .c-det .lnk{padding:11px 0;font-size:13.5px}
+  .card.con-nt.plegada .c-id{padding-right:82px}
+  .card.con-nt:not(.plegada) .c-id{padding-right:128px}
+  /* "Con contrato" crece para arriba, sobre el renglón del material, que no se toca; para abajo, nada: el botón de la
+     etapa queda libre. El renglón de la entrega ocupa todo el hueco entre el botón de arriba y lo de abajo, sin pisar
+     ninguno: su texto baja 1,5 px y lo de abajo, 1. */
+  .c-contrato{padding:26px 0 3px;margin:-16px 0 0}
+  button.c-promesa.entrega{min-height:44px;margin:0 0 -12px}
+  .c-det .lnk{min-height:44px;padding:11px 0;font-size:13.5px}
   .c-det .acciones{gap:6px 20px}
-  .vista-b{padding:9px 14px;font-size:13px}
-  .tope-mas-b{width:40px;height:40px}
+  /* El teléfono (abre WhatsApp) y la dirección (abre el mapa): el renglón entero se toca, a lo ancho y con 44 de alto.
+     Dos seguidos se tocan sin pisarse ni dejar hueco: el margen se come el espacio de 7 entre renglones. El primero
+     sube hasta la raya, así su texto queda donde estaba. */
+  .c-det .fila.tl{align-items:center;margin:-3.5px 0}
+  .c-det>.fila.tl:first-child{margin-top:-12px}
+  .c-det .fila.tl a{display:flex;align-items:center;min-height:44px;padding:6px 0}
+  .c-det input{min-height:44px}
+  .h-tabs a{min-height:44px;display:flex;align-items:center}
+  #bsLinea{min-height:44px;position:relative} /* quién está trabajando (lo dibuja el menú común: acá solo se le da el alto del dedo) */
+  #bsLinea::after{content:'';position:absolute;top:0;bottom:0;right:-7px;width:max(100%,44px)} /* y el ancho: el círculo mide 26 o 32 y se toca en 44, sin correrse; a la derecha crece hasta 7, y el interruptor está a 8 */
+  .vista-b{min-height:44px;padding:9px 14px;font-size:13px}
+  .tope-mas-b{width:44px;height:44px}
   .tope-menu button{padding:13px 14px;font-size:14px}
-  .col-fb{padding:10px 0 10px 14px;font-size:13px}
-  .col-filtros button{padding:8px 13px;font-size:12.5px}
-  .col-aviso{min-height:38px;padding:8px 0;font-size:13px} /* para el dedo (auditoría de tablet, 18/11/2026) */
+  .col-fb{min-height:44px;padding:10px 0 10px 14px;font-size:13px}
+  .col-filtros button{min-height:44px;padding:8px 13px;font-size:12.5px}
+  .col-aviso{min-height:44px;padding:8px 0;font-size:13px} /* para el dedo (auditoría de tablet, 18/11/2026; 44 desde el 17/12/2026) */
   .col-barra{align-items:center}
-  .aviso-g{padding:9px 15px}
-  .limpiar-f{padding:9px 15px 9px 11px}
-  .modal .btns button{padding:11px 18px;font-size:14px}
+  .aviso-g{min-height:44px;padding:9px 15px}
+  .limpiar-f{min-height:44px;padding:9px 15px 9px 11px}
+  .modal .btns button{min-height:44px;padding:11px 18px;font-size:14px}
+  .modal .sena button,.modal .adjuntar{min-height:44px} /* las opciones de las ventanas (cómo sube, la bacha, quién midió) y "Adjuntar foto" */
+  .buscar input{min-height:44px;padding-right:48px}
+  .buscar button{width:44px;height:44px;margin-left:-58px}
   .modal .lnk,.visor .borrar,.visor a{padding:8px 0;display:inline-block}
   .modal .conf a{display:table;padding:6px 0 7px} /* los planos que no entran (avisoPlanos): el link, en su renglón, para el dedo; adentro del renglón lo corría y "Plano 2" quedaba más arriba que su texto */
   /* Con menos de 16 px, el iPhone y el iPad hacen zoom solos al tocar un campo. */
   .modal .campo input,.modal .campo textarea,.c-det input,.buscar input{font-size:16px}
   .toggle{width:54px;height:30px}
   .toggle::after{top:3px}
-  .logout-link{width:36px;height:36px;opacity:.7}
+  .toggle::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)} /* claro/oscuro: mide 30 de alto y se toca en 44 */
+  .logout-link{width:44px;height:44px;opacity:.7}
   .logout-link svg{width:16px;height:16px}
 }
 
@@ -788,6 +831,15 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
   .hoy{font-size:13px}
   .vista-b{padding:8px 12px}
 }
+/* Tablet angosta (600 a 699 px parada: muchas Android de 8 a 11 pulgadas, o un iPad con la pantalla agrandada). Va
+   como el celular, con las fichas en una columna, pero las pestañas de etapa y el menú de arriba llevan la letra de
+   la tablet: las del celular (10,5 y 9,9 px) quedaban chicas en pestañas de 110 px (17/12/2026). */
+@media(min-width:600px) and (max-width:699px){
+  .h-tabs a{font-size:.68rem;padding:12px 14px}
+  .col-tabs{gap:8px;padding:12px 0}
+  .col-tabs button{padding:9px 4px 8px;font-size:12.5px;letter-spacing:0}
+  .col-tabs button i{font-size:15px}
+}
 /* === TABLET (parada, o acostada chica): las fichas de la etapa van en 2 o 3 columnas ===
    Se leen de izquierda a derecha y de arriba abajo, en el orden de la cola. */
 @media(min-width:700px) and (max-width:1099px){
@@ -811,6 +863,13 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 }
 @media(min-width:960px) and (max-width:1099px){
   .col.on{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Tablet acostada (900 a 1099 px de ancho: el iPad y casi todas las Android acostadas): el buscador, la fecha y los
+   botones vuelven a un solo renglón, como en la computadora. En dos renglones, el buscador quedaba con más de la mitad
+   del renglón vacío y la barra se comía 54 px de una pantalla que acostada mide 640 a 820 de alto (17/12/2026). */
+@media(min-width:900px) and (max-width:1099px){
+  .tope{flex-direction:row;align-items:center;gap:16px}
+  .tope-d{flex-wrap:nowrap;gap:16px}
 }
 /* === VISTA POR ETAPA EN COMPUTADORA (dueño, 19/11/2026; la única desde el 17/12/2026) ===
    La misma vista de la tablet: una etapa a la vez con sus pestañas, y las fichas en varias columnas. Hasta el
@@ -905,6 +964,7 @@ button.c-promesa{display:block;max-width:100%;padding:0;border:none;background:n
 </div>
 <div class="menu-c" id="menuC" role="menu" hidden></div>
 <div class="toast" id="toast"></div>
+<div class="sr" id="vivoSr" role="status" aria-live="polite"></div>
 <div id="hojas" aria-hidden="true"></div>
 
 <script>
@@ -927,6 +987,9 @@ const YO=<?= auth_permisos_js() ?>;
 const OPERA=!!YO.puede.tablero_operar; // sin esto la ficha solo se mira y se le adjuntan fotos
 const SOLO_BACHA=!OPERA&&!!YO.puede.tablero_bacha; // no opera, pero anota de quién es la bacha y su modelo
 const API='/calculadora/api/tablero.php';
+// La versión de esta página: cuándo se subió y cuánto pesa. Si la del servidor cambia, hay una nueva y la pantalla se
+// recarga sola (ver "EL TABLERO EN VIVO"). La misma cuenta la hace bs_tablero_sello_pagina(), en _tablero.php.
+const PAGINA_V=<?= json_encode(@filemtime(__FILE__) . '-' . @filesize(__FILE__)) ?>;
 const API_ESTADO='/calculadora/api/state.php';
 const API_ADJ='/calculadora/api/tablero-adjunto.php';
 const API_CARGAR='/calculadora/api/tablero-cargar.php';
@@ -1048,15 +1111,21 @@ const conNotita=c=>!SOLO&&hayNotas(c); // la ficha lleva la notita (le hace luga
 // tablero; no en la ficha suelta que abre el calendario, que no tiene menú. Se apaga solo al marcar "Cortado" (dueño,
 // mismo día: "o sea, se desactivaría el switch on de cortando ahora") y al pasar de etapa: lo hace el servidor, y la
 // pantalla lo adelanta (en el tilde y en mover). Pueden estar prendidas varias a la vez, y no cambia el orden de la cola.
-const cortandoEnMenu=c=>OPERA&&!SOLO&&c.etapa==='cortar'&&!c.checks.cortado;
-const CORTANDO_SR='<span class="sr">Cortando ahora. </span>'; // la ficha lo dice con el color; esto, para un lector de pantalla
-function marcarCortando(c,v){guardar(c,{accion:'cortando',valor:v},()=>{c.cortando=v;});}
+// "Fabricando ahora" (dueño, mismo día: "lo del on/off que hicimos para por cortar también lo quiero para fabricar; en vez
+// de cortando ahora, sería fabricando ahora") es el mismo interruptor en Por fabricar, mientras no está "Fabricado".
+const AHORA={
+  cortar:{campo:'cortando',tilde:'cortado',txt:'Cortando ahora',menu:'marcar si se está cortando'},
+  fabricar:{campo:'fabricando',tilde:'fabricado',txt:'Fabricando ahora',menu:'marcar si se está fabricando'}};
+const ahoraEnMenu=c=>{const a=AHORA[c.etapa];return OPERA&&!SOLO&&a&&!c.checks[a.tilde]?a:null;};
+const ahoraDe=c=>c.cortando?AHORA.cortar:(c.fabricando?AHORA.fabricar:null); // la que está prendida
+const ahoraSr=c=>{const a=ahoraDe(c);return a?'<span class="sr">'+a.txt+'. </span>':'';}; // la ficha lo dice con el color; esto, para un lector de pantalla
+function marcarAhora(c,a,v){guardar(c,{accion:a.campo,valor:v},()=>{c[a.campo]=v;});}
 const botonMenu=c=>{
   if(SOLO)return '';
   const hay=hayNotas(c);
   if(!hay&&!OPERA&&!queCopiar(c).length&&!planosDe(c).length&&!VE_CALENDARIO&&!VE_CONTRATOS)return '';
   return (hay?'<button type="button" class="c-nt" data-act="notas" aria-label="Ver las notas de la ficha">'+ICO_NOTA+'</button>':'')
-    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+(cortandoEnMenu(c)?'marcar si se está cortando, ':'')+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO||VE_CONTRATOS?', e ir '+[VE_CALENDARIO?'al calendario':'',VE_CONTRATOS?'a Relación-Contrato':''].filter(Boolean).join(' o '):'')+'"><i></i><i></i><i></i></button>';
+    +'<button type="button" class="c-menu" data-act="menu" aria-haspopup="menu" aria-label="Más acciones de la ficha: '+(hay?'ver sus notas, ':(OPERA?'agregar una nota, ':''))+(ahoraEnMenu(c)?ahoraEnMenu(c).menu+', ':'')+'copiar N°, teléfono, dirección o material'+(plazoEnMenu(c)?', cambiar el plazo de entrega':'')+(planosDe(c).length?', imprimir el plano':'')+(VE_CALENDARIO||VE_CONTRATOS?', e ir '+[VE_CALENDARIO?'al calendario':'',VE_CONTRATOS?'a Relación-Contrato':''].filter(Boolean).join(' o '):'')+'"><i></i><i></i><i></i></button>';
 };
 let menuAbiertoAt=0; // cuándo se abrió: un desplazamiento que venía de antes no lo cierra
 function cerrarMenu(){const m=$('menuC');if(!m.hidden){m.hidden=true;m.innerHTML='';m.dataset.key='';}}
@@ -1065,8 +1134,9 @@ function abrirMenu(b,c){
   if(!m.hidden&&m.dataset.key===c.key){cerrarMenu();return;} // tocar los puntitos otra vez lo cierra
   m.dataset.key=c.key;
   const q=queCopiar(c),hay=hayNotas(c),pl=planosDe(c),papel=pl.filter(a=>!a.link).length; // se imprimen las fotos y los PDF; un link de Drive se abre
+  const ah=ahoraEnMenu(c),ahOn=!!(ah&&c[ah.campo]); // "Cortando ahora" o "Fabricando ahora"
   m.innerHTML=(hay||OPERA?'<button type="button" class="nt" role="menuitem" data-notas>'+(hay?'Ver notas':'Agregar nota')+'</button>':'')
-    +(cortandoEnMenu(c)?'<button type="button" class="sw'+(c.cortando?' on':'')+'" role="menuitemcheckbox" aria-checked="'+(c.cortando?'true':'false')+'" data-cortando>Cortando ahora<i aria-hidden="true"></i></button>':'')
+    +(ah?'<button type="button" class="sw'+(ahOn?' on':'')+'" role="menuitemcheckbox" aria-checked="'+(ahOn?'true':'false')+'" data-'+ah.campo+'>'+ah.txt+'<i aria-hidden="true"></i></button>':'')
     +(q.length?'<div class="mt">Copiar</div>'+q.map(x=>'<button type="button" role="menuitem" data-copiar="'+esc(x[0])+'" data-que="'+x[2]+'"><span>'+x[1]+'</span><b>'+esc(x[0])+'</b>'+ICO_COPIAR+'</button>').join(''):'')
     +(plazoEnMenu(c)?'<button type="button" class="ac" role="menuitem" data-plazo-ficha>Plazo de entrega'+ICO_PLAZO+'</button>':'')
     +(pl.length?'<button type="button" class="ac" role="menuitem" data-imprimir>'+(papel>1?'Imprimir los '+papel+' planos':'Imprimir plano')+ICO_IMPRIMIR+'</button>':'')
@@ -1092,7 +1162,7 @@ async function copiarTexto(txt,que){
 document.getElementById('menuC').addEventListener('click',ev=>{ // ($ se define más abajo)
   if(ev.target.closest('[data-notas]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)verNotas(c);return;}
   // el menú se cierra en el acto: lo que cambia es la ficha, y queda a la vista
-  if(ev.target.closest('[data-cortando]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c&&cortandoEnMenu(c))marcarCortando(c,!c.cortando);return;}
+  if(ev.target.closest('[data-cortando],[data-fabricando]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();const a=c&&ahoraEnMenu(c);if(a)marcarAhora(c,a,!c[a.campo]);return;}
   if(ev.target.closest('[data-plazo-ficha]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)pedirPlazo(c);return;}
   if(ev.target.closest('[data-imprimir]')){const c=cardDe(document.getElementById('menuC').dataset.key);cerrarMenu();if(c)imprimirPlanos(c);return;}
   const b=ev.target.closest('[data-copiar]');if(!b)return;
@@ -1270,7 +1340,7 @@ function avisoPlanos(c,faltan,hojas,base){
   modalAlCerrar=soltarHojas;
 }
 const ICO_ENL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>';
-async function cargarEnlaces(){
+async function cargarEnlaces(o){ // o.vivo: lo pide el tablero en vivo (redibuja sin que salte lo que está a la vista)
   if(!YO.puede.contratos)return; // sin acceso a Relación-Contrato no hay marca que mostrar
   let n={},nt={},ok=false;
   try{
@@ -1281,7 +1351,8 @@ async function cargarEnlaces(){
   if(JSON.stringify(n)===JSON.stringify(ENLACES)&&JSON.stringify(nt)===JSON.stringify(NOTAS_C)&&ok===ENLACES_OK)return;
   ENLACES=n;NOTAS_C=nt;ENLACES_OK=ok;
   CARDS.forEach(c=>{c._txt='';}); // el buscador también encuentra lo que dice la nota del contrato
-  if(!drag&&libre())dibujar();
+  if(o&&o.vivo){VIVO.redib=true;vivoAplicar();} // en vivo: cuando nadie esté haciendo nada
+  else if(!drag&&libre())dibujar();
 }
 let colMovil=localStorage.getItem('bs-tablero-col')||'medir';
 let ocupado=false;  // hay un guardado en curso
@@ -1313,6 +1384,12 @@ let filtrosAb={};
 try{(JSON.parse(localStorage.getItem('bs-tablero-filtros')||'[]')||[]).forEach(k=>{filtrosAb[k]=true;});}catch(e){}
 const falta={}; // filtros "le falta…" encendidos: plano, foto de bacha y fecha (Por medir), turno (Por instalar)
 let recien=null;    // última tarjeta movida (o rebotada), para animarla: {key,tipo,t}
+// El tablero en vivo (17/12/2026; ver "EL TABLERO EN VIVO", más abajo). v y vc: los sellos de lo último que se dibujó;
+// crudo: lo último que mandó el servidor, para no redibujar si no cambió nada que se vea; marca: sube con cada guardado y
+// cada carga común, y una carga en vivo que la ve cambiar en el camino se descarta (podría traer algo de antes).
+const VIVO={v:'',vc:'',crudo:'',t:0,tA:0,enVuelo:false,pend:false,pendC:false,redib:false,fallos:0,caido:false,pregunto:0,
+  toque:Date.now(),abajo:0,miScroll:0,marca:0,cargando:0,escribiendo:0,noAntes:0,fallosCarga:0,pag:'',pagDesde:0};
+let FIRMAS={};      // key → cómo vino la ficha la última vez: así se sabe cuál cambió en otra pantalla
 const slot=document.createElement('div'); // "Soltar acá", viaja de columna en columna
 
 const $=id=>document.getElementById(id);
@@ -1378,27 +1455,54 @@ async function pedir(url,body){
   // keepalive: un guardado que ya salió termina aunque la página o la ventana del calendario se cierre enseguida.
   const opt=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}:{};
   opt.credentials='same-origin';
-  const r=await fetch(url,opt);
-  if(r.status===401){location.href='/calculadora/login.php';throw new Error('Sesión vencida');}
-  let j=null;
-  try{j=await r.json();}catch(e){}
-  if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo conectar con el servidor');
-  return j;
+  // Mientras un guardado va y vuelve, el tablero en vivo no redibuja, y lo que traiga de antes se descarta.
+  if(body){VIVO.escribiendo++;VIVO.marca++;}
+  try{
+    const r=await fetch(url,opt);
+    if(r.status===401){location.href='/calculadora/login.php';throw new Error('Sesión vencida');}
+    let j=null;
+    try{j=await r.json();}catch(e){}
+    if(!j||!j.ok)throw new Error((j&&j.error)||'No se pudo conectar con el servidor');
+    return j;
+  }finally{
+    if(body){VIVO.escribiendo--;VIVO.marca++;}
+  }
 }
 
-async function cargar(){
+// Cómo vino una ficha, sin lo que cambia solo con el día (los días en la etapa y el historial).
+const firma=c=>JSON.stringify(c,(k,v)=>k==='etapa_dias'||k==='historia'?undefined:v);
+// o.vivo: la trae el tablero en vivo porque algo cambió en otra pantalla (ver "EL TABLERO EN VIVO").
+async function cargar(o){
+  const vivo=!!(o&&o.vivo);
+  const marca=vivo?VIVO.marca:++VIVO.marca; // una carga común deja sin efecto a una en vivo que esté en camino
+  VIVO.cargando++;
   try{
     const j=await pedir(API);
-    if(drag)return; // no redibujar con una tarjeta en el aire
+    if(drag){if(vivo)VIVO.pend=true;return;} // no redibujar con una tarjeta en el aire
+    // En vivo, si en el camino se guardó algo o arrancó otra carga, lo que llegó puede ser de antes: se descarta y lo trae
+    // la próxima pregunta. Si la persona empezó a hacer algo, no se le redibuja encima: se aplica cuando termine.
+    if(vivo&&(marca!==VIVO.marca||!libreVivo())){if(marca===VIVO.marca){VIVO.pend=true;vivoAplicar();}return;}
+    VIVO.v=j.v||'';VIVO.vc=j.vc||'';VIVO.fallosCarga=0;VIVO.noAntes=0;
+    const {v,vc,...resto}=j,crudo=JSON.stringify(resto),primera=!VIVO.crudo;
+    if(vivo&&crudo===VIVO.crudo){cargarEnlaces({vivo:true});if(VIVO.redib)vivoAplicar();return;} // cambió el sello, pero nada de lo que se ve
+    VIVO.crudo=crudo;
+    const antes={firmas:FIRMAS,etapas:{}};
+    CARDS.forEach(c=>{antes.etapas[c.key]=c.etapa;});
+    FIRMAS={};(j.cards||[]).forEach(c=>{FIRMAS[c.key]=firma(c);});
     ETAPAS=j.etapas;CARDS=j.cards;HOY=j.hoy;
     ETAPAS_RET={};(j.etapas_retira||[]).forEach(e=>{ETAPAS_RET[e.id]=e;});SIN_MED=j.sin_medicion||SIN_MED;PLAZO_RET=j.plazo_retira||PLAZO_RET;
-    cargarEnlaces(); // aparte y sin esperar: el tablero no depende de esto
+    cargarEnlaces(vivo?{vivo:true}:null); // aparte y sin esperar: el tablero no depende de esto
     $('papB').hidden=!j.papelera;$('papB').textContent='Papelera · '+(j.papelera||0);
     $('archB').hidden=!j.archivadas;$('archB').textContent='Archivadas · '+(j.archivadas||0);ajustarTopeMenu();INSTALADORES=j.instaladores||[];FABRICADORES=j.fabricadores||[];CORTADORES=j.cortadores||[];APROB=j.aprobaciones||[];PUEDE_APROBAR=!!j.puede_aprobar;MEDIDORES=j.medidores||[];
-    dibujar();
+    if(vivo&&!primera)dibujarVivo(antes);else dibujar();
   }catch(e){
+    // En vivo no se avisa nada: si el servidor sigue sin contestar, lo dice "Sin conexión". Se vuelve a probar, cada vez
+    // más espaciado (hasta 30 segundos) si lo que falla es la carga y no la pregunta.
+    if(vivo){VIVO.pend=true;VIVO.fallosCarga++;VIVO.noAntes=Date.now()+Math.min(30000,1500*Math.pow(2,VIVO.fallosCarga));return;}
     if(!CARDS.length)$('board').innerHTML='<div class="aviso" style="grid-column:1/-1">'+esc(e.message)+'</div>';
     else toast(e.message);
+  }finally{
+    VIVO.cargando--;
   }
 }
 
@@ -1826,7 +1930,7 @@ function htmlPlegada(c,e,cls,estilo,pos){
   let h='<article class="'+cls+(conNotita(c)?' con-nt':'')+' plegada"'+estilo+' data-key="'+esc(c.key)+'" data-act="abrir">';
   h+=botonMenu(c);
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
-  h+='<div class="c-id">'+(c.cortando?CORTANDO_SR:'')+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
+  h+='<div class="c-id">'+ahoraSr(c)+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1872,7 +1976,7 @@ function htmlCard(c){
   const idx=cols.findIndex(x=>x.id===c.etapa);
   const sig=idx>=0?cols[idx+1]:null;
   const pos=POS[c.key]||0;
-  let cls='card'+(atrasada(c)?' alerta':(sinTurno(c)?' sin-turno':(sePisa(c)?' choque':'')))+(pos===1?' primera':'')+(c.cortando?' cortando':''),estilo='';
+  let cls='card'+(atrasada(c)?' alerta':(sinTurno(c)?' sin-turno':(sePisa(c)?' choque':'')))+(pos===1?' primera':'')+(ahoraDe(c)?' ahora '+ahoraDe(c).campo:''),estilo='';
   if(recien&&recien.key===c.key){
     const dt=Math.max(0,Date.now()-recien.t); // si se redibuja en el medio, la animación sigue donde iba
     if(dt<1000){cls+=' '+recien.tipo;estilo=' style="animation-delay:-'+dt+'ms"';}
@@ -1882,11 +1986,11 @@ function htmlCard(c){
   if(!SOLO)h+='<button type="button" class="c-plegar" data-act="plegar" aria-label="Plegar la ficha"></button>';
   h+=botonMenu(c);
 
-  // "Cortando ahora": la cabeza de la ficha abierta (lo que se ve de ella cerrada) va en su propio bloque, invertido
-  // como la ficha cerrada; el resto de la ficha queda como siempre.
-  if(c.cortando)h+='<div class="c-cab">';
+  // "Cortando ahora" y "Fabricando ahora": la cabeza de la ficha abierta (lo que se ve de ella cerrada) va en su propio
+  // bloque, invertido como la ficha cerrada; el resto de la ficha queda como siempre.
+  if(ahoraDe(c))h+='<div class="c-cab">';
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
-  h+='<div class="c-id">'+(c.cortando?CORTANDO_SR:'')+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
+  h+='<div class="c-id">'+ahoraSr(c)+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1894,7 +1998,7 @@ function htmlCard(c){
   // dice cerrada ("Sin material"): un número solo en un renglón quedaba suelto.
   const dh=diasHtml(c);
   if(mat||dh)h+='<div class="c-mat'+(mat?'':' falta')+'">'+dh+(esc(mat)||'Sin material')+'</div>';
-  if(c.cortando)h+='</div>';
+  if(ahoraDe(c))h+='</div>';
   if(ENLACES[c.key])h+='<a class="c-contrato" href="/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(ENLACES[c.key])+'" target="_top">'+ICO_ENL+'Con contrato</a>';
 
   // El botón de la etapa (Medido / Cortado) es lo que más se ve en la tarjeta:
@@ -1980,8 +2084,9 @@ function htmlCard(c){
   if(abre){
     const wa=waLink(c.celular);
     h+='<div class="c-det">';
-    if(c.celular)h+='<div class="fila"><span>Teléfono</span><div>'+(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(c.celular)+'</a>':esc(c.celular))+'</div></div>';
-    if(c.direccion)h+='<div class="fila"><span>Dirección</span><div><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.direccion)+'" target="_blank" rel="noopener">'+esc(c.direccion)+'</a></div></div>';
+    // "tl": el renglón es un link (en la tablet y el celular mide lo que un dedo; ver los estilos de pantallas táctiles)
+    if(c.celular)h+='<div class="fila'+(wa?' tl':'')+'"><span>Teléfono</span><div>'+(wa?'<a href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(c.celular)+'</a>':esc(c.celular))+'</div></div>';
+    if(c.direccion)h+='<div class="fila tl"><span>Dirección</span><div><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.direccion)+'" target="_blank" rel="noopener">'+esc(c.direccion)+'</a></div></div>';
     if(c.historia.length||c.etapa_dias!=null){
       h+='<div class="c-hist"><div class="t">Historial</div>';
       c.historia.forEach(et=>{
@@ -2010,15 +2115,23 @@ function htmlCard(c){
   return h+'</article>';
 }
 
+// Hoy y la semana en curso (lunes a viernes). En celular, la versión corta: "Lun 16 nov · Sem 16-20". Mientras el
+// servidor no contesta, en el lugar de la semana dice "Sin conexión" (tablero en vivo).
+function hoyHtml(){
+  const off='<span class="vivo-off">'+(HOY?' · ':'')+'Sin conexión</span>';
+  if(!HOY)return VIVO.caido?off:'';
+  const d=partes(HOY);
+  return '<span class="sob">Hoy · </span><b class="f-l">'+esc(fechaLarga(HOY))+'</b><b class="f-c">'+esc(DIAS_L[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3))+'</b>'
+    +(VIVO.caido?off:'<span class="sem s-l"> · '+esc(semanaTxt(HOY,false))+'</span><span class="sem s-c"> · '+esc(semanaTxt(HOY,true))+'</span>');
+}
 function dibujar(){
   if(!ETAPAS.length)return;
+  VIVO.redib=false; // lo que esperaba para dibujarse (tablero en vivo) sale ahora
   if(!etapaDe(colMovil))colMovil=ETAPAS[0].id;
 
   numerarColas();
   calcularChoques();
-  // Hoy y la semana en curso (lunes a viernes). En celular, la versión corta: "Lun 16 nov · Sem 16-20".
-  $('hoyTxt').innerHTML=HOY?'<span class="sob">Hoy · </span><b class="f-l">'+esc(fechaLarga(HOY))+'</b><b class="f-c">'+esc(DIAS_L[partes(HOY).getDay()].slice(0,3)+' '+partes(HOY).getDate()+' '+MESES[partes(HOY).getMonth()].slice(0,3))+'</b>'
-    +'<span class="sem s-l"> · '+esc(semanaTxt(HOY,false))+'</span><span class="sem s-c"> · '+esc(semanaTxt(HOY,true))+'</span>':'';
+  $('hoyTxt').innerHTML=hoyHtml();
   // Avisos de todo el tablero: el plazo prometido. Se cuentan sobre todas las fichas, en cualquier columna.
   const nVen=CARDS.filter(c=>plazo(c)==='vencida').length,nCer=CARDS.filter(c=>plazo(c)==='cerca').length;
   // Atrasadas: tenían fecha (medición, instalación o retiro), la fecha pasó y siguen sin hacerse.
@@ -2182,7 +2295,7 @@ function mover(c,destino){
   }
   guardar(c,{accion:'mover',a:destino},()=>{
     c.etapa=destino;c.fecha='';c.hora='';c.desde=new Date().toISOString();
-    c.cortando=false; // "Cortando ahora" es de Por cortar (el servidor también lo apaga)
+    c.cortando=false;c.fabricando=false; // "Cortando ahora" es de Por cortar y "Fabricando ahora", de Por fabricar (el servidor también los apaga)
     recien={key:c.key,tipo:'llego',t:Date.now()};
   });
 }
@@ -2299,6 +2412,8 @@ wrap.addEventListener('click',ev=>{
       if(clave==='cortado'||clave==='fabricado'||clave==='instalado')c.boton_at=valor?HOY:'';
       // cortada, sale de la mesa de corte: "Cortando ahora" se apaga solo (el servidor hace lo mismo)
       if(clave==='cortado'&&valor)c.cortando=false;
+      // fabricada, lo mismo con "Fabricando ahora"
+      if(clave==='fabricado'&&valor)c.fabricando=false;
     });
   }else if(act==='avanzar'){
     mover(c,cols[idx+1].id);
@@ -2641,6 +2756,33 @@ document.addEventListener('keydown',ev=>{
     $('mOk').click();} // (borrar nunca se confirma con Enter)
 });
 $('mOk').addEventListener('click',()=>{if(modalOk)modalOk();});
+// EL TECLADO DE LA TABLET (17/12/2026; dueño: "el supervisor usa tablet; asegurate que esté perfecto, en todo sentido").
+// En el iPad y en Android el teclado tapa la parte de abajo de la pantalla sin achicar la página, y la ventana seguía
+// centrada en la pantalla entera: con la tablet acostada, el teclado tapaba "Guardar". Mientras haya una ventana
+// abierta y el teclado a la vista, la ventana se acomoda en lo que queda visible (visualViewport): se centra ahí y, si
+// no entra, se desliza por dentro con los botones siempre a la vista. Sin teclado, o con la pantalla agrandada con dos
+// dedos, queda como siempre. En la computadora no hay teclado en pantalla: nunca hace nada.
+(function(){
+  const vv=window.visualViewport,bg=$('modalBg'),md=bg&&bg.firstElementChild;
+  if(!vv||!md)return;
+  let puesto=false;
+  function soltar(){if(!puesto)return;puesto=false;bg.style.top=bg.style.bottom=bg.style.height='';md.style.maxHeight='';}
+  function ajustar(e){
+    const tapa=innerHeight-vv.height; // lo que tapa el teclado (en la computadora, 0)
+    if(!bg.classList.contains('show')||vv.scale>1.01||tapa<50){soltar();return;}
+    puesto=true;
+    bg.style.top=Math.max(0,vv.offsetTop)+'px';bg.style.bottom='auto';bg.style.height=vv.height+'px';
+    md.style.maxHeight=Math.max(160,vv.height-32)+'px';
+    // Cuando el teclado aparece o cambia de alto, el campo donde se escribe queda a la vista dentro de la ventana.
+    // Solo entonces: si se mueve la pantalla con el dedo, no se la lleva de vuelta al campo.
+    if(!e||e.type!=='resize')return;
+    const a=document.activeElement;
+    if(a&&md.contains(a)&&a.matches&&a.matches('input,textarea,select'))a.scrollIntoView({block:'nearest'});
+  }
+  vv.addEventListener('resize',ajustar);
+  vv.addEventListener('scroll',ajustar);
+  new MutationObserver(ajustar).observe(bg,{attributes:true,attributeFilter:['class']});
+})();
 
 // Mientras se escribe, un monto se va separando en miles: 1.000 · 10.000 · 100.000 · 1.000.000. La coma abre los centavos.
 function enMiles(el){
@@ -2925,7 +3067,9 @@ function pedirEditar(c){
   const ini=ids.map(id=>$(id).value);
   modalProtegido=()=>ids.some((id,i)=>$(id)&&$(id).value!==ini[i]);
   conCatalogo('edMat','edMatCaja');
-  $(c.manual?'edNro':'edNombre').focus();
+  // En la tablet y el celular no: el cursor abre el teclado, que tapa media ventana, y casi siempre se viene a cambiar
+  // otro dato. Se toca el que se quiere cambiar (17/12/2026).
+  if(!pantallaTactil())$(c.manual?'edNro':'edNombre').focus();
 }
 
 // "Cargar obra" ya no existe en el tablero (dueño, 18/11/2026, decisión final): toda obra nace de su
@@ -2978,7 +3122,9 @@ function pedirBacha(c){
     origen=b.dataset.op;quitar=false;
     $('mCuerpo').querySelectorAll('[data-op]').forEach(x=>x.classList.toggle('on',x===b));
     ver();
-    if(origen==='no')$('mOk').focus();else $('bachaMod').focus();
+    // En la tablet y el celular el cursor en el modelo abre el teclado, que tapa media pantalla: solo cuando el modelo
+    // hace falta y no está (bacha nuestra, sin modelo). En la computadora, como siempre (17/12/2026).
+    if(origen==='no')$('mOk').focus();else if(!pantallaTactil()||(origen==='nuestra'&&!$('bachaMod').value.trim()))$('bachaMod').focus();
   }));
   $('bachaFoto').addEventListener('click',()=>elegirArchivo(c,'bacha'));
   // "Quitar el tilde" pasa por el mismo botón de la ventana: si hay un dato que se va a borrar, primero se confirma.
@@ -3379,13 +3525,181 @@ function pedirArchivar(c){
   $('mOk').focus();
 }
 
-// === Refresco: al volver a la pestaña y cada minuto, si nadie está trabajando ===
+// ============================================================
+// EL TABLERO EN VIVO (dueño, 17/12/2026: "en el tablero varios lo usamos, pero hay que hacer refresh por
+// actualizaciones"; "quiero hacerlo más real-time"; "moderno"). Hasta ese día se volvía a leer cada minuto y al volver a
+// la pestaña. Ahora la pantalla le pregunta al servidor cada 3 segundos si algo cambió (GET ?v=1: tres sellos y nada más,
+// sin leer las fichas; cada 10 si nadie la tocó en 10 minutos; con la pestaña escondida, nunca) y, si cambió, trae el
+// tablero y lo vuelve a dibujar ahí mismo: lo que está a la vista no salta, las fichas que se corrieron se deslizan a su
+// lugar, la que llega aparece y la que cambió en otra pantalla se marca un instante con el color de su etapa (lo que
+// cambia uno mismo no se marca). Nunca en medio de lo que uno está haciendo: con una ventana o un menú abiertos,
+// escribiendo en una ficha, marcando texto, tocando, deslizando, arrastrando o con un guardado en camino, espera.
+// Si el servidor no contesta dos veces seguidas, en el lugar de la semana dice "Sin conexión" y se vuelve a probar cada
+// vez más espaciado, hasta cada 30 segundos; cuando contesta, el tablero se pone al día solo.
+// Cuando se sube una página del tablero nueva, cada pantalla se recarga sola (con el archivo quieto hace un minuto, nadie
+// tocando nada hace 20 segundos y una vez cada 5 minutos como mucho) y vuelve a lo que tenía a la vista.
+// La ventana de la ficha que abre el calendario (SOLO) sigue como antes: se vuelve a leer cada minuto.
+// ============================================================
 function libre(){
   const a=document.activeElement;
   return !ocupado&&!subiendo&&!drag&&!$('modalBg').classList.contains('show')&&!(a&&a.matches&&a.matches('input[data-nota]'));
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&libre())cargar();});
-setInterval(()=>{if(!document.hidden&&libre())cargar();},60000);
+// ¿Se puede redibujar sin cortarle nada a nadie?
+function libreVivo(){
+  if(!libre()||VIVO.escribiendo>0)return false;
+  if(VIVO.abajo&&Date.now()-VIVO.abajo<15000)return false; // un dedo o el mouse apretados
+  if(Date.now()-VIVO.toque<1200)return false;               // tocando, deslizando o escribiendo
+  if(!$('menuC').hidden||!$('topeMenu').hidden)return false; // un menú abierto
+  const a=document.activeElement;                           // escribiendo en una ficha
+  if(a&&a.closest&&a.closest('#board,#aparte')&&a.matches('input,textarea,select,[contenteditable="true"]'))return false;
+  const s=window.getSelection?window.getSelection():null;    // marcando texto para copiarlo
+  if(s&&!s.isCollapsed&&s.anchorNode&&($('board').contains(s.anchorNode)||$('aparte').contains(s.anchorNode)))return false;
+  return true;
+}
+const VIVO_QUIETO=600000; // 10 minutos sin tocar la pantalla: pregunta cada 10 segundos en lugar de cada 3
+function vivoProgramar(ms){
+  clearTimeout(VIVO.t);VIVO.t=0;
+  if(document.hidden)return; // escondida no pregunta; al volver, pregunta en el acto
+  if(ms==null)ms=VIVO.caido?Math.min(30000,3000*Math.pow(2,Math.max(0,VIVO.fallos-2))):(Date.now()-VIVO.toque<VIVO_QUIETO?3000:10000);
+  VIVO.t=setTimeout(vivoPreguntar,ms);
+}
+async function vivoPreguntar(){
+  clearTimeout(VIVO.t);VIVO.t=0;
+  if(document.hidden||VIVO.enVuelo)return; // la que está en camino programa la siguiente
+  VIVO.enVuelo=true;VIVO.pregunto=Date.now();
+  let r=null,j=null;
+  const ctl=typeof AbortController==='function'?new AbortController():null,tt=setTimeout(()=>{if(ctl)ctl.abort();},10000);
+  try{
+    r=await fetch(API+'?v=1',{credentials:'same-origin',cache:'no-store',signal:ctl?ctl.signal:undefined});
+    if(r.ok)j=await r.json();
+  }catch(e){}
+  clearTimeout(tt);
+  VIVO.enVuelo=false;
+  if(r&&r.status===401){ // venció la sesión: al ingreso, pero sin cortar lo que se está haciendo
+    if(libreVivo())location.href='/calculadora/login.php';else vivoProgramar(3000);
+    return;
+  }
+  if(!j||!j.ok){
+    VIVO.fallos++;
+    if(VIVO.fallos>=2&&!VIVO.caido)vivoCaido(true);
+    vivoProgramar();
+    return;
+  }
+  VIVO.fallos=0;
+  if(VIVO.caido){vivoCaido(false);VIVO.pend=true;VIVO.pendC=true;} // volvió: se pone al día
+  if(!VIVO.v||j.v!==VIVO.v)VIVO.pend=true;
+  if(j.vc!==VIVO.vc)VIVO.pendC=true;
+  vivoPagina(j.pagina);
+  vivoAplicar();
+  vivoProgramar();
+}
+function vivoCaido(si){
+  VIVO.caido=si;
+  $('hoyTxt').innerHTML=hoyHtml();
+  $('vivoSr').textContent=si?'Sin conexión con el servidor: el tablero no se está actualizando.':'Volvió la conexión.';
+}
+// Trae y dibuja lo que cambió, apenas nadie esté haciendo nada.
+function vivoAplicar(){
+  clearTimeout(VIVO.tA);VIVO.tA=0;
+  if(!VIVO.pend&&!VIVO.pendC&&!VIVO.redib)return;
+  if(document.hidden||SOLO)return; // escondida, al volver; en la ventana del calendario no hay tablero en vivo
+  if(VIVO.cargando>0||!libreVivo()||Date.now()<VIVO.noAntes){VIVO.tA=setTimeout(vivoAplicar,700);return;}
+  if(VIVO.pend){VIVO.pend=false;VIVO.pendC=false;cargar({vivo:true});return;} // trae también los enlaces
+  if(VIVO.pendC){VIVO.pendC=false;cargarEnlaces({vivo:true});}
+  if(VIVO.redib)dibujarVivo(null);
+}
+// Vuelve a dibujar sin que salte lo que está a la vista. antes: cómo era cada ficha la vez anterior (firmas y etapas),
+// para marcar la que cambió y la pestaña a la que llegó una; null si solo cambió algo de los contratos.
+function dibujarVivo(antes){
+  const sel='#board .col.on .card[data-key],#aparte .col.on .card[data-key]';
+  const deVista=k=>document.querySelector('#board .col.on .card[data-key="'+k+'"],#aparte .col.on .card[data-key="'+k+'"]');
+  const mueve=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const tabs=$('colTabs'),techo=tabs&&tabs.offsetParent?Math.max(0,tabs.getBoundingClientRect().bottom):0,alto=innerHeight;
+  const prev={},vista=[];
+  document.querySelectorAll(sel).forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(!r.height)return;
+    prev[el.dataset.key]=r.top;
+    if(r.bottom>techo&&r.top<alto)vista.push(el.dataset.key);
+  });
+  // Si ya se bajó por la lista, la ficha de más arriba de lo que se ve queda donde está aunque cambie lo de arriba de
+  // ella; con la lista desde el principio, lo nuevo se ve entrar.
+  const prim=document.querySelector(sel),anclar=!!prim&&prim.getBoundingClientRect().top<techo-1;
+  dibujar();
+  if(anclar)for(const k of vista){
+    const el=deVista(k);
+    if(!el)continue;
+    const d=el.getBoundingClientRect().top-prev[k];
+    if(Math.abs(d)>=1){VIVO.miScroll=Date.now();window.scrollBy(0,d);}
+    break;
+  }
+  document.querySelectorAll(sel).forEach(el=>{
+    const k=el.dataset.key;
+    if(antes&&antes.firmas[k]!==FIRMAS[k]&&mueve)el.classList.add('vivo'); // cambió en otra pantalla, o es nueva
+    if(!mueve||!el.animate)return;
+    const r=el.getBoundingClientRect();
+    if(r.bottom<-300||r.top>alto+300)return; // lejos de la vista: no hace falta
+    if(k in prev){
+      const d=prev[k]-r.top;
+      if(Math.abs(d)>2)el.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:Math.round(Math.min(480,240+Math.abs(d)/3)),easing:'cubic-bezier(.2,.7,.2,1)'});
+    }else el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+  });
+  // La pestaña a la que llegó una ficha desde otra etapa se marca, como cuando la pasa uno.
+  if(antes&&mueve)CARDS.forEach(c=>{
+    if(antes.etapas[c.key]===c.etapa||antes.firmas[c.key]===FIRMAS[c.key])return;
+    const b=document.querySelector('#colTabs button[data-col="'+c.etapa+'"]');
+    if(b&&!b.classList.contains('on'))b.classList.add('llego');
+  });
+}
+// Una página nueva del tablero en el servidor: se recarga sola, quieta, y vuelve a lo que se tenía a la vista.
+function vivoPagina(p){
+  if(!p||p===PAGINA_V){VIVO.pag='';return;}
+  if(p!==VIVO.pag){VIVO.pag=p;VIVO.pagDesde=Date.now();return;}
+  if(Date.now()-VIVO.pagDesde<60000)return;                     // que la subida haya terminado: el archivo, quieto un minuto
+  if(Date.now()-VIVO.toque<20000||VIVO.cargando>0||!libreVivo())return; // nadie haciendo nada
+  try{
+    if(Date.now()-(+sessionStorage.getItem('bs-tablero-recargo')||0)<300000)return; // una vez cada 5 minutos, como mucho
+    sessionStorage.setItem('bs-tablero-recargo',String(Date.now()));
+    sessionStorage.setItem('bs-tablero-vuelta',JSON.stringify({t:Date.now(),q:$('buscar').value,y:Math.round(scrollY),abierta:abierta,vista:VISTA,plazoF:plazoF,falta:falta,sinCto:soloSinCto}));
+  }catch(e){return;} // sin dónde anotarlo, no se recarga: no hay cómo evitar recargar de más
+  location.reload();
+}
+function vivoVolver(){
+  let s=null;
+  try{s=JSON.parse(sessionStorage.getItem('bs-tablero-vuelta')||'null');sessionStorage.removeItem('bs-tablero-vuelta');}catch(e){}
+  if(!s||typeof s!=='object'||!(Date.now()-s.t<60000))return;
+  if(s.q&&!$('buscar').value){$('buscar').value=String(s.q);$('buscar').dispatchEvent(new Event('input'));}
+  if(s.vista&&typeof s.vista==='object')VISTA=s.vista;
+  if(typeof s.abierta==='string'&&cardDe(s.abierta))abierta=s.abierta;
+  if(['atrasada','vencida','cerca'].indexOf(s.plazoF)>=0)plazoF=s.plazoF;
+  if(s.falta&&typeof s.falta==='object')Object.keys(s.falta).forEach(k=>{if(s.falta[k])falta[k]=true;});
+  if(s.sinCto)soloSinCto=true;
+  dibujar();
+  if(s.y>0)window.scrollTo(0,s.y);
+}
+function vivoArrancar(){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(VIVO.t);VIVO.t=0;}else vivoPreguntar();});
+  window.addEventListener('focus',()=>{if(Date.now()-VIVO.pregunto>1500)vivoPreguntar();});
+  window.addEventListener('pageshow',ev=>{if(ev.persisted)vivoPreguntar();});
+  window.addEventListener('online',()=>vivoPreguntar());
+  window.addEventListener('offline',()=>{VIVO.fallos=Math.max(VIVO.fallos,2);if(!VIVO.caido)vivoCaido(true);vivoProgramar();});
+  vivoProgramar();
+}
+// Lo que hace la persona: tocar, deslizar, escribir. Mientras, no se redibuja; y tras 10 minutos quieta se pregunta más
+// espaciado. Al volver a tocarla después de eso, se pregunta en el acto.
+(function(){
+  const toque=()=>{const antes=VIVO.toque;VIVO.toque=Date.now();if(!SOLO&&VIVO.toque-antes>VIVO_QUIETO&&VIVO.v)vivoProgramar(300);};
+  const o={capture:true,passive:true};
+  ['keydown','wheel','touchmove'].forEach(t=>window.addEventListener(t,toque,o));
+  window.addEventListener('pointerdown',()=>{VIVO.abajo=Date.now();toque();},o);
+  ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,()=>{VIVO.abajo=0;VIVO.toque=Date.now();},o));
+  window.addEventListener('scroll',()=>{if(Date.now()-VIVO.miScroll>150)toque();},o); // el ajuste que hace el tablero no cuenta
+})();
+// La ventana de la ficha que abre el calendario: como antes, cada minuto y al volver a la pestaña.
+if(SOLO){
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&libre())cargar();});
+  setInterval(()=>{if(!document.hidden&&libre())cargar();},60000);
+}
 
 // ============================================================
 // Exportar tablero: todas las obras a un CSV (se abre con Excel)
@@ -3481,7 +3795,9 @@ $('vistaB').addEventListener('click',()=>{
   if(q){$('buscar').value=q;$('buscar').dispatchEvent(new Event('input'));}
 })();
 
-cargar();
+// Primero el tablero; después, si la pantalla se acaba de recargar sola por una página nueva, vuelve a lo que tenía a la
+// vista, y arranca el tablero en vivo (no en la ventana del calendario).
+cargar().then(()=>{if(!SOLO){vivoVolver();vivoArrancar();}});
 cargarCatalogo();
 </script>
 </body>

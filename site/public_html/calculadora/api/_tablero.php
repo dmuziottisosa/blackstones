@@ -526,6 +526,48 @@ function bs_tablero_normalizar($obra) {
     return $obra;
 }
 
+/**
+ * EL SELLO DEL TABLERO EN VIVO (dueño, 17/12/2026: "en el tablero varios lo usamos, pero hay que hacer refresh por
+ * actualizaciones"; "quiero hacerlo más real-time"; "moderno"). La pantalla pregunta cada pocos segundos si cambió algo
+ * (tablero.php?v=1) y solo si cambió trae las fichas. El sello no lee ningún archivo: mira cuándo se escribió cada uno
+ * (stat), así preguntar seguido no carga al servidor. Cambia con todo lo que el tablero muestra:
+ *   - las fichas (obras.json), los presupuestos y los clientes (clientes/), y el día (la ficha dice cuántos días lleva);
+ *   - cada escritura (bs_write_json_atomic) pone un archivo nuevo y cambia la carpeta, también al borrar;
+ *   - la hora de un archivo va por segundos: mientras lo último que se escribió sea de este segundo o del anterior, el
+ *     sello sale distinto cada vez y la pantalla vuelve a pedir hasta que se asienta (dos cambios en el mismo segundo
+ *     no se pierden).
+ * El de los contratos va aparte: si cambia solo ese, la pantalla pide solo los enlaces y las notas del contrato. Se mira
+ * el archivo sin cargar nada de Relación-Contrato (la ruta es la de BS_CONTRATOS_FILE en _contratos.php; una prueba
+ * comprueba que sean la misma): si Relación-Contrato no está, el tablero anda igual.
+ */
+function bs_sello_de(array $rutas) {
+    clearstatcache();
+    $partes = [date('Y-m-d')];
+    $ultimo = 0;
+    foreach ($rutas as $r) {
+        $s = @stat($r);
+        if (!$s) { $partes[] = '-'; continue; }
+        $partes[] = $s['ino'] . '.' . $s['size'] . '.' . $s['mtime'] . '.' . $s['ctime'];
+        $ultimo = max($ultimo, $s['mtime'], $s['ctime']);
+    }
+    $sello = substr(md5(implode('|', $partes)), 0, 16);
+    if ($ultimo >= time() - 1) $sello .= '.' . bin2hex(random_bytes(3)); // se está escribiendo: que vuelva a preguntar
+    return $sello;
+}
+function bs_tablero_sello() {
+    return bs_sello_de([BS_TABLERO_FILE, BS_TABLERO_DIR, BS_CLIENTES_DIR]);
+}
+function bs_tablero_sello_contratos() {
+    return bs_sello_de([BS_DATA_DIR . '/contratos/contratos.json', BS_DATA_DIR . '/contratos']);
+}
+/** El de la página del tablero: si se sube una nueva, las pantallas abiertas se ponen al día solas (ver tablero.php). La
+ *  misma cuenta está en la página (PAGINA_V): si se toca una, se toca la otra. */
+function bs_tablero_sello_pagina() {
+    $f = dirname(__DIR__, 2) . '/presupuestos/tablero.php';
+    clearstatcache(true, $f);
+    return @filemtime($f) . '-' . @filesize($f);
+}
+
 function bs_tablero_leer() {
     $data = bs_read_json(BS_TABLERO_FILE);
     if (!is_array($data) || !isset($data['obras']) || !is_array($data['obras'])) {

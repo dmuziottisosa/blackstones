@@ -399,23 +399,30 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
 
 /* === PANTALLAS TÁCTILES: lo que se toca mide lo que mide un dedo === */
 @media(max-width:1100px),(pointer:coarse){
-  .mes button{height:42px;min-width:42px}
-  .ley button{padding:9px 4px;font-size:13.5px}
+  /* Desde el 17/12/2026 lo que se toca mide 44 (antes 42), como en el tablero; la computadora con mouse no cambia.
+     La grilla del mes no: sus obras (38 a 40) y sus franjas (30) se tocan bien y a 44 el mes se estira. */
+  .mes button{height:44px;min-width:44px}
+  .ley button{padding:9px 4px;font-size:13.5px;min-height:44px}
   .ley button::before{width:18px;height:18px}
-  .f-tit{padding:10px 16px}
+  .f-tit{padding:10px 16px;min-height:44px}
   .ev{padding:9px 8px}
   /* Auditoría de tablet (18/11/2026): el buscador y los campos de día y hora, cómodos para el dedo y sin zoom al escribir */
-  .busca{height:42px;font-size:16px}
-  .cron-b{height:42px}
+  .busca{height:44px;font-size:16px}
+  .cron-b{height:44px}
   .blq{height:30px} /* las franjas de entrega y de medición también se tocan */
   .modal input:not([type=checkbox]){font-size:16px}
-  .agenda .ev,.pend .ev{padding:11px 12px;font-size:13.5px}
-  .modal .btns button{padding:11px 18px;font-size:14px}
+  .agenda .ev,.pend .ev{padding:12.25px 12px;font-size:13.5px;min-height:44px} /* 44 con el texto al medio */
+  .pend-mas{min-height:44px}
+  .modal .btns button{padding:11px 18px;font-size:14px;min-height:44px}
   .modal .lnk{padding:8px 0;display:inline-block}
   .toggle{width:54px;height:30px}
   .toggle::after{top:3px}
-  .logout-link{width:36px;height:36px;opacity:.7}
+  .toggle::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)} /* claro/oscuro: mide 30 de alto y se toca en 44 */
+  .logout-link{width:44px;height:44px;opacity:.7}
   .logout-link svg{width:16px;height:16px}
+  .h-tabs a{min-height:44px;display:flex;align-items:center}
+  #bsLinea{min-height:44px;position:relative} /* quién está trabajando (lo dibuja el menú común: acá solo se le da el alto del dedo) */
+  #bsLinea::after{content:'';position:absolute;top:0;bottom:0;right:-7px;width:max(100%,44px)} /* y el ancho: el círculo mide 26 o 32 y se toca en 44, sin correrse; a la derecha crece hasta 7, y el interruptor está a 8 */
 }
 /* === CELULAR Y TABLET PARADA: los pendientes arriba, el mes abajo === */
 @media(max-width:1100px){
@@ -447,7 +454,7 @@ button:focus-visible,a:focus-visible,.toggle:focus-visible{outline:2px solid var
   .h-tabs a{font-size:.62rem;letter-spacing:.06em}
   .barra{gap:10px}
   .hoy{order:-1;width:100%;margin-left:0}
-  .busca{width:100%;height:42px;font-size:16px}
+  .busca{width:100%;height:44px;font-size:16px}
   .mes{width:100%}
   .mes h2{flex:1;min-width:0;font-size:20px}
   .cal{display:none}

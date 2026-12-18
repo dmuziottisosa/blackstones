@@ -452,6 +452,20 @@ td small{color:var(--text3);font-size:11.5px;display:block;margin-top:2px}
 .mat-pred-item .pred-color{font-weight:600}
 .mat-pred-item .pred-marca{font-size:11px;color:var(--text2);background:var(--card-alt);padding:2px 8px;border-radius:999px;white-space:nowrap}
 .mat-pred-empty{padding:10px 12px;font-size:12px;color:var(--text3);font-style:italic}
+/* === PANTALLAS TÁCTILES (tablet y celular, 17/12/2026): lo que se toca mide 44, como en el tablero, y los campos
+   no hacen zoom solos en el iPad (con menos de 16 px lo hace al tocarlos). La computadora con mouse no cambia.
+   Las acciones de cada renglón y el origen se dibujan igual: se tocan en un alto de 44 que no sale del renglón. */
+@media(max-width:1099px),(pointer:coarse){
+  .logout-link{width:44px;height:44px;opacity:.7}
+  .h-tabs a{min-height:44px;display:flex;align-items:center}
+  #bsLinea{min-height:44px;position:relative}
+  #bsLinea::after{content:'';position:absolute;top:0;bottom:0;right:-6px;width:max(100%,44px)} /* quién está trabajando: el círculo mide 26 o 32 y se toca en 44, sin correrse; a la derecha crece hasta 6: el interruptor está a 8 y, con 42 de ancho, su toque empieza a 7 */
+  .toggle::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)} /* claro/oscuro: mide 24 o 28 de alto y se toca en 44 */
+  .filters input,.filters select,.modal-edit input,.modal-edit textarea{font-size:16px}
+  .filters input,.filters select,.btn-search,.btn-excel{min-height:44px}
+  .actions-cell button,.actions-cell a,.origen-cell{position:relative}
+  .actions-cell button::after,.actions-cell a::after,.origen-cell::after{content:'';position:absolute;inset:-10px 0}
+}
 </style>
 </head>
 <body>

@@ -214,8 +214,18 @@ a:focus-visible,.toggle:focus-visible{outline:2px solid var(--gd);outline-offset
   .rec input{width:32px;height:32px} /* el tilde "Hecho", para el dedo (auditoría de tablet, 18/11/2026) */
   .toggle{width:54px;height:30px}
   .toggle::after{top:3px}
-  .logout-link{width:36px;height:36px;opacity:.7}
+  .logout-link{width:44px;height:44px;opacity:.7}
   .logout-link svg{width:16px;height:16px}
+  /* Desde el 17/12/2026 lo que se toca mide 44, como en el tablero, y los campos del registro y del mes no hacen zoom
+     solos en el iPad (con menos de 16 px lo hace al tocarlos). La computadora con mouse no cambia. */
+  .toggle::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)} /* claro/oscuro: mide 30 de alto y se toca en 44 */
+  .h-tabs a{min-height:44px;display:flex;align-items:center}
+  #bsLinea{min-height:44px;position:relative} /* quién está trabajando (lo dibuja el menú común: acá solo se le da el alto del dedo) */
+  #bsLinea::after{content:'';position:absolute;top:0;bottom:0;right:-7px;width:max(100%,44px)} /* y el ancho: el círculo mide 26 o 32 y se toca en 44, sin correrse; a la derecha crece hasta 7, y el interruptor está a 8 */
+  .rg-filtros select,.rg-filtros input,.ci-mes select{font-size:16px;min-height:44px}
+  #rgMas{min-height:44px}
+  .co .btn{position:relative}
+  .co .btn::after{content:"";position:absolute;left:-1px;right:-1px;top:-3px;bottom:-3px} /* mide 40 y se toca en 44, como los de la copia afuera */
 }
 @media(max-width:1099px){
   .header{padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}

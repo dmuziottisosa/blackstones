@@ -230,3 +230,15 @@ Detalles que no se ven en la tabla:
 - **Ningún renglón empieza con "·" (dueño, 14/12/2026, del barrido: "1, 2, 4").** En el celular, el link ("Ver la ruta →") bajaba de renglón con su punto adelante. Ahora, si con su punto entra en el renglón, va como siempre; si no, baja entero a su propio renglón, sin el punto. Lo decide `recAjustar()`, cada vez que se dibuja la lista, cuando cambia de ancho y cuando terminan de llegar las letras. Los demás puntos (los del detalle, "Hecho por …" y la lista de fichas) van pegados a lo de antes con un espacio duro, como en los ingresos del mes: si el texto baja, el punto queda al final del renglón de arriba. En la computadora y en la tablet se ve igual que antes. Decision log: `01-strategy/decision-log/2026-12-14-tres-arreglos-del-barrido.md`.
 - **Solo lo ven los administradores**, como el resto de Control.
 - **Para sumar un tipo nuevo:** se agrega en `control.php` (cada uno arma su `id`, título, detalle y link). Antes, preguntarle al dueño: la regla es cero ruido.
+
+## En la tablet (17/12/2026)
+
+Control se midió en siete tablets, con la pantalla táctil, junto con el resto del sistema (dueño: "El supervisor usa tablet, nosotros PC. Asegurate de que en la tablet el responsive, lo adaptado, esté perfecto, en todo sentido, sobre todo el tablero"). No se salía nada de la pantalla ni había errores. Lo que cambió, solo en pantallas táctiles (la computadora con mouse no cambió: se midió caja por caja):
+
+- **Los campos del registro y el mes del cierre** tienen letra de 16 px y miden 44. El iPad hacía zoom solo al tocarlos.
+- **"Ver más" mide 44.** Los botones del respaldo miden 40 y se tocan en 44, como ya pasaba con los de la copia afuera.
+- **La barra de páginas, el cerrar sesión y quién está trabajando** miden 44. El interruptor claro/oscuro (30 de alto) y el círculo de quién está trabajando (26 o 32 de ancho) se dibujan igual y se tocan en 44.
+- **Los nombres y "Ver la ruta →" siguen siendo links de texto,** del tamaño de la letra.
+- **El tilde "Hecho" de un recordatorio sigue en 32,** como desde el 18/11/2026.
+
+Decision log: `01-strategy/decision-log/2026-12-17-tablero-en-vivo-fabricando-y-tablet.md`.

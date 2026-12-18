@@ -61,8 +61,9 @@ Pasada de diseño del 16/11/2026 (pedido del dueño: que se trabaje bien en celu
 
 Reglas que se cuidan en todas las pantallas:
 
-- **Lo que se toca mide lo que mide un dedo.** En pantallas táctiles (también una tablet acostada, aunque mida lo que una computadora) los tildes, botones, pestañas y enlaces son más grandes.
+- **Lo que se toca mide lo que mide un dedo: 44 px como mínimo desde el 17/12/2026** (antes, 36 a 42). En pantallas táctiles (también una tablet acostada, aunque mida lo que una computadora) los tildes, botones, pestañas y enlaces son más grandes. Donde se puede, crece lo que se toca y no lo que se ve. La computadora con mouse no cambia (→ "La tablet del supervisor (17/12/2026)", más abajo).
 - **Los campos de texto usan letra de 16 px en táctil.** Con menos, iPhone y iPad hacen zoom solos al tocar un campo.
+- **El teclado de la tablet no tapa la ventana (17/12/2026).** La ventana se acomoda arriba del teclado y el campo y los botones quedan a la vista. "Editar obra" y la bacha no abren el teclado solos en una pantalla táctil (la bacha, solo con "Nuestra" sin modelo); Turno, Plazo, Seña y Nota sí, porque se abren para escribir eso.
 - **Nada ensancha la pantalla.** Un renglón largo (por ejemplo el material de una ficha plegada) se corta con "…"; antes podía ensanchar la columna más que el celular y cortar las fichas.
 - **Una sola marca por ficha (19/11/2026).** Una barra roja a la izquierda si algo la frena (atrasada, sin turno, se pisa); la próxima de la cola lleva el único marco en el color de su etapa, con el rótulo "Próxima" (en gris) y su número lleno. El motivo siempre está en las etiquetas. Las fichas ya no repiten el color de la etapa en el borde: el color es de la columna (su fondo, teñido suave, su línea de arriba y el fondo de su contador). Desde el 17/12/2026, sin vista en columnas, es de la pestaña de la etapa (llena la que se está mirando, y una raya abajo en las otras). La ficha que se está cortando va entera en tinta: no es una marca más, es el estado de la ficha (→ "Cortando ahora", al final).
 - **En celular y tablet, los avisos de arriba van en un renglón que se desliza de costado**, para no comerle alto al tablero, y la barra de páginas deja a la vista la página actual.
@@ -86,6 +87,23 @@ El dueño preguntó si el tablero y cada pestaña están optimizados para tablet
 | **Calculadora** | **Es una herramienta de computadora.** No se desborda, pero los campos de cada fila miden 29 px con letra de 12,5 px y los botones de fila 24 px. | Sin tocar: es la herramienta de cotizar y cualquier cambio de tamaños mueve toda la grilla. Lo decide el dueño. |
 
 El guion de la auditoría queda con las pruebas (`tablet-audit.js`): se puede volver a correr después de cualquier cambio de diseño.
+
+### La tablet del supervisor (17/12/2026)
+
+El dueño: "El supervisor usa tablet, nosotros PC. Asegurate de que en la tablet el responsive, lo adaptado, esté perfecto, en todo sentido, sobre todo el tablero." Se midió todo con la pantalla táctil en siete tablets (iPad 9 parado y acostado, Galaxy Tab S9 parado y acostado, iPad Air acostado, iPad 11 con la letra agrandada, iPad Pro 13 parado), en claro y oscuro, con cada ventana abierta, el arrastre con el dedo y el teclado. El detalle, lo que se eligió y las pruebas: `01-strategy/decision-log/2026-12-17-tablero-en-vivo-fabricando-y-tablet.md`.
+
+- **Nada se salía de la pantalla ni había errores.** Lo que había eran cosas chicas para el dedo, la barra de arriba en dos renglones en la tablet acostada chica y el teclado tapando los botones de una ventana.
+- **Todo lo que se toca mide 44 px como mínimo,** solo en pantallas táctiles. La computadora con mouse no cambió nada: se midió la caja de cada elemento, antes y después.
+  - Los tres puntitos, la notita y la flecha de la ficha abierta van cada 44 px.
+  - El teléfono y la dirección de la ficha abierta se tocan en el renglón entero (medían 18 px).
+  - El interruptor claro/oscuro (30 de alto) y el círculo de quién está trabajando (26 o 32 de ancho) se dibujan igual y se tocan en 44, también en las otras pantallas.
+  - La ficha cerrada mide lo mismo; la abierta crece de 18 a 26 px, y con "Más", unos 60.
+- **De 900 a 1099 px (tablet acostada), la barra de arriba va en un renglón,** como en la computadora: 44 px en lugar de 98.
+- **De 600 a 699 px, las pestañas y la barra de páginas son de tablet;** las fichas siguen en una columna.
+- **El teclado:** la ventana se acomoda arriba del teclado (regla de arriba, "El teclado de la tablet no tapa la ventana").
+- **Las ventanas y el menú usan el alto que de verdad se ve,** sin las barras del navegador.
+- **Las otras pantallas:** el calendario, Relación-Contrato, Presupuestos y Control pasan también a 44 en lo que se toca, y los campos de Presupuestos y Control a 16 px (el iPad hacía zoom al tocarlos). La grilla del mes del calendario y la ventana del contrato no se tocaron; en cada renglón de Relación-Contrato, el teléfono y la etapa siguen siendo links de texto (el renglón entero se toca y abre el contrato); la planilla de Presupuestos, parada, se sigue deslizando de costado. La calculadora no se tocó.
+- **No se probó en una tablet de verdad:** en Chromium, emulando las siete tablets. El teclado se simuló.
 
 ## Colores
 
@@ -611,10 +629,39 @@ El dueño: "En los 3 puntos necesito agregar una opción que diga 'Cortando ahor
   - En la ventana de la ficha que abre el calendario se ve la franja, pero ahí no se cambia.
   - Al arrastrarla, la que se levanta se ve como cualquier otra.
 - **Se apaga sola** al tildar "Cortado" (la ficha vuelve a su color) y al salir de Por cortar. Destildar "Cortado" no la vuelve a prender.
-- **Se pueden prender varias a la vez.** Las otras pantallas abiertas la ven en menos de un minuto, como cualquier cambio.
+- **Se pueden prender varias a la vez.** Las otras pantallas abiertas la ven en unos segundos, como cualquier cambio (→ "El tablero en vivo", al final).
 - **No cambia nada más:** el orden de la cola, los filtros, el pase de etapa, el calendario, Relación-Contrato y Exportar tablero siguen igual.
 - **Dónde vive:**
   - El dato es `cortando` en la ficha. Lo escribe la acción `cortando` de `calculadora/api/tablero.php` (permiso `tablero_operar`), que no lo deja prender fuera de Por cortar ni con "Cortado" tildado. La misma página lo apaga al tildar "Cortado" (acción `check`) y al pasar de etapa (`mover`), y `tablero.php` lo manda solo si la ficha sigue en Por cortar sin cortar.
   - Queda en el registro: "Prendió 'Cortando ahora'" / "Apagó 'Cortando ahora'" (`registro.php`). Tocarla sin cambiar nada no deja renglón. No va al historial de la ficha.
   - En la página: `cortandoEnMenu()`, `marcarCortando()` y la clase `cortando` de la ficha, en `presupuestos/tablero.php`.
 - Probado con `cortando.js` (servidor, menú, ficha cerrada y abierta, claro y oscuro, los tres roles, la ventana del calendario, computadora, tablet y celular) y las del tablero y el calendario.
+
+## El tablero en vivo (17/12/2026)
+
+El dueño: "En el tablero varios lo usamos, pero hay que hacer refresh por actualizaciones"; "quiero hacerlo más real-time"; "moderno". Hasta ese día el tablero se volvía a leer solo cada minuto y al volver a la pestaña. El detalle y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-17-tablero-en-vivo-fabricando-y-tablet.md`.
+
+- **Cada 3 segundos la pantalla le pregunta al servidor si cambió algo,** y solo si cambió trae el tablero. Para contestar, el servidor no lee las fichas: mira cuándo se escribió cada archivo. Sin tocar la pantalla 10 minutos, pregunta cada 10 segundos; con la pestaña escondida, no pregunta.
+- **Lo que cambió se dibuja ahí mismo,** sin recargar:
+  - lo que está a la vista no salta;
+  - las fichas que se corrieron se deslizan a su lugar y la que llega aparece;
+  - la que cambió en otra pantalla se marca un instante con un anillo del color de su etapa (lo que cambia uno mismo no se marca);
+  - la pestaña a la que llegó una ficha se marca.
+- **Nunca en medio de lo que uno está haciendo:** con una ventana o un menú abiertos, escribiendo, marcando texto, tocando, deslizando, arrastrando o con un guardado en camino, espera.
+- **"Sin conexión":** si el servidor no contesta dos veces seguidas, lo dice en rojo, en el lugar de la semana. Se vuelve a probar cada vez más espaciado, hasta cada 30 segundos, y al volver la conexión el tablero se pone al día solo.
+- **Una página del tablero nueva se carga sola** en cada pantalla abierta (con la subida terminada, nadie tocando nada y una vez cada 5 minutos como mucho), y vuelve a lo que tenía a la vista. **La primera vez, después del deploy que lo trae, cada pantalla se recarga una vez a mano:** la página de antes no sabe hacerlo.
+- **La ventana de la ficha que abre el calendario sigue como antes,** cada minuto. El calendario no cambió.
+- **Dónde vive:** el servidor contesta en `calculadora/api/tablero.php?v=1` (`bs_tablero_sello()`, `bs_tablero_sello_contratos()` y `bs_tablero_sello_pagina()`, en `_tablero.php`); la página, en "EL TABLERO EN VIVO", en `presupuestos/tablero.php`. La cuenta del sello de la página está en los dos lados (`PAGINA_V`): si se toca una, se toca la otra.
+- Probado con `vivo.js` (dos personas a la vez, lo que no se corta, la vista que no salta, "Sin conexión", la página nueva) y las del tablero.
+
+## Fabricando ahora (17/12/2026)
+
+El dueño: "Lo del on/off que hicimos para Por cortar también lo quiero para fabricar; en vez de 'Cortando ahora', sería 'Fabricando ahora'." El detalle: el mismo decision log.
+
+- **Es el interruptor de "Cortando ahora" en Por fabricar:** en los tres puntitos, debajo de "Ver notas" / "Agregar nota", mientras la ficha no tenga "Fabricado", para el Administrador y el Operador.
+- **Prendido, la ficha se ve como la que está en la mesa de corte:** cerrada, entera en tinta; abierta, la franja y el marco en tinta.
+- **Se apaga solo** al tildar "Fabricado" y al salir de Por fabricar. Destildar "Fabricado" no lo vuelve a prender. Se pueden prender varias.
+- **El servidor no lo deja prender** fuera de Por fabricar ni con "Fabricado" tildado, y lo dice. Queda en el registro ("Prendió/Apagó 'Fabricando ahora'").
+- **No cambia nada más:** la cola, los filtros, el pase de etapa y Exportar tablero siguen igual.
+- **Dónde vive:** el dato es `fabricando` en la ficha; la acción `fabricando` de `calculadora/api/tablero.php`, que lo apagan `check` y `mover`; en la página, `AHORA`, `ahoraEnMenu()` y `marcarAhora()`, compartidos con "Cortando ahora".
+- Probado con `fabricando.js` y las del tablero.
