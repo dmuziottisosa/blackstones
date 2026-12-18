@@ -2,7 +2,7 @@
 
 **Fecha:** 17/12/2026
 **Quién decide:** el dueño
-**Estado:** publicado el 17/12/2026. El dueño, al verlo: "ya deployé, se ve todo bien". La tinta queda; los otros detalles que eligió quien lo hizo están numerados abajo y no se le nombraron uno por uno.
+**Estado:** publicado el 17/12/2026. El dueño, al verlo: "ya deployé, se ve todo bien". La tinta queda; los otros detalles que eligió quien lo hizo están numerados abajo y no se le nombraron uno por uno. **Esa noche, al usarla, la pidió más liviana y eligió una franja que lo dice: la ficha entera en tinta ya no está** (→ `2026-12-17-la-franja-de-cortando-y-fabricando-ahora.md`).
 
 ## Qué dijo el dueño
 
@@ -83,8 +83,8 @@
 
 Todo es de "Cortando ahora". De la vista en columnas no hubo nada que elegir: se usó la vista por etapa que ya existía.
 
-1. **El color:** la ficha cerrada entera en tinta (crema en el modo oscuro). Es la voz más fuerte que ya tiene el sistema, y por eso se encuentra de un vistazo. Si la quiere más suave, lo que sigue para abajo es la ficha blanca con el marco y una franja en tinta, como la abierta. **Se le preguntó y, ya publicada, contestó "se ve todo bien": la tinta queda.**
-2. **La ficha abierta:** la franja y el marco en tinta, no la ficha entera. Así los tildes y los botones se leen como en las demás.
+1. **El color:** la ficha cerrada entera en tinta (crema en el modo oscuro). Es la voz más fuerte que ya tiene el sistema, y por eso se encuentra de un vistazo. Si la quiere más suave, lo que sigue para abajo es la ficha blanca con el marco y una franja en tinta, como la abierta. **Se le preguntó y, ya publicada, contestó "se ve todo bien": la tinta queda.** Esa misma noche, al usarla, cambió: "me roba la visión del resto de las fichas, sobre todo las contiguas". Eligió la franja (→ `2026-12-17-la-franja-de-cortando-y-fabricando-ahora.md`).
+2. **La ficha abierta:** la franja y el marco en tinta, no la ficha entera. Así los tildes y los botones se leen como en las demás. Desde esa noche la abierta lleva la misma franja finita que la cerrada.
 3. **Que se ofrezca solo en Por cortar,** y no con "Cortado" tildado.
 4. **Que se apague sola al salir de Por cortar,** también si la ficha vuelve a Por medir.
 5. **Que destildar "Cortado" no la vuelva a prender.**
@@ -113,7 +113,7 @@ Del 2 al 13 no se le preguntó uno por uno: aprobó el resultado entero ("se ve 
 
 ## Known unknowns
 
-- ~~Si la tinta le resulta fuerte al lado de las otras fichas.~~ Contestado el mismo día, al verla publicada: "se ve todo bien". Queda saber cómo se ve con varias prendidas a la vez.
+- ~~Si la tinta le resulta fuerte al lado de las otras fichas.~~ Contestado el mismo día, al verla publicada: "se ve todo bien". Queda saber cómo se ve con varias prendidas a la vez. Esa noche, al usarla: "me roba la visión del resto de las fichas, sobre todo las contiguas". Se cambió por la franja.
 - **Si en la mesa de corte se trabaja una ficha a la vez.** Si fuera así, prender una podría apagar la que estaba prendida.
 - **Si quiere verla también en el calendario o en Relación-Contrato.**
 - **Si alguien extraña la vista en columnas** para mirar todo el taller de un vistazo. La pidió sacar el dueño; no quedó ninguna forma de volver a verla.

@@ -404,39 +404,34 @@ body.arrastre,body.arrastre *{cursor:grabbing!important}
 .card.primera .c-pos{background:var(--et);border-color:var(--et);color:var(--et-on)}
 .c-prox{margin-bottom:5px;color:var(--text2);font-size:10px;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase}
 .fantasma .c-prox{display:none}
-/* "CORTANDO AHORA" (dueño, 17/12/2026: "si es on, la ficha cambia de color, al menos en el sin desplegar"; "cuidar siempre
-   la estética en el cambio de color"; "debe ser distintivo para ubicar rápidamente cuál está en mesa de corte").
-   La ficha cerrada se invierte entera: en claro va en tinta con la letra crema (la voz de "Hoy", que en el tablero ya es
-   la del ahora) y en oscuro, en crema con la letra en tinta. No suma un color: adentro, rojo, ámbar y verde dicen lo
-   suyo con los valores de su par (los del tema oscuro sobre la tinta, los del claro sobre la crema), medidos a 4,5:1.
-   La ficha abierta lleva la misma inversión en su cabeza (N°, nombre y material, envueltos en .c-cab) y un marco del
-   mismo color; el resto queda como siempre. Se prende y se apaga en los tres puntitos, y se apaga solo al marcar
-   "Cortado" (dueño, mismo día: "cuando la ficha se marque como ya cortada, entonces debería volver a su color normal";
-   "o sea, se desactivaría el switch on de cortando ahora") y al salir de Por cortar. El hueco que deja mientras se
-   arrastra y la ficha en el aire se ven como los de cualquier ficha.
+/* "CORTANDO AHORA" (dueño, 17/12/2026: "si es on, la ficha cambia de color, al menos en el sin desplegar"; "cuidar
+   siempre la estética en el cambio de color"; "debe ser distintivo para ubicar rápidamente cuál está en mesa de
+   corte").
+   LA FRANJA (dueño, mismo día, a la noche). La primera versión invertía la ficha cerrada entera; el dueño, al usarla:
+   "queda realmente hermoso y estético, pero me roba la visión del resto de las fichas, sobre todo las contiguas". De
+   las variantes que vio en el tablero de prueba eligió esta ("la franja es lo que buscamos", y mandó su imagen): la
+   ficha de siempre, blanca, con una franja finita en tinta arriba que lo dice con palabras, en la letra de "Próxima" y
+   en crema, y el marco en tinta; en oscuro, la franja y el marco en crema, con la letra en tinta. Cerrada y abierta
+   llevan la misma franja (la abierta tenía hasta entonces su cabeza entera en tinta). Debajo de la franja va el mismo
+   aire que debajo del borde de cualquier ficha, así todo baja justo lo que mide la franja (21 px), también los botones
+   de la esquina: los puntitos quedan a la altura del nombre, como en las vecinas. Se prende y se apaga en los tres
+   puntitos, y se apaga solo al marcar "Cortado" (dueño, mismo día: "cuando la ficha se marque como ya cortada, entonces
+   debería volver a su color normal"; "o sea, se desactivaría el switch on de cortando ahora") y al salir de Por cortar.
+   El hueco que deja mientras se arrastra y la ficha en el aire se ven como los de cualquier ficha.
    "FABRICANDO AHORA" (dueño, mismo día: "lo del on/off que hicimos para por cortar también lo quiero para fabricar; en
-   vez de cortando ahora, sería fabricando ahora") es lo mismo en Por fabricar: la clase .ahora pinta a las dos, y
-   .cortando o .fabricando dicen cuál es. Se apaga solo al marcar "Fabricado" y al salir de Por fabricar. El color de la
-   etapa adentro de la ficha (el número de la próxima) sigue la misma regla que el resto: sobre la tinta, el de la etapa
-   en el tema oscuro (--et-tinta); sobre la crema, el del claro (--et-crema). */
-.et-cortar{--et-tinta:#A8B3C4;--et-crema:#4B5563}
-.et-fabricar{--et-tinta:#E8A548;--et-crema:#AC6309}
-.card.ahora.plegada:not(.arrastrando),.card.ahora>.c-cab,.card.ahora:not(.plegada)>.c-plegar,.card.ahora:not(.plegada)>.c-menu,.card.ahora:not(.plegada)>.c-nt{
-  --card:#1A1816;--card-alt:#2A2522;--text:#F5F0E5;--text2:#C4B596;--text3:#9C8A6E;--border:#2D2820;--border-soft:#221E18;
-  --gr:#34D670;--gr-soft:#0E2A18;--red:#E26666;--red-soft:#2A1414;--amb:#E8B95C;--amb-soft:#3A2A14;--et:var(--et-tinta,#A8B3C4);--et-on:#14110D}
-[data-theme="dark"] .card.ahora.plegada:not(.arrastrando),[data-theme="dark"] .card.ahora>.c-cab,[data-theme="dark"] .card.ahora:not(.plegada)>.c-plegar,[data-theme="dark"] .card.ahora:not(.plegada)>.c-menu,[data-theme="dark"] .card.ahora:not(.plegada)>.c-nt{
-  --card:#FAF8F4;--card-alt:#F0EAD8;--text:#1A1816;--text2:#5A4A35;--text3:#7A6850;--border:#E5DECF;--border-soft:#F0EAD8;
-  --gr:#1A7A3C;--gr-soft:#E4F4E8;--red:#B03A3A;--red-soft:#FBEAEA;--amb:#8A5A0B;--amb-soft:#FBF1DC;--et:var(--et-crema,#4B5563);--et-on:#fff}
-.card.ahora.plegada:not(.arrastrando){color:var(--text)}
-.card.ahora.plegada .c-res .r.hoy{background:#FAF8F4;color:#1A1816}
-[data-theme="dark"] .card.ahora.plegada .c-res .r.hoy{background:#1A1816;color:#FAF8F4}
-.card.ahora>.c-cab{margin:-14px -14px 12px;padding:14px 14px 12px;border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;background:var(--card);color:var(--text)}
-.card.ahora:not(.plegada):not(.arrastrando){border-color:#1A1816}
-[data-theme="dark"] .card.ahora:not(.plegada):not(.arrastrando){border-color:#FAF8F4}
-@media(hover:hover){.card.ahora:not(.plegada):not(.arrastrando):hover{border-color:var(--gd)}}
-.card.ahora.nope:not(.plegada),[data-theme="dark"] .card.ahora.nope:not(.plegada){border-color:var(--red)}
-.fantasma.mini>.c-cab{display:block}
-/* Lo que se lee y no se ve: "Cortando ahora" o "Fabricando ahora", para quien usa un lector de pantalla. */
+   vez de cortando ahora, sería fabricando ahora") es lo mismo en Por fabricar, y su franja dice "Fabricando ahora": la
+   clase .ahora pinta a las dos, y .cortando o .fabricando dicen cuál es. Se apaga solo al marcar "Fabricado" y al salir
+   de Por fabricar. */
+.c-ahora{display:none}
+.card.ahora>.c-ahora{display:block;margin:-14px -14px 14px;padding:4px 14px 5px;border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;background:#1A1816;color:#F5F0E5;font-size:10px;font-weight:800;letter-spacing:.1em;line-height:12px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.ahora.plegada>.c-ahora{margin:-12px -14px 12px}
+[data-theme="dark"] .card.ahora>.c-ahora{background:#FAF8F4;color:#1A1816}
+.card.ahora>.c-plegar,.card.ahora>.c-menu,.card.ahora>.c-nt{margin-top:21px}
+.card.ahora:not(.arrastrando){border-color:#1A1816}
+[data-theme="dark"] .card.ahora:not(.arrastrando){border-color:#FAF8F4}
+@media(hover:hover){.card.ahora:not(.arrastrando):hover{border-color:var(--gd)}}
+.card.ahora.nope,[data-theme="dark"] .card.ahora.nope{border-color:var(--red)}
+/* Lo que se lee y no se ve (el aviso de "Sin conexión" del tablero en vivo), para quien usa un lector de pantalla. */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .c-id b{font-weight:700;font-variant-numeric:tabular-nums}
 .c-id .zona{color:var(--text3);font-weight:500}
@@ -1105,12 +1100,13 @@ const VE_CONTRATOS=<?= auth_puede('contratos') && is_file(__DIR__ . '/relacion-c
 // opera tiene el menú siempre (puede agregar una nota); quien solo mira, si hay algo para copiar o para leer.
 const ICO_NOTA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v9l-7 7H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/><path d="M7.5 8.5h9M7.5 12.5h5"/></svg>';
 const conNotita=c=>!SOLO&&hayNotas(c); // la ficha lleva la notita (le hace lugar en el renglón del nombre)
-// "Cortando ahora" (dueño, 17/12/2026: "en los 3 puntos necesito agregar una opción que diga cortando ahora; ese botón es
-// un switch binario"; "yo pondría abajo de la opción agregar notas"): pinta la ficha para ubicar de un vistazo cuál está
-// en la mesa de corte. Va debajo de "Ver notas", solo en Por cortar y mientras no está "Cortado", para quien opera el
-// tablero; no en la ficha suelta que abre el calendario, que no tiene menú. Se apaga solo al marcar "Cortado" (dueño,
-// mismo día: "o sea, se desactivaría el switch on de cortando ahora") y al pasar de etapa: lo hace el servidor, y la
-// pantalla lo adelanta (en el tilde y en mover). Pueden estar prendidas varias a la vez, y no cambia el orden de la cola.
+// "Cortando ahora" (dueño, 17/12/2026: "en los 3 puntos necesito agregar una opción que diga cortando ahora; ese botón
+// es un switch binario"; "yo pondría abajo de la opción agregar notas"): marca la ficha para ubicar de un vistazo cuál
+// está en la mesa de corte (desde esa noche, con una franja en tinta arriba que lo dice). Va debajo de "Ver notas",
+// solo en Por cortar y mientras no está "Cortado", para quien opera el tablero; no en la ficha suelta que abre el
+// calendario, que no tiene menú. Se apaga solo al marcar "Cortado" (dueño, mismo día: "o sea, se desactivaría el switch
+// on de cortando ahora") y al pasar de etapa: lo hace el servidor, y la pantalla lo adelanta (en el tilde y en mover).
+// Pueden estar prendidas varias a la vez, y no cambia el orden de la cola.
 // "Fabricando ahora" (dueño, mismo día: "lo del on/off que hicimos para por cortar también lo quiero para fabricar; en vez
 // de cortando ahora, sería fabricando ahora") es el mismo interruptor en Por fabricar, mientras no está "Fabricado".
 const AHORA={
@@ -1118,7 +1114,7 @@ const AHORA={
   fabricar:{campo:'fabricando',tilde:'fabricado',txt:'Fabricando ahora',menu:'marcar si se está fabricando'}};
 const ahoraEnMenu=c=>{const a=AHORA[c.etapa];return OPERA&&!SOLO&&a&&!c.checks[a.tilde]?a:null;};
 const ahoraDe=c=>c.cortando?AHORA.cortar:(c.fabricando?AHORA.fabricar:null); // la que está prendida
-const ahoraSr=c=>{const a=ahoraDe(c);return a?'<span class="sr">'+a.txt+'. </span>':'';}; // la ficha lo dice con el color; esto, para un lector de pantalla
+const ahoraHtml=c=>{const a=ahoraDe(c);return a?'<div class="c-ahora">'+a.txt+'</div>':'';}; // la franja de arriba, con la misma letra que "Próxima" (dueño, 17/12/2026: "la franja es lo que buscamos")
 function marcarAhora(c,a,v){guardar(c,{accion:a.campo,valor:v},()=>{c[a.campo]=v;});}
 const botonMenu=c=>{
   if(SOLO)return '';
@@ -1929,8 +1925,10 @@ const diasHtml=c=>unaEtapa()&&c.etapa_dias!=null?'<span class="c-dias">'+diasTxt
 function htmlPlegada(c,e,cls,estilo,pos){
   let h='<article class="'+cls+(conNotita(c)?' con-nt':'')+' plegada"'+estilo+' data-key="'+esc(c.key)+'" data-act="abrir">';
   h+=botonMenu(c);
+  // "Cortando ahora" y "Fabricando ahora": la franja finita en tinta arriba de todo, que lo dice; el resto, como siempre.
+  h+=ahoraHtml(c);
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
-  h+='<div class="c-id">'+ahoraSr(c)+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
+  h+='<div class="c-id">'+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1986,11 +1984,10 @@ function htmlCard(c){
   if(!SOLO)h+='<button type="button" class="c-plegar" data-act="plegar" aria-label="Plegar la ficha"></button>';
   h+=botonMenu(c);
 
-  // "Cortando ahora" y "Fabricando ahora": la cabeza de la ficha abierta (lo que se ve de ella cerrada) va en su propio
-  // bloque, invertido como la ficha cerrada; el resto de la ficha queda como siempre.
-  if(ahoraDe(c))h+='<div class="c-cab">';
+  // "Cortando ahora" y "Fabricando ahora": abierta lleva la misma franja que cerrada; el resto de la ficha, como siempre.
+  h+=ahoraHtml(c);
   if(pos===1)h+='<div class="c-prox">Próxima</div>';
-  h+='<div class="c-id">'+ahoraSr(c)+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
+  h+='<div class="c-id">'+(pos?'<span class="c-pos" aria-label="Lugar '+pos+' en la cola">'+pos+'</span>':'')+nroB(c)+' · '+esc(nombreCorto(c.nombre)||'Sin nombre');
   h+=zonaHtml(c);
   h+='</div>';
   const mat=[c.material,c.concepto].filter(Boolean).join(' · ');
@@ -1998,7 +1995,6 @@ function htmlCard(c){
   // dice cerrada ("Sin material"): un número solo en un renglón quedaba suelto.
   const dh=diasHtml(c);
   if(mat||dh)h+='<div class="c-mat'+(mat?'':' falta')+'">'+dh+(esc(mat)||'Sin material')+'</div>';
-  if(ahoraDe(c))h+='</div>';
   if(ENLACES[c.key])h+='<a class="c-contrato" href="/presupuestos/relacion-contrato.php?contrato='+encodeURIComponent(ENLACES[c.key])+'" target="_top">'+ICO_ENL+'Con contrato</a>';
 
   // El botón de la etapa (Medido / Cortado) es lo que más se ve en la tarjeta:

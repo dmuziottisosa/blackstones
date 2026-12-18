@@ -64,7 +64,7 @@
 - **Es el mismo interruptor que "Cortando ahora", en Por fabricar.**
   - Está en los tres puntitos, debajo de "Ver notas" / "Agregar nota".
   - Se ofrece mientras la ficha no tenga "Fabricado", al Administrador y al Operador.
-- **Prendido, la ficha se ve igual que la que está en la mesa de corte.** Cerrada, entera en tinta; abierta, la franja y el marco en tinta. Para un lector de pantalla dice "Fabricando ahora".
+- **Prendido, la ficha se ve igual que la que está en la mesa de corte.** Cerrada, entera en tinta; abierta, la franja y el marco en tinta. Para un lector de pantalla dice "Fabricando ahora". Desde esa noche, las dos llevan una franja finita que lo dice (la de esta, "Fabricando ahora"): → `2026-12-17-la-franja-de-cortando-y-fabricando-ahora.md`.
 - **Se apaga solo** al tildar "Fabricado" y al salir de Por fabricar. Destildar "Fabricado" no lo vuelve a prender.
 - **El servidor lo controla.** Fuera de Por fabricar contesta "Esa obra ya no está en Por fabricar: ahora está en …". Con "Fabricado" tildado contesta "Esa obra ya está fabricada. Si vuelve al taller, primero sacale el tilde 'Fabricado'".
 - **Queda en el registro:** "Prendió 'Fabricando ahora'" / "Apagó 'Fabricando ahora'".
