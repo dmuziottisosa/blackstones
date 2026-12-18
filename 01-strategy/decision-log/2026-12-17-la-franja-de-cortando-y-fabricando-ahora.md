@@ -2,7 +2,7 @@
 
 **Fecha:** 17/12/2026, a la noche
 **Quién decide:** el dueño
-**Estado:** entregado el 17/12/2026, con su bloque de deploy. El dueño eligió la franja al verla en el tablero de prueba; falta que la vea publicada. Lo que eligió quien lo hizo está numerado abajo: no darlo por decidido.
+**Estado:** entregado el 17/12/2026, con su bloque de deploy. El dueño eligió la franja al verla en el tablero de prueba y, después de ver ocho formas más esa misma noche, la dejó como está; no dijo si ya la ve publicada. Lo que eligió quien lo hizo está numerado abajo: no darlo por decidido.
 
 ## Qué dijo el dueño
 
@@ -17,6 +17,16 @@
   - la ficha apenas teñida.
 - Las vio en la computadora y en la tablet, en claro y en oscuro. Eligió: **"La franja es lo que buscamos."**
 - **Primero se leyó mal.** Al entregarle la tinta, más temprano, se le había nombrado como opción más suave "la ficha blanca con el marco y una franja en tinta, como la abierta" (la franja de la abierta llevaba el N°, el nombre y el material). Se armó esa y se le mandó la imagen. Él mandó la imagen de la que quería: la variante "franja" del tablero de prueba, la ficha de siempre con la franja finita que dice "CORTANDO AHORA". Esa es la que quedó.
+- **Ya entregada, quiso ver más formas** (mismo día, cerca de las 22): "dame un html temporario con muestras del cortando ahora, dame diferentes diseños, inclusive por ejemplo una línea bajo la ficha o algo así, o el cortando bajo la ficha, quiero ver". Se le mandó una página suelta, con la copia del tablero de prueba y datos inventados, con ocho:
+  - la franja arriba (la publicada);
+  - la franja abajo;
+  - un renglón abajo, sin fondo;
+  - una raya abajo, adentro de la ficha;
+  - una raya debajo, afuera;
+  - el texto debajo de la ficha, afuera;
+  - una lengüeta que cuelga del borde de abajo;
+  - una pastilla, como "Hoy".
+- Las vio y contestó: **"Tranqui, lo dejamos como está, no cambiamos nada."** La franja de arriba queda. Las formas de debajo de la ficha ya las vio: no volver a proponerlas sin que lo pida. Aprobó la franja entera, no cada uno de los seis detalles de abajo.
 
 ## Cómo era
 
