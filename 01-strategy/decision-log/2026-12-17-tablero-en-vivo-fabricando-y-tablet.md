@@ -2,7 +2,7 @@
 
 **Fecha:** 17/12/2026
 **Quién decide:** el dueño
-**Estado:** entregado el 17/12/2026, con su bloque de deploy. Falta que el dueño lo vea publicado, en la computadora y en la tablet del supervisor. Lo que eligió quien lo hizo está numerado abajo: no darlo por decidido.
+**Estado:** entregado el 17/12/2026, con su bloque de deploy. Falta que el dueño lo vea publicado, en la computadora y en la tablet del supervisor. Después de entregarlo decidió que "Fabricando ahora" quede con la misma tinta que "Cortando ahora" (el 10). Lo demás que eligió quien lo hizo está numerado abajo: no darlo por decidido.
 
 ## Qué dijo el dueño
 
@@ -10,6 +10,10 @@
 - Mientras se hacía, otro pedido: "Lo del on/off que hicimos para Por cortar también lo quiero para fabricar; en vez de 'Cortando ahora', sería 'Fabricando ahora'."
 - Y otro: "El supervisor usa tablet, nosotros PC. Asegurate de que en la tablet el responsive, lo adaptado, esté perfecto, en todo sentido, sobre todo el tablero."
 - Se le avisó que los tres iban en un solo deploy.
+- Después de entregarlo preguntó: "¿Vale la pena que el on de fabricar sea distinto al de cortar? Lo digo por una cuestión de rápido captamiento visual y 0 dudas de confusión."
+  - Se le recomendó dejarlo igual. Las dos nunca están en la misma pantalla: el tablero muestra una etapa por vez, también buscando. La pestaña de la etapa queda fija arriba, pintada con su color (gris pizarra en Cortar, naranja en Fabricar). Y la tinta dice una sola cosa: es la que se está trabajando ahora. Un color propio para Fabricar se confundiría con el ámbar, que dice "falta hacer algo".
+  - Se le ofrecieron dos opciones livianas, para verlas en una página de prueba: una palabra chica adentro de la ficha ("Cortando" o "Fabricando") o una raya del color de su etapa.
+  - Contestó: "Perfecto, lo dejamos así entonces."
 
 ## El tablero en vivo
 
@@ -151,7 +155,7 @@ Se midieron igual, en las siete tablets. Ninguna se salía de la pantalla ni ten
 
 **De "Fabricando ahora":**
 
-10. Que se vea igual que "Cortando ahora", con la misma tinta. La pestaña ya dice si es corte o fabricación.
+10. Que se vea igual que "Cortando ahora", con la misma tinta. La pestaña ya dice si es corte o fabricación. **Este ya no es de quien lo hizo: lo decidió el dueño después de entregarlo** (ver "Qué dijo el dueño"). No sumarle otro color, una palabra ni una raya sin preguntarle.
 11. Que se puedan prender varias a la vez, y que destildar "Fabricado" no la vuelva a prender.
 12. Los textos de los dos avisos del servidor.
 
@@ -171,7 +175,7 @@ Se midieron igual, en las siete tablets. Ninguna se salía de la pantalla ni ten
 24. Que el interruptor claro/oscuro y el círculo de quién está trabajando crezcan solo en lo que se toca, sin verse distintos.
 25. Que queden como estaban el teléfono y la etapa de cada renglón de Relación-Contrato, los tildes de la planilla de Presupuestos y el tilde "Hecho" de Control.
 
-Ninguno se le preguntó uno por uno. No darlos por decididos.
+Salvo el 10, ninguno se le preguntó uno por uno. No darlos por decididos.
 
 ## Knowns
 
@@ -193,7 +197,7 @@ Ninguno se le preguntó uno por uno. No darlos por decididos.
 - **Cómo anda en la tablet de verdad del supervisor.** Se probó en Chromium emulando siete tablets con pantalla táctil; el teclado se simuló. No en un iPad ni en una tablet Android de verdad, ni en Safari ni en Firefox.
 - **Si 3 segundos es lo que el dueño espera de "real-time".** Se puede bajar, a costa de más preguntas al servidor.
 - **Si la marca del anillo se nota sin molestar** con varias personas cambiando a la vez.
-- **Si quiere distinguir "Fabricando ahora" de "Cortando ahora"** con otro color o un rótulo.
+- ~~Si quiere distinguir "Fabricando ahora" de "Cortando ahora" con otro color o un rótulo.~~ Contestado el mismo día: queda igual (ver "Qué dijo el dueño").
 - **Si el supervisor usa algo más que el tablero y el calendario** (Relación-Contrato, Presupuestos). La planilla de Presupuestos sigue sin entrar en una tablet parada.
 
 ## Unknown unknowns

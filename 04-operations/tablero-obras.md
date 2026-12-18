@@ -660,6 +660,7 @@ El dueño: "Lo del on/off que hicimos para Por cortar también lo quiero para fa
 
 - **Es el interruptor de "Cortando ahora" en Por fabricar:** en los tres puntitos, debajo de "Ver notas" / "Agregar nota", mientras la ficha no tenga "Fabricado", para el Administrador y el Operador.
 - **Prendido, la ficha se ve como la que está en la mesa de corte:** cerrada, entera en tinta; abierta, la franja y el marco en tinta.
+- **Que sea la misma tinta lo decidió el dueño** (17/12/2026). Preguntó si convenía distinguirla "por una cuestión de rápido captamiento visual y 0 dudas de confusión". Se le recomendó dejarla igual: las dos nunca están en la misma pantalla, la pestaña de la etapa queda fija arriba con su color, y la tinta dice una sola cosa (es la que se está trabajando ahora). Contestó: "Perfecto, lo dejamos así entonces." No sumarle otro color, una palabra ni una raya sin preguntarle.
 - **Se apaga solo** al tildar "Fabricado" y al salir de Por fabricar. Destildar "Fabricado" no lo vuelve a prender. Se pueden prender varias.
 - **El servidor no lo deja prender** fuera de Por fabricar ni con "Fabricado" tildado, y lo dice. Queda en el registro ("Prendió/Apagó 'Fabricando ahora'").
 - **No cambia nada más:** la cola, los filtros, el pase de etapa y Exportar tablero siguen igual.
