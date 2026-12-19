@@ -337,6 +337,8 @@ El bloque de más de 25 archivos se probó ese mismo día con 39 (38 fotos y la 
 
 **El 15/12/2026 seguía abierta.** La comprobación de abajo dio 200 en los cuatro. `calc.html` era idéntica, byte por byte, a la del repo, y `.auth_attempts.json` se entregaba entero (50 bytes). `auth_check.php` y `auth_config.php` daban 200 pero vacíos: el servidor los ejecuta y no muestran nada. Las reglas de `calculadora/api/` sí aplicaban (`_config.php` y `_tablero.php`, 403). Lo más probable es que el `.htaccess` de `calculadora/` no esté en el servidor, pero desde afuera no se puede saber: pedirlo da 403 igual, porque el servidor no entrega ningún `.ht*`. Se encontró al ir a comparar los precios de una cotización con los de la calculadora publicada. El bloque de esta receta cubre cualquiera de los casos. Ese mismo día el dueño vio la captura de la calculadora abierta sin usuario y pidió que pidiera el ingreso: las reglas cambiaron (commit `96868be`, decision log `01-strategy/decision-log/2026-12-15-calc-html-pide-el-usuario.md`) y se le entregó el bloque.
 
+**El 18/12/2026 ya cerraba.** La comprobación de abajo, desde afuera y sin usuario, dio lo esperado: `calc.html`, 302 a `/calculadora/`; `.auth_attempts.json`, `auth_check.php` y `auth_config.php`, 403; `login.php`, 200. El dueño pegó el bloque entre el 15 y el 18/12/2026.
+
 **Cómo se comprueba desde afuera** (sin usuario; conviene después de cualquier deploy de la calculadora):
 
 ```

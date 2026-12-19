@@ -2,7 +2,7 @@
 
 **Fecha:** 15/12/2026
 **Quién decide:** el dueño
-**Estado:** hecho a pedido del dueño. Falta que pegue el bloque de la Receta 10 (`04-operations/deploy-snippets.md`). Algunos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
+**Estado:** hecho a pedido del dueño. El bloque de la Receta 10 (`04-operations/deploy-snippets.md`) quedó aplicado: el 18/12/2026, comprobado desde afuera y sin usuario, `calc.html` da 302 al ingreso y los otros tres, 403. Algunos detalles los eligió quien lo hizo: están numerados abajo y esperan su respuesta.
 
 ## Qué dijo el dueño
 

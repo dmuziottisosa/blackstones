@@ -21,7 +21,7 @@ Nada va a la placa sin fuente. Los precios salen de la lista propia cargada en l
 | Cuarzo: menos poroso | Se sostiene | Caesarstone: superficie "altamente no porosa" y "no absorbente" |
 | Cuarzo: no apoyar calor directo | Se sostiene | Caesarstone: "siempre apoyar los utensilios calientes sobre un apoyaplato". Doc propio: no tolera más de 150 °C |
 | Cuarzo: viene en más colores | Sin fuente externa | Es un material fabricado; lo afirma el dueño. Va como "muchos colores" |
-| Sinterizado: suele costar más | Depende de la marca | Lista propia: Suprastone y Xtone USD 617 (igual que un cuarzo); Neolith mediana USD 1.219; Dekton USD 1.755 |
+| Sinterizado: suele costar más | Depende de la marca | Lista propia: Suprastone y Xtone USD 617 (igual que un cuarzo; desde el 18/12/2026, Suprastone a USD 630); Neolith mediana USD 1.219; Dekton USD 1.755 |
 | Sinterizado: resiste rayas, manchas y calor | Se sostiene | Fabricantes y distribuidores: porosidad menor a 0,1 %, dureza Mohs 7-8, tolera ollas calientes. No pude abrir la página oficial de Cosentino (error del sitio) |
 | Mármol: se opaca con ácidos | Se sostiene | Natural Stone Institute: productos con "limón, vinagre u otros ácidos pueden opacar o marcar las piedras calcáreas" |
 | Mármol: se mancha | Se sostiene | NSI: sellar "no vuelve la piedra a prueba de manchas, la hace más resistente" |

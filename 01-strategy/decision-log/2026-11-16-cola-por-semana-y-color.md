@@ -74,7 +74,7 @@ Lectura de quien lo armó, sin confirmar: que el boreal vaya "de primero" quiere
 ## Known unknowns
 
 - Si el taller quiere juntar por color aunque sean semanas distintas (hoy manda la semana).
-- Los 6 textos que no se reconocen ("Artic White", "Titan Black", "Crema Galala", "Perla", "Suprastone Blanco Mate", "Color a definir") quedan agrupados por su texto hasta que alguien elija el color de la lista.
+- Los 6 textos que no se reconocen ("Artic White", "Titan Black", "Crema Galala", "Perla", "Suprastone Blanco Mate", "Color a definir") quedan agrupados por su texto hasta que alguien elija el color de la lista. (Desde el 18/12/2026 "Titan Black" sí se reconoce: entró a la lista de la calculadora como Suprastone. → `2026-12-18-suprastone-a-630.md`)
 - Acabado (pulido / mate) y espesor no entran en el agrupado: dos "Negro Boreal" con distinto acabado quedan juntas.
 
 - (27/11) Con dos colores empezados en la misma semana va primero el que tiene la cortada que vence antes. No se le preguntó al taller si prefiere otro criterio.
