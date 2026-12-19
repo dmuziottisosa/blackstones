@@ -5,18 +5,18 @@
 > Supersede a `../lista-precios-2026-07/` **solo en materiales** (COLORS_DB).
 > Piletas (BACHAS_DB) NO cambia: sigue vigente `../lista-precios-2026-05/piletas.xlsx`.
 > **Cargado en calc:** sí — commit 2026-08-26.
-> **Desde el 18/12/2026, Suprastone no sigue esta lista:** todos a USD 630 el m², por decisión del dueño (sección siguiente).
+> **Suprastone (desde el 18/12/2026) y Xtone (desde el 19/12/2026) no siguen esta lista:** todos a USD 630 el m², por decisión del dueño (sección siguiente).
 
-## Suprastone a USD 630 (18/12/2026)
+## Suprastone y Xtone a USD 630 (18 y 19/12/2026)
 
-El dueño: "CAMBIAR PRECIO DE LOS SUPRASTONES a 630 USD / agregar suprastone Titan Black". Se le preguntó si también los de textura, y contestó: "a partir de ahora el nuevo precio es de 630 usd x m2 / TODOS LOS SUPRASTONE".
+El dueño, el 18/12/2026: "CAMBIAR PRECIO DE LOS SUPRASTONES a 630 USD / agregar suprastone Titan Black". Se le preguntó si también los de textura, y contestó: "a partir de ahora el nuevo precio es de 630 usd x m2 / TODOS LOS SUPRASTONE". Al otro día, preguntado por Xtone: "Xtone también a 630".
 
 - **Los 120 Suprastone de la calculadora pasaron a USD 630 el m²:** los 102 lisos estaban a 616,62 (suben) y los 18 de textura (FB, brushed, 3D) a 755,04 (bajan).
 - **Entró Titan Black, a 630.** Ya estaba en el catálogo de la landing (`index.html`, con sus fotos), pero no en la calculadora. Ahora son **685 colores, 121 Suprastone**.
-- **Xtone sigue a 616,62:** el dueño nombró solo Suprastone, aunque en agosto los dos se movieron juntos (×0,9333).
-- **Un presupuesto ya guardado conserva su precio:** cada renglón guarda el suyo. Toma 630 el que elige el color de nuevo en la lista.
+- **Las 27 Xtone, también a 630 (19/12/2026):** 26 estaban a 616,62 (suben) y Tura Texturado, la única que el proveedor cobraba más cara, a 660,66 (baja).
+- **Los precios nuevos valen solo para presupuestos nuevos** (dueño, 19/12/2026: "cuidado estos precios no modifican nada. solo quedan vigente para nuevos presup"). Un presupuesto ya guardado conserva el precio de cada renglón, y los contratos, el tablero y Control no leen precios de esta lista. Un presupuesto viejo solo toma el precio nuevo si se lo abre y se vuelve a elegir el color de la lista.
 
-**Antes de cargar una lista nueva del proveedor, preguntarle al dueño qué precio va para Suprastone:** el xlsx de agosto todavía dice 616,62 y 755,04, y una carga nueva lo pisaría. → `../../../01-strategy/decision-log/2026-12-18-suprastone-a-630.md`
+**Antes de cargar una lista nueva del proveedor, preguntarle al dueño qué precio va para Suprastone y Xtone:** el xlsx de agosto todavía dice 616,62, 660,66 y 755,04, y una carga nueva los pisaría. → `../../../01-strategy/decision-log/2026-12-18-suprastone-a-630.md`
 
 ## Formato del archivo
 
