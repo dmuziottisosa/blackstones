@@ -576,6 +576,199 @@ function bs_tablero_leer() {
     return $data;
 }
 
+// ============================================================
+// Los clientes, como los lee el tablero: sin abrir todos los presupuestos en cada pedido (20/12/2026)
+// ============================================================
+// Dueño, 20/12/2026: "cuando abro la página del tablero a veces está tardando en cargar un poco".
+// Para armar las fichas, tablero.php abría TODOS los archivos de clientes/, cada uno con sus presupuestos enteros, en
+// cada pedido: al abrir el tablero, el calendario o Relación-Contrato, y en cada pantalla abierta cada vez que alguien
+// cambiaba algo (el tablero en vivo). En producción los datos eran 2.438 archivos y 134 MB (la cuenta de la copia
+// afuera del 14/12/2026; casi todo, presupuestos guardados), para quedarse con unas decenas de obras. Con datos de ese
+// tamaño, en la máquina de pruebas, cada pedido tardaba unos 290 ms; ahora, 12.
+//
+// Ahora, de cada archivo se guarda aparte lo poco que el tablero lee de él (bs_tablero_cliente_liviano), con la
+// "firma" del archivo: su inodo, su tamaño y sus dos horas (stat). En cada pedido se mira la firma de cada archivo,
+// que no abre nada, y se vuelve a leer solo el que cambió. Es la misma señal en la que ya confía el tablero en vivo
+// (bs_sello_de). Las reglas:
+//   - La firma se toma ANTES de leer el archivo: si alguien lo escribe en el medio, queda guardado con la firma de
+//     antes y el próximo pedido lo vuelve a leer. Nunca al revés.
+//   - Un archivo escrito en este segundo o en el anterior todavía no se guarda (la hora va por segundos): se lee en
+//     cada pedido hasta que se asienta.
+//   - El índice es un archivo de trabajo, no un dato: si falta, está dañado o es de otra versión, se arma de nuevo
+//     leyendo todo, como antes, y nadie se entera. No entra en el respaldo ni en la copia afuera (empieza con punto),
+//     y no vive en tablero/ ni en clientes/, que son las carpetas que mira el sello del tablero en vivo.
+//   - Guarda solo lo de los archivos que existen: cuando un cliente se borra, su renglón se va en la próxima lectura.
+//   - Un renglón se guarda solo si salió entero del archivo mismo: si el archivo no se pudo leer o está dañado, se lo
+//     lee como siempre (con su .bak) y no se guarda nada, así que se vuelve a intentar en cada pedido.
+//   - Y solo si, pasado a texto y vuelto a leer, queda idéntico a lo que se acaba de leer. Si no (un número que JSON
+//     no sabe escribir), ese archivo se sigue leyendo en cada pedido.
+//   - Repaso del día: cada renglón lleva el día en que se leyó su archivo, y los que no son de hoy se vuelven a leer
+//     aunque la firma no haya cambiado, de a BS_TABLERO_REPASO por pedido y empezando por los más viejos. Desde acá
+//     no se ve el disco del hosting: si alguna vez la firma no alcanzara para ver un cambio, lo viejo dura, como
+//     mucho, hasta el repaso del día siguiente.
+//   - Nunca se escribe nada a partir del índice: sirve solo para mostrar. Las acciones leen el archivo de verdad,
+//     con su candado. Lo usa solo el GET de tablero.php.
+//   - Qué se guarda de cada archivo está dicho en tres listas, acá abajo: qué cotizaciones (BS_TABLERO_ESTADOS) y qué
+//     de adentro de cada presupuesto (BS_TABLERO_PIEZA y BS_TABLERO_FLETE). Si una pantalla necesita otro dato, se
+//     agrega ahí: la versión del índice sale de esas listas, así que se rehace solo. Si lo que cambia es la forma de
+//     guardarlo (bs_tablero_cliente_liviano), se sube el número de bs_tablero_indice_version().
+define('BS_TABLERO_INDICE', BS_DATA_DIR . '/.tablero-clientes.cache.json');
+// Las cotizaciones que el tablero mira: las obras vivas (aprobado), las archivadas (entregado) y las que están en la
+// papelera (las cuenta). Un presupuesto que no llegó a obra no se guarda en el índice: son casi todos.
+const BS_TABLERO_ESTADOS = ['aprobado', 'entregado', 'papelera'];
+// Lo que se conserva de adentro de cada presupuesto guardado: de cada pieza, lo que lee bs_tablero_material(); del
+// flete, lo que lee bs_tablero_zona(). Todo lo demás de la cotización (estado, fechas, concepto, transiciones,
+// material_final...) y el cliente quedan como están.
+const BS_TABLERO_PIEZA = ['color', 'mat'];
+const BS_TABLERO_FLETE = ['zona', 'zona_nombre'];
+// Cuántos archivos que no cambiaron se vuelven a leer igual en cada pedido, hasta repasarlos todos una vez por día.
+const BS_TABLERO_REPASO = 40;
+// Cómo se escribe el índice: sin escapar acentos ni barras, y sin sacarle el ".0" a un número con coma.
+const BS_TABLERO_INDICE_JSON = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION;
+
+/**
+ * Un presupuesto guardado, reducido a lo que el tablero lee de él. Conserva la forma (secciones → items; adicionales →
+ * flete), así bs_tablero_material() y bs_tablero_zona() lo leen igual que al entero. Lo que no tiene la forma esperada
+ * se deja como está. La calculadora guarda decenas de piezas vacías al final de cada sección: esas se van, porque una
+ * pieza sin nada en BS_TABLERO_PIEZA no le dice nada a nadie y sacarla del final no corre de lugar a las demás.
+ */
+function bs_tablero_presupuesto_liviano($p) {
+    if (!is_array($p)) return $p;
+    $out = [];
+    if (array_key_exists('secciones', $p)) {
+        $out['secciones'] = $p['secciones'];
+        if (is_array($p['secciones'])) {
+            $pieza = array_flip(BS_TABLERO_PIEZA);
+            foreach ($p['secciones'] as $k => $sec) {
+                if (!is_array($sec)) continue;
+                $s = [];
+                if (array_key_exists('qty', $sec)) $s['qty'] = $sec['qty'];
+                if (array_key_exists('items', $sec)) {
+                    $s['items'] = $sec['items'];
+                    if (is_array($sec['items'])) {
+                        $its = [];
+                        foreach ($sec['items'] as $ki => $it) $its[$ki] = is_array($it) ? array_intersect_key($it, $pieza) : $it;
+                        while ($its) {
+                            $ult = end($its);
+                            if (!is_array($ult)) break;
+                            foreach ($ult as $x) { if (!is_string($x) || trim($x) !== '') break 2; }
+                            array_pop($its);
+                        }
+                        $s['items'] = $its;
+                    }
+                }
+                $out['secciones'][$k] = $s;
+            }
+        }
+    }
+    if (array_key_exists('adicionales', $p)) {
+        $out['adicionales'] = $p['adicionales'];
+        if (is_array($p['adicionales'])) {
+            $out['adicionales'] = [];
+            if (array_key_exists('flete', $p['adicionales'])) {
+                $fl = $p['adicionales']['flete'];
+                $out['adicionales']['flete'] = is_array($fl) ? array_intersect_key($fl, array_flip(BS_TABLERO_FLETE)) : $fl;
+            }
+        }
+    }
+    return $out;
+}
+
+/**
+ * Un archivo de cliente, como lo necesita el tablero: solo las cotizaciones de BS_TABLERO_ESTADOS, cada una con su
+ * presupuesto reducido. Devuelve null si no le queda ninguna (ese cliente no tiene nada para el tablero).
+ */
+function bs_tablero_cliente_liviano($cli) {
+    if (!is_array($cli) || !is_array($cli['cotizaciones'] ?? null)) return null;
+    $cots = [];
+    foreach ($cli['cotizaciones'] as $cot) {
+        if (!is_array($cot) || !in_array($cot['estado'] ?? '', BS_TABLERO_ESTADOS, true)) continue;
+        if (array_key_exists('presupuesto', $cot)) $cot['presupuesto'] = bs_tablero_presupuesto_liviano($cot['presupuesto']);
+        $cots[] = $cot;
+    }
+    if (!$cots) return null;
+    $cli['cotizaciones'] = $cots;
+    return $cli;
+}
+
+function bs_tablero_indice_version() {
+    return 'v1-' . substr(md5((string)json_encode([BS_TABLERO_ESTADOS, BS_TABLERO_PIEZA, BS_TABLERO_FLETE])), 0, 12);
+}
+
+/**
+ * Los clientes que tienen algo para el tablero, en el orden de la carpeta, cada uno como lo deja
+ * bs_tablero_cliente_liviano(). Es lo que recorre el GET de tablero.php. Los archivos ilegibles se saltean, como
+ * siempre (bs_read_json intenta con el .bak).
+ */
+function bs_tablero_clientes() {
+    if (!is_dir(BS_CLIENTES_DIR)) return [];
+    $version = bs_tablero_indice_version();
+    $indice = [];
+    $txt = @file_get_contents(BS_TABLERO_INDICE);
+    if (is_string($txt) && $txt !== '') {
+        $j = json_decode($txt, true);
+        if (is_array($j) && ($j['v'] ?? '') === $version && is_array($j['f'] ?? null)) $indice = $j['f'];
+        unset($j);
+    }
+    unset($txt);
+    clearstatcache();
+    $ahora = time();
+    $hoy = intval(date('Ymd', $ahora));
+    // El repaso del día: de los renglones que no se leyeron hoy, los que hace más que no se leen.
+    $repasar = [];
+    foreach ($indice as $f => $e) { $dia = is_array($e) ? intval($e[2] ?? 0) : 0; if ($dia !== $hoy) $repasar[$f] = $dia; }
+    if (count($repasar) > BS_TABLERO_REPASO) { asort($repasar); $repasar = array_slice($repasar, 0, BS_TABLERO_REPASO, true); }
+    $lista = @scandir(BS_CLIENTES_DIR);
+    if (!is_array($lista)) return []; // no se pudo listar la carpeta: sin fichas, como antes, y el índice no se toca
+    $out = []; $nuevo = []; $sucio = false;
+    foreach ($lista as $f) {
+        if (!preg_match('/^(\d{4,})\.json$/', $f)) continue;
+        $path = BS_CLIENTES_DIR . '/' . $f;
+        $s = @stat($path); // la firma, antes de leer
+        $firma = $s ? $s['ino'] . '.' . $s['size'] . '.' . $s['mtime'] . '.' . $s['ctime'] : '';
+        $e = $indice[$f] ?? null;
+        // Un renglón vale si su firma es la de ahora y trae lo que este código guarda: nada, o un cliente con cotizaciones.
+        $vale = $firma !== '' && is_array($e) && ($e[0] ?? null) === $firma && array_key_exists(1, $e)
+            && ($e[1] === null || (is_array($e[1]) && !empty($e[1]['cotizaciones']) && is_array($e[1]['cotizaciones'])));
+        if ($vale && isset($repasar[$f])) $vale = false; // le toca el repaso: se lee igual
+        if ($vale) {
+            $nuevo[$f] = $e; // no cambió desde que se lo leyó
+            if ($e[1] !== null) $out[] = $e[1];
+            continue;
+        }
+        // Se lee el archivo mismo. Si no se pudo leer o está dañado, se lo lee como siempre (bs_read_json prueba con el
+        // .bak y lo repara) y NO se guarda: al índice entra solo lo que salió entero del archivo que se firmó. Así una
+        // lectura que falló una vez, o un dato que vino del .bak, no queda guardado como si fuera el archivo.
+        $txt = @file_get_contents($path);
+        $cli = is_string($txt) ? json_decode($txt, true) : null;
+        unset($txt);
+        $entero = is_array($cli);
+        if (!$entero) $cli = bs_read_json($path);
+        $liv = $cli ? bs_tablero_cliente_liviano($cli) : null;
+        if ($liv) $out[] = $liv;
+        if ($entero && $s && max($s['mtime'], $s['ctime']) < $ahora - 1 && bs_tablero_indice_fiel($liv)) { $nuevo[$f] = [$firma, $liv, $hoy]; $sucio = true; }
+        elseif (isset($indice[$f])) $sucio = true; // no se guarda (se está escribiendo, o no se leyó entero): su renglón de antes ya no vale
+    }
+    if ($sucio || count($nuevo) !== count($indice)) bs_tablero_indice_guardar($version, $nuevo);
+    return $out;
+}
+
+/** ¿Lo que se va a guardar de un cliente vuelve del índice idéntico a como está ahora? */
+function bs_tablero_indice_fiel($liv) {
+    if ($liv === null) return true;
+    $json = json_encode($liv, BS_TABLERO_INDICE_JSON);
+    return is_string($json) && json_decode($json, true) === $liv;
+}
+
+/** Guarda el índice entero, de una (archivo nuevo y cambio de nombre). Si no puede, no pasa nada: se leerá todo. */
+function bs_tablero_indice_guardar($version, $archivos) {
+    $json = json_encode(['v' => $version, 'f' => $archivos], BS_TABLERO_INDICE_JSON);
+    if ($json === false) return false;
+    $tmp = BS_TABLERO_INDICE . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(4));
+    if (@file_put_contents($tmp, $json) !== strlen($json) || !@rename($tmp, BS_TABLERO_INDICE)) { @unlink($tmp); return false; }
+    return true;
+}
+
 function bs_tablero_obra_vacia() {
     return ['etapa' => 'medir', 'fecha' => '', 'hora' => '', 'plazo' => '', 'checks' => [], 'nota' => '', 'medido_at' => '', 'sena' => null, 'acceso' => null, 'bacha' => '', 'bacha_modelo' => '', 'equipo' => [], 'fabrica' => [], 'medidor' => [], 'cortador' => [], 'cortado_at' => '', 'fabricado_at' => '', 'instalado_at' => '', 'tildes_at' => [], 'tildes_por' => [], 'adjuntos' => [], 'desde' => '', 'hist' => []];
 }

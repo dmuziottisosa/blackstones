@@ -75,6 +75,20 @@
 require_once __DIR__ . '/_tablero.php';
 require_once __DIR__ . '/_auth.php';
 
+// Mientras se sube una versión nueva puede quedar, por unos segundos, el _tablero.php anterior, que todavía no trae
+// bs_tablero_clientes(): ahí se leen los clientes como se leían antes, abriendo cada archivo.
+if (!function_exists('bs_tablero_clientes')) {
+    function bs_tablero_clientes() {
+        $out = [];
+        foreach (@scandir(BS_CLIENTES_DIR) ?: [] as $f) {
+            if (!preg_match('/^(\d{4,})\.json$/', $f)) continue;
+            $c = bs_read_json(BS_CLIENTES_DIR . '/' . $f);
+            if ($c) $out[] = $c;
+        }
+        return $out;
+    }
+}
+
 // Leer: quien ve el tablero. Cambiar: quien lo opera; salvo el dato de la bacha (de quién es y
 // qué modelo), que también lo puede cargar quien tiene 'tablero_bacha' sin operar nada más.
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
@@ -116,11 +130,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $archivadas = [];
 
     if (is_dir(BS_CLIENTES_DIR)) {
-        foreach (scandir(BS_CLIENTES_DIR) as $f) {
-            if (!preg_match('/^(\d{4,})\.json$/', $f)) continue;
-            $cliente_obj = bs_read_json(BS_CLIENTES_DIR . '/' . $f);
-            if (!$cliente_obj) continue;
-
+        // Los clientes llegan ya leídos y sin lo que el tablero no mira de cada presupuesto: bs_tablero_clientes(), en
+        // _tablero.php, que no vuelve a abrir en cada pedido los archivos que no cambiaron (20/12/2026).
+        foreach (bs_tablero_clientes() as $cliente_obj) {
             $cli = $cliente_obj['cliente'] ?? [];
             $cliente_nro = (string)($cliente_obj['cliente_nro'] ?? '');
             $cots = $cliente_obj['cotizaciones'] ?? [];

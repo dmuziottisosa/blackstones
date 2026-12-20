@@ -415,6 +415,7 @@ Es un traspaso: la planilla se adapta a los campos del tablero, no al revés. Lo
 | Carga masiva | `site/public_html/calculadora/api/tablero-importar.php` |
 | Papelera (tirar, restaurar, listar) | `site/public_html/calculadora/api/tablero-papelera.php`. Los 30 días se definen en `_tablero.php` (`BS_PAPELERA_DIAS`) |
 | Datos | `bs-data/tablero/obras.json`, aparte de `clientes/`. Si falta, el hub y la calculadora siguen igual |
+| Índice de clientes para las fichas (20/12/2026) | `bs-data/.tablero-clientes.cache.json`. Es un archivo de trabajo, no un dato: lo arma `bs_tablero_clientes()` en `_tablero.php` y, si se borra, se arma solo (→ "Cómo lee el servidor los clientes") |
 | Archivar | `state.php` con `conservar_hermanas: true` |
 
 ## Lo que la v1 deja afuera a propósito
@@ -667,3 +668,18 @@ El dueño: "Lo del on/off que hicimos para Por cortar también lo quiero para fa
 - **No cambia nada más:** la cola, los filtros, el pase de etapa y Exportar tablero siguen igual.
 - **Dónde vive:** el dato es `fabricando` en la ficha; la acción `fabricando` de `calculadora/api/tablero.php`, que lo apagan `check` y `mover`; en la página, `AHORA`, `ahoraEnMenu()` y `marcarAhora()`, compartidos con "Cortando ahora".
 - Probado con `fabricando.js` (rehecha para la franja) y las del tablero.
+
+## Cómo lee el servidor los clientes para armar las fichas (20/12/2026)
+
+El dueño: "Cuando abro la página del tablero a veces está tardando en cargar un poco. ¿Se puede chequear?" Las dos causas que se encontraron, las mediciones y lo que eligió quien lo hizo: `01-strategy/decision-log/2026-12-20-el-tablero-no-abre-todos-los-presupuestos.md`.
+
+- **Qué pasaba:** para armar las fichas, `tablero.php` abría todos los archivos de `clientes/`, cada uno con sus presupuestos enteros (134 MB en producción el 14/12/2026), para quedarse con las obras. Lo hacía cada vez que se abría el tablero, el calendario o Relación-Contrato y, desde el tablero en vivo, en cada pantalla abierta cada vez que alguien cambiaba algo o guardaba un presupuesto.
+- **Cómo quedó:** el servidor guarda aparte, en un índice, lo poco que el tablero lee de cada archivo, con la "firma" del archivo (su inodo, su tamaño y sus dos horas). En cada pedido mira las firmas, que no abre nada, y vuelve a leer solo el archivo que cambió. Con datos de ese tamaño, en el banco, el pedido de las fichas pasó de 0,28 segundos a 0,011; con cinco pantallas pidiendo a la vez y un solo procesador, de 0,9–1,7 segundos a 0,03–0,05.
+- **Lo que contesta es lo mismo que antes, letra por letra.** No cambió nada de lo que se ve ni ninguna regla. El primer pedido después de subirlo tarda como antes, una vez: arma el índice.
+- **Qué guarda de cada cliente:** el cliente y sus cotizaciones que son obra, archivada o están en la papelera; de adentro de cada presupuesto, el color y el material de cada pieza y la zona del flete. Está dicho en tres listas en `_tablero.php`: `BS_TABLERO_ESTADOS`, `BS_TABLERO_PIEZA` y `BS_TABLERO_FLETE`. **Si el pedido de las fichas tiene que leer otro dato de adentro de un presupuesto, se agrega ahí** (el índice se rehace solo): si no, no lo va a encontrar.
+- **Nunca se escribe nada a partir del índice.** Sirve solo para mostrar: cada acción (tildar, mover, editar, archivar) lee el archivo de verdad, con su candado, como siempre. `bs_tablero_clientes()` la usa solo el GET de las fichas; en un endpoint nuevo no se usa para decidir ni para escribir.
+- **Cómo se cuida de quedar viejo:** la firma se toma antes de leer; un archivo escrito en los últimos dos segundos no se guarda todavía; al índice entra solo lo que salió entero del archivo mismo (si no se pudo leer o está dañado, se lee como siempre, con su `.bak`, y no se guarda) y que vuelve idéntico; y cada día se vuelven a leer todos los archivos aunque la firma no haya cambiado, de a 40 por pedido (`BS_TABLERO_REPASO`), primero los que hace más que no se leen.
+- **El índice es un archivo de trabajo:** `bs-data/.tablero-clientes.cache.json`. Si falta, está dañado o es de otra versión, se arma de nuevo leyendo todo. No entra en el respaldo ni en la copia afuera, y armarlo no dispara el aviso de cambio del tablero en vivo. Borrarlo no rompe nada.
+- **Lo que no se tocó:** el respaldo de cada hora, que hace esperar al primer pedido de cada hora (→ `respaldo.md`, "Cuánto pesa y cuánto tarda"), y Presupuestos y Control, que siguen abriendo todos los archivos.
+- **Dónde vive:** `bs_tablero_clientes()`, `bs_tablero_cliente_liviano()` y `bs_tablero_presupuesto_liviano()`, en `calculadora/api/_tablero.php`; el GET de `calculadora/api/tablero.php` recorre lo que devuelve la primera.
+- Probado comparando lo que contesta el servidor con lo que contestaba el código publicado, letra por letra, para los tres roles: en reposo, después de cada tipo de cambio (nota, datos, material, papelera, archivar, un presupuesto nuevo, borrar, una obra nueva, usar un respaldo), con archivos dañados y con el índice dañado; con clientes armados al azar; con un disco de mentira que falla cuando se le pide (una lectura que falla una vez, un archivo dañado que no se puede reparar, el índice que no se puede escribir); y con las del tablero, el calendario y contratos, corridas el mismo día con el código de antes y con el nuevo.

@@ -62,6 +62,10 @@ Con 3.000 presupuestos de prueba (56 MB de datos, bastante más que lo real): la
 
 Ese segundo lo paga el primer pedido de cada hora en que hubo cambios; el resto no nota nada (se lee un archivo de 11 letras).
 
+**Medido otra vez el 20/12/2026**, cuando el dueño preguntó por qué el tablero a veces tarda en cargar. Con datos armados del tamaño de los reales (1.433 archivos de clientes, 126 MB; la copia afuera del 14/12/2026 contaba 134 MB en producción): la copia tarda **2,2 segundos** si algo cambió desde la anterior, y comparar la huella en una hora sin cambios, 0,2. De los 2,2: 0,45 la huella, 0,26 leer los archivos y 1,3 comprimirlos. Eso es en la máquina de pruebas, que es más rápida que el hosting.
+
+Lo espera el primer pedido de cada hora: si es el de las fichas del tablero, las fichas esperan; si alguien guarda algo en ese momento, el guardado espera. Con una pantalla abierta todo el día casi siempre lo toma la pregunta de cada 3 segundos del tablero en vivo y nadie lo nota. **No se cambió nada del respaldo.** Dos caminos para aliviarlo, que esperan al dueño, están en `01-strategy/decision-log/2026-12-20-el-tablero-no-abre-todos-los-presupuestos.md`, "Known unknowns".
+
 ## Si algo sale mal
 
 | Qué se ve | Qué hacer |
