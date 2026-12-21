@@ -7,7 +7,7 @@ Cómo se ejecuta el día a día: proceso de venta-fabricación-colocación, rute
 | Archivo / carpeta | Qué es |
 |---|---|
 | `process.md` (pendiente) | El proceso completo: cotizás → medimos → aprobás → fabricamos → colocamos |
-| `routing/` | Lógica de ruteo de mediciones (sale de Lanús, agrupar visitas cercanas) |
+| `routing/` (pendiente) | Lógica de ruteo de mediciones (sale de Lanús, agrupar visitas cercanas) |
 | `deploy-notes.md` ⭐ | Cómo subir cambios del sitio a Hostinger (manual, FTP, PowerShell script) |
 | `ftp-map.md` ⭐ | Mapa mental del FTP de Hostinger: dónde aterriza el user, dónde está el web root, mapeo local↔remoto |
 | `deploy-snippets.md` ⭐ | Bloques de PowerShell copy-paste para uso diario (subir 1 archivo, sync carpeta, listar, borrar, backup) |
@@ -20,6 +20,9 @@ Cómo se ejecuta el día a día: proceso de venta-fabricación-colocación, rute
 | `trabajos/` | La galería `/trabajos/` del sitio (publicada el 24/11/2026): reglas del dueño, cómo sumar un trabajo, el estándar (`estandar.md`: fotos 1:1, medidas, textos) y las herramientas que arman las páginas |
 | `instagram-en-la-landing.md` | La sección "Lo último que salió del taller" de la landing: las 31 fotos que pasa el dueño (se ven de a seis, con un paginado; en computadora pasan solas y en el celular con las flechas), las reseñas al lado y cómo se suman más fotos sin repetir ninguna. Y lo que quedó armado, en pausa, para mostrar los posts solos |
 | `landing-hero.md` | El hero de la landing: la foto de cada dispositivo, el sombreado, el contraste del texto medido (`tools/contraste-hero.js`) y la prueba de otra foto del 24/11/2026 |
+| `tools/` | Los programas de apoyo: `bloque-deploy.py` y `bloque-htaccess.py` (arman los bloques de deploy de las Recetas 9 y 10), `presupuesto-pdf.js` (el presupuesto en PDF, con su ejemplo de datos ficticios), `foto-mosaico.php` (prepara una foto para "Lo último que salió del taller"), `catalogo-make-thumbs.py` (miniaturas del catálogo de colores) y `contraste-hero.js` |
+| `deploy-manifests/` | Lo que quedó guardado de dos deploys: la lista de archivos de las miniaturas del catálogo (oct 2026, Receta 8) y el parche que sumó el link a `/trabajos/` (24/11/2026) |
+| `traspaso/` | Un archivo cifrado (AES-256) con las fichas de un traspaso puntual al tablero (14/11/2026). Sin la clave no se lee, y la clave no está en el repo. Ver su `README.md` |
 
 ## Reglas
 

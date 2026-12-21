@@ -26,3 +26,7 @@ Thumbs.db
 # Node (por si alguna vez agregamos test runner)
 node_modules/
 npm-debug.log*
+
+# Python (lo que dejan los programas de 04-operations/tools y trabajos al correr)
+__pycache__/
+*.pyc

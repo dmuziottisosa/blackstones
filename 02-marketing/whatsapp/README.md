@@ -11,7 +11,7 @@ Operación de venta por WhatsApp — el verdadero motor de cierre del negocio.
 | `recommendation-patterns.md` | Cómo se contesta "¿qué me recomendás?" |
 | `knowledge/ejemplos-de-respuestas.md` ⭐ | Lo que se le carga hoy a la IA de WhatsApp (Tu agente de IA → Conocimientos → Ejemplos de respuestas), con los pasos para cargarlo |
 | `knowledge/` (el resto) | Versiones viejas de lo que se le cargó al bot (la última, Pilar v1.7, mayo 2026). No es lo que el bot tiene hoy |
-| `templates/` | Mensajes por escenario (primer respuesta, follow-up 24h, no contestó en 48h, dudas frecuentes, cierre) |
+| `templates/` (pendiente) | Mensajes por escenario (primer respuesta, follow-up 24h, no contestó en 48h, dudas frecuentes, cierre) |
 | `objection-bank.md` (pendiente) | Objeciones reales del avatar + respuestas que funcionaron |
 
 ## Por qué WhatsApp es donde se gana o se pierde

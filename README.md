@@ -20,13 +20,13 @@ site/             sitio público (deploy 1:1 a Hostinger)
 
 ## Stack del sitio
 
-HTML + CSS + JS plano. PHP para auth de la calculadora. Sin frameworks, sin bundler, sin npm. Única dependencia runtime: ExcelJS por CDN para los exports.
+HTML + CSS + JS plano, y PHP para el sistema interno (calculadora, presupuestos, tablero, calendario, contratos y control), que guarda en archivos, sin base de datos. Sin frameworks, sin bundler, sin npm. Dependencias: ExcelJS y html2canvas por CDN, en la calculadora, y PDF.js, copiado en `site/public_html/presupuestos/pdfjs-6.5.438/`.
 
 ## Deploy
 
-**Arquitectura:** GitHub = fuente de verdad. **Sin clone local. Sin GitHub token.** La IA emite, en la misma respuesta, un bloque PowerShell con el archivo entero en **Base64 inline**. El usuario pega el bloque, PowerShell decodifica → temp → curl FTP upload a `domains/blackstones.com.ar/public_html/` → borra temp → abre browser.
+**Arquitectura:** GitHub = fuente de verdad. **Sin clone local. Sin GitHub token.** La IA emite, en la misma respuesta, un bloque PowerShell. El usuario lo pega y el bloque baja los archivos del commit desde GitHub (o los trae adentro, en **Base64**) → temp → curl FTP upload a `domains/blackstones.com.ar/public_html/` → borra temp → abre browser.
 
-- **Patrón canónico:** `04-operations/deploy-snippets.md` (Receta 1 Base64 inline + Receta 2 patch quirúrgico para cambios chicos en archivos grandes).
+- **Recetas:** `04-operations/deploy-snippets.md`. Receta 1, Base64 inline; Receta 2, patch quirúrgico para cambios chicos en archivos grandes; Recetas 7 y 9, el bloque baja los archivos de GitHub (la 9 la arma `04-operations/tools/bloque-deploy.py` y es la que más se usa desde noviembre de 2026); Receta 10, las reglas de acceso de la calculadora.
 - **Cómo está montado el FTP:** `04-operations/ftp-map.md`.
 - **Caminos alternativos (panel Hostinger, FileZilla):** `04-operations/deploy-notes.md`.
 
@@ -39,5 +39,5 @@ Detalle en `01-strategy/operating-principles.md`.
 ## Estado
 
 - Producción activa en `blackstones.com.ar` (Hostinger, dominio en donweb).
-- Repo privado.
-- Última actualización estructural: mayo 2026.
+- **Repo público:** el deploy baja los archivos de GitHub sin llave. Acá no van claves ni datos de clientes. Las copias de los datos van a otro repo, privado (`04-operations/copia-afuera.md`).
+- Última actualización estructural: mayo 2026. Este README se puso al día en diciembre de 2026 (hasta entonces decía "repo privado").

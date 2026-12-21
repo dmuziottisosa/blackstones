@@ -7,7 +7,7 @@ Frameworks de copy, captions por canal, banco de hooks.
 | Carpeta | Qué vive ahí |
 |---|---|
 | `frameworks/` | Síntesis aplicada de los libros canónicos: Schwartz, Sugarman, Hopkins, Whitman, Kahneman, Blair. Un archivo por libro. |
-| `captions/` | Templates de caption por canal: feed IG cocina, feed IG baño, feed IG CNC, ad caption, story copy, etc. |
+| `captions/` (pendiente) | Templates de caption por canal: feed IG cocina, feed IG baño, feed IG CNC, ad caption, story copy, etc. |
 
 ## Pendientes (sin doc todavía)
 

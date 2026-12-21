@@ -48,8 +48,8 @@ El servidor nunca devuelve la contraseña: solo dice si hay. Poner o cambiar la 
 
 ## Cuándo sale una copia
 
-- GitHub pregunta tres veces por día: **03:17, 12:17 y 18:17** de Argentina (la hora la maneja GitHub y no es justa: el 13 y el 14/12 la vuelta de la madrugada arrancó a las 2:56 y a las 2:40).
-- **La de las 03:17 sale siempre** (es la primera del día). Las otras dos salen solo si cambió algo (un dato o un archivo, también una foto nueva) y la última tiene más de 3 horas. Un día sin trabajo deja una sola copia.
+- GitHub pregunta tres veces por día. Las horas escritas son **03:17, 12:17 y 18:17** de Argentina, pero la hora la maneja GitHub y **arranca tarde**. Medido el 20/12/2026 sobre las 26 vueltas programadas desde el alta: salió una por cada horario y ninguna se perdió; la única que falló fue la del 14/12 a las 2:40 (el corte del hosting, más abajo), y se volvió a correr bien. Del 17 al 20/12 arrancaron entre 3 y 7 horas después de la hora escrita (cerca de las 9 a 10, de las 16 a 17 y de las 21); los primeros días, del 12 al 16/12, entre 4 y 21 horas después (las de las 2:56 del 13/12 y las 2:40 del 14/12 eran vueltas del día anterior). No es una falla: quien mire a qué hora salió la última copia no tiene que esperar las horas escritas.
+- **La primera vuelta de cada día sale siempre** (por horario es la de las 03:17; con el atraso de GitHub, la que llegue primero ese día). Las otras dos salen solo si cambió algo (un dato o un archivo, también una foto nueva) y la última tiene más de 3 horas. Un día sin trabajo deja una sola copia.
 - **Por qué 3 horas y no 6:** la hora de la última copia es la de cuando terminó. Si la del mediodía termina 12:18 y la de la tarde pregunta 18:17, todavía no pasaron 6 horas, y con 6 la de la tarde casi nunca saldría (la primera versión lo tenía así y se corrigió antes de entregarla, con su prueba). Con 3 sale aunque GitHub atrase una vuelta, y si poco antes se corrió una a mano, la programada no la repite.
 - Si en una vuelta quedaron archivos por subir, la siguiente sale aunque no haya cambios, hasta que esté todo.
 - A mano (Actions → Copia → Run workflow) sale siempre.

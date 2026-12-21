@@ -8,7 +8,8 @@ Activos visuales: static ads, video scripts, conceptos de campaña.
 |---|---|
 | `static-ads/` | ~120 prompts de static ads del compendio + nuevos. Organizados por avatar y ángulo. Ver `index.md`. |
 | `video-scripts/` | Guiones de video: ganador actual + variantes en testeo + descartados. |
-| `visual-concepts/` | Concepts de campaña que abarcan múltiples piezas (ej: serie "Mirá de cerca", serie "Antes/después"). |
+| `visual-concepts/` (pendiente) | Concepts de campaña que abarcan múltiples piezas (ej: serie "Mirá de cerca", serie "Antes/después"). |
+| `carousels/` | Carruseles de Instagram: el guion placa por placa de cada uno (el primero, "¿Granito, cuarzo, sinterizado o mármol?", nov 2026). |
 
 ## Reglas de esta carpeta
 

@@ -7,9 +7,9 @@ Operación completa de Meta Ads (Facebook + Instagram + WhatsApp click-to-chat).
 | Archivo / carpeta | Qué es |
 |---|---|
 | `strategy.md` ⭐ | Estado actual + framework de testeo + plan de escalamiento |
-| `tests-log.md` | Registro de cada test corrido (qué variable, qué hipótesis, qué resultado) |
-| `campaigns/` | Una carpeta por campaña activa con brief + métricas + creativos asociados |
-| `library/` | Creativos ganadores reusables (statics, videos, copy) con tag de performance |
+| `tests-log.md` (pendiente) | Registro de cada test corrido (qué variable, qué hipótesis, qué resultado) |
+| `campaigns/` (pendiente) | Una carpeta por campaña activa con brief + métricas + creativos asociados |
+| `library/` (pendiente) | Creativos ganadores reusables (statics, videos, copy) con tag de performance |
 
 ## Filosofía Meta Ads
 
