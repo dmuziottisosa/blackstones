@@ -84,10 +84,19 @@
       "textura": "/trabajos/t/blanco-suggar.webp",
       "descripcion": "Cuarzo Guidoni. Blanco luminoso con un microgranulado delicado: a simple vista, una superficie uniforme y serena; de cerca, pequeños destellos minerales.",
       "dato": ["Marca", "Guidoni"]
+    },
+    {
+      "slug": "blanco-puro",
+      "nombre": "Blanco Puro",
+      "tipo": "sinterizado",
+      "textura": "/suprastone/t/pure-white.webp",
+      "descripcion": "Piedra sinterizada Suprastone. Blanco de tono uniforme y luminoso, que da amplitud y una estética limpia a cocinas, baños y revestimientos de gran formato.",
+      "dato": ["Marca", "Suprastone"]
     }
   ],
 
   "trabajos": [
+    { "foto": "blanco-puro-1", "material": "blanco-puro", "alt": "Mesada en L de sinterizado Blanco Puro con zócalo y anafe negro" },
     { "foto": "blanco-suggar-2", "material": "blanco-suggar", "alt": "Península de cuarzo Blanco Suggar con caída lateral hasta el piso" },
     { "foto": "calacatta-gold-1", "material": "calacatta-gold", "alt": "Mesada y alzada de sinterizado Calacatta Gold con bacha de acero y anafe" },
     { "foto": "blanco-alpinus-2", "material": "blanco-alpinus", "alt": "Mesada de granito Blanco Alpinus con bacha negra y anafe" },

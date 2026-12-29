@@ -428,7 +428,9 @@ CSS_MATERIAL = CSS_BASE + '''
 .m-fila{display:flex;flex-wrap:wrap;gap:.8rem}
 .m-chip{display:flex;align-items:center;gap:.7rem;padding:.45rem 1.1rem .45rem .45rem;border:1px solid var(--border);border-radius:999px;background:#fff;text-decoration:none;transition:border-color .15s}
 .m-chip:hover{border-color:var(--accent)}
-.m-chip img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+/* la raya alrededor del circulito es la misma del borde de la pastilla: sin ella, un material blanco
+   liso (Blanco Puro) no se ve sobre la pastilla blanca. Va por fuera: no cambia ninguna medida. */
+.m-chip img{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--border)}
 .m-chip strong{display:block;font-family:var(--font-display);font-weight:500;font-size:1rem;line-height:1.2}
 .m-chip small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-dark)}
 ''' + CSS_PIE

@@ -158,7 +158,9 @@ h1 em,h2 em{font-style:italic;color:var(--accent-dark)}
 .m-fila{display:flex;flex-wrap:wrap;gap:.8rem}
 .m-chip{display:flex;align-items:center;gap:.7rem;padding:.45rem 1.1rem .45rem .45rem;border:1px solid var(--border);border-radius:999px;background:#fff;text-decoration:none;transition:border-color .15s}
 .m-chip:hover{border-color:var(--accent)}
-.m-chip img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+/* la raya alrededor del circulito es la misma del borde de la pastilla: sin ella, un material blanco
+   liso (Blanco Puro) no se ve sobre la pastilla blanca. Va por fuera: no cambia ninguna medida. */
+.m-chip img{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--border)}
 .m-chip strong{display:block;font-family:var(--font-display);font-weight:500;font-size:1rem;line-height:1.2}
 .m-chip small{display:block;font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-dark)}
 
@@ -252,6 +254,7 @@ h1 em,h2 em{font-style:italic;color:var(--accent-dark)}
       <a class="m-chip" href="/trabajos/gris-mara/"><img src="/granitos/t/gris-mara.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span><strong>Gris Mara</strong> <small>Granito</small></span></a>
       <a class="m-chip" href="/trabajos/calacatta-gold/"><img src="/suprastone/t/calacatta-gold.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span><strong>Calacatta Gold</strong> <small>Sinterizado</small></span></a>
       <a class="m-chip" href="/trabajos/blanco-suggar/"><img src="/trabajos/t/blanco-suggar.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span><strong>Blanco Suggar</strong> <small>Cuarzo</small></span></a>
+      <a class="m-chip" href="/trabajos/blanco-puro/"><img src="/suprastone/t/pure-white.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span><strong>Blanco Puro</strong> <small>Sinterizado</small></span></a>
     </div>
   </div>
 </section>
